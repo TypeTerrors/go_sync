@@ -1,0 +1,334 @@
+{
+  "date_utc": "2026-11-30",
+  "command": "make benchmark-shifted",
+  "go": "go1.26.4",
+  "platform": "linux/arm64",
+  "logical_cpus": 20,
+  "initial_file_bytes": 2097152,
+  "block_bytes": 65536,
+  "insert_append_bytes": 54,
+  "seed": 472019,
+  "transport": "local gRPC bufconn; not LAN",
+  "repetitions": 3,
+  "scope": "Timed source edit/write and scan, reconciliation, transfer, verification and publication. Initial basis setup and final byte equality check excluded.",
+  "limits": [
+    "Rolling runs before fixed-fallback; no randomized order or confidence interval.",
+    "Fixed-fallback includes unsupported rolling RPC negotiation; not an isolated old-release timing.",
+    "Payload excludes signatures, copy references, protobuf and transport framing.",
+    "Read/write counts are logical application file I/O across both engines, not physical disk traffic.",
+    "B/op is allocated Go heap per operation, not peak RSS or total system memory.",
+    "No successful reflink was available in this workspace. No network bandwidth limit."
+  ],
+  "results": [
+    {
+      "mode": "rolling",
+      "workload": "prefix-insert",
+      "metrics": {
+        "payload-B/op": 54,
+        "received-B/op": 54,
+        "reused-B/op": 2097152,
+        "read-B/op": 14680226,
+        "write-B/op": 6291510
+      },
+      "samples": [
+        {
+          "converge-ms/op": 32.29,
+          "ns/op": 32291471.0,
+          "B/op": 663584.0,
+          "allocs/op": 2304.0
+        },
+        {
+          "converge-ms/op": 29.56,
+          "ns/op": 29565991.0,
+          "B/op": 640248.0,
+          "allocs/op": 2061.0
+        },
+        {
+          "converge-ms/op": 29.98,
+          "ns/op": 29983688.0,
+          "B/op": 639736.0,
+          "allocs/op": 2040.0
+        }
+      ]
+    },
+    {
+      "mode": "rolling",
+      "workload": "middle-insert",
+      "metrics": {
+        "payload-B/op": 65590,
+        "received-B/op": 65590,
+        "reused-B/op": 2031616,
+        "read-B/op": 13566114,
+        "write-B/op": 5242934
+      },
+      "samples": [
+        {
+          "converge-ms/op": 30.95,
+          "ns/op": 30955131.0,
+          "B/op": 697224.0,
+          "allocs/op": 2060.0
+        },
+        {
+          "converge-ms/op": 32.05,
+          "ns/op": 32047838.0,
+          "B/op": 714896.0,
+          "allocs/op": 2052.0
+        },
+        {
+          "converge-ms/op": 28.73,
+          "ns/op": 28734916.0,
+          "B/op": 703696.0,
+          "allocs/op": 2031.0
+        }
+      ]
+    },
+    {
+      "mode": "rolling",
+      "workload": "overwrite",
+      "metrics": {
+        "payload-B/op": 65536,
+        "received-B/op": 65536,
+        "reused-B/op": 2031616,
+        "read-B/op": 12582912,
+        "write-B/op": 4259840
+      },
+      "samples": [
+        {
+          "converge-ms/op": 32.72,
+          "ns/op": 32728768.0,
+          "B/op": 710992.0,
+          "allocs/op": 2049.0
+        },
+        {
+          "converge-ms/op": 29.76,
+          "ns/op": 29765591.0,
+          "B/op": 701088.0,
+          "allocs/op": 2023.0
+        },
+        {
+          "converge-ms/op": 30.49,
+          "ns/op": 30496809.0,
+          "B/op": 708592.0,
+          "allocs/op": 2032.0
+        }
+      ]
+    },
+    {
+      "mode": "rolling",
+      "workload": "append",
+      "metrics": {
+        "payload-B/op": 54,
+        "received-B/op": 54,
+        "reused-B/op": 2097152,
+        "read-B/op": 10485922,
+        "write-B/op": 2097206
+      },
+      "samples": [
+        {
+          "converge-ms/op": 25.91,
+          "ns/op": 25913164.0,
+          "B/op": 610936.0,
+          "allocs/op": 2032.0
+        },
+        {
+          "converge-ms/op": 25.77,
+          "ns/op": 25770139.0,
+          "B/op": 618336.0,
+          "allocs/op": 2093.0
+        },
+        {
+          "converge-ms/op": 26.06,
+          "ns/op": 26066317.0,
+          "B/op": 595568.0,
+          "allocs/op": 2028.0
+        }
+      ]
+    },
+    {
+      "mode": "rolling",
+      "workload": "rewrite",
+      "metrics": {
+        "payload-B/op": 2097152,
+        "received-B/op": 2097152,
+        "reused-B/op": 0,
+        "read-B/op": 12582912,
+        "write-B/op": 6291456
+      },
+      "samples": [
+        {
+          "converge-ms/op": 94.3,
+          "ns/op": 94309251.0,
+          "B/op": 2734240.0,
+          "allocs/op": 2359.0
+        },
+        {
+          "converge-ms/op": 70.69,
+          "ns/op": 70698575.0,
+          "B/op": 3794864.0,
+          "allocs/op": 2396.0
+        },
+        {
+          "converge-ms/op": 74.3,
+          "ns/op": 74309386.0,
+          "B/op": 2734336.0,
+          "allocs/op": 2309.0
+        }
+      ]
+    },
+    {
+      "mode": "fixed-fallback",
+      "workload": "prefix-insert",
+      "metrics": {
+        "payload-B/op": 2097206,
+        "received-B/op": 2097206,
+        "reused-B/op": 0,
+        "read-B/op": 12583074,
+        "write-B/op": 6291510
+      },
+      "samples": [
+        {
+          "converge-ms/op": 28.62,
+          "ns/op": 28622835.0,
+          "B/op": 2610872.0,
+          "allocs/op": 2582.0
+        },
+        {
+          "converge-ms/op": 30.27,
+          "ns/op": 30272520.0,
+          "B/op": 2621648.0,
+          "allocs/op": 2516.0
+        },
+        {
+          "converge-ms/op": 31.27,
+          "ns/op": 31277963.0,
+          "B/op": 2646672.0,
+          "allocs/op": 2544.0
+        }
+      ]
+    },
+    {
+      "mode": "fixed-fallback",
+      "workload": "middle-insert",
+      "metrics": {
+        "payload-B/op": 1048630,
+        "received-B/op": 1048630,
+        "reused-B/op": 1048576,
+        "read-B/op": 12583074,
+        "write-B/op": 5242934
+      },
+      "samples": [
+        {
+          "converge-ms/op": 27.71,
+          "ns/op": 27710881.0,
+          "B/op": 3653312.0,
+          "allocs/op": 2013.0
+        },
+        {
+          "converge-ms/op": 29.71,
+          "ns/op": 29720135.0,
+          "B/op": 1611856.0,
+          "allocs/op": 1978.0
+        },
+        {
+          "converge-ms/op": 30.02,
+          "ns/op": 30025624.0,
+          "B/op": 2705472.0,
+          "allocs/op": 2050.0
+        }
+      ]
+    },
+    {
+      "mode": "fixed-fallback",
+      "workload": "overwrite",
+      "metrics": {
+        "payload-B/op": 65536,
+        "received-B/op": 65536,
+        "reused-B/op": 2031616,
+        "read-B/op": 12582912,
+        "write-B/op": 4259840
+      },
+      "samples": [
+        {
+          "converge-ms/op": 27.71,
+          "ns/op": 27715809.0,
+          "B/op": 539272.0,
+          "allocs/op": 1472.0
+        },
+        {
+          "converge-ms/op": 28.73,
+          "ns/op": 28732613.0,
+          "B/op": 540840.0,
+          "allocs/op": 1485.0
+        },
+        {
+          "converge-ms/op": 28.7,
+          "ns/op": 28709076.0,
+          "B/op": 547408.0,
+          "allocs/op": 1468.0
+        }
+      ]
+    },
+    {
+      "mode": "fixed-fallback",
+      "workload": "append",
+      "metrics": {
+        "payload-B/op": 54,
+        "received-B/op": 54,
+        "reused-B/op": 2097152,
+        "read-B/op": 10485922,
+        "write-B/op": 2097206
+      },
+      "samples": [
+        {
+          "converge-ms/op": 22.77,
+          "ns/op": 22771043.0,
+          "B/op": 441656.0,
+          "allocs/op": 1424.0
+        },
+        {
+          "converge-ms/op": 21.59,
+          "ns/op": 21590639.0,
+          "B/op": 447688.0,
+          "allocs/op": 1433.0
+        },
+        {
+          "converge-ms/op": 23.17,
+          "ns/op": 23176372.0,
+          "B/op": 447112.0,
+          "allocs/op": 1428.0
+        }
+      ]
+    },
+    {
+      "mode": "fixed-fallback",
+      "workload": "rewrite",
+      "metrics": {
+        "payload-B/op": 2097152,
+        "received-B/op": 2097152,
+        "reused-B/op": 0,
+        "read-B/op": 12582912,
+        "write-B/op": 6291456
+      },
+      "samples": [
+        {
+          "converge-ms/op": 29.79,
+          "ns/op": 29801127.0,
+          "B/op": 5805736.0,
+          "allocs/op": 2575.0
+        },
+        {
+          "converge-ms/op": 27.7,
+          "ns/op": 27702305.0,
+          "B/op": 2649032.0,
+          "allocs/op": 2484.0
+        },
+        {
+          "converge-ms/op": 30.61,
+          "ns/op": 30620954.0,
+          "B/op": 2610816.0,
+          "allocs/op": 2518.0
+        }
+      ]
+    }
+  ]
+}

@@ -61,6 +61,7 @@ func (e *Engine) resumeJournal(name string) string {
 }
 func (e *Engine) discardResume(name string) {
 	e.root.Remove(resumeName(name))
+	e.root.Remove(rollingBasisName(name))
 	os.Remove(e.resumeJournal(name))
 }
 func (e *Engine) resumeStage(name string) (*os.File, string, bool, error) {
@@ -69,6 +70,11 @@ func (e *Engine) resumeStage(name string) (*os.File, string, bool, error) {
 	}
 	staged := resumeName(name)
 	if err := e.root.MkdirAll(path.Dir(name), 0755); err != nil {
+		return nil, "", false, err
+	}
+	// A crashed rolling attempt may leave its private basis snapshot. The
+	// per-path transfer lock makes replacing it safe before opening the stage.
+	if err := e.root.Remove(rollingBasisName(name)); err != nil && !os.IsNotExist(err) {
 		return nil, "", false, err
 	}
 	resume := false

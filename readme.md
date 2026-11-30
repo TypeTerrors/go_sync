@@ -141,7 +141,7 @@ capacity, a single shared mount, and automatic NAS failover need separate servic
 | **LAN discovery** | Finds peers with mDNS. Explicit peer addresses work where multicast is unavailable. |
 | **Simple LAN setup** | Select a folder once. Saved YAML configuration and mDNS handle subsequent starts and peer discovery. Optional mutual TLS provides authenticated connections. |
 | **Verified transfers** | Hash-checked snapshots become visible atomically on receivers. Text and binary files use the same transfer path. |
-| **Incremental updates** | Reuses matching fixed-size blocks for edits and appends, with resumable interrupted transfers. |
+| **Incremental updates** | Reuses unchanged blocks even after insertions, deletions, or moved ranges, with resumable interrupted transfers. |
 | **Cascading distribution** | A preferred relay tree with default fanout two spreads upload work; fallback handles missing relays. |
 | **Conflict recovery** | Preserves concurrent versions, remembers deletions, and offers history, inspection, and restore commands. |
 | **Project-friendly folders** | Shared `.gosyncignore` rules, nested directories, dotfiles, and executable permissions. |

@@ -1,0 +1,69 @@
+{
+  "date_utc": "2026-11-30",
+  "feature": "Shifted-block delta matching",
+  "baseline_commit": "52cb1ca0c7a1fc82c222407d6924e369c43a5ef5",
+  "environment": "Linux ARM64; Go 1.26.4; Docker 29.2.1",
+  "passed_commands": [
+    "CGO_ENABLED=1 go test -race ./...",
+    "go vet ./...",
+    "GOTOOLCHAIN=go1.25.5 go test ./internal/servers ./cmd/server",
+    "make integration",
+    "python3 integration/operations.py",
+    "python3 integration/faults.py",
+    "python3 integration/mesh.py --fanout 2 --all-origins --growing --relay-failure",
+    "make dist",
+    "make benchmark-shifted",
+    "git diff --check"
+  ],
+  "build_targets": [
+    "linux/amd64",
+    "linux/arm64",
+    "darwin/amd64",
+    "darwin/arm64",
+    "windows/amd64",
+    "windows/arm64"
+  ],
+  "docker_suites": {
+    "files": {
+      "passed": true,
+      "checks": 48
+    },
+    "startup": {
+      "passed": true,
+      "checks": 14
+    },
+    "operations": {
+      "passed": true,
+      "checks": 13
+    },
+    "faults": {
+      "passed": true,
+      "checks": 14
+    },
+    "mesh": {
+      "passed": true,
+      "peers": 10,
+      "static_origins": 10,
+      "growing_origins": 10,
+      "shared_edits_from_every_origin": true,
+      "relay_recovery_and_rejoin": true
+    }
+  },
+  "covered_regressions": [
+    "Unaligned insertions and deletions; reordered and repeated content; variable block sizes; clipped tails.",
+    "150 randomized multi-edit matcher reconstruction cases.",
+    "Malformed requests, acknowledgements, and reconstruction operations; exact length and SHA-256 validation.",
+    "Older fixed-offset and full-file peer compatibility.",
+    "Concurrent local edits, changed sources, and bounded prefixes while a source appends.",
+    "Interrupted rolling transfer, process restart, stage tampering, newer revisions, and frozen-basis cleanup.",
+    "Transfer-quantum yields and resumes; capped index and empty/tiny-target fast paths."
+  ],
+  "skipped_or_not_measured": [
+    "Successful reflink isolation: workspace filesystem does not support reflinks; copy fallback tested.",
+    "Native macOS/Windows runtime tests for this change; builds only.",
+    "Physical LAN throughput and 2 GiB download benchmark.",
+    "Peak index memory at the 262144-block cap; tests exercise rejection above cap.",
+    "Hosted CI has not been run for this local branch."
+  ],
+  "isolation": "Disposable test fixtures and Docker projects only; no user sync folder, identity, service, or configuration was changed."
+}

@@ -8,6 +8,8 @@ service FileSyncService {
   rpc ExchangeManifest(stream ManifestBatch) returns (stream ManifestBatch);
   rpc ReadFile(FileEntry) returns (stream FileChunk);
   rpc ReadDelta(stream DeltaRequest) returns (stream FileChunk);
+  // Additive capability: older peers return Unimplemented and keep using ReadDelta.
+  rpc ReadRollingDelta(stream RollingDeltaRequest) returns (stream RollingDeltaChunk);
   rpc HealthCheck(stream Ping) returns (stream Pong);
 }
 message Announcement { string node_id = 1; string generation = 2; }
@@ -39,3 +41,31 @@ message DeltaRequest {
   repeated ChunkHash basis = 3;
 }
 message ChunkHash { int64 offset = 1; bytes hash = 2; }
+
+// First request is a header only. The server acknowledges with ready=true
+// before the receiver hashes/seeds its basis. Remaining requests carry at most
+// 128 signatures each; CloseSend ends the list. Copy offsets refer to the
+// receiver's basis, whose length can exceed the target after a deletion.
+message RollingDeltaRequest {
+  FileEntry file = 1;
+  int64 block_size = 2;
+  int64 basis_size = 3;
+  repeated RollingBlock basis = 4;
+}
+message RollingBlock {
+  int64 offset = 1;
+  int64 length = 2;
+  uint32 weak = 3;
+  bytes hash = 4;
+}
+// After the single ready response, instructions cover the target contiguously.
+// Each instruction is either nonempty literal data OR an advertised basis block
+// reference (basis_offset, length, SHA-256). It must never contain both.
+message RollingDeltaChunk {
+  bool ready = 1;
+  int64 offset = 2;
+  bytes literal = 3;
+  int64 basis_offset = 4;
+  int64 length = 5;
+  bytes hash = 6;
+}

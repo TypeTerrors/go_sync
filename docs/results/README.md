@@ -34,3 +34,14 @@ checks from interactive UI observations and lists the remaining validation.
 
 `native-ubuntu-dashboard.json` records the later native GTK dashboard smoke test,
 using two private loopback peers on Spark and preserving explicit platform gaps.
+
+`shifted-block-benchmark.json` records the 2026-11-30 UTC local comparison of
+rolling and fixed-offset transfer paths. It contains three samples per workload,
+file-data payload, logical I/O, allocation counts, and explicit timing limitations.
+Reproduce with `make benchmark-shifted`; see [the interpretation](../PERFORMANCE.md#matching-after-insertions).
+
+`shifted-block-validation.json` records that feature's race tests, compatibility
+checks, six platform builds, 89 Docker file/startup/operation/fault checks, and
+ten-peer static/growing/relay-recovery qualification. Native Mac/Windows runtime,
+physical-LAN performance, and successful reflinks remain explicitly unverified
+for this change.

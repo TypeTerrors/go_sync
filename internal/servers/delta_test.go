@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"math/rand"
 	"net"
 	"os"
 	"path/filepath"
@@ -29,6 +30,27 @@ type measuredClient struct {
 type measuredStream struct {
 	pb.FileSyncService_ReadDeltaClient
 	total *atomic.Int64
+}
+
+type measuredRollingStream struct {
+	pb.FileSyncService_ReadRollingDeltaClient
+	total *atomic.Int64
+}
+
+func (c *measuredClient) ReadRollingDelta(ctx context.Context, opts ...grpc.CallOption) (pb.FileSyncService_ReadRollingDeltaClient, error) {
+	s, err := c.FileSyncServiceClient.ReadRollingDelta(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &measuredRollingStream{s, &c.bytes}, nil
+}
+
+func (s *measuredRollingStream) Recv() (*pb.RollingDeltaChunk, error) {
+	chunk, err := s.FileSyncService_ReadRollingDeltaClient.Recv()
+	if err == nil {
+		s.total.Add(int64(len(chunk.Literal)))
+	}
+	return chunk, err
 }
 
 func (c *measuredClient) ReadDelta(ctx context.Context, opts ...grpc.CallOption) (pb.FileSyncService_ReadDeltaClient, error) {
@@ -75,7 +97,8 @@ func TestDeltaTransfersOnlyChangedBlocks(t *testing.T) {
 	write(t, a, "large", data)
 	pull(t, b, a)
 	equalFile(t, b, "large", data)
-	if got := client.bytes.Swap(0); got != 5000 {
+	// The existing short tail is now reusable at its original offset.
+	if got := client.bytes.Swap(0); got != 4000 {
 		t.Fatalf("partial-block append sent %d", got)
 	}
 	data = data[:2048]
@@ -299,11 +322,14 @@ func TestReceiverChoosesBlockSize(t *testing.T) {
 			b.e.BlockSize = size
 			client := &measuredClient{FileSyncServiceClient: serve(t, a)}
 			a.client = client
-			content := bytes.Repeat([]byte("a"), 3*size+19)
+			// Unique blocks make the requested block size measurable; repeated
+			// content can now reuse shifted blocks around the edited byte.
+			content := make([]byte, 3*size+19)
+			rand.New(rand.NewSource(831)).Read(content)
 			write(t, a, "file", content)
 			pull(t, b, a)
 			client.bytes.Store(0)
-			content[size+7] = 'x'
+			content[size+7] ^= 0xff
 			write(t, a, "file", content)
 			pull(t, b, a)
 			equalFile(t, b, "file", content)
