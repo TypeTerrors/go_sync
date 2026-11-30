@@ -1,0 +1,233 @@
+{
+  "scope": "Physical LAN functional qualification, not a performance benchmark. Two distinct ARM64 computers, mutual TLS and automatic mDNS discovery, dedicated disposable state, no installed service changes.",
+  "production_code_commit": "dbd9acc2f9276c9846f7583884956f575d178b82",
+  "source_note": "Mac application was built cleanly from dbd9acc. Spark build used the same production Go source after harness/docs-only commit 1ce1e9; its Go build did not embed VCS metadata. Binary digests identify the tested artifacts.",
+  "platforms": [
+    "macOS 26.6.2 ARM64",
+    "Ubuntu ARM64"
+  ],
+  "software": {
+    "mac_app_cli_sha256": "1250fab27b711b0a91ca5c69de4d71d458d4df3466ffb3e0410f48f374cde29c",
+    "spark_cli_sha256": "4f0c661ad3fc9b93dd3d2e46164429efd6d7f3031b647cd3939ae696c3c05d36"
+  },
+  "workload": {
+    "per_direction_bytes": 5242880,
+    "append_block_bytes": 65536,
+    "append_count": 80,
+    "append_delay_seconds": 0.1,
+    "directions": [
+      "Mac to Spark",
+      "Spark to Mac"
+    ],
+    "validations": [
+      "Published replica contents and positive receive-payload counter while producer was still writing",
+      "Final file SHA-256",
+      "Rename from download.part to download.bin",
+      "Same-size source edit SHA-256",
+      "Finish verified receipt on both peers",
+      "Same owned daemon PIDs throughout"
+    ]
+  },
+  "successful_terminal_launch": {
+    "passed": true,
+    "checks": [
+      {
+        "test": "spark session-only daemon is ready",
+        "passed": true
+      },
+      {
+        "test": "mac session-only daemon is ready",
+        "passed": true
+      },
+      {
+        "test": "mDNS discovers both physical peers without addresses",
+        "passed": true
+      },
+      {
+        "test": "mac to spark offer requires local acceptance",
+        "passed": true
+      },
+      {
+        "test": "mac to spark replica receives verified content while writer is growing",
+        "passed": true
+      },
+      {
+        "test": "mac to spark final growing file SHA256 matches",
+        "passed": true
+      },
+      {
+        "test": "mac to spark final filename rename propagates",
+        "passed": true
+      },
+      {
+        "test": "mac to spark source edits propagate exactly",
+        "passed": true
+      },
+      {
+        "test": "mac to spark Finish gets verified receipts from both peers",
+        "passed": true
+      },
+      {
+        "test": "mac to spark uses same existing test daemon processes",
+        "passed": true
+      },
+      {
+        "test": "spark to mac offer requires local acceptance",
+        "passed": true
+      },
+      {
+        "test": "spark to mac replica receives verified content while writer is growing",
+        "passed": true
+      },
+      {
+        "test": "spark to mac final growing file SHA256 matches",
+        "passed": true
+      },
+      {
+        "test": "spark to mac final filename rename propagates",
+        "passed": true
+      },
+      {
+        "test": "spark to mac source edits propagate exactly",
+        "passed": true
+      },
+      {
+        "test": "spark to mac Finish gets verified receipts from both peers",
+        "passed": true
+      },
+      {
+        "test": "spark to mac uses same existing test daemon processes",
+        "passed": true
+      }
+    ],
+    "all_test_processes_stopped": true,
+    "cleanup_errors": []
+  },
+  "launch_method": "The Mac candidate app-bundled daemon was started through its own real Terminal window. Spark daemon ran as a detached native subprocess. Cleanup closed only the owned Terminal window and stopped both owned daemons.",
+  "failed_launch_contexts": [
+    {
+      "launch": "Detached SSH Python child, standalone CLI",
+      "observation": "Automatic mDNS found no peer; explicit Mac outbound TCP to Spark failed with no route to host. Spark outbound mutual-TLS discovery call to Mac worked.",
+      "all_owned_processes_stopped": true
+    },
+    {
+      "launch": "Detached SSH Python child, app-bundled CLI",
+      "observation": "Same failed Mac outbound connection as standalone CLI.",
+      "all_owned_processes_stopped": true
+    },
+    {
+      "launch": "Disposable LaunchAgent before attribution metadata fix",
+      "observation": "Daemon started but automatic mDNS peer discovery failed.",
+      "all_owned_processes_stopped": true
+    },
+    {
+      "launch": "Metadata-correct, uniquely identified ad hoc bundle registered with Launch Services but left in an isolated nonstandard state directory; plist bootstrapped from that same nonstandard directory",
+      "observation": "Daemon started but automatic mDNS discovery failed. Moving the disposable installation to normal per-user Applications and Library/LaunchAgents locations enabled the later successful run. This was not a controlled proof that one particular metadata key or path alone caused the change.",
+      "all_owned_processes_stopped": true
+    }
+  ],
+  "diagnostics": [
+    "A Python TCP socket from the same SSH login reached the very same Spark GoSync listener.",
+    "An instrumented standalone zeroconf probe advertised successfully from the Mac physical interface and was seen on Spark.",
+    "The packaged Go binaries had nonempty, distinct Mach-O UUIDs.",
+    "No firewall, TCC database, privacy permission or installed service settings were changed."
+  ],
+  "limits": [
+    "These observations do not establish the underlying cause of launch-context-dependent access. Apple normally allows both Terminal and SSH command-line tools.",
+    "This is a 5 MiB functional workload per direction, not a 2 GiB or throughput benchmark.",
+    "Polling and SSH overhead were not measured as transfer performance.",
+    "The private LaunchAgent test isolates service attribution and transfers; it does not click the installed Mac tray menu or certify first-run consent dialogs on every macOS version.",
+    "No test harness modified privacy settings; no claim is made that a clean user account will never require normal Local Network consent.",
+    "The successful metadata/path combination does not establish which individual change resolved the earlier context-dependent behavior."
+  ],
+  "successful_launchagent": {
+    "passed": true,
+    "checks": [
+      {
+        "test": "spark session-only daemon is ready",
+        "passed": true
+      },
+      {
+        "test": "mac session-only daemon is ready",
+        "passed": true
+      },
+      {
+        "test": "mDNS discovers both physical peers without addresses",
+        "passed": true
+      },
+      {
+        "test": "mac to spark offer requires local acceptance",
+        "passed": true
+      },
+      {
+        "test": "mac to spark replica receives verified content while writer is growing",
+        "passed": true
+      },
+      {
+        "test": "mac to spark final growing file SHA256 matches",
+        "passed": true
+      },
+      {
+        "test": "mac to spark final filename rename propagates",
+        "passed": true
+      },
+      {
+        "test": "mac to spark source edits propagate exactly",
+        "passed": true
+      },
+      {
+        "test": "mac to spark Finish gets verified receipts from both peers",
+        "passed": true
+      },
+      {
+        "test": "mac to spark uses same existing test daemon processes",
+        "passed": true
+      },
+      {
+        "test": "spark to mac offer requires local acceptance",
+        "passed": true
+      },
+      {
+        "test": "spark to mac replica receives verified content while writer is growing",
+        "passed": true
+      },
+      {
+        "test": "spark to mac final growing file SHA256 matches",
+        "passed": true
+      },
+      {
+        "test": "spark to mac final filename rename propagates",
+        "passed": true
+      },
+      {
+        "test": "spark to mac source edits propagate exactly",
+        "passed": true
+      },
+      {
+        "test": "spark to mac Finish gets verified receipts from both peers",
+        "passed": true
+      },
+      {
+        "test": "spark to mac uses same existing test daemon processes",
+        "passed": true
+      }
+    ],
+    "all_test_processes_stopped": true,
+    "cleanup_errors": [],
+    "metadata_changes": [
+      "LaunchAgent AssociatedBundleIdentifiers identifies the desktop bundle",
+      "App Info.plist lists _gosync-v2._tcp and _gosync-session._tcp in NSBonjourServices"
+    ],
+    "test_provenance": "Production application source dbd9acc with the small Darwin LaunchAgent-attribution and Bonjour metadata changes overlaid. Test bundle display name and identifier were made unique, and the agent association pointed to that exact test identifier. No synchronization-engine source changes.",
+    "installation": "Ad hoc signed test app in the current user Applications directory, unique plist in Library/LaunchAgents, owned Launch Services registration, launchctl bootstrap in the GUI user domain. Real packaged daemon; no test frontend stub or second installed tray was launched.",
+    "signing": "Ad hoc only. Existing Apple Development identity was discovered read-only but was not used.",
+    "cleanup": {
+      "owned_app_removed": true,
+      "owned_agent_file_removed": true,
+      "owned_job_unloaded": true,
+      "owned_launch_services_registration_removed": true,
+      "existing_installed_tray_same_pid": true
+    }
+  },
+  "upgrade_note": "For an existing managed installation, update the app, then Stop GoSync and Start GoSync from the updated tray to regenerate the daemon plist. Existing synchronization state and configurations stay intact. Refresh tray-at-login by toggling its setting if its old definition needs regeneration. The tests did not change the user existing service definitions."
+}

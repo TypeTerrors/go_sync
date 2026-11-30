@@ -4,8 +4,9 @@ The temporary-folder workflow was exercised on **Ubuntu 24.04.4 LTS, Linux
 ARM64**, using native Go 1.26.4 binaries. These are functional checks on one
 computer; their elapsed times are not throughput benchmarks.
 
-The final **69 native checks passed**: 51 lifecycle, 7 mDNS, and 11 terminal
-checks. All three used the same packaged CLI from `make desktop`;
+The initial recorded qualification passed **69 native checks**: 51 lifecycle,
+7 mDNS, and 11 terminal checks. Later desktop and shutdown checks are recorded
+separately below. The original three runs used the same packaged CLI from `make desktop`;
 its SHA-256 and build settings are recorded in the evidence.
 
 The [sanitized evidence](transfer-sessions-native.json) records each assertion,
@@ -89,6 +90,42 @@ across both screens and verifies a later file transfer; the pre-fix binary
 reproduced the failure and the corrected Ubuntu binary passed. The ordinary
 keyboard exits were tested independently in GNOME Terminal.
 
+## macOS and physical-LAN qualification
+
+The [Mac evidence](transfer-sessions-macos.json) records **72 passing integration
+checks** on an Apple Silicon Mac: 51 lifecycle, 13 PTY checks (including 24
+SIGINT/SIGTERM trials), and 8 real Terminal-launch checks. Repository-wide and
+desktop race tests/vet, native AppKit action/rendering tests, and `.app`
+packaging also passed. The Terminal test uses the production launcher, verifies
+both connected screens, closes only its own windows, and verifies another file
+and final receipts afterward. It does not click the installed tray menu or
+certify a first-run Automation prompt. The report identifies the exact binary
+commit and the later PTY diagnostic-capture harness separately.
+
+The [physical-LAN evidence](transfer-sessions-lan.json) records two successful
+**17-check** runs between the Mac and Spark, using disposable mutual-TLS
+identities and state. One used a Mac Terminal-launched daemon; the other used a
+separately named, ad-hoc-signed test app in the user's Applications directory and
+a uniquely labeled agent in the user's LaunchAgents directory. Both runs covered
+automatic mDNS discovery, receiver acceptance, verified content arriving before
+a **5 MiB simulated download** finished, matching final SHA-256 hashes, renames,
+edits, final receipts, and unchanged daemon PIDs in both directions. These are
+functional checks, not a 2 GiB or network-throughput benchmark.
+
+Earlier SSH-detached and nonstandard-location agent launches failed discovery or
+outbound connections with `no route to host`. A Terminal-only pass was not used
+to qualify background operation. The app now declares both Bonjour service
+types and generated agents identify their associated app, as required by
+[Apple's local-network privacy guidance](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
+The normal-location agent test passed with ad-hoc signing; no development
+certificate, privacy-setting change, or TCC database edit was used. The failed
+attempts remain in the evidence; the observations do not prove a single cause
+for all launch-context differences or guarantee permission behavior on every Mac.
+
+All owned agents, processes, app registrations, test apps, and agent definitions
+were cleaned up. The installed Mac tray retained its original PID, and existing
+services, configuration, identities, history, and login settings were preserved.
+
 ## Additional regression coverage and limits
 
 A focused race test also forces the permanent job's initial status publication
@@ -117,10 +154,10 @@ Earlier development runs caught premature retirement of an acknowledging
 receiver and failure to start from a populated source. Both were corrected
 before the passing lifecycle run; their scenarios remain in the harness.
 
-The original 69-check run does **not** establish physical-LAN multicast
-reachability, internet download performance, or macOS runtime behavior. The
-later Ubuntu desktop run above separately covers the native tray/terminal
-launcher. A pseudo-terminal is not a graphical desktop capture. The initial
+The later platform runs above establish their stated native and LAN behavior;
+they do not measure internet download performance, validate Windows runtime, or
+certify Gatekeeper/notarization. A pseudo-terminal is not a graphical desktop
+capture. The initial
 session transport uses direct fanout; session cascading, automatic acceptance
 policies, and per-file naming rules remain outside this implementation.
 

@@ -72,6 +72,17 @@ Applications directory), then open it. The icon appears in the menu bar, with
 no Dock icon. Keep the app there: the LaunchAgent uses its bundled daemon.
 macOS 12 or newer is required. Allow local-network access if requested.
 
+Keep the app in one of those normal Applications locations. GoSync declares its
+permanent-folder and temporary-session Bonjour services, and its generated
+LaunchAgents identify the app responsible for network access. After upgrading an
+older installation, **Stop GoSync → Start GoSync** in the updated tray rewrites
+the managed daemon definition without resetting configuration or history. This
+stops all jobs temporarily; finish or interrupt active transfers deliberately.
+If discovery fails, check **Privacy & Security → Local Network** and View Logs.
+Our native test found different network behavior for SSH-detached and temporary
+directory launches; an SSH-only test is not proof that the installed background
+service works. See the [recorded platform qualification](results/transfer-sessions.md).
+
 These builds are **ad-hoc signed, not Developer ID signed or notarized**.
 Gatekeeper may block a downloaded app. After verifying its source, use
 **System Settings → Privacy & Security → Open Anyway** where macOS offers it.
