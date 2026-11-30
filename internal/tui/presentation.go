@@ -210,15 +210,32 @@ func (m model) contentLines() []string {
 	return strings.Split(lipgloss.NewStyle().Width(max(20, m.width-4)).Render(m.content()), "\n")
 }
 func (m model) View() string {
+	width := max(20, m.width-4)
 	lines := m.contentLines()
 	height := m.bodyHeight()
 	start := min(m.scroll, max(0, len(lines)-height))
 	body := strings.Join(lines[start:min(len(lines), start+height)], "\n")
-	foot := "q / Ctrl+C Detach · transfers keep running"
+	// Reserve a fixed footer independently of body length or scroll position.
+	body = lipgloss.NewStyle().Width(width).Height(height).Render(body)
+	hint := ""
 	if len(lines) > height {
-		foot += fmt.Sprintf("\nPgUp/PgDn Scroll · lines %d–%d of %d", start+1, min(len(lines), start+height), len(lines))
+		hint = fmt.Sprintf("PgUp/PgDn · %d–%d/%d", start+1, min(len(lines), start+height), len(lines))
 	}
-	return lipgloss.NewStyle().Width(max(20, m.width-4)).Padding(1, 2).Render(body + "\n\n" + mutedStyle.Render(foot))
+	foot := ansi.Truncate("q / Ctrl+C Detach · transfers keep running", width, "…")
+	foot += "\n" + versionFooter(width, hint, clean(m.buildVersion))
+	return lipgloss.NewStyle().Padding(1, 2).Render(body + "\n\n" + mutedStyle.Render(foot))
+}
+
+func versionFooter(width int, hint, tag string) string {
+	tag = ansi.Truncate(tag, width, "…")
+	available := width - ansi.StringWidth(tag)
+	if hint != "" && ansi.StringWidth(hint)+1 > available {
+		hint = "PgUp/PgDn"
+	}
+	if ansi.StringWidth(hint)+1 > available {
+		hint = ""
+	}
+	return hint + strings.Repeat(" ", max(0, available-ansi.StringWidth(hint))) + tag
 }
 
 // Never let peer-controlled names, paths or errors emit terminal control codes.

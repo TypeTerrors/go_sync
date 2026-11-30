@@ -4,20 +4,36 @@ package main
 
 import (
 	"fmt"
-	"github.com/TypeTerrors/go_sync/internal/desktop/ui"
+	"io"
 	"os"
 	"path/filepath"
+
+	"github.com/TypeTerrors/go_sync/internal/desktop/ui"
+	"github.com/TypeTerrors/go_sync/internal/version"
 )
 
 func main() {
 	if err := run(); err != nil {
-		ui.ReportStartupError(err)
+		if len(os.Args) > 1 {
+			fmt.Fprintln(os.Stderr, err)
+		} else {
+			ui.ReportStartupError(err)
+		}
 		os.Exit(1)
 	}
 }
 func run() error {
-	if len(os.Args) > 1 {
-		return fmt.Errorf("GoSync Desktop takes no arguments; choose configuration in Settings")
+	return runArgs(os.Args[1:], os.Stdout)
+}
+func runArgs(args []string, output io.Writer) error {
+	// Version inspection must work without a display, companion daemon, login
+	// home, or existing profile. In particular it must never open a setup dialog.
+	if len(args) == 1 && args[0] == "--version" {
+		_, err := fmt.Fprintln(output, "GoSync Desktop "+version.Summary())
+		return err
+	}
+	if len(args) > 0 {
+		return fmt.Errorf("GoSync Desktop accepts --version; choose configuration in Settings")
 	}
 	executable, err := os.Executable()
 	if err != nil {

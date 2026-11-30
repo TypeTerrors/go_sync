@@ -34,6 +34,17 @@ const desktop = ['gosync-desktop-linux-amd64.deb', 'gosync-desktop-linux-arm64.d
 const names = [...binaries, ...desktop, ...desktop.map(name => `${name}.sha256`), 'SHA256SUMS'].sort();
 const missing = () => Object.assign(new Error('Not found'), {status: 404});
 
+test('CLI and native builds receive the exact tagged merge identity', () => {
+  for (const name of ['Build all six platform binaries', 'Native desktop tests and build']) {
+    const step = workflow.split(`- name: ${name}\n`)[1]?.split('\n      - ')[0];
+    assert.ok(step, `missing ${name}`);
+    assert.match(step, /GOSYNC_RELEASE_TAG: \$\{\{ needs\.tag\.outputs\.tag \}\}/);
+    assert.match(step, /GOSYNC_RELEASE_COMMIT: \$\{\{ needs\.tag\.outputs\.sha \}\}/);
+  }
+  assert.equal((workflow.match(/ref: \$\{\{ needs\.tag\.outputs\.sha \}\}\n\s+fetch-depth: 0/g) || []).length, 2,
+    'both exact-commit build checkouts must fetch tag targets and complete revision counts');
+});
+
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gosync-release-test-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));

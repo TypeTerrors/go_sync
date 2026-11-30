@@ -220,6 +220,13 @@ predate the Incoming transfers section. They are retained as genuine captures.
 
 ## Reading the menu
 
+The tray/dashboard footer shows this desktop binary's version tag. Transfer
+Manager shows its CLI binary's version at the bottom right on every screen;
+`gosync --version` and `gosync --help` also report it. Release packages embed the
+same exact tag and commit in both binaries. Development builds are labeled
+`dev`, with commit/dirty details where available. These labels identify the
+executable displaying them; restart GoSync after updating the application.
+
 Icon shapes and text distinguish stopped, starting, locally idle, transferring,
 warnings, errors, and stale/unavailable status. macOS uses monochrome templates
 that adapt to the menu bar; Linux uses colored icons.

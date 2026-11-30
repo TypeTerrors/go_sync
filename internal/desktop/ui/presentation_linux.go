@@ -10,6 +10,7 @@ import (
 	"fyne.io/systray"
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
+	"github.com/TypeTerrors/go_sync/internal/version"
 )
 
 type presentationState struct {
@@ -48,7 +49,11 @@ func (a *App) preparePresentation() {
 	systray.AddSeparator()
 }
 
-func (a *App) finishPresentation() {}
+func (a *App) finishPresentation() {
+	// GNOME can expose the AppIndicator menu independently of the dashboard.
+	// Keep the same version visible in that native fallback as well.
+	systray.AddMenuItem("GoSync "+version.Label(), version.Summary()).Disable()
+}
 
 func (a *App) present(path string, m status.Model, cfg configfile.Description, service status.Service, now time.Time) {
 	data := a.dashboardData(path, m, cfg, now)

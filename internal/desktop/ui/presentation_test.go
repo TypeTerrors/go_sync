@@ -12,7 +12,16 @@ import (
 
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
+	"github.com/TypeTerrors/go_sync/internal/version"
 )
+
+func TestDashboardVersionIsTrayBuildIdentityWithoutConfiguration(t *testing.T) {
+	a := &App{}
+	d := a.dashboardData("", status.Model{}, configfile.Description{}, time.Now())
+	if d["version"] != version.Label() || d["versionDetail"] != "GoSync Desktop "+version.Summary() {
+		t.Fatalf("missing tray build identity: %#v", d)
+	}
+}
 
 func TestDashboardUsesRealCountersAndHonestIdle(t *testing.T) {
 	now := time.Now()

@@ -15,6 +15,25 @@ int main(void) {
         actions = [NSMutableArray array];
         GSSettingsController *settings = [[GSSettingsController alloc] init];
         GSActivityController *activity = [[GSActivityController alloc] init];
+        NSView *dashboard = [[NSClassFromString(@"GSDashboard") alloc] init];
+        check(dashboard != nil,@"production menu dashboard is linked");
+        NSWindow *dashboardWindow = [[NSWindow alloc] initWithContentRect:dashboard.bounds styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+        dashboardWindow.releasedWhenClosed = NO;
+        dashboardWindow.contentView = dashboard;
+        NSTextField *version = [dashboard valueForKey:@"version"];
+        for (id value in @[@"v_d5e6eb.6b0cfffc", @"dev", @"dev-d5e6eb-dirty", [@"long<&>" stringByPaddingToLength:900 withString:@"long<&>" startingAtIndex:0], NSNull.null, @"", @"  "]) {
+            [(id)dashboard update:@{@"version":value}];
+            BOOL available = [value isKindOfClass:NSString.class] && [value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length > 0;
+            check([version.stringValue isEqualToString:available ? value : @"Version unavailable"],@"menu version preserves release/dev labels and handles null without inventing a version");
+            check([version.toolTip containsString:version.stringValue],@"full version remains available in tooltip");
+            check(version.alignment == NSTextAlignmentRight && version.lineBreakMode == NSLineBreakByTruncatingTail,@"menu version is a bounded right-aligned footer");
+            check(NSContainsRect(dashboard.bounds,version.frame),@"long version never escapes the menu layout");
+        }
+        [(id)dashboard update:@{@"version":@"v_d5e6eb.6b0cfffc", @"health":@"syncing", @"title":@"Syncing"}];
+        NSUInteger statusIcons = 0;
+        for (NSView *view in dashboard.subviews) if ([view isKindOfClass:NSImageView.class]) statusIcons++;
+        check(statusIcons == 1,@"version footer preserves the single status icon");
+        check(!NSIntersectsRect(version.frame,[[dashboard valueForKey:@"detail"] frame]),@"version never covers the status summary");
         // Go's empty history serializes to JSON null before the first sample.
         NSMutableDictionary *data = [@{@"title":@"Not configured",@"canChangeFolder":@YES,@"heartbeat":@"Not yet",@"points":NSNull.null} mutableCopy];
         [settings update:data]; [activity update:data];
@@ -62,7 +81,7 @@ int main(void) {
         data[@"receiveFolder"] = @"/private/Incoming <&>"; data[@"receiveMode"] = @"automatic"; [settings update:data];
         check([settings.window.contentView isKindOfClass:NSScrollView.class],@"settings remains accessible on smaller displays");
         for (NSAppearanceName name in @[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]) {
-            for (NSWindow *window in @[settings.window,activity.window]) {
+            for (NSWindow *window in @[settings.window,activity.window,dashboardWindow]) {
                 window.appearance = [NSAppearance appearanceNamed:name];
                 [window.contentView layoutSubtreeIfNeeded];
                 NSBitmapImageRep *bitmap = [window.contentView bitmapImageRepForCachingDisplayInRect:window.contentView.bounds];
@@ -71,9 +90,9 @@ int main(void) {
                 check([[window.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]] isEqualToString:name],@"window follows requested appearance");
             }
         }
-        [settings.window close]; [activity.window close];
+        [settings.window close]; [activity.window close]; [dashboardWindow close];
         check(actions.count == 2,@"closing windows never stops the daemon");
-        puts("AppKit window checks passed: empty, live, historical, incoming policy/actions, tables, light/dark rendering, window closure.");
+        puts("AppKit window checks passed: version footer, single status icon, empty, live, historical, incoming policy/actions, tables, light/dark rendering, window closure.");
     }
     return 0;
 }

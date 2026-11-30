@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Real Git/linker fixtures; never creates or moves tags in the working project."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from build_version import ROOT, PACKAGE, git, ldflags, metadata, verify_binary
+
+
+class BuildVersionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="gosync-version-test-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        git(self.root, "config", "user.name", "GoSync build test")
+        git(self.root, "config", "user.email", "build@example.invalid")
+        (self.root / ".gitignore").write_text("/dist/\n")
+        (self.root / "go.mod").write_text("module github.com/TypeTerrors/go_sync\n\ngo 1.25.0\n")
+        package = self.root / "internal/version"
+        package.mkdir(parents=True)
+        shutil.copyfile(ROOT / "internal/version/version.go", package / "version.go")
+        for binary in ("server", "tray"):
+            command = self.root / "cmd" / binary
+            command.mkdir(parents=True)
+            product = "GoSync Desktop" if binary == "tray" else "GoSync"
+            (command / "main.go").write_text('package main\nimport("fmt";"' + PACKAGE + '")\nfunc main(){fmt.Println("' + product + ' "+version.Summary())}\n')
+        self.commit()
+        self.sha = git(self.root, "rev-parse", "HEAD")
+        self.tag = "v_" + self.sha[:6] + ".6b02a58f"
+        git(self.root, "tag", self.tag)
+        self.env = {"GOSYNC_RELEASE_TAG": self.tag, "GOSYNC_RELEASE_COMMIT": self.sha}
+
+    def commit(self):
+        git(self.root, "add", ".")
+        git(self.root, "-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
+
+    def test_developer_build_never_infers_an_existing_release(self):
+        info = metadata(self.root, {})
+        self.assertEqual(info["tag"], "dev")
+        self.assertEqual(ldflags(info), "")
+        self.assertFalse(info["release"])
+        (self.root / "untracked.go").write_text("package ignored\n")
+        self.assertTrue(metadata(self.root, {})["dirty"])
+
+    def test_release_rejects_mismatch_missing_tag_and_unsafe_values(self):
+        cases = [
+            {"GOSYNC_RELEASE_TAG": self.tag},
+            {"GOSYNC_RELEASE_COMMIT": self.sha},
+            {**self.env, "GOSYNC_RELEASE_TAG": "v_ffffff.6b02a58f"},
+            {**self.env, "GOSYNC_RELEASE_COMMIT": "a" * 40},
+            {**self.env, "GOSYNC_RELEASE_TAG": self.tag + " $(touch forbidden)"},
+            {**self.env, "GOSYNC_RELEASE_TAG": self.tag + "\n"},
+            {**self.env, "GOSYNC_RELEASE_TAG": self.tag + "0"},
+        ]
+        for env in cases:
+            with self.subTest(env=env), self.assertRaises(ValueError):
+                metadata(self.root, env)
+        (self.root / "new").write_text("second source\n")
+        self.commit()
+        with self.assertRaisesRegex(ValueError, "checked-out commit"):
+            metadata(self.root, self.env)
+        git(self.root, "tag", "-f", self.tag)
+        git(self.root, "checkout", "-q", "--detach", self.sha)
+        with self.assertRaisesRegex(ValueError, "different commit"):
+            metadata(self.root, self.env)
+
+    def test_release_refuses_source_edits_but_allows_ignored_build_products(self):
+        (self.root / "dist").mkdir()
+        (self.root / "dist/generated").write_text("output\n")
+        self.assertFalse(metadata(self.root, self.env)["dirty"])
+        source = self.root / "internal/version/version.go"
+        source.write_text(source.read_text() + "// changed source\n")
+        with self.assertRaisesRegex(ValueError, "clean"):
+            metadata(self.root, self.env)
+        git(self.root, "checkout", "--", str(source))
+        (self.root / "untracked.go").write_text("package main\n")
+        with self.assertRaisesRegex(ValueError, "clean"):
+            metadata(self.root, self.env)
+
+    def test_real_linker_stamps_both_binaries_and_rejects_stale_packages(self):
+        info = metadata(self.root, self.env)
+        build_env = dict(os.environ, CGO_ENABLED="0")
+        # Do not let a cross-build or developer GOFLAGS alter this native fixture.
+        for key in ("GOOS", "GOARCH", "GOFLAGS", "GOWORK"):
+            build_env.pop(key, None)
+        system = subprocess.check_output(["go", "env", "GOHOSTOS"], text=True).strip()
+        arch = subprocess.check_output(["go", "env", "GOHOSTARCH"], text=True).strip()
+        for command in ("server", "tray"):
+            binary = self.root / "dist" / command
+            subprocess.run(["go", "build", "-trimpath", "-buildvcs=true", "-ldflags", ldflags(info),
+                            "-o", str(binary), "./cmd/" + command], cwd=self.root, env=build_env, check=True)
+            product = "GoSync Desktop" if command == "tray" else "GoSync"
+            self.assertEqual(subprocess.check_output([str(binary)], text=True).strip(), product + " " + self.tag + " (commit " + self.sha + ")")
+            verify_binary(binary, info, system, arch, product)
+            with self.assertRaisesRegex(ValueError, "version mismatch"):
+                verify_binary(binary, metadata(self.root, {}), system, arch, product)
+            with self.assertRaisesRegex(ValueError, "GOARCH"):
+                verify_binary(binary, info, system, "unknown")
+
+    def test_shell_build_rejects_invalid_identity_before_compiling(self):
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        for filename in ("build-release.sh", "build-tray.sh", "build_version.py"):
+            shutil.copyfile(ROOT / "scripts" / filename, scripts / filename)
+        self.commit()
+        env = dict(os.environ, GOSYNC_RELEASE_TAG="v_bad.$(echo unexpected)", GOSYNC_RELEASE_COMMIT=self.sha)
+        for script in ("build-release.sh", "build-tray.sh"):
+            result = subprocess.run(["sh", str(scripts / script)], env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("GoSync build identity", result.stderr)
+            self.assertFalse((self.root / "dist").exists())
+
+    def test_developer_packaging_accepts_linked_git_worktree_metadata(self):
+        with tempfile.TemporaryDirectory(prefix="gosync-version-worktree-") as directory:
+            worktree = Path(directory) / "checkout"
+            git(self.root, "worktree", "add", "-q", "--detach", str(worktree), self.sha)
+            try:
+                info = metadata(worktree, {})
+                binary = worktree / "dist/server"
+                env = dict(os.environ, CGO_ENABLED="0")
+                for key in ("GOOS", "GOARCH", "GOFLAGS", "GOWORK"):
+                    env.pop(key, None)
+                subprocess.run(["go", "build", "-trimpath", "-buildvcs=true", "-o", str(binary), "./cmd/server"],
+                               cwd=worktree, env=env, check=True)
+                system, arch = subprocess.check_output(["go", "env", "GOHOSTOS", "GOHOSTARCH"], text=True).splitlines()
+                verify_binary(binary, info, system, arch)
+                self.assertTrue(subprocess.check_output([str(binary), "--version"], text=True).startswith("GoSync dev"))
+            finally:
+                git(self.root, "worktree", "remove", "--force", str(worktree))
+
+
+if __name__ == "__main__":
+    unittest.main()
