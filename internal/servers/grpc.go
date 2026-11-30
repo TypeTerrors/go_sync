@@ -87,7 +87,7 @@ func (s *Service) ReadFile(req *pb.FileEntry, stream pb.FileSyncService_ReadFile
 	if err := s.Engine.checkLocalPath(req.FileName); err != nil {
 		return status.Error(codes.FailedPrecondition, err.Error())
 	}
-	release, err := acquire(stream.Context(), s.Engine.limits.send)
+	release, err := s.Engine.acquireTransfer(stream.Context(), true)
 	if err != nil {
 		return err
 	}
@@ -169,7 +169,7 @@ func (e *Engine) pull(ctx context.Context, client pb.FileSyncServiceClient, entr
 	if entry.IsDeleted || entry.IsDirectory {
 		return e.apply(entry, expected, "")
 	}
-	release, err := acquire(ctx, e.limits.receive)
+	release, err := e.acquireTransfer(ctx, false)
 	if err != nil {
 		return err
 	}

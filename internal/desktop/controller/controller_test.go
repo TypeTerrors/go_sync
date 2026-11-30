@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"github.com/TypeTerrors/go_sync/internal/configfile"
+	"github.com/TypeTerrors/go_sync/internal/control"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	"github.com/TypeTerrors/go_sync/internal/telemetry"
 	"sync"
@@ -167,5 +168,35 @@ func TestStopHungManagedDaemonWithoutHeartbeat(t *testing.T) {
 	}
 	if err := c.Stop(context.Background(), configfile.Description{ConfigPath: "/cfg", StateDir: "/state"}); err != nil || f.stops != 1 {
 		t.Fatal(err, f.stops)
+	}
+}
+
+func TestStartResumesPermanentFolderInsideExistingHost(t *testing.T) {
+	c, f, _ := fixture()
+	f.state = status.Service{State: status.Running, PID: 42, ConfigPath: "/cfg"}
+	c.Read = func(string) (telemetry.StatusSnapshot, error) {
+		return telemetry.StatusSnapshot{PID: 42, Root: "/shared", Running: false, Updated: time.Now().Add(-time.Hour)}, nil
+	}
+	calls := 0
+	c.WakePermanent = func(_ context.Context, path string, pid int) error {
+		calls++
+		if path != "/state" || pid != 42 {
+			t.Fatal(path, pid)
+		}
+		return nil
+	}
+	if err := c.Start(context.Background(), "/cfg"); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 || f.starts+f.stops+f.installs != 0 {
+		t.Fatal("restarted the host instead of its folder", calls, f)
+	}
+	c.WakePermanent = func(context.Context, string, int) error { return errors.New("local controller failed") }
+	if err := c.Start(context.Background(), "/cfg"); err == nil {
+		t.Fatal("silently ignored failed job startup")
+	}
+	c.WakePermanent = func(context.Context, string, int) error { return control.ErrUnavailable }
+	if err := c.Start(context.Background(), "/cfg"); err == nil {
+		t.Fatal("stale legacy status reported as running")
 	}
 }

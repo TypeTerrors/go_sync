@@ -47,6 +47,7 @@ if system == "linux":
     shutil.copy2("docs/DESKTOP_DEPENDENCIES.md", package / "usr/share/doc/gosync-desktop")
     shutil.copy2("LICENSE", package / "usr/share/doc/gosync-desktop/copyright")
     shutil.copy2("docs/INSTALLING.md", package / "usr/share/doc/gosync-desktop")
+    shutil.copy2("docs/TRANSFER_SESSIONS.md", package / "usr/share/doc/gosync-desktop")
     copy_licenses(package / "usr/share/doc/gosync-desktop/third-party")
     (package / "DEBIAN/control").write_text(f"""Package: gosync-desktop
 Version: 0.1.0+git{epoch}.{commit}
@@ -55,7 +56,7 @@ Maintainer: TypeTerrors
 Section: net
 Priority: optional
 Depends: libc6 (>= 2.34), zenity, xdg-utils, systemd, python3, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0
-Recommends: gnome-shell-extension-appindicator
+Recommends: gnome-shell-extension-appindicator, gnome-terminal | x-terminal-emulator
 Homepage: https://github.com/TypeTerrors/go_sync
 Description: GoSync desktop tray and synchronization daemon
  Native desktop controls for a per-user GoSync background service.
@@ -91,7 +92,7 @@ elif system == "darwin":
                            stdout=subprocess.DEVNULL)
     subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(resources / "GoSync.icns")], check=True)
     shutil.copy2("LICENSE", resources / "LICENSE")
-    for doc in ["DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md"]:
+    for doc in ["DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md", "TRANSFER_SESSIONS.md"]:
         shutil.copy2("docs/" + doc, resources)
     copy_licenses(resources / "third-party")
     # Ad-hoc signatures enable native execution; these are NOT Developer ID

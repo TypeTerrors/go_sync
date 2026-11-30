@@ -4,11 +4,13 @@ package controller
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
 
 	"github.com/TypeTerrors/go_sync/internal/configfile"
+	"github.com/TypeTerrors/go_sync/internal/control"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	"github.com/TypeTerrors/go_sync/internal/telemetry"
 )
@@ -33,7 +35,10 @@ type Controller struct {
 	Read         func(string) (telemetry.StatusSnapshot, error)
 	Busy         func(string) (bool, error)
 	PollInterval time.Duration
-	mu           sync.Mutex
+	// WakePermanent resumes the configured folder inside an already running host.
+	// A nil function uses the current-user control socket, with legacy fallback.
+	WakePermanent func(context.Context, string, int) error
+	mu            sync.Mutex
 }
 
 // Start requires an explicit persistent state path so a GUI launch cannot adopt
@@ -57,6 +62,16 @@ func (c *Controller) Start(ctx context.Context, path string) error {
 	}
 	snapshot, readErr := c.Read(cfg.StateDir)
 	if state.State == status.Running || state.State == status.Starting {
+		matches := readErr == nil && status.Matches(snapshot, cfg.Folder, cfg.FolderID) && snapshot.PID == state.PID
+		if state.PID > 0 && (matches || state.ConfigPath == path) {
+			wake := c.WakePermanent
+			if wake == nil {
+				wake = wakePermanent
+			}
+			if err := wake(ctx, cfg.StateDir, state.PID); !errors.Is(err, control.ErrUnavailable) {
+				return err
+			}
+		}
 		if readErr == nil && status.Fresh(snapshot, time.Now()) && status.Matches(snapshot, cfg.Folder, cfg.FolderID) && state.PID > 0 && snapshot.PID == state.PID {
 			return nil
 		}
@@ -105,6 +120,25 @@ func (c *Controller) Start(ctx context.Context, path string) error {
 		case <-ticker.C:
 		}
 	}
+}
+
+func wakePermanent(ctx context.Context, state string, pid int) error {
+	client := control.NewClient(control.SocketPath(state))
+	defer client.Close()
+	snapshot, err := client.Snapshot(ctx)
+	if err != nil {
+		return err
+	}
+	if snapshot.PID != pid {
+		return fmt.Errorf("the local controller belongs to another process")
+	}
+	if snapshot.Permanent == nil || !snapshot.Permanent.Configured {
+		return fmt.Errorf("the running daemon has no permanent synchronization folder configured")
+	}
+	if snapshot.Permanent.Running {
+		return nil
+	}
+	return client.Permanent(ctx, true)
 }
 
 func (c *Controller) Stop(ctx context.Context, cfg configfile.Description) error {

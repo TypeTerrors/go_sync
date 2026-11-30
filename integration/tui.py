@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Exercise the real Bubble Tea wizard and daemon detach behavior on a PTY.
+
+Reuses the native session harness's disposable mutual-TLS identities, private
+state, process ownership, port reservation, and cleanup. This verifies terminal
+input/output and actual transfers, not macOS Terminal or a desktop screenshot.
+Requires a POSIX host; no additional Python dependencies are needed.
+"""
+import argparse
+import fcntl
+import json
+import os
+import pty
+import re
+import select
+import struct
+import subprocess
+import termios
+import time
+
+from sessions import Qualification, digest
+
+
+class Terminal:
+    def __init__(self, qualification, peer, *args):
+        self.qualification = qualification
+        self.master, slave = pty.openpty()
+        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 44, 110, 0, 0))
+        try:
+            self.process = subprocess.Popen(
+                [str(qualification.binary), "tui", "--state-dir",
+                 str(qualification.root / peer / "state"), *args],
+                stdin=slave, stdout=slave, stderr=slave,
+                env=dict(os.environ, TERM="xterm-256color", NO_COLOR="1"),
+                start_new_session=True)
+        except BaseException:
+            os.close(self.master)
+            raise
+        finally:
+            os.close(slave)
+        self.transcript = bytearray()
+        self.peer = peer
+
+    def drain(self, seconds=.2):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            ready, _, _ = select.select(
+                [self.master], [], [], min(.05, max(0, deadline - time.monotonic())))
+            if not ready:
+                continue
+            try:
+                data = os.read(self.master, 65536)
+            except OSError:
+                break
+            if not data:
+                break
+            self.transcript.extend(data)
+            # Answer the terminal queries used by Bubble Tea / Lip Gloss.
+            if b"\x1b[6n" in data:
+                os.write(self.master, b"\x1b[1;1R")
+            if b"\x1b]11;?" in data:
+                os.write(self.master, b"\x1b]11;rgb:0000/0000/0000\x1b\\")
+
+    def wait(self, text, timeout=12):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            self.drain()
+            if text.encode() in self.transcript:
+                return
+            if self.process.poll() is not None:
+                break
+        raise AssertionError(f"terminal did not show {text!r}: {self.text()[-4000:]}")
+
+    def text(self):
+        text = self.transcript.decode(errors="replace")
+        text = re.sub(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)", "", text)
+        return re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
+
+    def send(self, text):
+        os.write(self.master, text.encode())
+        self.drain(.35)
+
+    def folder(self, path):
+        self.send("\t\x15" + str(path) + "\r")
+
+    def detach(self, key="q"):
+        self.send(key)
+        code = self.process.wait(timeout=4)
+        if code != 0:
+            raise AssertionError(f"terminal exited with {code} after {key!r}")
+
+    def close(self):
+        try:
+            if self.process.poll() is None:
+                self.send("q")
+            try:
+                self.process.wait(timeout=4)
+            except subprocess.TimeoutExpired:
+                # Only this test-owned UI child is signaled, never its daemon.
+                self.process.terminate()
+                self.process.wait(timeout=3)
+            self.drain(.05)
+            path = self.qualification.root / f"terminal-{self.peer}-{self.process.pid}.txt"
+            path.write_text(self.text())
+        finally:
+            os.close(self.master)
+
+
+def exercise(q):
+    terminals = []
+
+    def terminal(peer, *args):
+        result = Terminal(q, peer, *args)
+        terminals.append(result)
+        return result
+
+    def identical(source, destination):
+        return destination.exists() and digest(source) == digest(destination)
+
+    error = None
+    cleanup_errors = []
+    try:
+        q.configure()
+        q.start("a")
+        q.start("b")
+        q.command("a", "add-peer", f"127.0.0.1:{q.ports['b']}", "--json")
+        source = q.root / "ui-source"
+        source.mkdir()
+        destination = q.root / "ui-destination"
+        destination.mkdir()
+        pids = {name: process.pid for name, process in q.processes.items()}
+
+        sender = terminal("a", "--new")
+        sender.wait("Choose a source folder")
+        sender.folder(source)
+        sender.wait("Select receiving computers")
+        sender.send(" ")
+        sender.send("\r")
+        sender.wait("Review transfer")
+        sender.send("\r")
+        q.check("PTY wizard creates exactly one session after review",
+                lambda: len(q.snapshot("a")["sessions"]) == 1)
+        session = q.snapshot("a")["sessions"][0]["id"]
+        q.check("receiver gets an offer before destination selection",
+                lambda: (q.session("b", session) or {}).get("state") == "offered")
+
+        receiver = terminal("b", "--session", session)
+        receiver.wait("Choose destination and accept")
+        receiver.send("a")
+        receiver.wait("Choose an empty destination folder")
+        receiver.folder(destination)
+        q.check("PTY receiver accepts selected empty destination",
+                lambda: (q.session("b", session) or {}).get("folder") == str(destination))
+        (source / "first.bin").write_bytes(os.urandom(128 * 1024))
+        q.check("PTY-created session transfers real payload",
+                lambda: identical(source / "first.bin", destination / "first.bin"))
+        sender.wait("Payload received:")
+        receiver.wait("Payload received:")
+
+        sender.detach()
+        q.check("q detaches UI and leaves daemon PIDs unchanged",
+                lambda: q.pids_unchanged(pids))
+        (source / "after-ui-quit.bin").write_bytes(os.urandom(128 * 1024))
+        q.check("a new file transfers after sender UI quits",
+                lambda: identical(source / "after-ui-quit.bin", destination / "after-ui-quit.bin"))
+        sender = terminal("a", "--session", session)
+        sender.wait("Finish and verify")
+        sender.send("f")
+        sender.wait("Finish and verify this session?")
+        sender.send("\r")
+        q.check("PTY Finish verifies and completes both peers",
+                lambda: all(q.session(name, session)["state"] == "complete" for name in "ab"))
+        receiver.detach("\x03")
+        q.check("Ctrl+C detaches UI and leaves daemon PIDs unchanged",
+                lambda: q.pids_unchanged(pids))
+
+        fresh = terminal("a", "--new")
+        fresh.wait("Choose a source folder")
+        fresh.send("\x1b")
+        fresh.drain(1)
+        fresh.detach()
+        q.check("canceling folder selection creates no session",
+                lambda: len(q.snapshot("a")["sessions"]) == 1)
+    except BaseException as caught:
+        error = caught
+        raise
+    finally:
+        for item in terminals:
+            try:
+                item.close()
+            except BaseException as caught:
+                cleanup_errors.append(str(caught))
+        if cleanup_errors and error is None:
+            error = AssertionError("Terminal cleanup: " + "; ".join(cleanup_errors))
+        q.finish(error)
+        report_path = q.root / "results.json"
+        report = json.loads(report_path.read_text())
+        report["scope"] = (
+            "Two native mutual-TLS loopback peers, real Bubble Tea clients on "
+            "pseudoterminals, permanent jobs plus temporary transfers. "
+            "No GUI or physical LAN qualification.")
+        report_path.write_text(json.dumps(report, indent=2) + "\n")
+        if cleanup_errors:
+            raise AssertionError("; ".join(cleanup_errors))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", help="Use an already-built native gosync binary")
+    args = parser.parse_args()
+    exercise(Qualification(args.binary))
+
+
+if __name__ == "__main__":
+    main()

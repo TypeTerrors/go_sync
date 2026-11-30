@@ -1,0 +1,632 @@
+package sessions
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+	"unicode"
+
+	"github.com/TypeTerrors/go_sync/internal/servers"
+	pb "github.com/TypeTerrors/go_sync/proto"
+	"google.golang.org/grpc"
+)
+
+const maxActive = 8
+const maxRecords = 1024
+
+type savedRecord struct {
+	Session       Session           `json:"session"`
+	Capabilities  map[string]string `json:"capabilities,omitempty"`
+	Capability    string            `json:"capability,omitempty"`
+	FinalManifest *pb.FileList      `json:"final_manifest,omitempty"`
+	Origin        string            `json:"source_origin,omitempty"`
+}
+type record struct {
+	command  sync.Mutex // serializes local lifecycle requests across worker cancellation
+	op       sync.Mutex
+	engineMu sync.RWMutex
+	engine   *servers.Engine
+	saved    savedRecord // protected by Manager.mu
+	ctx      context.Context
+	cancel   context.CancelFunc
+	done     chan struct{}
+	running  bool // protected by Manager.mu
+}
+type Manager struct {
+	cfg       Config
+	ctx       context.Context
+	cancel    context.CancelFunc
+	mu        sync.Mutex
+	device    Peer
+	peers     map[string]Peer
+	jobs      map[string]*record
+	closed    bool
+	scanSlots chan struct{}
+}
+
+func New(ctx context.Context, cfg Config) (*Manager, error) {
+	if cfg.StateDir == "" || cfg.Port < 1 || cfg.Port > 65535 {
+		return nil, fmt.Errorf("session manager needs a private state path and listening port")
+	}
+	if cfg.Interval <= 0 {
+		cfg.Interval = time.Second
+	}
+	if cfg.Transfers == 0 {
+		cfg.Transfers = 2
+	}
+	if cfg.BlockSize == 0 {
+		cfg.BlockSize = 64 * 1024
+	}
+	if cfg.BlockSize < 1024 || cfg.BlockSize > 1<<20 {
+		return nil, fmt.Errorf("invalid session block size")
+	}
+	var err error
+	cfg.StateDir, err = filepath.Abs(cfg.StateDir)
+	if err != nil {
+		return nil, err
+	}
+	if err = os.MkdirAll(cfg.StateDir, 0700); err != nil {
+		return nil, err
+	}
+	if err = os.Chmod(cfg.StateDir, 0700); err != nil {
+		return nil, err
+	}
+	cfg.StateDir, err = filepath.EvalSymlinks(cfg.StateDir)
+	if err != nil {
+		return nil, err
+	}
+	if cfg.Budget == nil {
+		cfg.Budget, err = servers.NewTransferBudget(cfg.Transfers, cfg.UploadLimit, cfg.TransferQuantum)
+		if err != nil {
+			return nil, err
+		}
+	}
+	for i, root := range cfg.ReservedRoots {
+		cfg.ReservedRoots[i], err = canonicalDirectory(root, false)
+		if err != nil {
+			return nil, fmt.Errorf("reserved folder: %w", err)
+		}
+	}
+	if cfg.Name == "" {
+		cfg.Name, _ = os.Hostname()
+	}
+	if !validLabel(cfg.Name) {
+		return nil, fmt.Errorf("invalid device name")
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	m := &Manager{cfg: cfg, ctx: ctx, cancel: cancel, peers: map[string]Peer{}, jobs: map[string]*record{}, scanSlots: make(chan struct{}, 2)}
+	identityFile := filepath.Join(cfg.StateDir, "device.json")
+	raw, err := os.ReadFile(identityFile)
+	if errors.Is(err, os.ErrNotExist) {
+		m.device.ID, err = randomHex(16)
+		if err == nil {
+			err = writeJSON(identityFile, Peer{ID: m.device.ID})
+		}
+	} else if err == nil {
+		err = json.Unmarshal(raw, &m.device)
+	}
+	if err != nil || !validHex(m.device.ID, 16) {
+		cancel()
+		return nil, fmt.Errorf("load session device identity: %v", err)
+	}
+	m.device.Name = cfg.Name
+	m.device.Compatible = true
+	m.device.LastSeen = time.Now()
+	entries, err := os.ReadDir(filepath.Join(cfg.StateDir, "records"))
+	if err != nil && !os.IsNotExist(err) {
+		cancel()
+		return nil, err
+	}
+	for _, item := range entries {
+		if item.IsDir() || !strings.HasSuffix(item.Name(), ".json") {
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(cfg.StateDir, "records", item.Name()))
+		if err != nil {
+			cancel()
+			return nil, err
+		}
+		var saved savedRecord
+		if err = json.Unmarshal(raw, &saved); err != nil {
+			cancel()
+			return nil, fmt.Errorf("corrupt session record %s: %w", item.Name(), err)
+		}
+		if !validHex(saved.Session.ID, 16) || item.Name() != saved.Session.ID+".json" || (saved.Session.Role != "send" && saved.Session.Role != "receive") {
+			cancel()
+			return nil, fmt.Errorf("invalid session record %s", item.Name())
+		}
+		m.jobs[saved.Session.ID] = &record{saved: saved}
+	}
+	if len(m.jobs) > maxRecords {
+		cancel()
+		return nil, fmt.Errorf("session history exceeds configured safety limit")
+	}
+	m.mu.Lock()
+	// Reopen active jobs only; a canceled or finished session never restarts itself.
+	for _, r := range m.jobs {
+		if r.saved.Session.Folder != "" && !terminal(r.saved.Session.State) {
+			if err = m.startLocked(r); err != nil {
+				r.saved.Session.State = "attention"
+				r.saved.Session.Error = err.Error()
+				_ = m.persistLocked(r)
+			}
+		}
+	}
+	m.mu.Unlock()
+	return m, nil
+}
+func validLabel(s string) bool {
+	return strings.TrimSpace(s) != "" && len(s) <= 256 && strings.IndexFunc(s, unicode.IsControl) < 0
+}
+func terminal(state string) bool { return state == "complete" || state == "canceled" }
+func (m *Manager) Register(reg grpc.ServiceRegistrar) {
+	pb.RegisterTransferSessionServiceServer(reg, &peerService{manager: m})
+}
+func (m *Manager) persistLocked(r *record) error {
+	err := writeJSON(filepath.Join(m.cfg.StateDir, "records", r.saved.Session.ID+".json"), r.saved)
+	if err != nil {
+		r.saved.Session.State = "attention"
+		r.saved.Session.Error = "cannot persist session state: " + err.Error()
+	}
+	return err
+}
+func (m *Manager) copySessionLocked(r *record) Session {
+	s := r.saved.Session
+	s.Participants = append([]Participant{}, s.Participants...)
+	return s
+}
+func (m *Manager) Snapshot() Snapshot {
+	m.mu.Lock()
+	out := Snapshot{Protocol: Protocol, PID: os.Getpid(), Device: m.device, Updated: time.Now(), Insecure: m.cfg.Insecure, Peers: []Peer{}, Sessions: []Session{}}
+	records := make([]*record, 0, len(m.jobs))
+	for _, p := range m.peers {
+		out.Peers = append(out.Peers, p)
+	}
+	for _, r := range m.jobs {
+		out.Sessions = append(out.Sessions, m.copySessionLocked(r))
+		records = append(records, r)
+	}
+	m.mu.Unlock()
+	// Counters are atomic, so live payload remains visible during a long file
+	// transfer without opening the database or waiting for reconciliation.
+	for i, r := range records {
+		r.engineMu.RLock()
+		if r.engine != nil {
+			out.Sessions[i].Metrics = r.engine.Metrics()
+		}
+		r.engineMu.RUnlock()
+	}
+	sort.Slice(out.Peers, func(i, j int) bool { return out.Peers[i].Name < out.Peers[j].Name })
+	sort.Slice(out.Sessions, func(i, j int) bool { return out.Sessions[i].Created.After(out.Sessions[j].Created) })
+	return out
+}
+
+func (m *Manager) job(id string) (*record, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	r := m.jobs[id]
+	if r == nil {
+		return nil, fmt.Errorf("unknown transfer session")
+	}
+	if m.closed {
+		return nil, fmt.Errorf("GoSync is stopping")
+	}
+	return r, nil
+}
+func (m *Manager) checkRootLocked(root, id string) error {
+	if overlaps(root, m.cfg.StateDir) {
+		return fmt.Errorf("folder overlaps private session state")
+	}
+	for _, reserved := range m.cfg.ReservedRoots {
+		if overlaps(root, reserved) {
+			return fmt.Errorf("folder is owned by permanent synchronization; choose a separate session folder")
+		}
+	}
+	for key, r := range m.jobs {
+		if key != id && r.saved.Session.Folder != "" && !terminal(r.saved.Session.State) && overlaps(root, r.saved.Session.Folder) {
+			return fmt.Errorf("folder overlaps transfer session %s", key)
+		}
+	}
+	return nil
+}
+func (m *Manager) startLocked(r *record) error {
+	if r.running {
+		return nil
+	}
+	count := 0
+	for _, other := range m.jobs {
+		if other.running {
+			count++
+		}
+	}
+	if count >= maxActive {
+		return fmt.Errorf("at most %d transfer sessions may run at once", maxActive)
+	}
+	s := r.saved.Session
+	root, err := canonicalDirectory(s.Folder, false)
+	if err != nil {
+		return err
+	}
+	if root != s.Folder {
+		return fmt.Errorf("session folder identity changed")
+	}
+	if err = m.checkRootLocked(root, s.ID); err != nil {
+		return err
+	}
+	options := []servers.Option{servers.WithFolderID(s.ID), servers.WithTransferBudget(m.cfg.Budget), servers.WithStoredState()}
+	if s.Role == "receive" {
+		options = append(options, servers.WithReplicaOnly())
+	} else if r.saved.Origin == "" {
+		options = append(options, servers.WithBootstrap("seed"))
+	}
+	engine, err := servers.NewEngine(root, filepath.Join(m.cfg.StateDir, "engines", s.ID), options...)
+	if err != nil {
+		return err
+	}
+	engine.BlockSize = m.cfg.BlockSize
+	if r.saved.Origin != "" && r.saved.Origin != engine.ID() {
+		engine.Close()
+		return fmt.Errorf("session history identity changed; refusing to replace existing revision history")
+	}
+	generation, err := randomHex(16)
+	if err != nil {
+		engine.Close()
+		return err
+	}
+	r.saved.Origin = engine.ID()
+	r.saved.Session.MetricsGeneration = generation
+	r.saved.Session.Metrics = engine.Metrics()
+	if err = m.persistLocked(r); err != nil {
+		engine.Close()
+		return err
+	}
+	r.engineMu.Lock()
+	r.engine = engine
+	r.engineMu.Unlock()
+	r.ctx, r.cancel = context.WithCancel(m.ctx)
+	r.done = make(chan struct{})
+	r.running = true
+	go m.run(r)
+	return nil
+}
+func (m *Manager) Create(ctx context.Context, request CreateRequest) (Session, error) {
+	root, err := canonicalSelection(request.Folder)
+	if err != nil {
+		return Session{}, err
+	}
+	if request.Label == "" {
+		request.Label = filepath.Base(root)
+	}
+	if !validLabel(request.Label) {
+		return Session{}, fmt.Errorf("choose a session label of 1–256 printable bytes")
+	}
+	if len(request.Peers) == 0 || len(request.Peers) > 32 {
+		return Session{}, fmt.Errorf("choose between 1 and 32 receiving devices")
+	}
+	id, err := randomHex(16)
+	if err != nil {
+		return Session{}, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed {
+		return Session{}, fmt.Errorf("GoSync is stopping")
+	}
+	if len(m.jobs) >= maxRecords {
+		return Session{}, fmt.Errorf("session history limit reached")
+	}
+	if err = m.checkRootLocked(root, id); err != nil {
+		return Session{}, err
+	}
+	now := time.Now()
+	r := &record{saved: savedRecord{Session: Session{ID: id, Label: request.Label, Role: "send", Folder: root, State: "watching", Source: m.device, Created: now, Updated: now, Participants: []Participant{}}, Capabilities: map[string]string{}}}
+	for _, selector := range request.Peers {
+		p, ok := m.peers[selector]
+		if !ok {
+			return Session{}, fmt.Errorf("receiving device %s is not discovered; refresh devices first", selector)
+		}
+		if _, duplicate := r.saved.Capabilities[p.ID]; duplicate {
+			return Session{}, fmt.Errorf("duplicate receiving device")
+		}
+		token, err := randomHex(32)
+		if err != nil {
+			return Session{}, err
+		}
+		r.saved.Capabilities[p.ID] = token
+		r.saved.Session.Participants = append(r.saved.Session.Participants, Participant{Peer: p, State: "offered"})
+	}
+	if err = os.MkdirAll(root, 0755); err != nil {
+		return Session{}, err
+	}
+	m.jobs[id] = r
+	if err = m.persistLocked(r); err != nil {
+		delete(m.jobs, id)
+		return Session{}, err
+	}
+	if err = m.startLocked(r); err != nil {
+		r.saved.Session.State = "attention"
+		r.saved.Session.Error = err.Error()
+		_ = m.persistLocked(r)
+		return Session{}, err
+	}
+	return m.copySessionLocked(r), nil
+}
+func (m *Manager) Accept(ctx context.Context, id, folder string) (Session, error) {
+	root, err := canonicalSelection(folder)
+	if err != nil {
+		return Session{}, err
+	}
+	r, err := m.job(id)
+	if err != nil {
+		return Session{}, err
+	}
+	r.command.Lock()
+	defer r.command.Unlock()
+	r.op.Lock()
+	defer r.op.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if r.saved.Session.Role != "receive" {
+		return Session{}, fmt.Errorf("only an incoming offer can be accepted")
+	}
+	if r.saved.Session.Folder != "" {
+		if r.saved.Session.Folder == root {
+			return m.copySessionLocked(r), nil
+		}
+		return Session{}, fmt.Errorf("this session already owns a destination")
+	}
+	if r.saved.Session.State != "offered" {
+		return Session{}, fmt.Errorf("offer is not awaiting acceptance")
+	}
+	if err = m.checkRootLocked(root, id); err != nil {
+		return Session{}, err
+	}
+	if err = os.MkdirAll(root, 0755); err != nil {
+		return Session{}, err
+	}
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return Session{}, err
+	}
+	if len(entries) != 0 {
+		return Session{}, fmt.Errorf("choose an empty destination folder; existing files are never overwritten by accepting an offer")
+	}
+	r.saved.Session.Folder = root
+	r.saved.Session.State = "watching"
+	r.saved.Session.Updated = time.Now()
+	if err = m.persistLocked(r); err != nil {
+		return Session{}, err
+	}
+	if err = m.startLocked(r); err != nil {
+		r.saved.Session.State = "attention"
+		r.saved.Session.Error = err.Error()
+		_ = m.persistLocked(r)
+		return Session{}, err
+	}
+	return m.copySessionLocked(r), nil
+}
+func (m *Manager) Finish(ctx context.Context, id string) error {
+	r, err := m.job(id)
+	if err != nil {
+		return err
+	}
+	r.command.Lock()
+	defer r.command.Unlock()
+	r.op.Lock()
+	defer r.op.Unlock()
+	m.mu.Lock()
+	s := r.saved.Session
+	running := r.running
+	m.mu.Unlock()
+	if s.Role != "send" {
+		return fmt.Errorf("finish must be requested on the sending computer")
+	}
+	if s.State == "complete" {
+		return nil
+	}
+	if !running {
+		return fmt.Errorf("resume the session before finishing")
+	}
+	r.engineMu.RLock()
+	defer r.engineMu.RUnlock()
+	if r.engine == nil {
+		return fmt.Errorf("session is stopping")
+	}
+	list, err := strictManifest(r.engine)
+	if err != nil {
+		return err
+	}
+	digest, count, size, err := manifestDigest(list)
+	if err != nil {
+		return err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if r.saved.Session.State == "finalizing" && r.saved.Session.FinalDigest == digest {
+		return nil
+	}
+	r.saved.FinalManifest = list
+	r.saved.Session.FinalDigest = digest
+	r.saved.Session.FinishEpoch++
+	r.saved.Session.State = "finalizing"
+	r.saved.Session.Error = ""
+	r.saved.Session.Files = count
+	r.saved.Session.Bytes = size
+	r.saved.Session.Updated = time.Now()
+	for i := range r.saved.Session.Participants {
+		r.saved.Session.Participants[i].Receipt = ""
+		if r.saved.Session.Participants[i].Destination != "" {
+			r.saved.Session.Participants[i].State = "accepted"
+		}
+	}
+	return m.persistLocked(r)
+}
+func strictManifest(e *servers.Engine) (*pb.FileList, error) {
+	if err := e.Rescan(); err != nil {
+		return nil, err
+	}
+	issues, err := e.Verify()
+	if err != nil {
+		return nil, err
+	}
+	if len(issues) > 0 {
+		return nil, fmt.Errorf("folder is changing or contains unsupported entries: %s: %s", issues[0].Path, issues[0].Problem)
+	}
+	return e.Manifest()
+}
+func (m *Manager) Cancel(ctx context.Context, id string) error {
+	r, err := m.job(id)
+	if err != nil {
+		return err
+	}
+	r.command.Lock()
+	defer r.command.Unlock()
+	m.mu.Lock()
+	if r.saved.Session.State == "complete" {
+		m.mu.Unlock()
+		return fmt.Errorf("a completed session cannot be canceled")
+	}
+	cancel := r.cancel
+	done := r.done
+	m.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	if done != nil {
+		select {
+		case <-done:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	r.op.Lock()
+	defer r.op.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if r.saved.Session.State == "complete" {
+		return fmt.Errorf("session completed while cancellation was requested")
+	}
+	r.saved.Session.State = "canceled"
+	r.saved.Session.Error = ""
+	r.saved.Session.Updated = time.Now()
+	return m.persistLocked(r)
+}
+func (m *Manager) Resume(ctx context.Context, id string) error {
+	r, err := m.job(id)
+	if err != nil {
+		return err
+	}
+	r.command.Lock()
+	defer r.command.Unlock()
+	r.op.Lock()
+	defer r.op.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if r.running && r.saved.Session.State == "watching" {
+		return nil
+	}
+	if r.running && (r.saved.Session.State == "finalizing" || r.saved.Session.State == "verifying") {
+		return fmt.Errorf("session is already verifying its final manifest")
+	}
+	if r.saved.Session.State == "complete" {
+		return fmt.Errorf("session is complete; create a new session for more downloads")
+	}
+	if r.saved.Session.Folder == "" {
+		return fmt.Errorf("accept the incoming offer before resuming")
+	}
+	r.saved.Session.State = "watching"
+	r.saved.Session.Error = ""
+	r.saved.Session.FinalDigest = ""
+	for i := range r.saved.Session.Participants {
+		r.saved.Session.Participants[i].Receipt = ""
+		if r.saved.Session.Participants[i].Destination != "" {
+			r.saved.Session.Participants[i].State = "accepted"
+		}
+	}
+	r.saved.FinalManifest = nil
+	r.saved.Session.FinishEpoch++
+	r.saved.Session.Updated = time.Now()
+	if err = m.persistLocked(r); err != nil {
+		return err
+	}
+	if err = m.startLocked(r); err != nil {
+		r.saved.Session.State = "attention"
+		r.saved.Session.Error = err.Error()
+		_ = m.persistLocked(r)
+		return err
+	}
+	return nil
+}
+func (m *Manager) Close() error {
+	m.mu.Lock()
+	if m.closed {
+		m.mu.Unlock()
+		return nil
+	}
+	m.closed = true
+	m.cancel()
+	var waits []chan struct{}
+	for _, r := range m.jobs {
+		if r.running {
+			waits = append(waits, r.done)
+		}
+	}
+	m.mu.Unlock()
+	for _, done := range waits {
+		<-done
+	}
+	return nil
+}
+func (m *Manager) AddPeer(ctx context.Context, address string) (Peer, error) {
+	return m.addPeer(ctx, address, "")
+}
+func (m *Manager) addPeer(ctx context.Context, address, expectedID string) (Peer, error) {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil || host == "" || port == "" {
+		return Peer{}, fmt.Errorf("use a device host:port")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	conn, err := grpc.NewClient(address, m.cfg.DialOptions...)
+	if err != nil {
+		return Peer{}, err
+	}
+	defer conn.Close()
+	info, err := pb.NewTransferSessionServiceClient(conn).Device(ctx, &pb.Empty{})
+	if err != nil {
+		return Peer{}, err
+	}
+	if !validHex(info.Id, 16) || !validLabel(info.Name) || info.Protocol != Protocol || info.Port == 0 || info.Port > 65535 {
+		return Peer{}, fmt.Errorf("device does not support this transfer-session protocol")
+	}
+	if expectedID != "" && info.Id != expectedID {
+		return Peer{}, fmt.Errorf("advertised device identity does not match its endpoint")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if info.Id == m.device.ID {
+		return Peer{}, fmt.Errorf("this is the local GoSync device")
+	}
+	p := Peer{ID: info.Id, Name: info.Name, Address: address, LastSeen: time.Now(), Compatible: true}
+	m.peers[p.ID] = p
+	// Refresh saved endpoints after DHCP/restart without changing participant identity.
+	for _, r := range m.jobs {
+		if r.saved.Session.Source.ID == p.ID {
+			r.saved.Session.Source = p
+		}
+		for i := range r.saved.Session.Participants {
+			if r.saved.Session.Participants[i].Peer.ID == p.ID {
+				r.saved.Session.Participants[i].Peer = p
+			}
+		}
+	}
+	return p, nil
+}

@@ -120,6 +120,18 @@ the same measured graph. Closing either window keeps synchronization running.
 
 [See Ubuntu Settings](docs/media/desktop-ubuntu-settings.png) · [Desktop guide](docs/DESKTOP.md)
 
+## Temporary download sessions
+
+Use **Transfer Manager…** in the tray to send a download folder to selected
+computers. Its Bubble Tea menu lets you choose a folder before any file exists,
+select receivers, and accept an empty destination on each receiving computer.
+The existing daemon handles the work; closing the terminal leaves it running.
+Choose **Finish and Verify** when the downloader finishes to verify each copy.
+
+This first version supports direct transfers to multiple receivers. It keeps
+relative filenames and requires empty receiving folders; session cascading and
+custom filename mapping are later work. [Workflow and CLI](docs/TRANSFER_SESSIONS.md).
+
 ## Build your own setup
 
 <img src="docs/media/topologies.png" alt="Two setups: three computers each keep a local folder and can originate changes; or a laptop accesses a NAS through SMB/NFS while GoSync replicates the NAS folder to two other storage machines." width="1280">

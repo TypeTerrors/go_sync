@@ -111,9 +111,11 @@ func (a *App) ready() {
 	open := systray.AddMenuItem("Open Sync Folder", "")
 	a.rescan = systray.AddMenuItem("Rescan Now", "")
 	details := systray.AddMenuItem("Status, Peers & Transfers…", "")
+	transferManager := systray.AddMenuItem("Transfer Manager…", "Open the terminal menu for temporary folder transfers")
+	newTransfer := systray.AddMenuItem("New Transfer…", "Choose a source folder and receiving computers")
 	systray.AddSeparator()
 	a.start = systray.AddMenuItem("Start GoSync", "")
-	a.stop = systray.AddMenuItem("Stop GoSync", "")
+	a.stop = systray.AddMenuItem("Stop GoSync", "Stop the daemon and all jobs, including temporary transfers. Use Transfer Manager to stop only permanent sync.")
 	settings := systray.AddMenuItem("Settings…", "")
 	logs := systray.AddMenuItem("View Logs…", "")
 	systray.AddSeparator()
@@ -141,6 +143,10 @@ func (a *App) ready() {
 				a.dispatch("stop")
 			case <-details.ClickedCh:
 				a.dispatch("details")
+			case <-transferManager.ClickedCh:
+				a.dispatch("transfer-manager")
+			case <-newTransfer.ClickedCh:
+				a.dispatch("new-transfer")
 			case <-logs.ClickedCh:
 				a.dispatch("logs")
 			case <-settings.ClickedCh:
@@ -448,6 +454,11 @@ func (a *App) dispatch(action string) {
 		return
 	}
 	switch action {
+	case "transfer-manager", "new-transfer":
+		a.action(func(ctx context.Context) error {
+			_, cfg := a.selection()
+			return a.native.OpenTransfers(ctx, cfg.StateDir, action == "new-transfer")
+		})
 	case "quit":
 		a.session.Close()
 		systray.Quit()

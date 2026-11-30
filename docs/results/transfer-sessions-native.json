@@ -1,0 +1,468 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-11-30T02:52:17+00:00",
+  "environment": {
+    "distribution": "Ubuntu 24.04.4 LTS",
+    "os": "Linux",
+    "architecture": "ARM64",
+    "go": "go1.26.4"
+  },
+  "source": {
+    "branch": "feature/transfer-sessions",
+    "base_commit": "6a84647eb6364c06374c6c64dddf44c5b80874f4",
+    "includes_uncommitted_feature_implementation": true
+  },
+  "binary": {
+    "artifact": "dist/desktop/linux-arm64/bin/gosync",
+    "sha256": "a667b75c0bf576df7dab58a88da68479787357c0366bdb773ed7eb8174cdf351",
+    "build_command": "make desktop",
+    "goos": "linux",
+    "goarch": "arm64",
+    "cgo_enabled": false,
+    "trimpath": true
+  },
+  "qualifications": {
+    "lifecycle": {
+      "environment": {
+        "os": "Linux",
+        "architecture": "aarch64"
+      },
+      "scope": "Three native loopback daemons with disposable mutual TLS; A/B permanent sync plus temporary sessions; C sessions-only. Not physical LAN or performance measurement.",
+      "duration_seconds": 49.087,
+      "passed": true,
+      "all_owned_processes_stopped": true,
+      "command": "python3 integration/sessions.py --binary dist/desktop/linux-arm64/bin/gosync",
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.04
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.109
+        },
+        {
+          "test": "c: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.109
+        },
+        {
+          "test": "duplicate daemon cannot claim the same state through a symlink",
+          "passed": true,
+          "seconds": 0.015
+        },
+        {
+          "test": "session-capable devices have distinct identities",
+          "passed": true,
+          "seconds": 0.018
+        },
+        {
+          "test": "permanent sync continues beside the session controller",
+          "passed": true,
+          "seconds": 1.803
+        },
+        {
+          "test": "session source cannot overlap the permanent root",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "session source cannot expose a sibling of private session state",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "two live sessions cannot own the same source directory",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "both receivers see pending offers without automatic acceptance",
+          "passed": true,
+          "seconds": 0.025
+        },
+        {
+          "test": "incoming sessions cannot claim the permanent receiver root",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "nonempty destination is rejected without overwriting unrelated contents",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "starting a session creates no replacement daemon process",
+          "passed": true,
+          "seconds": 0.015
+        },
+        {
+          "test": "accepted receiver gets verified contents while the download is growing",
+          "passed": true,
+          "seconds": 1.603
+        },
+        {
+          "test": "unaccepted receiver remains pending while source writes",
+          "passed": true,
+          "seconds": 0.005
+        },
+        {
+          "test": "late receiver catches up before the source writer finishes",
+          "passed": true,
+          "seconds": 1.304
+        },
+        {
+          "test": "controlled source writer completes successfully",
+          "passed": true,
+          "seconds": 3.704
+        },
+        {
+          "test": "both receivers have the exact completed download",
+          "passed": true,
+          "seconds": 2.618
+        },
+        {
+          "test": "temporary download rename reaches both receivers",
+          "passed": true,
+          "seconds": 1.002
+        },
+        {
+          "test": "stopping permanent sync keeps the same daemon and live sessions",
+          "passed": true,
+          "seconds": 0.02
+        },
+        {
+          "test": "session nested files transfer while permanent synchronization is stopped",
+          "passed": true,
+          "seconds": 1.002
+        },
+        {
+          "test": "stopped permanent synchronization does not propagate new edits",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "restarting only permanent sync catches up without replacing the daemon",
+          "passed": true,
+          "seconds": 1.119
+        },
+        {
+          "test": "source edits propagate within the session",
+          "passed": true,
+          "seconds": 0.902
+        },
+        {
+          "test": "source removal deletes unchanged session-owned files",
+          "passed": true,
+          "seconds": 1.002
+        },
+        {
+          "test": "an idle download session does not claim completion",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "cancel reaches the source and both receivers",
+          "passed": true,
+          "seconds": 1.017
+        },
+        {
+          "test": "canceling a session leaves the same daemons alive",
+          "passed": true,
+          "seconds": 0.015
+        },
+        {
+          "test": "canceled sessions preserve received files without continuing transfer",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "canceling sessions does not stop permanent bidirectional sync",
+          "passed": true,
+          "seconds": 0.901
+        },
+        {
+          "test": "resuming reuses accepted destinations and catches up",
+          "passed": true,
+          "seconds": 1.009
+        },
+        {
+          "test": "an offline selected receiver prevents premature completion",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "online receiver records its verified receipt while another peer is offline",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "source changes invalidate the unfinished manifest and prior receipts",
+          "passed": true,
+          "seconds": 0.433
+        },
+        {
+          "test": "an early acknowledging receiver continues after finalization was invalidated",
+          "passed": true,
+          "seconds": 0.604
+        },
+        {
+          "test": "c: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.018
+        },
+        {
+          "test": "all receivers verify the sealed final manifest after reconnect",
+          "passed": true,
+          "seconds": 1.089
+        },
+        {
+          "test": "completion includes a receipt from each selected receiver",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "completed source and both replicas have identical SHA-256",
+          "passed": true,
+          "seconds": 0.01
+        },
+        {
+          "test": "restart scenario offer arrives",
+          "passed": true,
+          "seconds": 0.009
+        },
+        {
+          "test": "receiver has received a bounded partial payload before crash",
+          "passed": true,
+          "seconds": 1.068
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.111
+        },
+        {
+          "test": "receiver restart preserves device identity and session acceptance",
+          "passed": true,
+          "seconds": 0.02
+        },
+        {
+          "test": "interrupted session resumes to exact contents",
+          "passed": true,
+          "seconds": 10.822
+        },
+        {
+          "test": "receiver restart reuses retained payload",
+          "passed": true,
+          "seconds": 0.005
+        },
+        {
+          "test": "restarted session finishes with verified receipt",
+          "passed": true,
+          "seconds": 1.078
+        },
+        {
+          "test": "a session may begin from an already populated source folder",
+          "passed": true,
+          "seconds": 0.009
+        },
+        {
+          "test": "local-edit scenario reaches its initial snapshot",
+          "passed": true,
+          "seconds": 0.1
+        },
+        {
+          "test": "receiver edits require attention without overwriting them",
+          "passed": true,
+          "seconds": 0.961
+        },
+        {
+          "test": "receiver edits never become source revisions",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "permanent service still works after temporary-session recovery",
+          "passed": true,
+          "seconds": 0.0
+        }
+      ]
+    },
+    "native_mdns": {
+      "environment": {
+        "os": "Linux",
+        "architecture": "aarch64"
+      },
+      "scope": "Two native sessions-only daemons on one host discover through mDNS and exchange a verified folder using disposable mutual TLS, with no explicit peer addresses. Not multi-host LAN or performance measurement.",
+      "duration_seconds": 1.935,
+      "passed": true,
+      "all_owned_processes_stopped": true,
+      "command": "python3 integration/sessions.py --discovery-only --binary dist/desktop/linux-arm64/bin/gosync",
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.111
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.017
+        },
+        {
+          "test": "mDNS discovers both session-only devices without explicit addresses",
+          "passed": true,
+          "seconds": 0.009
+        },
+        {
+          "test": "automatically discovered address delivers an incoming offer",
+          "passed": true,
+          "seconds": 0.015
+        },
+        {
+          "test": "automatically discovered peers transfer exact contents with mutual TLS",
+          "passed": true,
+          "seconds": 0.602
+        },
+        {
+          "test": "discovered session verifies and finishes on both original daemons",
+          "passed": true,
+          "seconds": 0.976
+        },
+        {
+          "test": "discovered session ends with identical SHA-256",
+          "passed": true,
+          "seconds": 0.001
+        }
+      ]
+    },
+    "terminal_pty": {
+      "environment": {
+        "os": "Linux",
+        "architecture": "aarch64"
+      },
+      "scope": "Two native mutual-TLS loopback peers, real Bubble Tea clients on pseudoterminals, permanent jobs plus temporary transfers. No GUI or physical LAN qualification.",
+      "duration_seconds": 7.928,
+      "passed": true,
+      "all_owned_processes_stopped": true,
+      "command": "python3 integration/tui.py --binary dist/desktop/linux-arm64/bin/gosync",
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.047
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.04
+        },
+        {
+          "test": "PTY wizard creates exactly one session after review",
+          "passed": true,
+          "seconds": 0.007
+        },
+        {
+          "test": "receiver gets an offer before destination selection",
+          "passed": true,
+          "seconds": 0.005
+        },
+        {
+          "test": "PTY receiver accepts selected empty destination",
+          "passed": true,
+          "seconds": 0.005
+        },
+        {
+          "test": "PTY-created session transfers real payload",
+          "passed": true,
+          "seconds": 0.802
+        },
+        {
+          "test": "q detaches UI and leaves daemon PIDs unchanged",
+          "passed": true,
+          "seconds": 0.012
+        },
+        {
+          "test": "a new file transfers after sender UI quits",
+          "passed": true,
+          "seconds": 0.701
+        },
+        {
+          "test": "PTY Finish verifies and completes both peers",
+          "passed": true,
+          "seconds": 0.01
+        },
+        {
+          "test": "Ctrl+C detaches UI and leaves daemon PIDs unchanged",
+          "passed": true,
+          "seconds": 0.012
+        },
+        {
+          "test": "canceling folder selection creates no session",
+          "passed": true,
+          "seconds": 0.006
+        }
+      ]
+    }
+  },
+  "total_passed_checks": 69,
+  "limitations": [
+    "All daemon peers ran on one computer; physical multi-host LAN discovery was not tested.",
+    "Pseudo-terminal control is not a native terminal or tray launcher GUI smoke test.",
+    "These runs do not establish macOS runtime behavior or internet-download throughput.",
+    "Runtimes include fixture setup, CLI polling, hashing and deliberately limited upload bandwidth; they are not performance measurements."
+  ],
+  "privacy": "Only allowlisted result fields are retained. Private paths, hostnames, network addresses, keys, certificates and raw logs remain outside the repository.",
+  "regression_coverage": {
+    "docker_smoke": {
+      "passed": true,
+      "passed_checks": 58
+    },
+    "docker_startup": {
+      "passed": true,
+      "passed_checks": 14
+    },
+    "docker_operations": {
+      "passed": true,
+      "passed_checks": 13
+    },
+    "docker_permanent_mesh": {
+      "passed": true,
+      "peers": 10,
+      "static_origins": 10,
+      "growing_origins": 10,
+      "shared_edits_from_every_origin": true,
+      "relay_failure_rejoined": true
+    },
+    "docker_faults": {
+      "passed": true,
+      "passed_checks": 14
+    }
+  },
+  "additional_validation": {
+    "repository_race_tests": {
+      "command": "CGO_ENABLED=1 go test -race ./...",
+      "passed": true
+    },
+    "repository_vet": {
+      "command": "CGO_ENABLED=1 go vet ./...",
+      "passed": true
+    },
+    "cli_cross_builds": {
+      "targets": [
+        "linux/amd64",
+        "linux/arm64",
+        "darwin/amd64",
+        "darwin/arm64",
+        "windows/amd64",
+        "windows/arm64"
+      ],
+      "passed": true
+    },
+    "go_1_25_1_cli_build": {
+      "passed": true
+    }
+  }
+}

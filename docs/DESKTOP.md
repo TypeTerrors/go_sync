@@ -6,6 +6,33 @@ GoSync Desktop provides a native macOS menu-bar app and Ubuntu tray app. Its
 per-user daemon is a separate process: **Quit Tray leaves synchronization running.**
 Stop GoSync stops the whole daemon; there is no pretend Pause/Resume control.
 
+## Temporary transfers
+
+**Transfer Manager…** opens the Bubble Tea terminal menu connected to this
+daemon. **New Transfer…** opens its source-directory picker directly. Select the
+folder a download will arrive in, select receiving computers, and accept the
+offer in the receiver's Transfer Manager with an empty destination directory.
+The folder can be empty when you start. Existing contents are included.
+
+Use **Tab** to type a directory, **Enter** to choose it, or browse with the arrow
+keys. **Ctrl+S** selects the current directory; while typing, **Ctrl+N** creates
+that directory explicitly. Use **Space** to select computers and **Enter** to
+review. Session details provide **f** Finish and Verify, **c** Cancel, and **r**
+Resume for interrupted or canceled work. Finish only after the downloader has
+finished writing. **PgUp/PgDn** scroll long details.
+
+**q**, **Ctrl+C**, or closing the terminal detaches the menu and leaves transfers
+running. **Stop GoSync** in the tray or Settings stops the daemon and every job.
+In Transfer Manager, **p** starts/stops only permanent folder synchronization;
+temporary transfers and login preferences remain independent.
+
+macOS opens Terminal and may ask permission to control it. Ubuntu needs GNOME
+Terminal (normally included), Konsole, Xfce Terminal, or xterm. An unavailable
+terminal produces an actionable error; `gosync tui` also works from an existing
+terminal. The menu never installs or starts another daemon. Start the configured
+GoSync service in Settings first. See the [transfer session guide](TRANSFER_SESSIONS.md)
+for security, final verification, receiver consent, and command-line control.
+
 <img src="media/desktop-ubuntu.png" alt="Actual Ubuntu GoSync GTK dashboard with live transfer history, peer counts, and service controls" width="401">
 
 *Genuine native GTK dashboard capture on an ARM64 Spark, using disposable folders

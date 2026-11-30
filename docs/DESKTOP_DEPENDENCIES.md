@@ -37,9 +37,28 @@ The daemon remains authoritative for config parsing, TLS, initialization, Badger
 locking, rescans, and synchronization. `gosync config --config FILE` adds a
 read-only description through its existing parser/validation without opening
 history. Shared telemetry DTOs preserve the JSON fields and add a PID for matching
-OS-service heartbeats. The tray does not import/link the synchronization engine.
+OS-service heartbeats. The tray never opens the daemon's database or creates an
+engine; session controls go through its private local controller. Shared
+`internal/sessionmodel` DTOs keep the engine and Badger outside the tray's build
+dependency graph.
 
 Desktop code separates config discovery/client, status/rate/display models,
 lifecycle controller, OS adapters, and native UI. OS commands use argument arrays,
 not shell interpolation. GUI code uses the `desktop` build tag and platform
 constraints. Service managers own the daemon; canceling the UI has no Stop call.
+
+The temporary transfer menu uses the Go 1.25-compatible v1 APIs of
+[`Bubble Tea` v1.3.10](https://github.com/charmbracelet/bubbletea),
+[`Bubbles` v1.0.0](https://github.com/charmbracelet/bubbles), and
+[`Lip Gloss` v1.1.0](https://github.com/charmbracelet/lipgloss), all MIT licensed.
+They provide the terminal event loop, lists, path input, spinner, and styling
+without CGO or a graphical framework in the CLI. Directory enumeration and IPC
+run as asynchronous commands. A directory-only picker accepts empty folders and
+keeps filesystem reads outside rendering; no download needs to exist yet.
+
+The tray launches its bundled CLI in an independent terminal. Ubuntu passes an
+argument vector directly to an installed terminal emulator; macOS passes values
+as AppleScript arguments and quotes each one for Terminal's shell. The command
+attaches to the existing daemon state and never starts another engine. Native
+macOS Terminal automation permission remains an OS-specific runtime check.
+Desktop packaging copies the linked modules' license files into each package.

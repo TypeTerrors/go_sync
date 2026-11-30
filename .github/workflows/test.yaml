@@ -27,3 +27,4 @@ jobs:
             /tmp/gosync-regression-*/compose.log
             /tmp/gosync-startup-*/results.json
             /tmp/gosync-startup-*/compose.log
+            /tmp/gosync-sessions-*/results.json

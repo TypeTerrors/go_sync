@@ -1,0 +1,106 @@
+# Native transfer-session qualification
+
+The temporary-folder workflow was exercised on **Ubuntu 24.04.4 LTS, Linux
+ARM64**, using native Go 1.26.4 binaries. These are functional checks on one
+computer; their elapsed times are not throughput benchmarks.
+
+The final **69 native checks passed**: 51 lifecycle, 7 mDNS, and 11 terminal
+checks. All three used the same packaged CLI from `make desktop`;
+its SHA-256 and build settings are recorded in the evidence.
+
+The [sanitized evidence](transfer-sessions-native.json) records each assertion,
+build identity, execution scope, and process cleanup. Original daemon logs,
+disposable identities, and unsanitized fixture data remain outside the repository.
+The implementation was tested from the `feature/transfer-sessions` working tree,
+based on `6a84647eb6364c06374c6c64dddf44c5b80874f4`; these results do not describe
+that unchanged base commit.
+
+## Functional lifecycle
+
+`python3 integration/sessions.py` passed **51 checks** with three native daemon
+processes and disposable mutual-TLS identities. Two daemons also synchronized
+permanent folders; the third ran sessions only.
+
+The checks verified:
+
+- No duplicate daemon against the same state through a symlink; no session root
+  overlapping permanent folders, private state, or another live session.
+- Empty source startup, an already populated source, explicit receiver
+  acceptance, nonempty destination rejection, and a receiver accepting late.
+- Exact verified prefixes arriving while a simulated download was still growing,
+  followed by renames, subdirectories, edits, and removal of unchanged received
+  files.
+- Independent permanent-job Stop/Start and session Cancel/Resume, with unchanged
+  daemon PIDs. A temporary transfer continued while permanent synchronization
+  was stopped; queued permanent edits caught up when it restarted.
+- An offline selected receiver preventing completion; source changes invalidating
+  an unfinished manifest and earlier receipts; all receivers verifying the new
+  final manifest with matching file hashes.
+- `SIGKILL` during a partial transfer, retained identity and acceptance after
+  restart, successful content recovery, and fewer than a full file's payload
+  bytes received after restart, demonstrating staging reuse.
+- A receiver edit with both original size and modification time preserved
+  remaining untouched and becoming an attention item when the source changed.
+  The receiver's edit never became authoritative source content.
+
+The sender's upload limit was explicitly set to 1 MiB/s to make interruption
+observable. The normal scan interval was retained. Tests did not open the
+daemon's database for UI status or infer received content from allocated size.
+
+## Native discovery and terminal control
+
+`python3 integration/sessions.py --discovery-only` passed **7 checks** using two
+fresh sessions-only daemons. They discovered each other's device IDs through
+native mDNS with no explicit peer addresses, delivered an offer through the
+discovered endpoint, transferred data using mutual TLS, and completed with
+matching SHA-256 hashes. The original daemon PIDs remained unchanged.
+
+`python3 integration/tui.py --binary dist/desktop/linux-arm64/bin/gosync` passed
+**11 checks** against the packaged CLI's actual Bubble Tea program on
+pseudo-terminals. Its assertions
+cover source folder selection, device selection and review, receiver destination
+acceptance, real file transfer, quitting/reopening the UI, transferring another
+file after UI exit, Finish and verification, Ctrl+C detachment, and canceling the
+folder picker without creating a session. The exact final result is included in
+the sanitized evidence.
+
+All test-owned daemon processes were stopped and reaped. Fixtures used fresh
+folders, private state, unique identities, and unused ports; installed user
+services, preferences, and synchronization histories were not modified.
+
+## Additional regression coverage and limits
+
+A focused race test also forces the permanent job's initial status publication
+to fail. It verifies that workers are joined, the daemon retains its state lock,
+the host remains alive, and a later Start can succeed after the fault is removed:
+
+```sh
+CGO_ENABLED=1 go test -race ./cmd/server -run TestPermanentJob -count=1
+```
+
+The repository-wide race tests and `go vet` passed. CLI builds also succeeded for
+Linux, macOS, and Windows on both AMD64 and ARM64, including a build with the
+module's Go 1.25.1 minimum toolchain. Cross-compilation does not establish native
+desktop behavior on those other platforms.
+
+Existing Docker regressions passed without replacing their earlier published
+evidence: 58 smoke checks, 14 startup checks, and 13 maintenance/operations checks.
+All 14 fault-injection checks also passed, covering network impairment and
+partition/rejoin, abrupt restart with payload reuse, resource constraints,
+recoverable storage failure, repeated overwrites, and history reclamation.
+The ten-peer permanent-folder mesh passed static and growing-file workloads from
+all ten origins, shared edits, relay failure, and rejoining. These validate the
+existing synchronization mode; they do not imply temporary-session cascading.
+
+Earlier development runs caught premature retirement of an acknowledging
+receiver and failure to start from a populated source. Both were corrected
+before the passing lifecycle run; their scenarios remain in the harness.
+
+This evidence does **not** establish physical-LAN multicast reachability, internet
+download performance, macOS runtime behavior, or a native terminal/tray launcher
+smoke test. A pseudo-terminal is not a graphical desktop capture. The initial
+session transport uses direct fanout; session cascading, automatic acceptance
+policies, and per-file naming rules remain outside this implementation.
+
+See the [transfer-session guide](../TRANSFER_SESSIONS.md) for the workflow,
+security model, explicit completion semantics, and reproducible commands.

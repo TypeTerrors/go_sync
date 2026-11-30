@@ -1,0 +1,52 @@
+syntax = "proto3";
+option go_package = "github.com/TypeTerrors/go_sync/proto;filesync";
+import "proto/filesync.proto";
+
+// Session RPCs are a separate namespace from permanent-folder synchronization.
+// Data RPCs require x-gosync-session, x-gosync-member and x-gosync-capability
+// metadata. A session offer alone never authorizes local filesystem writes.
+service TransferSessionService {
+  rpc Device(Empty) returns (SessionDevice);
+  rpc Offer(SessionOffer) returns (SessionReply);
+  rpc Poll(SessionAccess) returns (SessionState);
+  rpc Acknowledge(SessionReceipt) returns (SessionReply);
+  rpc ExchangeManifest(stream ManifestBatch) returns (stream ManifestBatch);
+  rpc ReadFile(FileEntry) returns (stream FileChunk);
+  rpc ReadDelta(stream DeltaRequest) returns (stream FileChunk);
+  rpc ReadRollingDelta(stream RollingDeltaRequest) returns (stream RollingDeltaChunk);
+  rpc ReadAppend(AppendRequest) returns (stream FileChunk);
+}
+
+message SessionDevice {
+  string id = 1;
+  string name = 2;
+  uint32 protocol = 3;
+  uint32 port = 4;
+}
+message SessionOffer {
+  string id = 1;
+  string label = 2;
+  SessionDevice source = 3;
+  string capability = 4;
+  string source_folder_label = 5;
+}
+message SessionReply { string state = 1; }
+message SessionAccess {
+  string id = 1;
+  string member = 2;
+  string capability = 3;
+  // A label supplied by the locally accepting receiver, never a write path.
+  string destination_label = 4;
+}
+message SessionState {
+  string state = 1;
+  string final_digest = 2;
+  uint64 finish_epoch = 3;
+  string source_origin = 4;
+  string receipt_digest = 5;
+}
+message SessionReceipt {
+  SessionAccess access = 1;
+  string final_digest = 2;
+  uint64 finish_epoch = 3;
+}

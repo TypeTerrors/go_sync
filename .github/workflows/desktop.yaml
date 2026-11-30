@@ -53,6 +53,10 @@ jobs:
           sh scripts/test-macos-windows.sh
           make test
           go vet ./...
+      - name: Native transfer session regression
+        run: |
+          python3 integration/sessions.py
+          python3 integration/tui.py
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}-${{ matrix.arch }}

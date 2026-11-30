@@ -1,0 +1,102 @@
+//go:build linux || darwin
+
+package platform
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestTransferArgumentsKeepUnusualPathsAsArguments(t *testing.T) {
+	root := t.TempDir()
+	binary := filepath.Join(root, "GoSync ' `do not execute` $(false)")
+	if err := os.WriteFile(binary, []byte("#!/bin/sh\nexit 0\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	state := filepath.Join(root, "state ' ; $(false)")
+	args, err := transferArguments(binary, state, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{binary, "tui", "--state-dir", state, "--new"}
+	if !reflect.DeepEqual(args, want) {
+		t.Fatalf("argv changed: %q", args)
+	}
+	for _, bad := range []string{"", "relative", "/line\nbreak", "/nul\x00"} {
+		if _, err = transferArguments(binary, bad, false); err == nil {
+			t.Fatalf("accepted invalid state %q", bad)
+		}
+	}
+	if _, err = transferArguments(filepath.Join(root, "missing"), state, false); err == nil {
+		t.Fatal("accepted missing CLI")
+	}
+}
+
+func TestTerminalSelectionAndSafeMacShellEscaping(t *testing.T) {
+	args := []string{"/Applications/GoSync's app/gosync", "tui", "--state-dir", "/state/$(touch /tmp/not-executed)", "--new"}
+	for _, terminal := range []string{"gnome-terminal", "konsole", "xfce4-terminal", "x-terminal-emulator", "xterm"} {
+		t.Run(terminal, func(t *testing.T) {
+			lookup := func(name string) (string, error) {
+				if name == terminal {
+					return "/bin/" + name, nil
+				}
+				return "", os.ErrNotExist
+			}
+			command, err := transferTerminal("linux", args, lookup)
+			if err != nil || !reflect.DeepEqual(command.args[1:], args) {
+				t.Fatalf("command %+v error %v", command, err)
+			}
+		})
+	}
+	command, err := transferTerminal("darwin", args, func(name string) (string, error) { return "/usr/bin/" + name, nil })
+	if err != nil || !reflect.DeepEqual(command.args[2:], args) {
+		t.Fatalf("mac argv %+v %v", command, err)
+	}
+	if !strings.Contains(command.args[1], "quoted form of (argument as text)") || strings.Contains(command.args[1], args[0]) {
+		t.Fatal("paths interpolated into AppleScript")
+	}
+	_, err = transferTerminal("linux", args, func(string) (string, error) { return "", os.ErrNotExist })
+	if err == nil || !strings.Contains(err.Error(), "install GNOME Terminal") {
+		t.Fatal("missing terminal error not actionable")
+	}
+}
+
+func TestTerminalSurvivesTrayContextCancellation(t *testing.T) {
+	root := t.TempDir()
+	script := filepath.Join(root, "terminal")
+	marker := filepath.Join(root, "alive")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\nsleep 0.1\nprintf alive > \"$1\"\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	if err := startTransferTerminal(ctx, terminalCommand{script, []string{marker}}, time.Millisecond); err != nil {
+		cancel()
+		t.Fatal(err)
+	}
+	cancel()
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if data, err := os.ReadFile(marker); err == nil && string(data) == "alive" {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("terminal was killed with tray action")
+}
+
+func TestTerminalErrorsAndPreCanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := startTransferTerminal(ctx, terminalCommand{"/bin/true", nil}, time.Second); !errors.Is(err, context.Canceled) {
+		t.Fatalf("ignored cancellation: %v", err)
+	}
+	if err := startTransferTerminal(context.Background(), terminalCommand{"/bin/false", nil}, time.Second); err == nil || !strings.Contains(err.Error(), "desktop session") {
+		t.Fatalf("lost failed launch: %v", err)
+	}
+}

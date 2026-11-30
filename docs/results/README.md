@@ -1,5 +1,10 @@
 # Local qualification reports
 
+The [temporary transfer session report](transfer-sessions.md) records native
+three-peer lifecycle, mDNS, and real terminal interactions for the new folder
+transfer manager. Its [sanitized evidence](transfer-sessions-native.json) excludes
+test identities and private paths; platform limitations are explicit.
+
 Collected on 2026-11-21 using disposable Docker networks on Linux arm64.
 Reports are preserved here so the evidence does not depend on temporary logs.
 They are measurements on one machine, not physical-LAN benchmarks.

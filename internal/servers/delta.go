@@ -38,7 +38,7 @@ func (s *Service) ReadDelta(stream pb.FileSyncService_ReadDeltaServer) error {
 	if entry.IsDeleted || entry.IsDirectory || first.BlockSize < 1024 || first.BlockSize > 1024*1024 {
 		return status.Error(codes.InvalidArgument, "invalid delta header")
 	}
-	release, err := acquire(stream.Context(), s.Engine.limits.send)
+	release, err := s.Engine.acquireTransfer(stream.Context(), true)
 	if err != nil {
 		return err
 	}
