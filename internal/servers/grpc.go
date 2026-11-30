@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	pb "github.com/TypeTerrors/go_sync/proto"
+	"github.com/charmbracelet/log"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -189,44 +191,33 @@ func (e *Engine) pull(ctx context.Context, client pb.FileSyncServiceClient, entr
 	}()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	err = e.receiveRollingDelta(ctx, client, entry, temp, resumed)
-	if status.Code(err) == codes.Unimplemented {
-		err = e.receiveDelta(ctx, client, entry, temp, resumed)
+	// An existing stage may contain preallocated holes or partially applied
+	// shifted copies. Only fresh transfers can speculate about an append.
+	err = status.Error(codes.Unimplemented, "use normal delta")
+	if !resumed && sameVersion(expected, current) {
+		err = e.receiveAppend(ctx, client, entry, expected, temp)
 	}
+	usedAppend := err == nil
 	if status.Code(err) == codes.Unimplemented {
-		if err = temp.Truncate(0); err != nil {
-			return err
-		}
-		if _, err = temp.Seek(0, io.SeekStart); err != nil {
-			return err
-		}
-		err = e.receiveFull(ctx, client, entry, temp)
+		err = e.receiveStandardDelta(ctx, client, entry, temp, resumed)
 	}
 	if err != nil {
 		return err
 	}
-	if _, err = temp.Seek(0, io.SeekStart); err != nil {
-		return err
-	}
-	h := sha256.New()
-	prefix := sha256.New()
-	var n int64
-	if expected != nil && !expected.IsDeleted && !expected.IsDirectory {
-		count, copyErr := io.CopyN(io.MultiWriter(h, prefix), temp, min(expected.FileSize, entry.FileSize))
-		n += count
-		if copyErr != nil {
-			return copyErr
+	prefixHash, err := e.verifyStaged(temp, entry, expected)
+	if usedAppend && errors.Is(err, errTransferHashMismatch) {
+		// Growth is only a hint: a writer may also have changed earlier bytes.
+		// Retry ordinary delta once within this pull, from the live basis, so
+		// we neither publish the bad splice nor repeat this speculation forever.
+		log.Debugf("Append %s: candidate hash differs; falling back to delta", entry.FileName)
+		usedAppend = false
+		err = e.receiveStandardDelta(ctx, client, entry, temp, false)
+		if err == nil {
+			prefixHash, err = e.verifyStaged(temp, entry, expected)
 		}
 	}
-	count, err := io.Copy(h, temp)
-	n += count
-	e.metrics.VerifyRead.Add(n)
 	if err != nil {
 		return err
-	}
-	if n != entry.FileSize || hex.EncodeToString(h.Sum(nil)) != entry.Hash {
-		e.Invalidate(entry.FileName)
-		return fmt.Errorf("incomplete or corrupt transfer for %s", entry.FileName)
 	}
 	if err = temp.Chmod(os.FileMode(entry.Mode)); err != nil {
 		return err
@@ -237,7 +228,62 @@ func (e *Engine) pull(ctx context.Context, client pb.FileSyncServiceClient, entr
 	if err = temp.Close(); err != nil {
 		return err
 	}
-	return e.apply(entry, expected, name, hex.EncodeToString(prefix.Sum(nil)))
+	err = e.apply(entry, expected, name, prefixHash)
+	if err == nil && usedAppend {
+		log.Debugf("Append %s: committed verified snapshot bytes=%d suffix_bytes=%d", entry.FileName, entry.FileSize, entry.FileSize-expected.FileSize)
+	}
+	return err
+}
+
+// receiveStandardDelta retains the negotiated rolling/fixed/full compatibility
+// path. A fresh attempt reseeds its private stage from the actual local basis.
+func (e *Engine) receiveStandardDelta(ctx context.Context, client pb.FileSyncServiceClient, entry *pb.FileEntry, temp *os.File, resumed bool) error {
+	err := e.receiveRollingDelta(ctx, client, entry, temp, resumed)
+	if status.Code(err) == codes.Unimplemented {
+		err = e.receiveDelta(ctx, client, entry, temp, resumed)
+	}
+	if status.Code(err) != codes.Unimplemented {
+		return err
+	}
+	if err := temp.Truncate(0); err != nil {
+		return err
+	}
+	if _, err := temp.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	return e.receiveFull(ctx, client, entry, temp)
+}
+
+var errTransferHashMismatch = errors.New("incomplete or corrupt transfer")
+
+// verifyStaged always rereads the complete on-disk candidate, including its old
+// prefix. Receiving only a suffix never substitutes for integrity verification.
+func (e *Engine) verifyStaged(temp *os.File, entry, expected *pb.FileEntry) (string, error) {
+	if _, err := temp.Seek(0, io.SeekStart); err != nil {
+		return "", err
+	}
+	h := sha256.New()
+	prefix := sha256.New()
+	var n int64
+	if expected != nil && !expected.IsDeleted && !expected.IsDirectory {
+		count, copyErr := io.CopyN(io.MultiWriter(h, prefix), temp, min(expected.FileSize, entry.FileSize))
+		n += count
+		if copyErr != nil {
+			e.metrics.VerifyRead.Add(n)
+			return "", copyErr
+		}
+	}
+	count, err := io.Copy(h, temp)
+	n += count
+	e.metrics.VerifyRead.Add(n)
+	if err != nil {
+		return "", err
+	}
+	if n != entry.FileSize || hex.EncodeToString(h.Sum(nil)) != entry.Hash {
+		e.Invalidate(entry.FileName)
+		return "", fmt.Errorf("%w for %s", errTransferHashMismatch, entry.FileName)
+	}
+	return hex.EncodeToString(prefix.Sum(nil)), nil
 }
 
 func (e *Engine) receiveFull(ctx context.Context, client pb.FileSyncServiceClient, entry *pb.FileEntry, temp *os.File) error {

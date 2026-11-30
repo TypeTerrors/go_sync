@@ -45,3 +45,14 @@ checks, six platform builds, 89 Docker file/startup/operation/fault checks, and
 ten-peer static/growing/relay-recovery qualification. Native Mac/Windows runtime,
 physical-LAN performance, and successful reflinks remain explicitly unverified
 for this change.
+
+`growing-file-benchmark.json` records the 2026-11-30 UTC comparison of the append
+fast path and rolling fallback: three samples per path/workload, eight serialized
+growth steps per sample, and a rewrite-plus-growth control. It preserves payload,
+logical I/O, process CPU, allocated heap, and timing scope. Reproduce with
+`make benchmark-growing`; see [the interpretation](../PERFORMANCE.md#cheaper-growing-file-replication).
+
+`growing-file-validation.json` records race tests, protocol and recovery coverage,
+six CLI build targets, 99 Docker file/startup/operation/fault checks, and ten-peer
+static/growing/relay-recovery qualification. Native Mac/Windows execution,
+physical-LAN performance, and successful reflinks were not verified for this change.

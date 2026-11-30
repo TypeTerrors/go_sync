@@ -25,6 +25,7 @@ const (
 	FileSyncService_ReadFile_FullMethodName         = "/FileSyncService/ReadFile"
 	FileSyncService_ReadDelta_FullMethodName        = "/FileSyncService/ReadDelta"
 	FileSyncService_ReadRollingDelta_FullMethodName = "/FileSyncService/ReadRollingDelta"
+	FileSyncService_ReadAppend_FullMethodName       = "/FileSyncService/ReadAppend"
 	FileSyncService_HealthCheck_FullMethodName      = "/FileSyncService/HealthCheck"
 )
 
@@ -41,6 +42,8 @@ type FileSyncServiceClient interface {
 	ReadDelta(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[DeltaRequest, FileChunk], error)
 	// Additive capability: older peers return Unimplemented and keep using ReadDelta.
 	ReadRollingDelta(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[RollingDeltaRequest, RollingDeltaChunk], error)
+	// Optional growth optimization; the receiver must verify the entire result.
+	ReadAppend(ctx context.Context, in *AppendRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[FileChunk], error)
 	HealthCheck(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[Ping, Pong], error)
 }
 
@@ -130,9 +133,28 @@ func (c *fileSyncServiceClient) ReadRollingDelta(ctx context.Context, opts ...gr
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type FileSyncService_ReadRollingDeltaClient = grpc.BidiStreamingClient[RollingDeltaRequest, RollingDeltaChunk]
 
+func (c *fileSyncServiceClient) ReadAppend(ctx context.Context, in *AppendRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[FileChunk], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &FileSyncService_ServiceDesc.Streams[4], FileSyncService_ReadAppend_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[AppendRequest, FileChunk]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type FileSyncService_ReadAppendClient = grpc.ServerStreamingClient[FileChunk]
+
 func (c *fileSyncServiceClient) HealthCheck(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[Ping, Pong], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &FileSyncService_ServiceDesc.Streams[4], FileSyncService_HealthCheck_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &FileSyncService_ServiceDesc.Streams[5], FileSyncService_HealthCheck_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -156,6 +178,8 @@ type FileSyncServiceServer interface {
 	ReadDelta(grpc.BidiStreamingServer[DeltaRequest, FileChunk]) error
 	// Additive capability: older peers return Unimplemented and keep using ReadDelta.
 	ReadRollingDelta(grpc.BidiStreamingServer[RollingDeltaRequest, RollingDeltaChunk]) error
+	// Optional growth optimization; the receiver must verify the entire result.
+	ReadAppend(*AppendRequest, grpc.ServerStreamingServer[FileChunk]) error
 	HealthCheck(grpc.BidiStreamingServer[Ping, Pong]) error
 	mustEmbedUnimplementedFileSyncServiceServer()
 }
@@ -184,6 +208,9 @@ func (UnimplementedFileSyncServiceServer) ReadDelta(grpc.BidiStreamingServer[Del
 }
 func (UnimplementedFileSyncServiceServer) ReadRollingDelta(grpc.BidiStreamingServer[RollingDeltaRequest, RollingDeltaChunk]) error {
 	return status.Errorf(codes.Unimplemented, "method ReadRollingDelta not implemented")
+}
+func (UnimplementedFileSyncServiceServer) ReadAppend(*AppendRequest, grpc.ServerStreamingServer[FileChunk]) error {
+	return status.Errorf(codes.Unimplemented, "method ReadAppend not implemented")
 }
 func (UnimplementedFileSyncServiceServer) HealthCheck(grpc.BidiStreamingServer[Ping, Pong]) error {
 	return status.Errorf(codes.Unimplemented, "method HealthCheck not implemented")
@@ -277,6 +304,17 @@ func _FileSyncService_ReadRollingDelta_Handler(srv interface{}, stream grpc.Serv
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type FileSyncService_ReadRollingDeltaServer = grpc.BidiStreamingServer[RollingDeltaRequest, RollingDeltaChunk]
 
+func _FileSyncService_ReadAppend_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(AppendRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(FileSyncServiceServer).ReadAppend(m, &grpc.GenericServerStream[AppendRequest, FileChunk]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type FileSyncService_ReadAppendServer = grpc.ServerStreamingServer[FileChunk]
+
 func _FileSyncService_HealthCheck_Handler(srv interface{}, stream grpc.ServerStream) error {
 	return srv.(FileSyncServiceServer).HealthCheck(&grpc.GenericServerStream[Ping, Pong]{ServerStream: stream})
 }
@@ -323,6 +361,11 @@ var FileSyncService_ServiceDesc = grpc.ServiceDesc{
 			Handler:       _FileSyncService_ReadRollingDelta_Handler,
 			ServerStreams: true,
 			ClientStreams: true,
+		},
+		{
+			StreamName:    "ReadAppend",
+			Handler:       _FileSyncService_ReadAppend_Handler,
+			ServerStreams: true,
 		},
 		{
 			StreamName:    "HealthCheck",

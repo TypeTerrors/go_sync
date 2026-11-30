@@ -1,0 +1,86 @@
+{
+  "date_utc": "2026-11-30",
+  "feature": "Cheaper growing-file replication",
+  "baseline_commit": "ed5bde2f04dc4a5220a32fd2df92ec9510cf2cf6",
+  "environment": "Linux ARM64; Go 1.26.4; Docker 29.2.1",
+  "passed_commands": [
+    "CGO_ENABLED=1 go test -race ./...",
+    "go vet ./...",
+    "GOTOOLCHAIN=go1.25.5 go test ./internal/servers ./cmd/server",
+    "make integration",
+    "python3 integration/operations.py",
+    "python3 integration/faults.py",
+    "python3 integration/mesh.py --fanout 2 --all-origins --growing --relay-failure",
+    "make dist",
+    "go test ./internal/servers -run '^$' -bench '^BenchmarkGrowingSnapshots$' -benchtime=1x -count=3",
+    "git diff --check"
+  ],
+  "build_targets": [
+    "linux/amd64",
+    "linux/arm64",
+    "darwin/amd64",
+    "darwin/arm64",
+    "windows/amd64",
+    "windows/arm64"
+  ],
+  "docker_suites": {
+    "files": {
+      "passed": true,
+      "checks": 58,
+      "new_checks": [
+        "Append basis reaches every peer",
+        "Three same-origin append snapshots have exact bytes",
+        "Serialized growth commits through the append fast path",
+        "Same-origin prefix rewrite plus growth converges exactly",
+        "Changed prefix triggers verified delta fallback",
+        "Prefix rewrite preserves receiver history",
+        "Append after prefix-rewrite recovery converges",
+        "Append fast path resumes after a prefix rewrite"
+      ]
+    },
+    "startup": {
+      "passed": true,
+      "checks": 14
+    },
+    "operations": {
+      "passed": true,
+      "checks": 13
+    },
+    "faults": {
+      "passed": true,
+      "checks": 14,
+      "rotating_origin_overwrites": 60,
+      "crash_restart_reused_payload": true
+    },
+    "mesh": {
+      "passed": true,
+      "peers": 10,
+      "fanout": 2,
+      "static_origins": 10,
+      "growing_origins": 10,
+      "all_replicas_progressed_before_each_writer_finished": true,
+      "shared_edits_from_every_origin": true,
+      "relay_recovery_and_rejoin": true
+    }
+  },
+  "covered_regressions": [
+    "Suffix-only source reads and payload with complete final staging-file verification.",
+    "Earlier-byte rewrite plus growth retries ordinary delta once and preserves history.",
+    "Older-peer negotiation happens before basis copying; ineligible revisions retain normal delta behavior.",
+    "Malformed requests, acknowledgement, offsets, oversized or missing chunks, exact length, and SHA-256 validation.",
+    "Only pre-acknowledgement capability errors permit fallback; errors after acceptance remain failures.",
+    "Scanned source revisions and unscanned append, shrink, prefix rewrite, and suffix rewrite.",
+    "Unscanned concurrent local edits, including changes with a preserved modification time or changed file length.",
+    "Interrupted append, process restart, corrupt stages, newer revisions, and verified resume through normal delta.",
+    "Transfer quantum yields, custom block size, cancellation, and compatibility with existing shifted-block matching."
+  ],
+  "review_followup": "After Docker qualification, review added a regression that failed on post-acknowledgement Unimplemented fallback. That error is now treated as a protocol failure. The complete race suite, vet, Go 1.25 tests, and six CLI builds passed again; normal-path Docker scenarios and benchmarks were not repeated for this error-only correction.",
+  "skipped_or_not_measured": [
+    "Successful reflink isolation: workspace filesystem does not support reflinks; copy fallback tested.",
+    "Native macOS/Windows runtime tests for this change; cross-compilation only.",
+    "Physical LAN throughput, continuous rate-limited downloads, and a 2 GiB workload.",
+    "Peak RSS, physical disk traffic, and peak allocated staging/history storage.",
+    "Hosted CI has not been run for this local branch."
+  ],
+  "isolation": "Disposable test fixtures and Docker projects only; no user sync folder, identity, service, or configuration was changed. All test-owned containers were removed."
+}

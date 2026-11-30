@@ -126,6 +126,43 @@ try:
         out.write(b"PATCH")
     expected_download = expected_download[:70000] + b"PATCH" + expected_download[70005:]
     check("same-size binary patch propagates from B", lambda: equals("download.bin", expected_download))
+    # Serialize a few snapshots so a newer scan cannot hide append capability
+    # behind the valid stale-snapshot fallback. All bytes are non-repeating.
+    append_name = "append-snapshots.bin"
+    append_data = hashlib.shake_256(b"gosync-append-integration-base-v1").digest(2 * 1024 * 1024 + 13)
+    def publish_append(data):
+        # Build replacements outside the watched folder on the same filesystem;
+        # the prefix edit and growth must arrive as one source revision.
+        temporary = root / "a" / "append-input"
+        temporary.write_bytes(data)
+        temporary.replace(peers[0] / append_name)
+    publish_append(append_data)
+    check("append basis reaches every peer", lambda: equals(append_name, append_data))
+    append_sizes = []
+    for index, length in enumerate((17, 65536 + 19, 131072 + 7)):
+        tail = hashlib.shake_256(f"gosync-append-tail-{index}".encode()).digest(length)
+        with (peers[0] / append_name).open("ab") as out:
+            out.write(tail)
+        append_data += tail
+        append_sizes.append(len(append_data))
+        check(f"same-origin append snapshot {index + 1} has exact bytes", lambda: equals(append_name, append_data))
+    def committed_appends(sizes):
+        logs = compose("logs", "--no-color")
+        return all(f"Append {append_name}: committed verified snapshot bytes={size} " in logs for size in sizes)
+    check("serialized growth commits through the append fast path", lambda: committed_appends(append_sizes))
+    previous_append = append_data
+    append_data = append_data[:31] + bytes([append_data[31] ^ 0xff]) + append_data[32:] + b"new suffix after an earlier-byte rewrite\x00\xff"
+    publish_append(append_data)
+    check("same-origin prefix rewrite plus growth converges exactly", lambda: equals(append_name, append_data))
+    check("changed prefix triggers verified delta fallback", lambda: f"Append {append_name}: candidate hash differs; falling back to delta" in compose("logs", "--no-color"))
+    previous_version = hashlib.sha256(append_name.encode()).hexdigest() + "-" + hashlib.sha256(previous_append).hexdigest()
+    check("prefix rewrite preserves receiver history", lambda: all((root / peer / "state/versions" / previous_version).read_bytes() == previous_append for peer in "bc"))
+    tail = b"append again after verified fallback\x00"
+    with (peers[0] / append_name).open("ab") as out:
+        out.write(tail)
+    append_data += tail
+    check("append after prefix-rewrite recovery converges", lambda: equals(append_name, append_data))
+    check("append fast path resumes after a prefix rewrite", lambda: committed_appends([len(append_data)]))
     # A reproducible, non-repeating basis makes offset shifts meaningful: a
     # repeated-byte fixture could appear reusable even with the old matcher.
     shifted = hashlib.shake_256(b"gosync-shifted-block-integration-v1").digest(2 * 1024 * 1024 + 137)
