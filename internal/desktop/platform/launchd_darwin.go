@@ -16,6 +16,7 @@ import (
 
 const daemonLabel = "com.typeterrors.gosync"
 const trayLabel = "com.typeterrors.gosync.tray"
+const desktopBundleID = "com.typeterrors.gosync.desktop"
 const managed = "<!-- Managed by GoSync Desktop -->"
 
 type Native struct {
@@ -50,10 +51,14 @@ func (n *Native) plist(label, binary string, args []string, daemon bool) []byte 
 		a.WriteString("<string>" + xmlText(v) + "</string>")
 	}
 	options := ""
+	// Identify the app responsible for both agents. On recent macOS versions
+	// local-network privacy otherwise cannot reliably attribute the daemon's
+	// Bonjour and TCP requests to GoSync or present its usage description.
+	association := "<key>AssociatedBundleIdentifiers</key><array><string>" + desktopBundleID + "</string></array>"
 	if daemon {
 		options = "<key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict><key>ThrottleInterval</key><integer>5</integer><key>ExitTimeOut</key><integer>20</integer><key>StandardOutPath</key><string>" + xmlText(n.logPath()) + "</string><key>StandardErrorPath</key><string>" + xmlText(n.logPath()) + "</string>"
 	}
-	return []byte("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + managed + "\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict><key>Label</key><string>" + label + "</string><key>ProgramArguments</key><array>" + a.String() + "</array><key>WorkingDirectory</key><string>" + xmlText(n.Home) + "</string><key>RunAtLoad</key><true/><key>ProcessType</key><string>Background</string><key>Umask</key><integer>63</integer>" + options + "</dict></plist>\n")
+	return []byte("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + managed + "\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict><key>Label</key><string>" + label + "</string>" + association + "<key>ProgramArguments</key><array>" + a.String() + "</array><key>WorkingDirectory</key><string>" + xmlText(n.Home) + "</string><key>RunAtLoad</key><true/><key>ProcessType</key><string>Background</string><key>Umask</key><integer>63</integer>" + options + "</dict></plist>\n")
 }
 func (n *Native) Inspect(ctx context.Context) (status.Service, error) {
 	_, err := os.Stat(n.agentPath(daemonLabel))

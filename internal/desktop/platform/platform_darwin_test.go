@@ -158,6 +158,12 @@ func TestLaunchAgentEscapesPathsAndPassesPlutil(t *testing.T) {
 	if !n.TrayLogin() {
 		t.Fatal("login integration missing")
 	}
+	for _, label := range []string{daemonLabel, trayLabel} {
+		out, err := exec.Command("plutil", "-extract", "AssociatedBundleIdentifiers.0", "raw", "-o", "-", n.agentPath(label)).CombinedOutput()
+		if err != nil || strings.TrimSpace(string(out)) != desktopBundleID {
+			t.Fatalf("%s must attribute local-network requests to the desktop app: %s (%v)", label, out, err)
+		}
+	}
 	if err = n.SetTrayLogin(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
