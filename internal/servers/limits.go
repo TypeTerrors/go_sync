@@ -36,6 +36,21 @@ func acquire(ctx context.Context, slots chan struct{}) (func(), error) {
 		return nil, ctx.Err()
 	}
 }
+
+// The admission budget is shared by jobs, but activity belongs to the engine
+// doing the transfer. A permanent folder must not claim a session's uploads.
+func (e *Engine) acquireTransfer(ctx context.Context, upload bool) (func(), error) {
+	slots, count := e.limits.receive, &e.activeDownloads
+	if upload {
+		slots, count = e.limits.send, &e.activeUploads
+	}
+	release, err := acquire(ctx, slots)
+	if err != nil {
+		return nil, err
+	}
+	count.Add(1)
+	return func() { count.Add(-1); release() }, nil
+}
 func (l *transferLimits) waitBandwidth(ctx context.Context, n int64) error {
 	if l.bytesPerSecond == 0 {
 		return ctx.Err()

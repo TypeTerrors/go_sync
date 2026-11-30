@@ -105,3 +105,58 @@ python3 docs/demo/install.py
 This produces the animated walkthrough and its still-image alternative. Playback
 is paced for reading, not an installation-time measurement. The real copyable
 command lives in the README code block, so no text needs to be copied from an image.
+
+## Temporary transfer sessions: real terminal recordings
+
+The three new transfer-session GIFs show **the actual Bubble Tea application**,
+not a mock dashboard. [sessions.py](sessions.py) drives the real terminal program
+on pseudo-terminals, feeds its escape sequences to the `pyte` VT emulator, and
+renders those terminal cells with Pillow. Captured text, selection, status,
+payload counters, and rates come from the running application. Editorial
+headings and explanatory captions sit **outside** the terminal frame.
+
+- `session-setup.gif`: choose an empty download folder, select two discovered
+  peers, review the copy, and locally accept a destination on each receiver.
+- `session-growing.gif`: an 8 MiB simulated download reaches two receivers while
+  growing; completion rename, nested files, edits, deletions, and explicit Finish
+  end with matching SHA-256 hashes and receipts from both selected receivers.
+- `session-controls.gif`: close the sender's terminal and transfer another file;
+  cancel/resume the session; stop/start permanent synchronization independently
+  while the temporary session continues. Original daemon PIDs are checked.
+
+The capture reuses the native integration harness's process ownership, mutual-TLS
+identities, private state, port reservations, and cleanup. Atlas, Orbit, and Vault
+are friendly names for three disposable native daemons on one host. They discover
+one another through actual mDNS. After discovery, the sender uses real
+`localhost:port` aliases for these same verified device identities so personal
+LAN addresses do not appear in the peer picker. Every terminal gets a disposable
+HOME; no personal directory listing, installed service, or user history is used.
+
+The smaller progress text beneath the growing-file recording is **an external
+observation**, not an application widget. It reads actual files and validates
+their bytes against the known deterministic source; logical file size alone is
+not treated as proof of receipt. Payload shown inside the terminal includes
+attempts/retries and is not a completion percentage. This is a controlled,
+rate-limited **simulated download**, not an Internet or physical-LAN benchmark.
+Recorded frame intervals are retained; scripted pauses allow the actions to be
+read. Switching between sender and receiver shows the real respective terminal.
+
+Reproduce on Linux with working mDNS and a Go toolchain. Ubuntu/DejaVu fonts are
+used for the terminal frame; no screenshot or private desktop content is needed:
+
+```sh
+python3 -m venv /tmp/gosync-session-demo-venv
+/tmp/gosync-session-demo-venv/bin/pip install -r docs/demo/session-requirements.txt
+/tmp/gosync-session-demo-venv/bin/python docs/demo/sessions.py
+# Or use the already-built native package's CLI:
+/tmp/gosync-session-demo-venv/bin/python docs/demo/sessions.py \
+  --binary dist/desktop/linux-arm64/bin/gosync
+```
+
+The command writes the GIFs to `docs/media/` and sanitized per-action assertions
+to [transfer-session-trace.json](transfer-session-trace.json). `--out DIRECTORY`
+selects another GIF output directory. Raw terminal escape sequences, daemon logs,
+test identities, and genuine first/middle/final preview frames remain in the
+printed private temporary directory. All test-owned processes stop in `finally`.
+The capture deliberately fails on mismatched bytes or lifecycle behavior instead
+of rendering a successful-looking result.

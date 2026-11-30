@@ -66,6 +66,15 @@ class DashboardTests(unittest.TestCase):
         self.window.update({"points": []})
         self.assertEqual(self.window.graph_caption.get_text(), "Waiting for measurements")
 
+    def test_transfer_manager_launch_actions_do_not_start_engines(self):
+        self.window.update({"busy": False})
+        self.window.controls["transfer-manager"].clicked()
+        self.window.controls["new-transfer"].clicked()
+        self.assertEqual(self.actions, ["transfer-manager", "new-transfer"])
+        self.window.update({"busy": True})
+        self.window.activate("new-transfer")
+        self.assertEqual(self.actions, ["transfer-manager", "new-transfer"])
+
     def test_close_keeps_tray_and_daemon_independent(self):
         self.window.dismiss()
         self.assertFalse(self.window.get_visible())

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	pb "github.com/TypeTerrors/go_sync/proto"
@@ -16,12 +17,15 @@ import (
 // Engine serializes metadata changes and filesystem commits, never network I/O.
 // Records, including tombstones, survive restarts; the clock never goes backwards.
 type Engine struct {
+	replicaOnly     bool
 	skipInitialScan bool
 	progress        progressTracker
 	lastScan        time.Time
 	lastScanError   string
 	folderID        string
 	limits          *transferLimits
+	activeUploads   atomic.Int64
+	activeDownloads atomic.Int64
 	session         string
 	generation      uint64
 	unsupported     map[string]string
@@ -181,6 +185,9 @@ func (e *Engine) save(f *pb.FileEntry) error {
 	return nil
 }
 func (e *Engine) local(f *pb.FileEntry) error {
+	if e.replicaOnly {
+		return fmt.Errorf("receiver contents changed locally: %s", f.FileName)
+	}
 	previous := e.files[f.FileName]
 	if previous == nil {
 		previous = e.graveyard[f.FileName]

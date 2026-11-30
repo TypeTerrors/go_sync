@@ -35,7 +35,7 @@ func (s *Service) ReadAppend(req *pb.AppendRequest, stream pb.FileSyncService_Re
 	if err := s.Engine.checkLocalPath(entry.FileName); err != nil {
 		return status.Error(codes.FailedPrecondition, err.Error())
 	}
-	release, err := acquire(stream.Context(), s.Engine.limits.send)
+	release, err := s.Engine.acquireTransfer(stream.Context(), true)
 	if err != nil {
 		return err
 	}

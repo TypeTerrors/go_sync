@@ -1,0 +1,138 @@
+{
+  "environment": {
+    "os": "Linux",
+    "architecture": "aarch64"
+  },
+  "scope": "Real Ubuntu tray D-Bus menu actions launch GNOME Terminal Manager and New Transfer clients, with verified native PTYs, accessible screen text, ordinary Escape/q input, and live connections to disposable mTLS daemons. Private desktop preferences; installed service inspected read-only. No pixel or mouse verification. Loopback functional test, not a LAN benchmark.",
+  "duration_seconds": 4.833,
+  "checks": [
+    {
+      "test": "a: local controller reports the owned daemon PID",
+      "passed": true,
+      "seconds": 0.11
+    },
+    {
+      "test": "b: local controller reports the owned daemon PID",
+      "passed": true,
+      "seconds": 0.111
+    },
+    {
+      "test": "receiver sees test session offer",
+      "passed": true,
+      "seconds": 0.007
+    },
+    {
+      "test": "test session transfers before tray opens",
+      "passed": true,
+      "seconds": 0.201
+    },
+    {
+      "test": "owned real tray publishes Transfer Manager and New Transfer menu items",
+      "passed": true,
+      "seconds": 0.108
+    },
+    {
+      "test": "isolated tray selects only the disposable profile",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "Transfer Manager\u2026 starts the exact bundled CLI and selected state",
+      "passed": true,
+      "seconds": 0.339
+    },
+    {
+      "test": "Transfer Manager\u2026 runs in an actual GNOME Terminal PTY",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "Transfer Manager\u2026 connects to the intended live daemon",
+      "passed": true,
+      "seconds": 0.027
+    },
+    {
+      "test": "Transfer Manager\u2026 renders the connected native screen",
+      "passed": true,
+      "seconds": 0.075
+    },
+    {
+      "test": "Transfer Manager\u2026 exits independently",
+      "passed": true,
+      "seconds": 0.1
+    },
+    {
+      "test": "Transfer Manager\u2026 leaves both daemon PIDs unchanged",
+      "passed": true,
+      "seconds": 0.012
+    },
+    {
+      "test": "New Transfer\u2026 starts the exact bundled CLI and selected state",
+      "passed": true,
+      "seconds": 0.322
+    },
+    {
+      "test": "New Transfer\u2026 runs in an actual GNOME Terminal PTY",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "New Transfer\u2026 connects to the intended live daemon",
+      "passed": true,
+      "seconds": 0.017
+    },
+    {
+      "test": "New Transfer\u2026 renders the connected native screen",
+      "passed": true,
+      "seconds": 0.185
+    },
+    {
+      "test": "Escape returns the native wizard to the transfer overview",
+      "passed": true,
+      "seconds": 0.139
+    },
+    {
+      "test": "New Transfer\u2026 exits independently",
+      "passed": true,
+      "seconds": 0.1
+    },
+    {
+      "test": "New Transfer\u2026 leaves both daemon PIDs unchanged",
+      "passed": true,
+      "seconds": 0.013
+    },
+    {
+      "test": "Quit Tray exits normally",
+      "passed": true,
+      "seconds": 0.1
+    },
+    {
+      "test": "Quit Tray leaves both daemon PIDs unchanged",
+      "passed": true,
+      "seconds": 0.01
+    },
+    {
+      "test": "another file transfers after terminal and tray exit",
+      "passed": true,
+      "seconds": 1.002
+    },
+    {
+      "test": "session finishes with verified receipts after UI detachment",
+      "passed": true,
+      "seconds": 0.963
+    },
+    {
+      "test": "installed user service state remains unchanged",
+      "passed": true,
+      "seconds": 0.005
+    }
+  ],
+  "error": null,
+  "cleanup_errors": [],
+  "all_owned_processes_stopped": true,
+  "passed": true,
+  "all_owned_ui_processes_stopped": true,
+  "command": "/usr/bin/python3 integration/linux_terminal.py --bundle dist/desktop/linux-arm64/bin",
+  "binary_baseline": "dbd9acc (transfer session UI with sole CLI-owned signal handler)",
+  "native_ui_evidence": "Owned tray D-Bus menu events; real GNOME Terminal PTYs; AT-SPI connected screen text and ordinary Escape/q keyboard events. Existing terminal widgets excluded before input; no screenshot or pixel-appearance claim."
+}

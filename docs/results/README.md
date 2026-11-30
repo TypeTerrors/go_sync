@@ -1,5 +1,17 @@
 # Local qualification reports
 
+The [temporary transfer session report](transfer-sessions.md) records native
+three-peer lifecycle, mDNS, and real terminal interactions for the new folder
+transfer manager. Its [sanitized evidence](transfer-sessions-native.json) excludes
+test identities and private paths; platform limitations are explicit.
+The later [Ubuntu tray/terminal evidence](transfer-sessions-linux-desktop.json)
+adds actual native menu actions, connected screen text, keyboard detachment,
+and a verified transfer after Quit Tray.
+The [Mac evidence](transfer-sessions-macos.json) adds native lifecycle, AppKit,
+Terminal, and signal-detachment checks. [Physical Mac/Spark results](transfer-sessions-lan.json)
+separate successful Terminal and normally installed LaunchAgent runs from failed
+launch-context attempts; they are functional tests, not throughput benchmarks.
+
 Collected on 2026-11-21 using disposable Docker networks on Linux arm64.
 Reports are preserved here so the evidence does not depend on temporary logs.
 They are measurements on one machine, not physical-LAN benchmarks.

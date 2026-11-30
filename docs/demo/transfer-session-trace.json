@@ -1,0 +1,596 @@
+{
+  "schema": 1,
+  "scope": "Actual Bubble Tea PTY output from three native same-host peers; mutual TLS, mDNS discovery, disposable fixtures. Not a physical-LAN or throughput benchmark.",
+  "terminal": {
+    "columns": 104,
+    "rows": 30,
+    "fps": 5,
+    "renderer": "pyte VT cell replay + Pillow; no mocked UI"
+  },
+  "editorial": "Headings and captions are outside the terminal. File progress lines are checked observed bytes. Runtime is shown at captured speed; no transfer rates are invented.",
+  "privacy": "Peers are named Atlas, Orbit, Vault. Discovered identities use real localhost endpoint aliases for this same-host recording. HOME and all paths belong to disposable fixtures.",
+  "binary_sha256": "30dbb85070e36d17831438c34b343986d7e1e01451e71544a136311df934abb7",
+  "clips": [
+    {
+      "file": "session-setup.gif",
+      "target_fps": 5,
+      "duration_seconds": 15.8,
+      "bytes": 306887,
+      "events": [
+        {
+          "seconds": 0.0,
+          "caption": "1  Pick an empty source folder",
+          "observation": "Atlas / Downloads is empty. Existing files would be included too.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 2.8,
+          "caption": "2  Select one receiver \u2014 or several",
+          "observation": "Orbit and Vault were discovered through mDNS; both run the same GoSync daemon.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 6.7,
+          "caption": "3  Review the one-way copy",
+          "observation": "Originals stay on Atlas. Each receiver chooses and accepts its own destination.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 9.18,
+          "caption": "4  Accept on the receiving computer",
+          "observation": "An offer does not write files until its receiver selects a destination.",
+          "device": "Orbit"
+        },
+        {
+          "seconds": 12.09,
+          "caption": "Repeat on Vault. One source, two receivers.",
+          "observation": "The same session can target more than two computers.",
+          "device": "Vault"
+        },
+        {
+          "seconds": 13.75,
+          "caption": "Ready before the download begins",
+          "observation": "Two accepted receivers. Three unchanged daemon processes. No extra service per session.",
+          "device": "Atlas"
+        }
+      ],
+      "captured_frames": 79,
+      "encoded_frames": 34
+    },
+    {
+      "file": "session-controls.gif",
+      "target_fps": 5,
+      "duration_seconds": 17.8,
+      "bytes": 235215,
+      "events": [
+        {
+          "seconds": 0.0,
+          "caption": "Quit the sender's menu \u2014 leave GoSync running",
+          "observation": "The receiving menu remains open while the source UI detaches.",
+          "device": "Orbit"
+        },
+        {
+          "seconds": 2.23,
+          "caption": "A new file arrived after the sender menu closed",
+          "observation": "after-menu.txt matched on Orbit and Vault. All three daemon PIDs stayed the same.",
+          "device": "Orbit"
+        },
+        {
+          "seconds": 4.29,
+          "caption": "Cancel only this session; keep its files and history",
+          "observation": "Permanent synchronization and the other daemon jobs remain independent.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 8.1,
+          "caption": "Resume picks up the changes made while canceled",
+          "observation": "resume.txt is still only on Atlas until Resume is selected.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 9.03,
+          "caption": "Resume caught up with the changes",
+          "observation": "resume.txt now matches on Atlas, Orbit, and Vault. The original daemons are still running.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 10.03,
+          "caption": "Stop permanent sync independently",
+          "observation": "Temporary sessions remain available inside the same daemon.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 13.34,
+          "caption": "Permanent sync: stopped. Temporary transfer: delivered.",
+          "observation": "independent.txt matched on both receivers, with the original daemon PIDs.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 16.17,
+          "caption": "One daemon. Separate controls for each kind of work.",
+          "observation": "Permanent sync is running again; the temporary session stays open.",
+          "device": "Atlas"
+        }
+      ],
+      "captured_frames": 89,
+      "encoded_frames": 19
+    },
+    {
+      "file": "session-growing.gif",
+      "target_fps": 5,
+      "duration_seconds": 30.6,
+      "bytes": 172673,
+      "events": [
+        {
+          "seconds": 0.0,
+          "caption": "The source starts growing \u2014 both receivers follow",
+          "observation": "The UI shows measured payload, not a made-up completion percentage.",
+          "device": "Orbit"
+        },
+        {
+          "seconds": 17.69,
+          "caption": "The downloader finishes and renames its file",
+          "observation": "download.part becomes release.iso on Atlas, Orbit, and Vault.",
+          "device": "Orbit"
+        },
+        {
+          "seconds": 22.5,
+          "caption": "Edits, subfolders, renames, and deletions follow too",
+          "observation": "Verified notes/readme.txt creation, edit, and deletion on both receivers.",
+          "device": "Orbit"
+        },
+        {
+          "seconds": 24.0,
+          "caption": "Finish explicitly after the downloader has stopped",
+          "observation": "An idle transfer queue alone never proves that a download is complete.",
+          "device": "Atlas"
+        },
+        {
+          "seconds": 27.6,
+          "caption": "Verified on every selected receiver",
+          "observation": "Atlas = Orbit = Vault  \u00b7  SHA-256 2ce03270c4ec34fcd30f\u2026  \u00b7  same daemon processes",
+          "device": "Atlas"
+        }
+      ],
+      "captured_frames": 153,
+      "encoded_frames": 59
+    }
+  ],
+  "checks": [
+    {
+      "test": "Atlas starts with its own private controller",
+      "passed": true,
+      "seconds": 0.11
+    },
+    {
+      "test": "Orbit starts with its own private controller",
+      "passed": true,
+      "seconds": 0.11
+    },
+    {
+      "test": "Vault starts with its own private controller",
+      "passed": true,
+      "seconds": 0.111
+    },
+    {
+      "test": "mDNS discovers both selected recipients",
+      "passed": true,
+      "seconds": 0.006
+    },
+    {
+      "test": "terminal wizard creates the selected two-receiver session",
+      "passed": true,
+      "seconds": 0.007
+    },
+    {
+      "test": "Orbit receives a pending offer",
+      "passed": true,
+      "seconds": 0.005
+    },
+    {
+      "test": "Vault receives a pending offer",
+      "passed": true,
+      "seconds": 0.004
+    },
+    {
+      "test": "Orbit accepts through the real terminal folder picker",
+      "passed": true,
+      "seconds": 0.005
+    },
+    {
+      "test": "Vault accepts through its terminal folder picker",
+      "passed": true,
+      "seconds": 0.006
+    },
+    {
+      "test": "both recipients accepted before the first file exists",
+      "passed": true,
+      "seconds": 0.005
+    },
+    {
+      "test": "new content transfers after the sender terminal exits",
+      "passed": true,
+      "seconds": 0.801
+    },
+    {
+      "test": "detaching keeps all original daemon PIDs",
+      "passed": true,
+      "seconds": 0.032
+    },
+    {
+      "test": "cancel stops only the selected session",
+      "passed": true,
+      "seconds": 0.006
+    },
+    {
+      "test": "canceled session does not copy new source files",
+      "passed": true,
+      "observed_seconds": 1.5
+    },
+    {
+      "test": "resume catches up without another daemon",
+      "passed": true,
+      "seconds": 0.537
+    },
+    {
+      "test": "permanent job stops independently",
+      "passed": true,
+      "seconds": 0.006
+    },
+    {
+      "test": "temporary transfer continues while permanent synchronization is stopped",
+      "passed": true,
+      "seconds": 0.401
+    },
+    {
+      "test": "permanent sync restarts without replacing the daemon",
+      "passed": true,
+      "seconds": 0.024
+    },
+    {
+      "test": "both receivers publish exact prefixes before the writer finishes",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "normal growing transfers do not report user-action errors",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "completed simulated download matches on both receivers",
+      "passed": true,
+      "seconds": 4.536
+    },
+    {
+      "test": "download completion rename reaches both receivers",
+      "passed": true,
+      "seconds": 1.006
+    },
+    {
+      "test": "nested files reach both receivers",
+      "passed": true,
+      "seconds": 0.701
+    },
+    {
+      "test": "edits reach both receivers",
+      "passed": true,
+      "seconds": 1.002
+    },
+    {
+      "test": "source deletions remove unchanged session-owned files",
+      "passed": true,
+      "seconds": 1.102
+    },
+    {
+      "test": "all three sessions finish with the same verified manifest",
+      "passed": true,
+      "seconds": 1.28
+    },
+    {
+      "test": "final SHA-256 hashes match on all three peers",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "the complete demo retains all original daemon PIDs",
+      "passed": true,
+      "seconds": 0.018
+    }
+  ],
+  "download": {
+    "bytes": 8388608,
+    "source_sha256": "2ce03270c4ec34fcd30f0482562906fe0e40784adf4d24b930f12ba1a86b0f87",
+    "observations": [
+      {
+        "seconds": 0.028,
+        "verified_bytes": {
+          "Atlas": 131072,
+          "Orbit": 0,
+          "Vault": 0
+        }
+      },
+      {
+        "seconds": 0.391,
+        "verified_bytes": {
+          "Atlas": 262144,
+          "Orbit": 0,
+          "Vault": 0
+        }
+      },
+      {
+        "seconds": 0.751,
+        "verified_bytes": {
+          "Atlas": 524288,
+          "Orbit": 0,
+          "Vault": 262144
+        }
+      },
+      {
+        "seconds": 1.111,
+        "verified_bytes": {
+          "Atlas": 786432,
+          "Orbit": 393216,
+          "Vault": 262144
+        }
+      },
+      {
+        "seconds": 1.473,
+        "verified_bytes": {
+          "Atlas": 1048576,
+          "Orbit": 393216,
+          "Vault": 262144
+        }
+      },
+      {
+        "seconds": 1.835,
+        "verified_bytes": {
+          "Atlas": 1310720,
+          "Orbit": 393216,
+          "Vault": 262144
+        }
+      },
+      {
+        "seconds": 2.194,
+        "verified_bytes": {
+          "Atlas": 1441792,
+          "Orbit": 393216,
+          "Vault": 262144
+        }
+      },
+      {
+        "seconds": 2.575,
+        "verified_bytes": {
+          "Atlas": 1703936,
+          "Orbit": 393216,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 2.937,
+        "verified_bytes": {
+          "Atlas": 1966080,
+          "Orbit": 393216,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 3.301,
+        "verified_bytes": {
+          "Atlas": 2228224,
+          "Orbit": 1310720,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 3.665,
+        "verified_bytes": {
+          "Atlas": 2490368,
+          "Orbit": 1310720,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 4.028,
+        "verified_bytes": {
+          "Atlas": 2752512,
+          "Orbit": 1310720,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 4.392,
+        "verified_bytes": {
+          "Atlas": 2883584,
+          "Orbit": 1310720,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 4.753,
+        "verified_bytes": {
+          "Atlas": 3145728,
+          "Orbit": 1310720,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 5.116,
+        "verified_bytes": {
+          "Atlas": 3407872,
+          "Orbit": 1310720,
+          "Vault": 1048576
+        }
+      },
+      {
+        "seconds": 5.478,
+        "verified_bytes": {
+          "Atlas": 3670016,
+          "Orbit": 1310720,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 5.84,
+        "verified_bytes": {
+          "Atlas": 3932160,
+          "Orbit": 1310720,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 6.202,
+        "verified_bytes": {
+          "Atlas": 4063232,
+          "Orbit": 2752512,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 6.582,
+        "verified_bytes": {
+          "Atlas": 4325376,
+          "Orbit": 2752512,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 6.945,
+        "verified_bytes": {
+          "Atlas": 4587520,
+          "Orbit": 2752512,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 7.311,
+        "verified_bytes": {
+          "Atlas": 4849664,
+          "Orbit": 2752512,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 7.673,
+        "verified_bytes": {
+          "Atlas": 5111808,
+          "Orbit": 2752512,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 8.036,
+        "verified_bytes": {
+          "Atlas": 5373952,
+          "Orbit": 2752512,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 8.401,
+        "verified_bytes": {
+          "Atlas": 5505024,
+          "Orbit": 2752512,
+          "Vault": 2359296
+        }
+      },
+      {
+        "seconds": 8.779,
+        "verified_bytes": {
+          "Atlas": 5767168,
+          "Orbit": 2752512,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 9.14,
+        "verified_bytes": {
+          "Atlas": 6029312,
+          "Orbit": 2752512,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 9.502,
+        "verified_bytes": {
+          "Atlas": 6291456,
+          "Orbit": 2752512,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 9.865,
+        "verified_bytes": {
+          "Atlas": 6553600,
+          "Orbit": 2752512,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 10.228,
+        "verified_bytes": {
+          "Atlas": 6815744,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 10.591,
+        "verified_bytes": {
+          "Atlas": 6946816,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 10.955,
+        "verified_bytes": {
+          "Atlas": 7208960,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 11.318,
+        "verified_bytes": {
+          "Atlas": 7471104,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 11.681,
+        "verified_bytes": {
+          "Atlas": 7733248,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 12.043,
+        "verified_bytes": {
+          "Atlas": 7995392,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 12.406,
+        "verified_bytes": {
+          "Atlas": 8126464,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      },
+      {
+        "seconds": 12.786,
+        "verified_bytes": {
+          "Atlas": 8388608,
+          "Orbit": 4718592,
+          "Vault": 4063232
+        }
+      }
+    ]
+  },
+  "all_owned_processes_stopped": true
+}

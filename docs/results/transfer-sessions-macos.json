@@ -1,0 +1,449 @@
+{
+  "scope": "Native macOS ARM64 transfer-session qualification on a logged-in Mac. Loopback integration results are separate from physical LAN results.",
+  "application_source_commit": "dbd9acc2f9276c9846f7583884956f575d178b82",
+  "application_build_dirty": false,
+  "pty_harness_source_commit": "1ce1e9557f02ae91126c7d430dd7654e6e9c9f3a",
+  "harness_note": "The final PTY-only stderr-capture change was overlaid onto the dbd9acc checkout after its clean native binary was built. Production code is unchanged between these two commits.",
+  "environment": {
+    "os": "macOS",
+    "os_version": "26.6.2",
+    "architecture": "arm64",
+    "go_version": "go1.26.1",
+    "python_version": "3.14.7",
+    "native_appkit": true,
+    "actual_terminal_application": true
+  },
+  "artifacts": {
+    "cli": {
+      "sha256": "e1d1bb458df3edac3ca4c0b12e033ecf5d0298194ed1d53d106530b41eaf8f0c",
+      "cgo_enabled": false,
+      "target": "darwin/arm64"
+    },
+    "app_bundled_cli": {
+      "sha256": "1250fab27b711b0a91ca5c69de4d71d458d4df3466ffb3e0410f48f374cde29c",
+      "signature": "ad hoc, not Developer ID or notarized"
+    }
+  },
+  "validation": [
+    {
+      "command": "CGO_ENABLED=1 go test -race ./...",
+      "passed": true
+    },
+    {
+      "command": "CGO_ENABLED=1 go vet ./...",
+      "passed": true
+    },
+    {
+      "command": "CGO_ENABLED=1 go test -race -tags desktop ./internal/desktop/... ./cmd/tray",
+      "passed": true
+    },
+    {
+      "command": "CGO_ENABLED=1 go vet -tags desktop ./internal/desktop/... ./cmd/tray",
+      "passed": true
+    },
+    {
+      "command": "make desktop",
+      "passed": true
+    },
+    {
+      "command": "sh scripts/test-macos-windows.sh",
+      "passed": true
+    }
+  ],
+  "integration": {
+    "lifecycle": {
+      "scope": "Three native loopback daemons with disposable mutual TLS; A/B permanent sync plus temporary sessions; C sessions-only. Not physical LAN or performance measurement.",
+      "duration_seconds": 49.172,
+      "passed": true,
+      "all_owned_processes_stopped": true,
+      "cleanup_errors": [],
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.121
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.123
+        },
+        {
+          "test": "c: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.021
+        },
+        {
+          "test": "duplicate daemon cannot claim the same state through a symlink",
+          "passed": true,
+          "seconds": 0.024
+        },
+        {
+          "test": "session-capable devices have distinct identities",
+          "passed": true,
+          "seconds": 0.019
+        },
+        {
+          "test": "permanent sync continues beside the session controller",
+          "passed": true,
+          "seconds": 1.861
+        },
+        {
+          "test": "session source cannot overlap the permanent root",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "session source cannot expose a sibling of private session state",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "two live sessions cannot own the same source directory",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "both receivers see pending offers without automatic acceptance",
+          "passed": true,
+          "seconds": 0.033
+        },
+        {
+          "test": "incoming sessions cannot claim the permanent receiver root",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "nonempty destination is rejected without overwriting unrelated contents",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "starting a session creates no replacement daemon process",
+          "passed": true,
+          "seconds": 0.019
+        },
+        {
+          "test": "accepted receiver gets verified contents while the download is growing",
+          "passed": true,
+          "seconds": 1.65
+        },
+        {
+          "test": "unaccepted receiver remains pending while source writes",
+          "passed": true,
+          "seconds": 0.031
+        },
+        {
+          "test": "late receiver catches up before the source writer finishes",
+          "passed": true,
+          "seconds": 1.451
+        },
+        {
+          "test": "controlled source writer completes successfully",
+          "passed": true,
+          "seconds": 3.6
+        },
+        {
+          "test": "both receivers have the exact completed download",
+          "passed": true,
+          "seconds": 2.943
+        },
+        {
+          "test": "temporary download rename reaches both receivers",
+          "passed": true,
+          "seconds": 1.04
+        },
+        {
+          "test": "stopping permanent sync keeps the same daemon and live sessions",
+          "passed": true,
+          "seconds": 0.042
+        },
+        {
+          "test": "session nested files transfer while permanent synchronization is stopped",
+          "passed": true,
+          "seconds": 0.934
+        },
+        {
+          "test": "stopped permanent synchronization does not propagate new edits",
+          "passed": true
+        },
+        {
+          "test": "restarting only permanent sync catches up without replacing the daemon",
+          "passed": true,
+          "seconds": 0.51
+        },
+        {
+          "test": "source edits propagate within the session",
+          "passed": true,
+          "seconds": 0.928
+        },
+        {
+          "test": "source removal deletes unchanged session-owned files",
+          "passed": true,
+          "seconds": 1.035
+        },
+        {
+          "test": "an idle download session does not claim completion",
+          "passed": true
+        },
+        {
+          "test": "cancel reaches the source and both receivers",
+          "passed": true,
+          "seconds": 0.963
+        },
+        {
+          "test": "canceling a session leaves the same daemons alive",
+          "passed": true,
+          "seconds": 0.028
+        },
+        {
+          "test": "canceled sessions preserve received files without continuing transfer",
+          "passed": true
+        },
+        {
+          "test": "canceling sessions does not stop permanent bidirectional sync",
+          "passed": true,
+          "seconds": 0.41
+        },
+        {
+          "test": "resuming reuses accepted destinations and catches up",
+          "passed": true,
+          "seconds": 0.953
+        },
+        {
+          "test": "an offline selected receiver prevents premature completion",
+          "passed": true
+        },
+        {
+          "test": "online receiver records its verified receipt while another peer is offline",
+          "passed": true,
+          "seconds": 0.028
+        },
+        {
+          "test": "source changes invalidate the unfinished manifest and prior receipts",
+          "passed": true,
+          "seconds": 0.434
+        },
+        {
+          "test": "an early acknowledging receiver continues after finalization was invalidated",
+          "passed": true,
+          "seconds": 0.425
+        },
+        {
+          "test": "c: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.127
+        },
+        {
+          "test": "all receivers verify the sealed final manifest after reconnect",
+          "passed": true,
+          "seconds": 1.121
+        },
+        {
+          "test": "completion includes a receipt from each selected receiver",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "completed source and both replicas have identical SHA-256",
+          "passed": true,
+          "seconds": 0.009
+        },
+        {
+          "test": "restart scenario offer arrives",
+          "passed": true,
+          "seconds": 0.011
+        },
+        {
+          "test": "receiver has received a bounded partial payload before crash",
+          "passed": true,
+          "seconds": 1.052
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.133
+        },
+        {
+          "test": "receiver restart preserves device identity and session acceptance",
+          "passed": true,
+          "seconds": 0.03
+        },
+        {
+          "test": "interrupted session resumes to exact contents",
+          "passed": true,
+          "seconds": 10.862
+        },
+        {
+          "test": "receiver restart reuses retained payload",
+          "passed": true,
+          "seconds": 0.023
+        },
+        {
+          "test": "restarted session finishes with verified receipt",
+          "passed": true,
+          "seconds": 1.048
+        },
+        {
+          "test": "a session may begin from an already populated source folder",
+          "passed": true,
+          "seconds": 0.01
+        },
+        {
+          "test": "local-edit scenario reaches its initial snapshot",
+          "passed": true,
+          "seconds": 0.106
+        },
+        {
+          "test": "receiver edits require attention without overwriting them",
+          "passed": true,
+          "seconds": 0.954
+        },
+        {
+          "test": "receiver edits never become source revisions",
+          "passed": true
+        },
+        {
+          "test": "permanent service still works after temporary-session recovery",
+          "passed": true,
+          "seconds": 0.0
+        }
+      ]
+    },
+    "pty": {
+      "scope": "Two native mutual-TLS loopback peers, real Bubble Tea clients on pseudoterminals, permanent jobs plus temporary transfers. No GUI or physical LAN qualification.",
+      "duration_seconds": 16.305,
+      "passed": true,
+      "all_owned_processes_stopped": true,
+      "cleanup_errors": [],
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.039
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.118
+        },
+        {
+          "test": "PTY wizard creates exactly one session after review",
+          "passed": true,
+          "seconds": 0.033
+        },
+        {
+          "test": "receiver gets an offer before destination selection",
+          "passed": true,
+          "seconds": 0.012
+        },
+        {
+          "test": "PTY receiver accepts selected empty destination",
+          "passed": true,
+          "seconds": 0.028
+        },
+        {
+          "test": "PTY-created session transfers real payload",
+          "passed": true,
+          "seconds": 0.83
+        },
+        {
+          "test": "q detaches UI and leaves daemon PIDs unchanged",
+          "passed": true,
+          "seconds": 0.04
+        },
+        {
+          "test": "a new file transfers after sender UI quits",
+          "passed": true,
+          "seconds": 0.623
+        },
+        {
+          "test": "24 repeated SIGTERM/SIGINT terminal shutdowns preserve daemon PIDs",
+          "passed": true,
+          "seconds": 0.043
+        },
+        {
+          "test": "another file transfers after repeated signal detachment",
+          "passed": true,
+          "seconds": 0.312
+        },
+        {
+          "test": "PTY Finish verifies and completes both peers",
+          "passed": true,
+          "seconds": 0.045
+        },
+        {
+          "test": "Ctrl+C detaches UI and leaves daemon PIDs unchanged",
+          "passed": true,
+          "seconds": 0.021
+        },
+        {
+          "test": "canceling folder selection creates no session",
+          "passed": true,
+          "seconds": 0.025
+        }
+      ]
+    },
+    "terminal": {
+      "scope": "Real macOS Terminal windows opened by the production platform adapter, using two disposable mutual-TLS loopback daemons. Verifies connected Transfer Manager and New Transfer screens and independent daemon lifetime. Does not click the native tray or verify bundle-attributed TCC prompts.",
+      "duration_seconds": 4.699,
+      "passed": true,
+      "all_owned_processes_stopped": true,
+      "cleanup_errors": [],
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.016
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.016
+        },
+        {
+          "test": "receiver sees test session offer",
+          "passed": true,
+          "seconds": 0.011
+        },
+        {
+          "test": "test session transfers before Terminal opens",
+          "passed": true,
+          "seconds": 0.207
+        },
+        {
+          "test": "real Terminal launcher opens connected Manager and New Transfer screens",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "closing test Terminal windows preserves both daemon PIDs",
+          "passed": true,
+          "seconds": 0.017
+        },
+        {
+          "test": "another file transfers after both Terminal windows close",
+          "passed": true,
+          "seconds": 0.62
+        },
+        {
+          "test": "test session finishes with verified receipts after terminal detachment",
+          "passed": true,
+          "seconds": 1.082
+        }
+      ]
+    }
+  },
+  "user_state": {
+    "installed_tray_same_pid_after_tests": true,
+    "existing_configuration_and_service_settings_unchanged": true,
+    "tcc_database_or_privacy_settings_modified": false
+  },
+  "limits": [
+    "Apple Silicon was exercised on the physical Mac; Intel runtime validation is provided separately by native CI.",
+    "The real Terminal test invokes the production OpenTransfers adapter and reads only its owned Terminal tabs. It does not click the installed Mac tray menu or certify bundle-attributed first-run Automation prompts.",
+    "Native AppKit action, empty/live/historical, table, light/dark and window-close tests passed; no fabricated screenshots were used.",
+    "Ad hoc package verification is not Developer ID signing, notarization or Gatekeeper qualification.",
+    "Physical LAN discovery and growing-transfer qualification is recorded separately, including unsuccessful SSH launch-context attempts."
+  ]
+}

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
@@ -9,19 +8,14 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"os/signal"
 	"path/filepath"
 	"strings"
-	"sync"
-	"syscall"
 	"time"
 
 	"github.com/TypeTerrors/go_sync/conf"
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/servers"
-	pb "github.com/TypeTerrors/go_sync/proto"
 	"github.com/charmbracelet/log"
-	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -38,6 +32,10 @@ func run() error {
 	}
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
+		case "session":
+			return sessionCommand(os.Args[2:])
+		case "tui":
+			return tuiCommand(os.Args[2:])
 		case "inspect", "verify", "history", "restore", "rescan":
 			return maintenanceCommand(os.Args[1], os.Args[2:])
 		}
@@ -67,7 +65,7 @@ func runDaemon(arguments []string, describe bool) error {
 	}
 	flags := flag.NewFlagSet("gosync", flag.ContinueOnError)
 	flags.Usage = func() {
-		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete")
+		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete, session, tui")
 		flags.PrintDefaults()
 	}
 	var configPath string
@@ -75,6 +73,10 @@ func runDaemon(arguments []string, describe bool) error {
 	var cfg conf.Config
 	var chunkKB int64
 	var debug bool
+	var sessionsOnly bool
+	var deviceName string
+	flags.BoolVar(&sessionsOnly, "sessions-only", false, "Run session-capable daemon without permanent folder synchronization")
+	flags.StringVar(&deviceName, "device-name", "", "Friendly name advertised for transfer sessions")
 	flags.IntVar(&cfg.Transfers, "transfers", 2, "Maximum concurrent transfers per direction (1–64)")
 	flags.Int64Var(&cfg.UploadLimit, "upload-limit", 0, "Aggregate outgoing file bytes/second (0 unlimited)")
 	flags.Int64Var(&cfg.TransferQuantum, "transfer-quantum", 8<<20, "Payload bytes before yielding a delta transfer (0 unlimited)")
@@ -109,7 +111,7 @@ func runDaemon(arguments []string, describe bool) error {
 	if cfg.Fanout < 0 || cfg.Fanout > 32 {
 		return fmt.Errorf("--fanout must be 0–32")
 	}
-	if cfg.SyncFolder == "" {
+	if cfg.SyncFolder == "" && !sessionsOnly {
 		return fmt.Errorf("--sync-folder is required")
 	}
 	if chunkKB < 1 || chunkKB > 1024 {
@@ -137,11 +139,17 @@ func runDaemon(arguments []string, describe bool) error {
 			}
 		}
 	}
-	folder, err := filepath.Abs(cfg.SyncFolder)
-	if err != nil {
-		return err
+	var folder string
+	if !sessionsOnly {
+		folder, err = filepath.Abs(cfg.SyncFolder)
+		if err != nil {
+			return err
+		}
 	}
 	if describe {
+		if sessionsOnly {
+			return fmt.Errorf("session-only configurations are controlled with gosync tui --state-dir; desktop Settings currently requires a permanent synchronization folder")
+		}
 		state, err := filepath.Abs(cfg.StateDir)
 		if err != nil {
 			return err
@@ -163,82 +171,9 @@ func runDaemon(arguments []string, describe bool) error {
 			Insecure: cfg.Insecure, ExplicitState: explicit, Bootstrap: cfg.Bootstrap, SyncInterval: cfg.SyncInterval,
 		})
 	}
-	engine, err := servers.NewEngine(folder, cfg.StateDir, servers.WithFolderID(cfg.FolderID), servers.WithBootstrap(cfg.Bootstrap), servers.WithTransferLimits(cfg.Transfers, cfg.UploadLimit, cfg.TransferQuantum))
-	if err != nil {
-		return err
-	}
-	defer engine.Close()
-	engine.BlockSize = int(cfg.ChunkSize)
-	engine.RepairInterval = cfg.RepairInterval
-	listener, err := net.Listen("tcp", ":"+cfg.Port)
-	if err != nil {
-		return err
-	}
-	grpcServer := grpc.NewServer(append([]grpc.ServerOption{grpc.Creds(serverCreds), grpc.WaitForHandlers(true)}, servers.FolderServerOptions(engine.FolderID())...)...)
-	pb.RegisterFileSyncServiceServer(grpcServer, &servers.Service{Engine: engine, ChunkSize: int(cfg.ChunkSize)})
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
-	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		if err := grpcServer.Serve(listener); err != nil {
-			log.Error(err)
-			cancel()
-		}
-	}()
-	connections := servers.NewConnections(ctx, engine, cfg.SyncInterval, grpc.WithTransportCredentials(clientCreds))
-	connections.SetFanout(cfg.Fanout)
-	var stopDiscovery func()
-	if !cfg.NoMDNS {
-		stopDiscovery, err = servers.Discover(ctx, &wg, engine.ID(), port, connections)
-		if err != nil {
-			cancel()
-			connections.Close()
-			grpcServer.Stop()
-			wg.Wait()
-			return err
-		}
-	}
-	for _, p := range strings.Split(cfg.Peers, ",") {
-		if p != "" {
-			connections.AddPeer(p)
-		}
-	}
-	wg.Add(1)
-	go func() { defer wg.Done(); engine.Watch(ctx, cfg.SyncInterval) }()
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		ticker := time.NewTicker(time.Second)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				if err := engine.WriteMetrics(); err != nil {
-					log.Warnf("metrics: %v", err)
-				}
-				if err := engine.WriteStatus(connections.Status(), true); err != nil {
-					log.Warnf("status: %v", err)
-				}
-			}
-		}
-	}()
-	log.Infof("Syncing %s on port %s node=%s", folder, cfg.Port, engine.ID())
-	<-ctx.Done()
-	if stopDiscovery != nil {
-		stopDiscovery()
-	}
-	connections.Close()
-	grpcServer.Stop()
-	wg.Wait()
-	if err := engine.WriteMetrics(); err != nil {
-		return err
-	}
-	return engine.WriteStatus(connections.Status(), false)
+	return runHost(cfg, folder, port, serverCreds, clientCreds, sessionsOnly, deviceName)
 }
+
 func transport(cfg conf.Config) (credentials.TransportCredentials, credentials.TransportCredentials, error) {
 	if cfg.Insecure {
 		if cfg.TLSCert != "" || cfg.TLSKey != "" || cfg.TLSCA != "" {

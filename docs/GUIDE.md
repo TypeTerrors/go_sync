@@ -41,6 +41,25 @@ its containers/network in a `finally` block and prints the temporary location of
 its logs, fixtures, and JSON results. The test image and build cache remain reusable.
 `make integration` also runs the three-peer startup suite: folder-only initialization,
 saved YAML with environment expansion, automatic LAN discovery, and restart recovery.
+It also runs the native three-peer [temporary transfer session suite](TRANSFER_SESSIONS.md#qualification-and-current-scope)
+with disposable mutual-TLS identities, covering growing files, verified completion,
+interruption/restart, and independent permanent synchronization.
+
+## Temporary download transfers
+
+For a one-time copy to selected computers, use **Transfer Manager…** from the
+tray or `gosync tui`. Select a source folder, select receivers, then accept the
+offer locally on each receiver with an empty destination folder. The folder can
+be empty before a download begins; existing contents are also included.
+Temporary sessions share the running daemon and its transfer limits. Use
+**Finish and Verify** after writing ends to require verified receipts from every
+selected receiver. Closing the menu keeps transfers running.
+
+The [transfer session guide](TRANSFER_SESSIONS.md) covers terminal controls,
+the scripting API, destination ownership, security, cancellation, restart, and
+the first version's direct-transfer limits. `gosync session permanent-stop`
+stops only the configured permanent folder job; stopping the OS service stops
+the entire daemon and interrupts its sessions as well.
 
 ## Simple LAN startup
 

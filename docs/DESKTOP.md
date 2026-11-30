@@ -6,6 +6,33 @@ GoSync Desktop provides a native macOS menu-bar app and Ubuntu tray app. Its
 per-user daemon is a separate process: **Quit Tray leaves synchronization running.**
 Stop GoSync stops the whole daemon; there is no pretend Pause/Resume control.
 
+## Temporary transfers
+
+**Transfer Manager…** opens the Bubble Tea terminal menu connected to this
+daemon. **New Transfer…** opens its source-directory picker directly. Select the
+folder a download will arrive in, select receiving computers, and accept the
+offer in the receiver's Transfer Manager with an empty destination directory.
+The folder can be empty when you start. Existing contents are included.
+
+Use **Tab** to type a directory, **Enter** to choose it, or browse with the arrow
+keys. **Ctrl+S** selects the current directory; while typing, **Ctrl+N** creates
+that directory explicitly. Use **Space** to select computers and **Enter** to
+review. Session details provide **f** Finish and Verify, **c** Cancel, and **r**
+Resume for interrupted or canceled work. Finish only after the downloader has
+finished writing. **PgUp/PgDn** scroll long details.
+
+**q**, **Ctrl+C**, or closing the terminal detaches the menu and leaves transfers
+running. **Stop GoSync** in the tray or Settings stops the daemon and every job.
+In Transfer Manager, **p** starts/stops only permanent folder synchronization;
+temporary transfers and login preferences remain independent.
+
+macOS opens Terminal and may ask permission to control it. Ubuntu needs GNOME
+Terminal (normally included), Konsole, Xfce Terminal, or xterm. An unavailable
+terminal produces an actionable error; `gosync tui` also works from an existing
+terminal. The menu never installs or starts another daemon. Start the configured
+GoSync service in Settings first. See the [transfer session guide](TRANSFER_SESSIONS.md)
+for security, final verification, receiver consent, and command-line control.
+
 <img src="media/desktop-ubuntu.png" alt="Actual Ubuntu GoSync GTK dashboard with live transfer history, peer counts, and service controls" width="401">
 
 *Genuine native GTK dashboard capture on an ARM64 Spark, using disposable folders
@@ -44,6 +71,17 @@ Unzip in Finder, drag **GoSync.app** into **Applications** (or your user's
 Applications directory), then open it. The icon appears in the menu bar, with
 no Dock icon. Keep the app there: the LaunchAgent uses its bundled daemon.
 macOS 12 or newer is required. Allow local-network access if requested.
+
+Keep the app in one of those normal Applications locations. GoSync declares its
+permanent-folder and temporary-session Bonjour services, and its generated
+LaunchAgents identify the app responsible for network access. After upgrading an
+older installation, **Stop GoSync → Start GoSync** in the updated tray rewrites
+the managed daemon definition without resetting configuration or history. This
+stops all jobs temporarily; finish or interrupt active transfers deliberately.
+If discovery fails, check **Privacy & Security → Local Network** and View Logs.
+Our native test found different network behavior for SSH-detached and temporary
+directory launches; an SSH-only test is not proof that the installed background
+service works. See the [recorded platform qualification](results/transfer-sessions.md).
 
 These builds are **ad-hoc signed, not Developer ID signed or notarized**.
 Gatekeeper may block a downloaded app. After verifying its source, use

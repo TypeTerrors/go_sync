@@ -171,7 +171,7 @@ func (p *dashboardProcess) close() {
 
 func dashboardAction(s string) bool {
 	switch s {
-	case "open", "rescan", "details", "start", "stop", "settings", "logs", "login", "tray-login", "quit", "config-folder", "remove-service":
+	case "open", "rescan", "details", "transfer-manager", "new-transfer", "start", "stop", "settings", "logs", "login", "tray-login", "quit", "config-folder", "remove-service":
 		return true
 	}
 	for _, prefix := range []string{"choose-folder:", "choose-config:"} {

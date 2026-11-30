@@ -1,0 +1,223 @@
+// Package control exposes local-user commands over a private Unix socket.
+// Peer RPCs never expose these arbitrary local folder selection operations.
+package control
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"time"
+
+	sessions "github.com/TypeTerrors/go_sync/internal/sessionmodel"
+)
+
+var ErrUnavailable = errors.New("GoSync local controller is unavailable")
+
+type request struct {
+	Action  string                 `json:"action"`
+	ID      string                 `json:"id,omitempty"`
+	Folder  string                 `json:"folder,omitempty"`
+	Address string                 `json:"address,omitempty"`
+	Create  sessions.CreateRequest `json:"create,omitempty"`
+	Enabled bool                   `json:"enabled,omitempty"`
+}
+
+type response struct {
+	Data  json.RawMessage `json:"data,omitempty"`
+	Error string          `json:"error,omitempty"`
+}
+
+type Server struct{ server *http.Server }
+
+type userListener struct{ net.Listener }
+
+func (l userListener) Accept() (net.Conn, error) {
+	for {
+		conn, err := l.Listener.Accept()
+		if err != nil {
+			return nil, err
+		}
+		if checkPeerUser(conn) == nil {
+			return conn, nil
+		}
+		conn.Close()
+	}
+}
+
+// Serve does not own the controller's lifetime. Closing a client or this server
+// never stops a job. The host shuts jobs down explicitly during daemon exit.
+func Serve(listener net.Listener, controller sessions.Controller, permanent func(context.Context, bool) error) *Server {
+	mux := http.NewServeMux()
+	write := func(w http.ResponseWriter, result any, err error) {
+		w.Header().Set("Content-Type", "application/json")
+		r := response{}
+		if err != nil {
+			r.Error = err.Error()
+			w.WriteHeader(http.StatusBadRequest)
+		} else if result != nil {
+			r.Data, err = json.Marshal(result)
+			if err != nil {
+				r.Error = err.Error()
+				w.WriteHeader(http.StatusInternalServerError)
+			}
+		}
+		_ = json.NewEncoder(w).Encode(r)
+	}
+	mux.HandleFunc("/v1/snapshot", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		write(w, controller.Snapshot(), nil)
+	})
+	mux.HandleFunc("/v1/action", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if r.Header.Get("Content-Type") != "application/json" {
+			w.WriteHeader(http.StatusUnsupportedMediaType)
+			return
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
+		decoder.DisallowUnknownFields()
+		var req request
+		if err := decoder.Decode(&req); err != nil {
+			write(w, nil, err)
+			return
+		}
+		if err := decoder.Decode(new(any)); err != io.EOF {
+			write(w, nil, fmt.Errorf("expected one JSON request"))
+			return
+		}
+		var result any
+		var err error
+		switch req.Action {
+		case "create":
+			result, err = controller.Create(r.Context(), req.Create)
+		case "accept":
+			result, err = controller.Accept(r.Context(), req.ID, req.Folder)
+		case "finish":
+			err = controller.Finish(r.Context(), req.ID)
+		case "cancel":
+			err = controller.Cancel(r.Context(), req.ID)
+		case "resume":
+			err = controller.Resume(r.Context(), req.ID)
+		case "add-peer":
+			result, err = controller.AddPeer(r.Context(), req.Address)
+		case "permanent":
+			if permanent == nil {
+				err = fmt.Errorf("no permanent synchronization job is configured")
+			} else {
+				err = permanent(r.Context(), req.Enabled)
+			}
+		default:
+			err = fmt.Errorf("unknown local control action")
+		}
+		write(w, result, err)
+	})
+	s := &Server{server: &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 4096}}
+	go func() { _ = s.server.Serve(userListener{listener}) }()
+	return s
+}
+func (s *Server) Close() error { return s.server.Close() }
+
+type Client struct {
+	http      *http.Client
+	transport *http.Transport
+}
+
+func NewClient(socket string) *Client {
+	transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+		conn, err := (&net.Dialer{}).DialContext(ctx, "unix", socket)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
+		}
+		if err = checkPeerUser(conn); err != nil {
+			conn.Close()
+			return nil, err
+		}
+		return conn, nil
+	}}
+	return &Client{http: &http.Client{Transport: transport}, transport: transport}
+}
+func (c *Client) Close() { c.transport.CloseIdleConnections() }
+
+func (c *Client) call(ctx context.Context, req *request, output any) error {
+	method, endpoint := http.MethodGet, "/v1/snapshot"
+	var body io.Reader
+	if req != nil {
+		method, endpoint = http.MethodPost, "/v1/action"
+		data, err := json.Marshal(req)
+		if err != nil {
+			return err
+		}
+		body = bytes.NewReader(data)
+	}
+	r, err := http.NewRequestWithContext(ctx, method, "http://gosync"+endpoint, body)
+	if err != nil {
+		return err
+	}
+	if req != nil {
+		r.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := c.http.Do(r)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var result response
+	if err = json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&result); err != nil {
+		return fmt.Errorf("invalid local control response: %w", err)
+	}
+	if result.Error != "" {
+		return errors.New(result.Error)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("local control returned HTTP %d", resp.StatusCode)
+	}
+	if output != nil {
+		return json.Unmarshal(result.Data, output)
+	}
+	return nil
+}
+func (c *Client) Snapshot(ctx context.Context) (sessions.Snapshot, error) {
+	var out sessions.Snapshot
+	err := c.call(ctx, nil, &out)
+	if err == nil && out.Protocol != sessions.Protocol {
+		err = fmt.Errorf("incompatible local control protocol %d", out.Protocol)
+	}
+	return out, err
+}
+func (c *Client) Create(ctx context.Context, req sessions.CreateRequest) (sessions.Session, error) {
+	var out sessions.Session
+	err := c.call(ctx, &request{Action: "create", Create: req}, &out)
+	return out, err
+}
+func (c *Client) Accept(ctx context.Context, id, folder string) (sessions.Session, error) {
+	var out sessions.Session
+	err := c.call(ctx, &request{Action: "accept", ID: id, Folder: folder}, &out)
+	return out, err
+}
+func (c *Client) Finish(ctx context.Context, id string) error {
+	return c.call(ctx, &request{Action: "finish", ID: id}, nil)
+}
+func (c *Client) Cancel(ctx context.Context, id string) error {
+	return c.call(ctx, &request{Action: "cancel", ID: id}, nil)
+}
+func (c *Client) Resume(ctx context.Context, id string) error {
+	return c.call(ctx, &request{Action: "resume", ID: id}, nil)
+}
+func (c *Client) Permanent(ctx context.Context, enabled bool) error {
+	return c.call(ctx, &request{Action: "permanent", Enabled: enabled}, nil)
+}
+func (c *Client) AddPeer(ctx context.Context, address string) (sessions.Peer, error) {
+	var out sessions.Peer
+	err := c.call(ctx, &request{Action: "add-peer", Address: address}, &out)
+	return out, err
+}

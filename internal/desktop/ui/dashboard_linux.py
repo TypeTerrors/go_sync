@@ -191,6 +191,8 @@ class Dashboard(Gtk.Window):
             ("open", "Open Sync Folder", "folder-symbolic", "Ctrl O"),
             ("rescan", "Rescan Now", "view-refresh-symbolic", "Ctrl R"),
             ("details", "Status, Peers & Transfers…", "utilities-system-monitor-symbolic", ""),
+            ("transfer-manager", "Transfer Manager…", "utilities-terminal-symbolic", ""),
+            ("new-transfer", "New Transfer…", "list-add-symbolic", ""),
             (None, "", "", ""),
             ("start", "Start GoSync", "media-playback-start-symbolic", ""),
             ("stop", "Stop GoSync", "media-playback-stop-symbolic", ""),
@@ -206,6 +208,8 @@ class Dashboard(Gtk.Window):
             row.pack_end(label(shortcut, "small", "muted"), False, False, 0)
             button.add(row)
             button.get_accessible().set_name(title)
+            if key == "stop":
+                button.set_tooltip_text("Stops the daemon and all jobs, including temporary transfers. Use Transfer Manager to stop only permanent sync.")
             button.connect("clicked", lambda _, action=key: self.activate(action))
             root.pack_start(button, False, False, 0)
             self.controls[key] = button
@@ -267,7 +271,7 @@ class Dashboard(Gtk.Window):
         if control and not control.get_sensitive():
             return
         self.emit(action)
-        if action in ("open", "settings", "details", "logs"):
+        if action in ("open", "settings", "details", "logs", "transfer-manager", "new-transfer"):
             self.hide()
 
     def update(self, data):
@@ -304,7 +308,7 @@ class Dashboard(Gtk.Window):
             self.controls[key].set_sensitive(data.get(field, False))
         self.controls["start"].set_visible(data.get("showStart", True))
         self.controls["stop"].set_visible(data.get("showStop", False))
-        for key in ("open", "details", "logs", "settings", "tray-login"):
+        for key in ("open", "details", "logs", "settings", "tray-login", "transfer-manager", "new-transfer"):
             self.controls[key].set_sensitive(not data.get("busy", False))
         self.controls["login"].set_active(data.get("login", False))
         self.controls["tray-login"].set_active(data.get("trayLogin", False))

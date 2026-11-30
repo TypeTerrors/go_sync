@@ -60,19 +60,59 @@ func checkFolder(ctx context.Context, id string) error {
 	}
 	return status.Error(codes.PermissionDenied, "shared folder identity does not match")
 }
-func FolderServerOptions(id string) []grpc.ServerOption {
+
+// FolderServerOptions preserves the legacy folder namespace. The separately
+// registered session service validates its own capability and participant scope.
+// An optional job context lets one daemon stop its permanent folder without
+// shutting down unrelated sessions or its network listener.
+func FolderServerOptions(id string, active ...func() context.Context) []grpc.ServerOption {
+	jobContext := func(ctx context.Context) (context.Context, func(), error) {
+		if len(active) == 0 {
+			return ctx, func() {}, nil
+		}
+		job := active[0]()
+		if job == nil || job.Err() != nil {
+			return nil, nil, status.Error(codes.Unavailable, "permanent synchronization is stopped")
+		}
+		child, cancel := context.WithCancel(ctx)
+		stop := context.AfterFunc(job, cancel)
+		return child, func() { stop(); cancel() }, nil
+	}
 	return []grpc.ServerOption{
 		grpc.UnaryInterceptor(func(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
+			if strings.HasPrefix(info.FullMethod, "/TransferSessionService/") {
+				return next(ctx, req)
+			}
 			if err := checkFolder(ctx, id); err != nil {
 				return nil, err
 			}
-			return next(ctx, req)
+			child, cancel, err := jobContext(ctx)
+			if err != nil {
+				return nil, err
+			}
+			defer cancel()
+			return next(child, req)
 		}),
 		grpc.StreamInterceptor(func(srv any, stream grpc.ServerStream, info *grpc.StreamServerInfo, next grpc.StreamHandler) error {
+			if strings.HasPrefix(info.FullMethod, "/TransferSessionService/") {
+				return next(srv, stream)
+			}
 			if err := checkFolder(stream.Context(), id); err != nil {
 				return err
 			}
-			return next(srv, stream)
+			child, cancel, err := jobContext(stream.Context())
+			if err != nil {
+				return err
+			}
+			defer cancel()
+			return next(srv, &folderStream{ServerStream: stream, ctx: child})
 		}),
 	}
 }
+
+type folderStream struct {
+	grpc.ServerStream
+	ctx context.Context
+}
+
+func (s *folderStream) Context() context.Context { return s.ctx }

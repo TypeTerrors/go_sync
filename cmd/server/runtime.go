@@ -1,0 +1,254 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"net"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/conf"
+	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/servers"
+	"github.com/TypeTerrors/go_sync/internal/sessions"
+	pb "github.com/TypeTerrors/go_sync/proto"
+	"github.com/charmbracelet/log"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
+)
+
+// permanentJob owns only the existing folder's workers. Its engine/database
+// remain open until host shutdown, preserving state ownership while stopped.
+type permanentJob struct {
+	mu          sync.Mutex
+	ctx         context.Context
+	cancel      context.CancelFunc
+	wg          sync.WaitGroup
+	engine      *servers.Engine
+	connections *servers.Connections
+	discovery   func()
+	host        context.Context
+	cfg         conf.Config
+	port        int
+	credentials credentials.TransportCredentials
+}
+
+func (j *permanentJob) active() context.Context { j.mu.Lock(); defer j.mu.Unlock(); return j.ctx }
+func (j *permanentJob) set(ctx context.Context, enabled bool) error {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.engine == nil {
+		return fmt.Errorf("no permanent synchronization folder is configured")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if enabled {
+		if j.ctx != nil {
+			return nil
+		}
+		if err := j.host.Err(); err != nil {
+			return err
+		}
+		jobCtx, cancel := context.WithCancel(j.host)
+		connections := servers.NewConnections(jobCtx, j.engine, j.cfg.SyncInterval, grpc.WithTransportCredentials(j.credentials))
+		connections.SetFanout(j.cfg.Fanout)
+		var stop func()
+		var err error
+		if !j.cfg.NoMDNS {
+			stop, err = servers.Discover(jobCtx, &j.wg, j.engine.ID(), j.port, connections)
+			if err != nil {
+				cancel()
+				connections.Close()
+				j.wg.Wait()
+				return err
+			}
+		}
+		j.ctx, j.cancel, j.connections, j.discovery = jobCtx, cancel, connections, stop
+		for _, address := range strings.Split(j.cfg.Peers, ",") {
+			if address != "" {
+				connections.AddPeer(address)
+			}
+		}
+		if err := j.engine.WriteStatus(connections.Status(), true); err != nil {
+			cancel()
+			if stop != nil {
+				stop()
+			}
+			connections.Close()
+			j.wg.Wait()
+			j.ctx, j.cancel, j.connections, j.discovery = nil, nil, nil, nil
+			return err
+		}
+		j.wg.Add(2)
+		go func() { defer j.wg.Done(); j.engine.Watch(jobCtx, j.cfg.SyncInterval) }()
+		go func() {
+			defer j.wg.Done()
+			ticker := time.NewTicker(time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-jobCtx.Done():
+					return
+				case <-ticker.C:
+					if err := j.engine.WriteMetrics(); err != nil {
+						log.Warnf("metrics: %v", err)
+					}
+					if err := j.engine.WriteStatus(connections.Status(), true); err != nil {
+						log.Warnf("status: %v", err)
+					}
+				}
+			}
+		}()
+		return nil
+	}
+	if j.ctx == nil {
+		return nil
+	}
+	j.cancel()
+	if j.discovery != nil {
+		j.discovery()
+	}
+	j.connections.Close()
+	j.wg.Wait()
+	peers := j.connections.Status()
+	j.ctx, j.cancel, j.connections, j.discovery = nil, nil, nil, nil
+	if err := j.engine.WriteMetrics(); err != nil {
+		return err
+	}
+	return j.engine.WriteStatus(peers, false)
+}
+
+type hostController struct {
+	*sessions.Manager
+	permanent *permanentJob
+}
+
+func (h *hostController) Snapshot() sessions.Snapshot {
+	s := h.Manager.Snapshot()
+	s.Permanent = &sessions.PermanentStatus{Configured: h.permanent.engine != nil, Running: h.permanent.active() != nil}
+	return s
+}
+
+func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds credentials.TransportCredentials, sessionsOnly bool, deviceName string) error {
+	if sessionsOnly && !control.Supported() {
+		return fmt.Errorf("session-only mode currently requires macOS or Linux")
+	}
+	if err := os.MkdirAll(cfg.StateDir, 0700); err != nil {
+		return err
+	}
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	var endpoint *control.Endpoint
+	var err error
+	if control.Supported() {
+		endpoint, err = control.Listen(cfg.StateDir)
+		if err != nil {
+			return err
+		}
+		defer endpoint.Close()
+	}
+	budget, err := servers.NewTransferBudget(cfg.Transfers, cfg.UploadLimit, cfg.TransferQuantum)
+	if err != nil {
+		return err
+	}
+	job := &permanentJob{host: ctx, cfg: cfg, port: port, credentials: clientCreds}
+	if !sessionsOnly {
+		job.engine, err = servers.NewEngine(folder, cfg.StateDir, servers.WithFolderID(cfg.FolderID), servers.WithBootstrap(cfg.Bootstrap), servers.WithTransferBudget(budget))
+		if err != nil {
+			return err
+		}
+		defer job.engine.Close()
+		job.engine.BlockSize, job.engine.RepairInterval = int(cfg.ChunkSize), cfg.RepairInterval
+	}
+	listener, err := net.Listen("tcp", ":"+cfg.Port)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	folderID := cfg.FolderID
+	if job.engine != nil {
+		folderID = job.engine.FolderID()
+	}
+	grpcServer := grpc.NewServer(append([]grpc.ServerOption{grpc.Creds(serverCreds), grpc.WaitForHandlers(true)}, servers.FolderServerOptions(folderID, job.active)...)...)
+	defer grpcServer.Stop()
+	if job.engine != nil {
+		pb.RegisterFileSyncServiceServer(grpcServer, &servers.Service{Engine: job.engine, ChunkSize: int(cfg.ChunkSize)})
+	}
+	var manager *sessions.Manager
+	if endpoint != nil {
+		roots := []string{cfg.StateDir}
+		if job.engine != nil {
+			roots = append(roots, folder)
+		}
+		manager, err = sessions.New(ctx, sessions.Config{
+			StateDir: filepath.Join(cfg.StateDir, "sessions"), Name: deviceName, Port: port,
+			Interval: cfg.SyncInterval, DialOptions: []grpc.DialOption{grpc.WithTransportCredentials(clientCreds)},
+			ReservedRoots: roots, Transfers: cfg.Transfers, UploadLimit: cfg.UploadLimit,
+			TransferQuantum: cfg.TransferQuantum, BlockSize: int(cfg.ChunkSize), Insecure: cfg.Insecure, Budget: budget,
+		})
+		if err != nil {
+			return err
+		}
+		defer manager.Close()
+		manager.Register(grpcServer)
+	}
+	serverDone := make(chan struct{})
+	go func() {
+		defer close(serverDone)
+		if err := grpcServer.Serve(listener); err != nil && ctx.Err() == nil {
+			log.Error(err)
+			cancel()
+		}
+	}()
+	if job.engine != nil {
+		if err := job.set(ctx, true); err != nil {
+			cancel()
+			grpcServer.Stop()
+			<-serverDone
+			return err
+		}
+	}
+	var stopDiscovery func()
+	if manager != nil && !cfg.NoMDNS {
+		stopDiscovery, err = manager.Discover(ctx)
+		if err != nil {
+			cancel()
+			_ = job.set(context.Background(), false)
+			grpcServer.Stop()
+			<-serverDone
+			return err
+		}
+	}
+	var local *control.Server
+	if manager != nil {
+		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job}, job.set)
+	}
+	log.Infof("GoSync listening on port %s; permanent synchronization=%t", cfg.Port, job.engine != nil)
+	if job.engine != nil {
+		log.Infof("permanent folder=%s node=%s", job.engine.FolderID(), job.engine.ID())
+	}
+	<-ctx.Done()
+	if stopDiscovery != nil {
+		stopDiscovery()
+	}
+	if local != nil {
+		_ = local.Close()
+	}
+	grpcServer.Stop()
+	<-serverDone
+	if manager != nil {
+		if err := manager.Close(); err != nil {
+			log.Warnf("session shutdown: %v", err)
+		}
+	}
+	if job.engine != nil {
+		return job.set(context.Background(), false)
+	}
+	return nil
+}

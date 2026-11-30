@@ -92,8 +92,8 @@ func (e *Engine) Status(peers []PeerStatus, running bool) StatusSnapshot {
 	sort.Slice(result.Transfers, func(i, j int) bool { return result.Transfers[i].Path < result.Transfers[j].Path })
 	partials, _ := os.ReadDir(filepath.Join(e.stateDir, "transfers"))
 	result.Partials = len(partials)
-	result.ActiveUploads = len(e.limits.send)
-	result.ActiveDownloads = len(e.limits.receive)
+	result.ActiveUploads = int(e.activeUploads.Load())
+	result.ActiveDownloads = int(e.activeDownloads.Load())
 	return result
 }
 func (e *Engine) WriteStatus(peers []PeerStatus, running bool) error {
