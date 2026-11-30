@@ -10,6 +10,8 @@ service FileSyncService {
   rpc ReadDelta(stream DeltaRequest) returns (stream FileChunk);
   // Additive capability: older peers return Unimplemented and keep using ReadDelta.
   rpc ReadRollingDelta(stream RollingDeltaRequest) returns (stream RollingDeltaChunk);
+  // Optional growth optimization; the receiver must verify the entire result.
+  rpc ReadAppend(AppendRequest) returns (stream FileChunk);
   rpc HealthCheck(stream Ping) returns (stream Pong);
 }
 message Announcement { string node_id = 1; string generation = 2; }
@@ -32,6 +34,19 @@ message FileEntry {
 }
 message FileList { repeated FileEntry files = 1; }
 message FileChunk { bytes chunk_data = 1; int64 offset = 2; }
+
+// Request only the suffix of a currently advertised snapshot. The first reply
+// is an empty FileChunk at offset, acknowledging support before basis seeding.
+// Subsequent chunks are nonempty, contiguous, at most block_size bytes, and
+// bounded by file.file_size. The sender does not read or authenticate the
+// skipped prefix: only the receiver's whole-file SHA-256 can confirm an append.
+// FailedPrecondition before the acknowledgement declines this optimization for
+// a changed source snapshot; older peers return Unimplemented.
+message AppendRequest {
+  FileEntry file = 1;
+  int64 offset = 2;
+  int64 block_size = 3;
+}
 
 // The first request names a bounded file revision and block size. Subsequent
 // requests contain only batches of local basis hashes; CloseSend ends the list.

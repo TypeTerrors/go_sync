@@ -198,3 +198,94 @@ and cold transfers keep the existing fixed-offset path. Resumed rolling transfer
 freeze the private stage before reading shifted data, potentially adding a full
 basis copy on filesystems without reflinks. The benchmark above does not measure
 that interrupted-transfer storage cost. Fault/restart tests cover correctness.
+
+## Cheaper growing-file replication
+
+Run the serialized growing-snapshot comparison with:
+
+```sh
+go test ./internal/servers -run '^$' -bench '^BenchmarkGrowingSnapshots$' -benchtime=1x -count=3
+```
+
+The 2026-11-30 UTC sample used Linux ARM64, Go 1.26.4, local gRPC `bufconn`,
+and a reproducible non-repeating **2 MiB + 123-byte** basis. One measured operation
+adds eight **256 KiB** tails, producing a **4 MiB + 123-byte** final file. Each
+step closes its unbuffered writer, explicitly scans, and reconciles before the
+next append. The control also changes one earlier byte at every step, so growth
+alone cannot be treated as proof that the existing prefix is unchanged.
+
+The production path is compared with a peer exposing rolling/fixed/full transfers
+but no append RPC. Initial synchronization and final byte comparisons are outside
+timing. All twelve trials ended with the source and replica exactly matching the
+expected bytes. [Individual raw metric samples and measurement details](results/growing-file-benchmark.json)
+are retained for review.
+
+| Eight-snapshot workload | Path | Median timed ms (range) | Median process CPU ms (range) |
+|---|---|---:|---:|
+| Append | Production | 181.79 (169.40–184.80) | 107.50 (94.52–111.00) |
+| Append | Rolling fallback | 323.65 (300.99–330.46) | 263.80 (244.90–266.10) |
+| Overwrite and grow | Production | 389.12 (387.69–410.72) | 305.40 (301.50–327.50) |
+| Overwrite and grow | Rolling fallback | 357.65 (346.55–358.29) | 270.20 (259.10–276.70) |
+
+Timed milliseconds above are calculated from the raw Go benchmark `ns/op` values;
+the JSON also preserves the separately rounded `converge-ms/op` output. Process
+CPU is user plus system time from `RUSAGE_SELF`, covering both engines and their
+background goroutines during the measurement window. It excludes other host
+processes, although their load can still affect elapsed time. This is not a
+system-wide CPU utilization or memory measurement.
+
+For pure appends, the observed median timed duration decreased by **43.8%** and
+process CPU by **59.2%** relative to the rolling fallback. The benefit comes from
+reading only the requested suffix at the sender and avoiding rolling signatures
+for that attempt. It does not eliminate repeated local copying and verification:
+
+| Engine counters across eight pure appends | Production bytes | Rolling-fallback bytes |
+|---|---:|---:|
+| Payload sent and received | 2,097,152 | 2,097,152 |
+| Sender source reads | 2,097,152 | 26,215,384 |
+| Receiver basis reads | 24,118,232 | 24,118,232 |
+| Scans and local commit checks | 50,333,616 | 50,333,616 |
+| Receiver final verification reads | 26,215,384 | 26,215,384 |
+| Total logical reads | 102,764,384 | 126,882,616 |
+| Staging writes / total logical writes | 26,215,384 | 26,215,384 |
+
+Source reads fall by **92.0%** and total logical reads by **19.0%**. Payload, scans,
+basis reads, verification reads, and writes remain unchanged. The implementation
+retains full final SHA-256/length verification, atomic publication, and uncached
+local-edit checking before commit. Production scan intervals and other defaults
+are unchanged; this harness explicitly requests a scan instead of measuring the
+watcher's or periodic scanner's scheduling. Fixture transfer quanta are disabled,
+but each incremental payload is smaller than the unchanged default 8 MiB quantum.
+
+The optimistic append attempt has a real cost when an earlier byte changes.
+In the overwrite-and-grow control, every step first fails append verification
+and then succeeds through rolling fallback. No incorrect snapshot is published,
+but work from both attempts is counted:
+
+| Engine counters across eight overwrite-and-grow steps | Production bytes | Rolling-fallback bytes | Increase |
+|---|---:|---:|---:|
+| Payload sent and received | 4,718,592 | 2,621,440 | 80.0% |
+| Total logical reads | 203,431,616 | 151,000,848 | 34.7% |
+| Total logical writes, including retained history | 77,073,288 | 50,857,904 | 51.5% |
+
+This control's median timed duration increased by **8.8%** and process CPU by
+**13.0%**. The optimization benefits append-only growth; it is not a universal
+improvement for files that repeatedly rewrite their existing prefix while growing.
+The unchanged-payload result above applies to successful append-only attempts,
+not to rejected attempts followed by fallback.
+
+Counters measure logical engine file I/O across both peers. They exclude producer
+writes, database activity, and physical device traffic; filesystem caching can
+make actual storage traffic differ substantially. All measured reflink counters
+were zero, so these samples used ordinary copying. The writer does not request
+`fsync`; the engines' staging synchronization and publication remain timed. Go
+`B/op` and `allocs/op` record allocated heap, not peak RSS, total system memory,
+or allocated disk usage. Peak temporary-storage cost was not measured here.
+
+Production workloads run before rolling-fallback workloads, so ordering, caches,
+and host load can affect timings. The fallback also pays unsupported append-RPC
+negotiation and is not a timing of the previous release binary in isolation.
+Three samples provide a median and range, not a reliable p95 or confidence
+interval. These are serialized local snapshots, not a rate-limited Internet
+download, physical-LAN benchmark, or 2 GiB experiment; no Mac or Windows runtime
+performance result is established by this sample.

@@ -1,0 +1,361 @@
+{
+  "measured_at_utc": "2026-11-30T01:26:04.195513+00:00",
+  "command": "go test ./internal/servers -run '^$' -bench '^BenchmarkGrowingSnapshots$' -benchtime=1x -count=3",
+  "harness": "internal/servers/append_benchmark_test.go",
+  "environment": {
+    "go_version": "go1.26.4",
+    "os": "linux",
+    "architecture": "arm64",
+    "gomaxprocs": 20
+  },
+  "workload": {
+    "seed": 508217,
+    "initial_bytes": 2097275,
+    "append_bytes_per_step": 262144,
+    "steps_per_operation": 8,
+    "final_bytes": 4194427,
+    "total_new_bytes": 2097152,
+    "block_size_bytes": 65536,
+    "repetitions": 3,
+    "control": "Each overwrite-and-grow step also flips one earlier byte at offset 17 + step*133.",
+    "writer": "Unbuffered file writes followed by Close, then explicit Scan and Reconcile; no producer fsync.",
+    "transport": "Local gRPC bufconn with insecure credentials; no LAN or TLS throughput measurement.",
+    "fixture_transfer_quantum_bytes": 0,
+    "quantum_note": "Fixture scheduling is disabled; each incremental payload is below the unchanged default 8 MiB quantum."
+  },
+  "measurement": {
+    "initial_sync": "Excluded from timing, CPU, allocations, and engine counter deltas.",
+    "timed_scope": "Eight source write/close, scan, reconcile, verification, and atomic-publication steps.",
+    "validation": "Final source and replica compared byte-for-byte with the expected result outside timing; all trials passed.",
+    "wall_time": "ns/op is the Go benchmark timed duration; documentation converts it to milliseconds. The separately reported converge-ms/op is also retained without inventing precision.",
+    "cpu": "RUSAGE_SELF user+system time for this process during the sequence, including both engines and background goroutines; excludes other host processes.",
+    "read_write": "Logical engine file I/O across both peers, including reads served from the page cache. Excludes producer writes and database I/O; not physical device traffic or cache memory.",
+    "payload": "Literal file-data bytes; excludes signatures, control metadata, framing, and transport overhead. Counters include attempted/fallback work.",
+    "memory": "B/op and allocs/op are Go heap allocation totals, not peak RSS, total system memory, or allocated disk space.",
+    "reflinks": "All measured reflink-B/op values were zero; the copying fallback was used."
+  },
+  "limitations": [
+    "Production workloads run before rolling-fallback workloads; order, caches, and host load can affect timings.",
+    "Rolling-fallback exposes the preceding rolling/fixed/full protocols and includes unsupported append-RPC negotiation; this is not an isolated old-binary comparison.",
+    "Three samples are reported as median and range, not a p95 or confidence interval.",
+    "Explicit scans serialize the snapshots; application scanning, watcher behavior, and production defaults were not changed by this benchmark.",
+    "Pure-append payload, basis reads, scans, final verification reads, and staging writes remain unchanged.",
+    "The overwrite-and-grow control triggers an unsuccessful append attempt before rolling fallback on every step; its additional payload and I/O are included.",
+    "No physical LAN, rate-limited Internet download, 2 GiB workload, peak storage use, or native macOS/Windows runtime claim is made."
+  ],
+  "raw_output_sha256": "475814fab836044cb4d523fa1b5e347c1d55fc2cb879fb41528a34c1bab058bf",
+  "results": [
+    {
+      "mode": "production",
+      "workload": "append",
+      "samples": [
+        {
+          "ns/op": 181794333,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 181.8,
+          "cpu-ms/op": 107.5,
+          "final-B/op": 4194427,
+          "payload-B/op": 2097152,
+          "read-B/op": 102764384,
+          "received-B/op": 2097152,
+          "reflink-B/op": 0,
+          "reused-B/op": 24118232,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 2097152,
+          "stage-write-B/op": 26215384,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 26215384,
+          "B/op": 7483928,
+          "allocs/op": 10320
+        },
+        {
+          "ns/op": 184803320,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 184.8,
+          "cpu-ms/op": 111,
+          "final-B/op": 4194427,
+          "payload-B/op": 2097152,
+          "read-B/op": 102764384,
+          "received-B/op": 2097152,
+          "reflink-B/op": 0,
+          "reused-B/op": 24118232,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 2097152,
+          "stage-write-B/op": 26215384,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 26215384,
+          "B/op": 5430680,
+          "allocs/op": 9742
+        },
+        {
+          "ns/op": 169404033,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 169.4,
+          "cpu-ms/op": 94.52,
+          "final-B/op": 4194427,
+          "payload-B/op": 2097152,
+          "read-B/op": 102764384,
+          "received-B/op": 2097152,
+          "reflink-B/op": 0,
+          "reused-B/op": 24118232,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 2097152,
+          "stage-write-B/op": 26215384,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 26215384,
+          "B/op": 6468672,
+          "allocs/op": 9870
+        }
+      ],
+      "summary": {
+        "timed_ms_from_ns_per_op": {
+          "median": 181.794333,
+          "min": 169.404033,
+          "max": 184.80332
+        },
+        "reported_process_cpu_ms": {
+          "median": 107.5,
+          "min": 94.52,
+          "max": 111
+        }
+      }
+    },
+    {
+      "mode": "production",
+      "workload": "overwrite-and-grow",
+      "samples": [
+        {
+          "ns/op": 389122422,
+          "basis-read-B/op": 48236464,
+          "converge-ms/op": 389.1,
+          "cpu-ms/op": 305.4,
+          "final-B/op": 4194427,
+          "payload-B/op": 4718592,
+          "read-B/op": 203431616,
+          "received-B/op": 4718592,
+          "reflink-B/op": 0,
+          "reused-B/op": 47712176,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 28312536,
+          "stage-write-B/op": 52955056,
+          "verify-read-B/op": 52430768,
+          "write-B/op": 77073288,
+          "B/op": 15042440,
+          "allocs/op": 24527
+        },
+        {
+          "ns/op": 410724548,
+          "basis-read-B/op": 48236464,
+          "converge-ms/op": 410.7,
+          "cpu-ms/op": 327.5,
+          "final-B/op": 4194427,
+          "payload-B/op": 4718592,
+          "read-B/op": 203431616,
+          "received-B/op": 4718592,
+          "reflink-B/op": 0,
+          "reused-B/op": 47712176,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 28312536,
+          "stage-write-B/op": 52955056,
+          "verify-read-B/op": 52430768,
+          "write-B/op": 77073288,
+          "B/op": 12847224,
+          "allocs/op": 24177
+        },
+        {
+          "ns/op": 387693809,
+          "basis-read-B/op": 48236464,
+          "converge-ms/op": 387.7,
+          "cpu-ms/op": 301.5,
+          "final-B/op": 4194427,
+          "payload-B/op": 4718592,
+          "read-B/op": 203431616,
+          "received-B/op": 4718592,
+          "reflink-B/op": 0,
+          "reused-B/op": 47712176,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 28312536,
+          "stage-write-B/op": 52955056,
+          "verify-read-B/op": 52430768,
+          "write-B/op": 77073288,
+          "B/op": 12819688,
+          "allocs/op": 24570
+        }
+      ],
+      "summary": {
+        "timed_ms_from_ns_per_op": {
+          "median": 389.122422,
+          "min": 387.693809,
+          "max": 410.724548
+        },
+        "reported_process_cpu_ms": {
+          "median": 305.4,
+          "min": 301.5,
+          "max": 327.5
+        }
+      }
+    },
+    {
+      "mode": "rolling-fallback",
+      "workload": "append",
+      "samples": [
+        {
+          "ns/op": 300985897,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 301,
+          "cpu-ms/op": 244.9,
+          "final-B/op": 4194427,
+          "payload-B/op": 2097152,
+          "read-B/op": 126882616,
+          "received-B/op": 2097152,
+          "reflink-B/op": 0,
+          "reused-B/op": 24118232,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 26215384,
+          "stage-write-B/op": 26215384,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 26215384,
+          "B/op": 7141992,
+          "allocs/op": 22288
+        },
+        {
+          "ns/op": 323650426,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 323.6,
+          "cpu-ms/op": 263.8,
+          "final-B/op": 4194427,
+          "payload-B/op": 2097152,
+          "read-B/op": 126882616,
+          "received-B/op": 2097152,
+          "reflink-B/op": 0,
+          "reused-B/op": 24118232,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 26215384,
+          "stage-write-B/op": 26215384,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 26215384,
+          "B/op": 7143168,
+          "allocs/op": 22282
+        },
+        {
+          "ns/op": 330463362,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 330.5,
+          "cpu-ms/op": 266.1,
+          "final-B/op": 4194427,
+          "payload-B/op": 2097152,
+          "read-B/op": 126882616,
+          "received-B/op": 2097152,
+          "reflink-B/op": 0,
+          "reused-B/op": 24118232,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 26215384,
+          "stage-write-B/op": 26215384,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 26215384,
+          "B/op": 7149312,
+          "allocs/op": 22249
+        }
+      ],
+      "summary": {
+        "timed_ms_from_ns_per_op": {
+          "median": 323.650426,
+          "min": 300.985897,
+          "max": 330.463362
+        },
+        "reported_process_cpu_ms": {
+          "median": 263.8,
+          "min": 244.9,
+          "max": 266.1
+        }
+      }
+    },
+    {
+      "mode": "rolling-fallback",
+      "workload": "overwrite-and-grow",
+      "samples": [
+        {
+          "ns/op": 346548604,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 346.5,
+          "cpu-ms/op": 259.1,
+          "final-B/op": 4194427,
+          "payload-B/op": 2621440,
+          "read-B/op": 151000848,
+          "received-B/op": 2621440,
+          "reflink-B/op": 0,
+          "reused-B/op": 23593944,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 26215384,
+          "stage-write-B/op": 26739672,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 50857904,
+          "B/op": 8005376,
+          "allocs/op": 22544
+        },
+        {
+          "ns/op": 357653044,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 357.6,
+          "cpu-ms/op": 270.2,
+          "final-B/op": 4194427,
+          "payload-B/op": 2621440,
+          "read-B/op": 151000848,
+          "received-B/op": 2621440,
+          "reflink-B/op": 0,
+          "reused-B/op": 23593944,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 26215384,
+          "stage-write-B/op": 26739672,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 50857904,
+          "B/op": 7979216,
+          "allocs/op": 22310
+        },
+        {
+          "ns/op": 358291638,
+          "basis-read-B/op": 24118232,
+          "converge-ms/op": 358.3,
+          "cpu-ms/op": 276.7,
+          "final-B/op": 4194427,
+          "payload-B/op": 2621440,
+          "read-B/op": 151000848,
+          "received-B/op": 2621440,
+          "reflink-B/op": 0,
+          "reused-B/op": 23593944,
+          "scan-read-B/op": 50333616,
+          "snapshots/op": 8,
+          "source-read-B/op": 26215384,
+          "stage-write-B/op": 26739672,
+          "verify-read-B/op": 26215384,
+          "write-B/op": 50857904,
+          "B/op": 7968864,
+          "allocs/op": 22369
+        }
+      ],
+      "summary": {
+        "timed_ms_from_ns_per_op": {
+          "median": 357.653044,
+          "min": 346.548604,
+          "max": 358.291638
+        },
+        "reported_process_cpu_ms": {
+          "median": 270.2,
+          "min": 259.1,
+          "max": 276.7
+        }
+      }
+    }
+  ]
+}

@@ -37,6 +37,27 @@ type measuredRollingStream struct {
 	total *atomic.Int64
 }
 
+type measuredAppendStream struct {
+	pb.FileSyncService_ReadAppendClient
+	total *atomic.Int64
+}
+
+func (c *measuredClient) ReadAppend(ctx context.Context, req *pb.AppendRequest, opts ...grpc.CallOption) (pb.FileSyncService_ReadAppendClient, error) {
+	s, err := c.FileSyncServiceClient.ReadAppend(ctx, req, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &measuredAppendStream{s, &c.bytes}, nil
+}
+
+func (s *measuredAppendStream) Recv() (*pb.FileChunk, error) {
+	chunk, err := s.FileSyncService_ReadAppendClient.Recv()
+	if err == nil {
+		s.total.Add(int64(len(chunk.ChunkData)))
+	}
+	return chunk, err
+}
+
 func (c *measuredClient) ReadRollingDelta(ctx context.Context, opts ...grpc.CallOption) (pb.FileSyncService_ReadRollingDeltaClient, error) {
 	s, err := c.FileSyncServiceClient.ReadRollingDelta(ctx, opts...)
 	if err != nil {

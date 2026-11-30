@@ -225,6 +225,37 @@ Errors leave the revision pending for retry instead of dropping a queued update.
 One unavailable peer does not block other peer workers. Cancellation stops
 connections, filesystem watches, and the gRPC server before closing the database.
 
+For fresh, same-origin growth, updated peers first try `ReadAppend`: the sender
+reads and sends only the requested suffix, and the receiver seeds a private stage
+from its existing local bytes without preparing block signatures. The sender must
+still advertise the requested revision, and the live local basis must have the
+expected previous length. Negotiation occurs before copying that basis, so older
+peers do not cause duplicate preparation.
+
+Growth is only a hint. The receiver rereads and hashes the **entire staged file**,
+including its old prefix. If that hash does not match the advertised target, it
+retries ordinary delta matching once in the same attempt. An overwrite followed
+by an append therefore converges correctly, but costs an extra suffix transfer,
+copy, and verification pass. Malformed replies and transport failures are errors,
+not reasons to bypass integrity checks. The existing uncached local-content check
+still protects edits made while receiving, and publication remains atomic.
+
+This fast path reduces source transfer reads and signature/index work; it does
+not remove full source scans, final verification, or destination local-edit
+checks. On filesystems without reflinks, atomic staging still copies the old
+prefix. Interrupted stages use the existing rehashed rolling/fixed resume path;
+stage size is never treated as proof of a valid received prefix. A newer source
+announcement also falls back to bounded delta matching. Both peers need the new
+RPC to obtain these savings; there is no configuration or state migration.
+See [the repeated-growth comparison](PERFORMANCE.md#cheaper-growing-file-replication)
+for measured costs and the overwrite-plus-growth tradeoff.
+
+The suffix sender does not inspect skipped bytes. If those bytes change before
+the next source scan, the receiver may still reconstruct the earlier advertised
+snapshot from its own prefix, but only if the complete target hash matches. The
+next source scan advertises the new contents. This is verification of a bounded
+snapshot, not proof that a still-active writer has finished.
+
 A scan captures the file length at its start, hashes exactly that bounded prefix,
 and allows the file to grow beyond it. The sender serves that prefix even if a
 newer append revision has already been observed. Changes within the requested
@@ -347,7 +378,8 @@ Remaining limitations:
 
 Implementation entry points are `cmd/server/main.go`, `internal/servers/file.go`
 (scans, confinement, atomic apply), `meta.go` (persistent revisions), `grpc.go`
-(verified transfer), `delta.go` (fixed-offset compatibility), `rolling.go` and
+(verified transfer), `append.go` (verified suffix candidates),
+`delta.go` (fixed-offset compatibility), `rolling.go` and
 `rolling_match.go` (shifted-block transport and matching),
 `conn.go` (reconciliation/retry), and `mdns.go` (discovery).
 
@@ -360,6 +392,8 @@ Each running service atomically exports `STATE/metrics.json` every second and
 once after shutdown. Counters include attempts/failures, aggregate transfer time,
 file payload sent/received, reused bytes, and logical regular-file reads/writes
 for scanning, transfer, staging, verification and backups. They reset at restart.
+Reused bytes include completed transport attempts whose append prefix may later
+fail whole-file verification; they are not a count of committed replica bytes.
 They exclude protocol framing, TLS, database I/O and filesystem metadata, and do
 not measure physical device traffic. Live counters are sampled independently.
 
