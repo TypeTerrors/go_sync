@@ -176,6 +176,12 @@ python3 integration/macos_terminal.py
 # To exercise the CLI bundled in a newly built app:
 python3 integration/macos_terminal.py \
   --binary dist/desktop/darwin-arm64/GoSync.app/Contents/MacOS/gosync
+
+# On a logged-in Ubuntu GNOME desktop, activate the real tray menu and terminal:
+/usr/bin/python3 integration/linux_terminal.py \
+  --bundle dist/desktop/linux-arm64/bin
+# Use linux-amd64 for an Intel/AMD desktop. Requires python3-gi, GNOME Terminal,
+# GNOME's accessibility bus, and the session's DISPLAY/DBUS_SESSION_BUS_ADDRESS.
 ```
 
 It provisions three disposable mutual-TLS loopback peers. Two also run permanent
@@ -200,7 +206,9 @@ physical-LAN discovery across different computers.
 The terminal harness exercises the actual Bubble Tea program in a
 pseudo-terminal: folder picking, receiver selection, review, accepting an offer,
 file verification, finish, cancellation of the picker, and detaching/reopening
-without replacing the daemon. It is not a screenshot or a native terminal/tray
+without replacing the daemon. It also repeatedly sends SIGINT/SIGTERM to both
+terminal screens, then checks that another file transfers with the same daemon
+PIDs. It is not a screenshot or a native terminal/tray
 launcher smoke test; those require the relevant desktop environment.
 
 The optional Mac harness opens the real Transfer Manager and New Transfer screens
@@ -210,6 +218,13 @@ then verifies that another file still transfers and the session can finish.
 macOS may request ordinary Automation consent for Terminal. The harness does not
 change privacy permissions or touch installed services, applications, or saved
 profiles. It does not click the tray or certify the app bundle's TCC prompt.
+
+The optional Ubuntu harness activates only its own tray's D-Bus menu, identifies
+the resulting GNOME Terminal clients by exact executable/state arguments, and
+checks live connections, accessible screen text, Escape/q, and Quit Tray. A
+subsequent transfer and final receipts verify that synchronization outlives the
+interfaces. It uses private XDG preferences and disposable mutual-TLS state,
+leaves the installed service unchanged, and does not claim mouse or pixel checks.
 
 The first transport slice sends directly to each selected receiver. Session
 cascading, remembered automatic acceptance policies, and advanced filename

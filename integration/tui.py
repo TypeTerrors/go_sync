@@ -23,15 +23,23 @@ from sessions import Qualification, digest
 
 
 class Terminal:
-    def __init__(self, qualification, peer, *args):
+    def __init__(self, qualification, peer, *args, capture_stderr=False):
         self.qualification = qualification
         self.master, slave = pty.openpty()
+        self.stderr_path = None
+        diagnostics = None
+        if capture_stderr:
+            # Darwin may discard unread PTY output when its last slave closes.
+            # Preserve final signal-exit diagnostics separately while the real
+            # interactive input and rendered output still use the PTY.
+            self.stderr_path = qualification.root / f"signal-{peer}-{time.monotonic_ns()}.stderr"
+            diagnostics = self.stderr_path.open("wb")
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 44, 110, 0, 0))
         try:
             self.process = subprocess.Popen(
                 [str(qualification.binary), "tui", "--state-dir",
                  str(qualification.root / peer / "state"), *args],
-                stdin=slave, stdout=slave, stderr=slave,
+                stdin=slave, stdout=slave, stderr=diagnostics if diagnostics else slave,
                 env=dict(os.environ, TERM="xterm-256color", NO_COLOR="1"),
                 start_new_session=True)
         except BaseException:
@@ -39,6 +47,8 @@ class Terminal:
             raise
         finally:
             os.close(slave)
+            if diagnostics:
+                diagnostics.close()
         self.transcript = bytearray()
         self.peer = peer
 
@@ -115,8 +125,8 @@ class Terminal:
 def exercise(q):
     terminals = []
 
-    def terminal(peer, *args):
-        result = Terminal(q, peer, *args)
+    def terminal(peer, *args, **options):
+        result = Terminal(q, peer, *args, **options)
         terminals.append(result)
         return result
 
@@ -173,15 +183,21 @@ def exercise(q):
         # and the terminal event loop. Previously the CLI and Bubble Tea both
         # handled these signals, intermittently deadlocking shutdown.
         for index in range(24):
-            interrupted = terminal("a", *(["--new"] if index % 2 else []))
+            interrupted = terminal("a", *(["--new"] if index % 2 else []), capture_stderr=True)
             interrupted.wait("Connected")
             if index % 2:
                 interrupted.wait("Choose a source folder")
             interrupted.process.send_signal(signal.SIGTERM if index % 3 else signal.SIGINT)
-            code = interrupted.process.wait(timeout=4)
+            deadline = time.monotonic() + 4
+            while interrupted.process.poll() is None and time.monotonic() < deadline:
+                interrupted.drain(.025)
+            code = interrupted.process.wait(timeout=.1)
             interrupted.drain(.05)
-            if code not in (0, 1) or (code == 1 and "context canceled" not in interrupted.text()):
-                raise AssertionError(f"signal-detached terminal exited unexpectedly: {code}")
+            diagnostic = interrupted.stderr_path.read_text()
+            if code not in (0, 1) or (code == 1 and "context canceled" not in diagnostic):
+                raise AssertionError(f"signal-detached terminal {index} exited unexpectedly: {code}; "
+                                     f"stderr: {diagnostic[-2000:]!r}; "
+                                     f"terminal output: {interrupted.text()[-2000:]!r}")
         q.check("24 repeated SIGTERM/SIGINT terminal shutdowns preserve daemon PIDs",
                 lambda: q.pids_unchanged(pids))
         (source / "after-signals.bin").write_bytes(os.urandom(128 * 1024))

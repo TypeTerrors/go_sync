@@ -68,6 +68,27 @@ All test-owned daemon processes were stopped and reaped. Fixtures used fresh
 folders, private state, unique identities, and unused ports; installed user
 services, preferences, and synchronization histories were not modified.
 
+## Ubuntu tray and terminal qualification
+
+The later [native Ubuntu desktop evidence](transfer-sessions-linux-desktop.json)
+records **24 passing checks** against the actual tray and GNOME Terminal. The
+test activated the owned tray's D-Bus menu and verified the exact bundled CLI,
+selected disposable state, real terminal PTYs, live controller connections, and
+accessible connected-screen text for both **Transfer Manager** and **New
+Transfer**. Ordinary Escape/q closed the interfaces. **Quit Tray** preserved the
+same two daemon PIDs; another file then transferred with matching hashes and the
+session finished with verified receipts. Private XDG preferences isolated the
+test from installed profiles, and the installed service's state was unchanged.
+This is native menu-action and accessibility verification, not a mouse/pixel
+capture or a physical-LAN benchmark.
+
+The first desktop run exposed competing signal handlers in the CLI and Bubble
+Tea: a SIGTERM could leave the UI waiting forever during shutdown. The CLI now
+owns signal cancellation. The PTY regression repeats SIGINT/SIGTERM 24 times
+across both screens and verifies a later file transfer; the pre-fix binary
+reproduced the failure and the corrected Ubuntu binary passed. The ordinary
+keyboard exits were tested independently in GNOME Terminal.
+
 ## Additional regression coverage and limits
 
 A focused race test also forces the permanent job's initial status publication
@@ -96,9 +117,10 @@ Earlier development runs caught premature retirement of an acknowledging
 receiver and failure to start from a populated source. Both were corrected
 before the passing lifecycle run; their scenarios remain in the harness.
 
-This evidence does **not** establish physical-LAN multicast reachability, internet
-download performance, macOS runtime behavior, or a native terminal/tray launcher
-smoke test. A pseudo-terminal is not a graphical desktop capture. The initial
+The original 69-check run does **not** establish physical-LAN multicast
+reachability, internet download performance, or macOS runtime behavior. The
+later Ubuntu desktop run above separately covers the native tray/terminal
+launcher. A pseudo-terminal is not a graphical desktop capture. The initial
 session transport uses direct fanout; session cascading, automatic acceptance
 policies, and per-file naming rules remain outside this implementation.
 
