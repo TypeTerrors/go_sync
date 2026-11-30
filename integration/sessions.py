@@ -2,8 +2,9 @@
 """Qualify temporary sessions in real, isolated native daemon processes.
 
 Three loopback peers use disposable mutual-TLS identities, private state, unused
-ports, and test-owned receive inboxes. The default run covers automatic receiving
-and the earlier manual-approval lifecycle suite in separate fresh fixtures.
+ports, and test-owned receive inboxes. The default run covers automatic receiving,
+receive capacity, and the earlier manual-approval lifecycle suite in separate
+fresh fixtures.
 A/B also run permanent synchronization; C starts without a permanent folder.
 This is functional qualification, not a LAN or throughput benchmark.
 """
@@ -519,6 +520,21 @@ class Qualification:
                    lambda: all(self.exact(p / "download.bin", payload) for p in targets.values())
                    and all(self.exact(self.receive_folders[n] / "unrelated.txt", b"existing inbox content") for n in "bc"))
 
+    def exercise_capacity(self):
+        # A visible completion receipt proves content equality, not that the
+        # worker has finished closing its database and released its active slot.
+        # Use fresh fixtures to test the exact eight-slot limit independently
+        # of cleanup timing in the preceding growth/restart scenario. Never
+        # retry Create: a rejected start may retain its recovery record.
+        self.scope = "Automatic receive capacity in fresh native mutual-TLS fixtures: eight active jobs, a ninth sender, no duplicate allocation, automatic retry after a slot is released. No preceding completed workers or installed services. Not GUI, physical LAN or performance measurement."
+        self.configure(receive_mode="automatic")
+        for name in "abc":
+            self.start(name)
+        self.check("fresh capacity fixtures contain no previous session records",
+                   lambda: all(not self.snapshot(name)["sessions"] for name in "abc"))
+        peer = json.loads(self.command("a", "add-peer", f"127.0.0.1:{self.ports['b']}", "--json").stdout)
+        self.peer_ids["b"] = peer["id"]
+
         # Fill B using A's independent source slots, then use C as a ninth
         # sender. This exercises the real receiver limit rather than merely
         # hitting A's source limit first. Empty jobs keep resource use bounded.
@@ -528,7 +544,10 @@ class Qualification:
             folder.mkdir(parents=True)
             active.append(self.create(folder, "b"))
         self.check("eight active automatic sessions occupy the receiver limit",
-                   lambda: all(bool((self.session("b", sid) or {}).get("folder")) for sid in active))
+                   lambda: len(self.snapshot("a")["sessions"]) == 8
+                   and len(self.snapshot("b")["sessions"]) == 8
+                   and all((self.session("b", sid) or {}).get("state") == "watching"
+                           and self.session("b", sid).get("folder") for sid in active))
         self.command("c", "add-peer", f"127.0.0.1:{self.ports['b']}", "--json")
         queued_source = self.root / "c/queued-source"
         queued_source.mkdir()
@@ -623,15 +642,18 @@ def main():
     parser.add_argument("--discovery-only", action="store_true",
                         help="Test native mDNS using two isolated sessions-only daemons instead")
     parser.add_argument("--automatic-only", action="store_true",
-                        help="Run only the automatic-receiving scenario")
+                        help="Run automatic receiving and capacity in separate fresh fixtures")
+    parser.add_argument("--capacity-only", action="store_true",
+                        help="Run only the isolated automatic receive-capacity scenario")
     parser.add_argument("--manual-only", action="store_true",
                         help="Run only the manual-approval compatibility scenario")
     args = parser.parse_args()
-    if sum((args.discovery_only, args.automatic_only, args.manual_only)) > 1:
+    if sum((args.discovery_only, args.automatic_only, args.capacity_only, args.manual_only)) > 1:
         parser.error("choose only one scenario selector")
     scenarios = (["exercise_discovery"] if args.discovery_only else
-                 ["exercise_automatic"] if args.automatic_only else
-                 ["exercise"] if args.manual_only else ["exercise_automatic", "exercise"])
+                 ["exercise_capacity"] if args.capacity_only else
+                 ["exercise_automatic", "exercise_capacity"] if args.automatic_only else
+                 ["exercise"] if args.manual_only else ["exercise_automatic", "exercise_capacity", "exercise"])
     binary = args.binary
     for scenario in scenarios:
         qualification = Qualification(binary)

@@ -87,3 +87,31 @@ installed application, user service, production folder, login setting, or user
 history was modified. Native Settings controls, platform privacy prompts, and
 Mac-to-Spark behavior require their separate desktop/LAN checks; these results
 do not substitute for them.
+
+## Capacity-fixture follow-up
+
+The initial results above preserve the original run. A later hosted CI run
+exposed a timing dependency in the harness: after a session reports verified
+completion, its worker still needs to close its engine and release its active
+slot. Immediately creating eight new source jobs could therefore hit the source
+limit before the intended receiver-capacity test began.
+
+The capacity phase now uses fresh daemon/state fixtures and first asserts that
+all three session lists are empty. It then checks exactly eight active source
+and receiver records before testing a ninth offer from another source. The
+production limit is unchanged; the test adds no sleep or blind Create retry.
+
+After this change, the full native `--automatic-only` command passed **36 checks**
+(25 receiving/lifecycle checks and 11 isolated capacity checks). Two additional
+capacity runs passed all 11 checks each, including automatic retry after a slot
+was freed and final verified contents. All test-owned processes stopped cleanly.
+The additional checks reflect fresh-fixture startup and isolation assertions.
+
+```sh
+python3 integration/sessions.py --automatic-only --binary /path/to/gosync
+python3 integration/sessions.py --capacity-only --binary /path/to/gosync
+```
+
+The default command also runs these automatic phases in separate fresh fixtures
+before the manual-compatibility phase. The linked JSON retains the original
+qualification evidence rather than replacing it with the follow-up run.

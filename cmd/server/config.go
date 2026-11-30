@@ -242,7 +242,11 @@ func initCommand(args []string) error {
 	saved = true
 	fmt.Printf("Created %s\nShared folder: %s\nState: %s\n", configPath, root, statePath)
 	if *receiveMode == "automatic" {
-		fmt.Printf("Incoming transfers: automatic, in separate folders under %s (no per-transfer approval).\n", incoming)
+		if incoming == "" {
+			fmt.Println("Incoming transfers: unavailable because no home directory is configured. Set receive-folder explicitly to enable automatic receiving; permanent synchronization remains available.")
+		} else {
+			fmt.Printf("Incoming transfers: automatic, in separate folders under %s (no per-transfer approval).\n", incoming)
+		}
 	} else {
 		fmt.Printf("Incoming transfers: %s.\n", *receiveMode)
 	}

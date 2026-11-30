@@ -188,7 +188,7 @@ does not merge a new transfer into an arbitrary existing destination.
   configured inbox does not exist yet, this action creates it after checking
   that it is separate from known synchronized folders and private state.
 - **Choose Incoming Folder…** uses the native directory picker. First stop the
-  daemon with **Stop GoSync**; pausing only permanent synchronization in Transfer
+  daemon with **Stop GoSync**; stopping only permanent synchronization in Transfer
   Manager is insufficient. A running managed service or another process owning
   the selected state directory blocks the change. Existing configurations,
   history, and already assigned transfer destinations remain in place. The new
@@ -209,6 +209,11 @@ reports a receiving error in Transfer Manager; it does not reset history or stop
 permanent synchronization. Received session folders are retained after completion
 or cancellation. Closing a receiving tray or terminal does not disable receipt;
 stop its daemon or configure receiving off when new deliveries should cease.
+
+Explicit headless deployments without a configured home directory can still use
+permanent synchronization or manual/off receiving. Set `receive-folder` to a
+writable absolute path to enable their automatic inbox; otherwise automatic
+receiving reports unavailable, without stopping the permanent job.
 
 The Settings screenshots above record the earlier desktop qualification and
 predate the Incoming transfers section. They are retained as genuine captures.

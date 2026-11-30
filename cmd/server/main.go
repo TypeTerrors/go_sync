@@ -181,6 +181,9 @@ func runDaemon(arguments []string, describe bool) error {
 			ReceiveFolder: cfg.ReceiveFolder, ReceiveMode: cfg.ReceiveMode,
 		})
 	}
+	if cfg.ReceiveMode == "automatic" && cfg.ReceiveFolder == "" {
+		log.Warn("Automatic incoming transfers are unavailable: no home directory is configured; set --receive-folder explicitly. Permanent synchronization remains available.")
+	}
 	return runHost(cfg, folder, port, serverCreds, clientCreds, sessionsOnly, deviceName)
 }
 
