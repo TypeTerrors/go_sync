@@ -1,0 +1,261 @@
+{
+  "source_commit": "405acbc0443d315b2f46a3cf50abaedaef1ac28d",
+  "source_state": "Both physical-LAN executables built from isolated, clean source at the recorded commit. Native test fixtures include the subsequent canonical-temp-directory correction; application code is unchanged.",
+  "purpose": "Functional automatic-receiving verification; not a throughput benchmark or release-artifact qualification.",
+  "environment": {
+    "mac": "macOS 26.6.2 ARM64, Wi-Fi active",
+    "spark": "Ubuntu Linux ARM64",
+    "mac_go_version": "go version go1.26.1 darwin/arm64",
+    "spark_go_version": "go version go1.26.4 linux/arm64",
+    "transport": "Mutual TLS with disposable authority and per-peer identities",
+    "discovery": "mDNS, no explicit addresses in the successful physical run"
+  },
+  "builds": {
+    "mac": {
+      "gosync": {
+        "sha256": "d525ecb4c04d4cf0ac561ca600c6b776a2bc636a467b1e1a76579d01507d9a4a",
+        "clean_build": true,
+        "revision": "405acbc0443d315b2f46a3cf50abaedaef1ac28d",
+        "architecture": "arm64"
+      },
+      "gosync-desktop": {
+        "sha256": "ac9f55cd63d42742bd924c8bc952fe81ee95315c1c2bb3729a01ad89ade57dbe",
+        "clean_build": true,
+        "revision": "405acbc0443d315b2f46a3cf50abaedaef1ac28d",
+        "architecture": "arm64"
+      }
+    },
+    "spark_cli_sha256": "0a6bb4360c8beef3dcfcf2207c3a9511252a4652e1a55844170d861b31a3964b",
+    "mac_app_strict_signature_verification": true,
+    "mac_test_bundle": "Packaged app copied to a uniquely named test app and ad-hoc re-signed with a test-only identifier. Application code is unchanged; the executed test copy has a different signing hash."
+  },
+  "native_validation": {
+    "race_command": "CGO_ENABLED=1 go test -race -tags desktop ./internal/desktop/... ./cmd/tray ./internal/sessions ./internal/tui ./cmd/server",
+    "vet_command": "CGO_ENABLED=1 go vet -tags desktop ./internal/desktop/... ./cmd/tray ./internal/sessions ./internal/tui ./cmd/server",
+    "race_and_vet_passed": true,
+    "fixture_note": "The headless daemon fixture canonicalizes its existing temporary parent before computing the local control socket. This avoids the macOS /var versus /private/var alias in a test started before its state directory exists.",
+    "appkit_command": "sh scripts/test-macos-windows.sh",
+    "appkit_passed": true,
+    "appkit_scope": "Production AppKit Settings/Activity fixture: incoming-folder policy and actions, unavailable/null data, active-service gating, light/dark rendering, and window closure. Not a click-through test of the installed tray.",
+    "build_command": "sh scripts/build-tray.sh",
+    "build_passed": true,
+    "terminal_command": "python3 integration/macos_terminal.py --binary /path/to/GoSync.app/Contents/MacOS/gosync",
+    "terminal": {
+      "scope": "Real macOS Terminal windows opened by the production platform adapter, using two disposable mutual-TLS loopback daemons. Verifies connected Transfer Manager and New Transfer screens and independent daemon lifetime. Does not click the native tray or verify bundle-attributed TCC prompts.",
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.035
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.137
+        },
+        {
+          "test": "receiver starts automatically before any Terminal opens",
+          "passed": true,
+          "seconds": 0.048
+        },
+        {
+          "test": "test session transfers before Terminal opens",
+          "passed": true,
+          "seconds": 0.204
+        },
+        {
+          "test": "real Terminal launcher opens connected Manager and New Transfer screens",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "closing test Terminal windows preserves both daemon PIDs",
+          "passed": true,
+          "seconds": 0.015
+        },
+        {
+          "test": "another file transfers after both Terminal windows close",
+          "passed": true,
+          "seconds": 0.522
+        },
+        {
+          "test": "test session finishes with verified receipts after terminal detachment",
+          "passed": true,
+          "seconds": 0.964
+        }
+      ],
+      "passed": true,
+      "all_owned_processes_stopped": true,
+      "cleanup_errors": []
+    }
+  },
+  "physical_lan": {
+    "checks": [
+      {
+        "test": "spark session-only daemon is ready",
+        "passed": true
+      },
+      {
+        "test": "mac session-only daemon is ready",
+        "passed": true
+      },
+      {
+        "test": "mDNS discovers both physical peers without addresses",
+        "passed": true
+      },
+      {
+        "test": "mac to spark starts receiving without receiver approval or UI",
+        "passed": true
+      },
+      {
+        "test": "mac to spark advertises automatic incoming policy to sender",
+        "passed": true
+      },
+      {
+        "test": "mac to spark replica receives verified content while writer is growing",
+        "passed": true
+      },
+      {
+        "test": "mac to spark final growing file SHA256 matches",
+        "passed": true
+      },
+      {
+        "test": "mac to spark repeated offers reuse exactly one destination",
+        "passed": true
+      },
+      {
+        "test": "mac to spark receiver restart retains identity and automatic destination",
+        "passed": true
+      },
+      {
+        "test": "mac to spark final filename rename propagates",
+        "passed": true
+      },
+      {
+        "test": "mac to spark source edits propagate exactly",
+        "passed": true
+      },
+      {
+        "test": "mac to spark Finish gets verified receipts from both peers",
+        "passed": true
+      },
+      {
+        "test": "mac to spark uses same existing test daemon processes",
+        "passed": true
+      },
+      {
+        "test": "mac to spark same-label transfer gets a separate incoming folder",
+        "passed": true
+      },
+      {
+        "test": "mac to spark cancel leaves earlier completed download intact",
+        "passed": true
+      },
+      {
+        "test": "spark to mac starts receiving without receiver approval or UI",
+        "passed": true
+      },
+      {
+        "test": "spark to mac advertises automatic incoming policy to sender",
+        "passed": true
+      },
+      {
+        "test": "spark to mac replica receives verified content while writer is growing",
+        "passed": true
+      },
+      {
+        "test": "spark to mac final growing file SHA256 matches",
+        "passed": true
+      },
+      {
+        "test": "spark to mac repeated offers reuse exactly one destination",
+        "passed": true
+      },
+      {
+        "test": "spark to mac receiver restart retains identity and automatic destination",
+        "passed": true
+      },
+      {
+        "test": "spark to mac final filename rename propagates",
+        "passed": true
+      },
+      {
+        "test": "spark to mac source edits propagate exactly",
+        "passed": true
+      },
+      {
+        "test": "spark to mac Finish gets verified receipts from both peers",
+        "passed": true
+      },
+      {
+        "test": "spark to mac uses same existing test daemon processes",
+        "passed": true
+      },
+      {
+        "test": "spark to mac same-label transfer gets a separate incoming folder",
+        "passed": true
+      },
+      {
+        "test": "spark to mac cancel leaves earlier completed download intact",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "final_files": [
+      {
+        "direction": "mac to spark",
+        "bytes": 5242880,
+        "sha256": "39a8ef6b02a5be7430a26a63d12281cc5d0f869f56c0b7e4cee4d164313cdb17"
+      },
+      {
+        "direction": "spark to mac",
+        "bytes": 5242880,
+        "sha256": "39a8ef6b02a5be7430a26a63d12281cc5d0f869f56c0b7e4cee4d164313cdb17"
+      }
+    ],
+    "all_test_processes_stopped": true,
+    "cleanup_errors": [],
+    "receiver_accept_commands": 0,
+    "receiver_transfer_ui_windows": 0
+  },
+  "physical_method": {
+    "driver": "Existing integration/lan.py Peer and integration/lan_peer.py operations, with private session-control and test-owned Mac launch adapters.",
+    "directions": [
+      "Mac to Spark",
+      "Spark to Mac"
+    ],
+    "growing_file_bytes_each_direction": 5242880,
+    "writer": "80 deterministic 64 KiB blocks, appended and flushed with 100 ms delays; simulated download, not an Internet measurement.",
+    "incoming_folders": "Explicit disposable receiving roots, separate from all user profiles and permanent sync folders. Each session receives a fresh automatic child.",
+    "checks": "Receivers start without a transfer UI or accept command. Published content and payload counters advance while the writer is active, then SHA-256 matches. Repeat offers reuse the same child; restart preserves identity/destination; renames/edits and Finish receipts verify. A same-label session gets a different child, and canceling it preserves the completed download.",
+    "mac_launch": "Test-owned Terminal window starts the native daemon; the Transfer Manager stays closed. Restart and final cleanup close only owned windows after stopping owned processes.",
+    "signing": "Ad-hoc only; no Developer ID identity, notarization, privacy database, permission reset or installed-app replacement."
+  },
+  "diagnostics": [
+    {
+      "case": "Test-owned normal-path LaunchAgent plus associated unique app, mDNS",
+      "result": "Both daemons became ready, but no authenticated peer records appeared before the bounded timeout. All test-owned resources were removed."
+    },
+    {
+      "case": "Same LaunchAgent context, explicit physical addresses",
+      "result": "Spark reached Mac; Mac outbound GoSync connection to Spark returned no route to host. SSH remained available and Wi-Fi was active. All test-owned resources were removed."
+    },
+    {
+      "case": "Earlier Terminal diagnostic",
+      "result": "mDNS and automatic Mac-to-Spark transfer/restart/hash checks passed. A harness assertion incorrectly expected canceled instead of the protocol\u2019s interrupted state on remote source cancellation; corrected before the final clean paired run. This diagnostic also used a Spark working-tree overlay and is not counted as final qualification."
+    }
+  ],
+  "preservation": {
+    "installed_mac_app_binaries_unchanged": true,
+    "existing_mac_launchagent_files_unchanged": true,
+    "existing_mac_tray_process_unchanged": true,
+    "test_processes_apps_agents_and_windows_removed": true
+  },
+  "limitations": [
+    "Successful physical traffic used a Terminal-origin daemon. The current uniquely named LaunchAgent test context still failed outbound routing; the cause was not established and no privacy settings were changed.",
+    "Native AppKit fixture rendering and the production Terminal adapter were exercised; the user\u2019s installed tray was not replaced or clicked.",
+    "Only physical ARM64 Mac and Spark were used. Other release platforms rely on separate CI/build validation.",
+    "This is functional evidence with 5 MiB files, not a performance, large-file or Internet-download benchmark.",
+    "Private raw inventories, identities, paths, logs and diagnostic traces remain outside the repository."
+  ]
+}

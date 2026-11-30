@@ -4,7 +4,7 @@ import "proto/filesync.proto";
 
 // Session RPCs are a separate namespace from permanent-folder synchronization.
 // Data RPCs require x-gosync-session, x-gosync-member and x-gosync-capability
-// metadata. A session offer alone never authorizes local filesystem writes.
+// metadata. The receiver's local receive policy chooses and confines writes.
 service TransferSessionService {
   rpc Device(Empty) returns (SessionDevice);
   rpc Offer(SessionOffer) returns (SessionReply);
@@ -22,6 +22,11 @@ message SessionDevice {
   string name = 2;
   uint32 protocol = 3;
   uint32 port = 4;
+  // Empty is a legacy receiver requiring manual destination acceptance.
+  string receive_mode = 5;
+  // Public inbox label only, not an absolute remote write path.
+  string receive_folder = 6;
+  string receive_error = 7;
 }
 message SessionOffer {
   string id = 1;

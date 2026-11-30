@@ -10,6 +10,7 @@ import argparse
 import fcntl
 import json
 import os
+from pathlib import Path
 import pty
 import re
 import select
@@ -136,14 +137,12 @@ def exercise(q):
     error = None
     cleanup_errors = []
     try:
-        q.configure()
+        q.configure(receive_mode="automatic")
         q.start("a")
         q.start("b")
         q.command("a", "add-peer", f"127.0.0.1:{q.ports['b']}", "--json")
         source = q.root / "ui-source"
         source.mkdir()
-        destination = q.root / "ui-destination"
-        destination.mkdir()
         pids = {name: process.pid for name, process in q.processes.items()}
 
         sender = terminal("a", "--new")
@@ -157,20 +156,18 @@ def exercise(q):
         q.check("PTY wizard creates exactly one session after review",
                 lambda: len(q.snapshot("a")["sessions"]) == 1)
         session = q.snapshot("a")["sessions"][0]["id"]
-        q.check("receiver gets an offer before destination selection",
-                lambda: (q.session("b", session) or {}).get("state") == "offered")
-
-        receiver = terminal("b", "--session", session)
-        receiver.wait("Choose destination and accept")
-        receiver.send("a")
-        receiver.wait("Choose an empty destination folder")
-        receiver.folder(destination)
-        q.check("PTY receiver accepts selected empty destination",
-                lambda: (q.session("b", session) or {}).get("folder") == str(destination))
+        q.check("sender-only PTY flow assigns an automatic receiver destination",
+                lambda: bool((q.session("b", session) or {}).get("folder")))
+        destination = Path(q.session("b", session)["folder"])
+        q.check("automatic destination belongs to the receiver's private inbox",
+                lambda: destination.parent == q.receive_folders["b"] and destination.is_dir())
         (source / "first.bin").write_bytes(os.urandom(128 * 1024))
-        q.check("PTY-created session transfers real payload",
+        q.check("PTY-created session transfers real payload without opening any receiver UI",
                 lambda: identical(source / "first.bin", destination / "first.bin"))
         sender.wait("Payload received:")
+        # Monitoring on the receiver is optional and happens only after files
+        # already arrived. No receiver acceptance command or picker is used.
+        receiver = terminal("b", "--session", session)
         receiver.wait("Payload received:")
 
         sender.detach()
@@ -237,7 +234,8 @@ def exercise(q):
         report = json.loads(report_path.read_text())
         report["scope"] = (
             "Two native mutual-TLS loopback peers, real Bubble Tea clients on "
-            "pseudoterminals, permanent jobs plus temporary transfers. "
+            "pseudoterminals, sender-only creation with automatic receiving in "
+            "private inboxes, permanent jobs plus temporary transfers. "
             "No GUI or physical LAN qualification.")
         report_path.write_text(json.dumps(report, indent=2) + "\n")
         if cleanup_errors:

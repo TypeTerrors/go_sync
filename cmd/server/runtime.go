@@ -188,6 +188,7 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		}
 		manager, err = sessions.New(ctx, sessions.Config{
 			StateDir: filepath.Join(cfg.StateDir, "sessions"), Name: deviceName, Port: port,
+			ReceiveFolder: cfg.ReceiveFolder, ReceiveMode: cfg.ReceiveMode,
 			Interval: cfg.SyncInterval, DialOptions: []grpc.DialOption{grpc.WithTransportCredentials(clientCreds)},
 			ReservedRoots: roots, Transfers: cfg.Transfers, UploadLimit: cfg.UploadLimit,
 			TransferQuantum: cfg.TransferQuantum, BlockSize: int(cfg.ChunkSize), Insecure: cfg.Insecure, Budget: budget,

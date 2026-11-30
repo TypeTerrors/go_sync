@@ -209,7 +209,7 @@ func (a *App) load(ctx context.Context, path string) error {
 	return nil
 }
 
-const disclosure = "Automatic LAN mode is unencrypted and unauthenticated. Other GoSync peers in the same LAN group can read, modify, and delete files in this folder. Use only on a trusted network.\n\nExisting files will be published to peers; remote changes and deletions can arrive here. Concurrent edits may create conflicts. Keep a separate backup."
+const disclosure = "Automatic LAN mode is unencrypted and unauthenticated. Other GoSync peers in the same LAN group can read, modify, and delete files in this folder. With automatic receiving enabled, reachable GoSync peers can also deliver transfers into your incoming folder without per-transfer approval. Use only on a trusted network.\n\nExisting files will be published to peers; remote changes and deletions can arrive here. Concurrent edits may create conflicts. Keep a separate backup."
 
 func (a *App) setup(ctx context.Context) error {
 	if a.handlePresentationAction("settings") {

@@ -1,0 +1,144 @@
+{
+  "environment": {
+    "os": "Linux",
+    "architecture": "aarch64"
+  },
+  "scope": "Real Ubuntu tray D-Bus menu actions launch GNOME Terminal Manager and New Transfer clients, with verified native PTYs, accessible screen text, ordinary Escape/q input, and live connections to disposable mTLS daemons. Private desktop preferences; installed service inspected read-only. No pixel or mouse verification. Loopback functional test, not a LAN benchmark.",
+  "duration_seconds": 4.918,
+  "checks": [
+    {
+      "test": "a: local controller reports the owned daemon PID",
+      "passed": true,
+      "seconds": 0.111
+    },
+    {
+      "test": "b: local controller reports the owned daemon PID",
+      "passed": true,
+      "seconds": 0.112
+    },
+    {
+      "test": "receiver starts automatically before any tray or terminal opens",
+      "passed": true,
+      "seconds": 0.047
+    },
+    {
+      "test": "test session transfers before tray opens",
+      "passed": true,
+      "seconds": 0.2
+    },
+    {
+      "test": "owned real tray publishes Transfer Manager and New Transfer menu items",
+      "passed": true,
+      "seconds": 0.107
+    },
+    {
+      "test": "isolated tray selects only the disposable profile",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "Transfer Manager\u2026 starts the exact bundled CLI and selected state",
+      "passed": true,
+      "seconds": 0.324
+    },
+    {
+      "test": "Transfer Manager\u2026 runs in an actual GNOME Terminal PTY",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "Transfer Manager\u2026 connects to the intended live daemon",
+      "passed": true,
+      "seconds": 0.018
+    },
+    {
+      "test": "Transfer Manager\u2026 renders the connected native screen",
+      "passed": true,
+      "seconds": 0.16
+    },
+    {
+      "test": "Transfer Manager\u2026 exits independently",
+      "passed": true,
+      "seconds": 0.1
+    },
+    {
+      "test": "Transfer Manager\u2026 leaves both daemon PIDs unchanged",
+      "passed": true,
+      "seconds": 0.011
+    },
+    {
+      "test": "New Transfer\u2026 starts the exact bundled CLI and selected state",
+      "passed": true,
+      "seconds": 0.339
+    },
+    {
+      "test": "New Transfer\u2026 runs in an actual GNOME Terminal PTY",
+      "passed": true,
+      "seconds": 0.0
+    },
+    {
+      "test": "New Transfer\u2026 connects to the intended live daemon",
+      "passed": true,
+      "seconds": 0.027
+    },
+    {
+      "test": "New Transfer\u2026 renders the connected native screen",
+      "passed": true,
+      "seconds": 0.132
+    },
+    {
+      "test": "Escape returns the native wizard to the transfer overview",
+      "passed": true,
+      "seconds": 0.057
+    },
+    {
+      "test": "New Transfer\u2026 exits independently",
+      "passed": true,
+      "seconds": 0.1
+    },
+    {
+      "test": "New Transfer\u2026 leaves both daemon PIDs unchanged",
+      "passed": true,
+      "seconds": 0.012
+    },
+    {
+      "test": "Quit Tray exits normally",
+      "passed": true,
+      "seconds": 0.1
+    },
+    {
+      "test": "Quit Tray leaves both daemon PIDs unchanged",
+      "passed": true,
+      "seconds": 0.011
+    },
+    {
+      "test": "another file transfers after terminal and tray exit",
+      "passed": true,
+      "seconds": 1.103
+    },
+    {
+      "test": "session finishes with verified receipts after UI detachment",
+      "passed": true,
+      "seconds": 1.07
+    },
+    {
+      "test": "installed user service state remains unchanged",
+      "passed": true,
+      "seconds": 0.006
+    }
+  ],
+  "error": null,
+  "cleanup_errors": [],
+  "all_owned_processes_stopped": true,
+  "passed": true,
+  "all_owned_ui_processes_stopped": true,
+  "source": {
+    "commit": "405acbc0443d315b2f46a3cf50abaedaef1ac28d",
+    "working_tree": false,
+    "note": "Exact clean final application candidate; subsequent evidence updates affect documentation only."
+  },
+  "binaries": {
+    "gosync": "7a3b9b2df79f48fe147839d9425d9514bd4e0b2263d5e4cc1f81dbc6c50fe065",
+    "gosync-desktop": "c9b60101f25c1a06e73a382968199c265dcd6321598f19c3c66361a96e7c70a6"
+  }
+}

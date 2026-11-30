@@ -8,6 +8,7 @@ It opens and closes only its own new Terminal windows and test processes.
 """
 import argparse
 import os
+from pathlib import Path
 import platform
 import subprocess
 
@@ -22,18 +23,20 @@ def exercise(q):
         "Transfer Manager and New Transfer screens and independent daemon lifetime. "
         "Does not click the native tray or verify bundle-attributed TCC prompts.")
     try:
-        q.configure()
+        q.configure(receive_mode="automatic")
         for name in "ab":
             q.start(name, sessions_only=True)
         pids = {name: process.pid for name, process in q.processes.items()}
         q.peer_ids["b"] = q.snapshot("b")["device"]["id"]
         q.command("a", "add-peer", f"127.0.0.1:{q.ports['b']}", "--json")
-        source, destination = q.root / "source", q.root / "destination"
+        source = q.root / "source"
         source.mkdir()
-        destination.mkdir()
         session = q.create(source, "b")
-        q.check("receiver sees test session offer", lambda: q.session("b", session) is not None)
-        q.accept("b", session, destination)
+        q.check("receiver starts automatically before any Terminal opens",
+                lambda: bool((q.session("b", session) or {}).get("folder")))
+        destination = Path(q.session("b", session)["folder"])
+        if not destination.is_relative_to(q.receive_folders["b"]):
+            raise AssertionError("automatic destination escaped the private incoming folder")
         payload = os.urandom(128 * 1024 + 7)
         (source / "before-terminal.bin").write_bytes(payload)
         q.check("test session transfers before Terminal opens",

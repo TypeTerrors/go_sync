@@ -36,7 +36,7 @@ const (
 //
 // Session RPCs are a separate namespace from permanent-folder synchronization.
 // Data RPCs require x-gosync-session, x-gosync-member and x-gosync-capability
-// metadata. A session offer alone never authorizes local filesystem writes.
+// metadata. The receiver's local receive policy chooses and confines writes.
 type TransferSessionServiceClient interface {
 	Device(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SessionDevice, error)
 	Offer(ctx context.Context, in *SessionOffer, opts ...grpc.CallOption) (*SessionReply, error)
@@ -180,7 +180,7 @@ type TransferSessionService_ReadAppendClient = grpc.ServerStreamingClient[FileCh
 //
 // Session RPCs are a separate namespace from permanent-folder synchronization.
 // Data RPCs require x-gosync-session, x-gosync-member and x-gosync-capability
-// metadata. A session offer alone never authorizes local filesystem writes.
+// metadata. The receiver's local receive policy chooses and confines writes.
 type TransferSessionServiceServer interface {
 	Device(context.Context, *Empty) (*SessionDevice, error)
 	Offer(context.Context, *SessionOffer) (*SessionReply, error)

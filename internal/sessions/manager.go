@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	pb "github.com/TypeTerrors/go_sync/proto"
@@ -28,6 +29,8 @@ type savedRecord struct {
 	Capability    string            `json:"capability,omitempty"`
 	FinalManifest *pb.FileList      `json:"final_manifest,omitempty"`
 	Origin        string            `json:"source_origin,omitempty"`
+	Automatic     bool              `json:"automatic,omitempty"`
+	ReceiveRoot   string            `json:"receive_root,omitempty"`
 }
 type record struct {
 	command          sync.Mutex // serializes local lifecycle requests across worker cancellation
@@ -42,15 +45,17 @@ type record struct {
 	running          bool // protected by Manager.mu
 }
 type Manager struct {
-	cfg       Config
-	ctx       context.Context
-	cancel    context.CancelFunc
-	mu        sync.Mutex
-	device    Peer
-	peers     map[string]Peer
-	jobs      map[string]*record
-	closed    bool
-	scanSlots chan struct{}
+	cfg          Config
+	ctx          context.Context
+	cancel       context.CancelFunc
+	mu           sync.Mutex
+	device       Peer
+	peers        map[string]Peer
+	jobs         map[string]*record
+	closed       bool
+	receiveRoot  string
+	receiveError string
+	scanSlots    chan struct{}
 }
 
 func New(ctx context.Context, cfg Config) (*Manager, error) {
@@ -68,6 +73,15 @@ func New(ctx context.Context, cfg Config) (*Manager, error) {
 	}
 	if cfg.BlockSize < 1024 || cfg.BlockSize > 1<<20 {
 		return nil, fmt.Errorf("invalid session block size")
+	}
+	if cfg.ReceiveMode == "" {
+		cfg.ReceiveMode = "manual"
+	}
+	if cfg.ReceiveMode != "automatic" && cfg.ReceiveMode != "manual" && cfg.ReceiveMode != "off" {
+		return nil, fmt.Errorf("receive mode must be automatic, manual, or off")
+	}
+	if cfg.ReceiveFolder != "" {
+		cfg.ReceiveFolder, _ = filepath.Abs(cfg.ReceiveFolder)
 	}
 	var err error
 	cfg.StateDir, err = filepath.Abs(cfg.StateDir)
@@ -165,7 +179,7 @@ func New(ctx context.Context, cfg Config) (*Manager, error) {
 	return m, nil
 }
 func validLabel(s string) bool {
-	return strings.TrimSpace(s) != "" && len(s) <= 256 && strings.IndexFunc(s, unicode.IsControl) < 0
+	return strings.TrimSpace(s) != "" && len(s) <= 256 && utf8.ValidString(s) && strings.IndexFunc(s, unicode.IsControl) < 0
 }
 func terminal(state string) bool { return state == "complete" || state == "canceled" }
 func (m *Manager) Register(reg grpc.ServiceRegistrar) {
@@ -186,7 +200,10 @@ func (m *Manager) copySessionLocked(r *record) Session {
 }
 func (m *Manager) Snapshot() Snapshot {
 	m.mu.Lock()
-	out := Snapshot{Protocol: Protocol, PID: os.Getpid(), Device: m.device, Updated: time.Now(), Insecure: m.cfg.Insecure, Peers: []Peer{}, Sessions: []Session{}}
+	receiving, publicError := m.receivingLocked()
+	device := m.device
+	device.ReceiveMode, device.ReceiveFolder, device.ReceiveError = receiving.Mode, m.receiveLabel(), publicError
+	out := Snapshot{Protocol: Protocol, PID: os.Getpid(), Device: device, Receiving: &receiving, Updated: time.Now(), Insecure: m.cfg.Insecure, Peers: []Peer{}, Sessions: []Session{}}
 	records := make([]*record, 0, len(m.jobs))
 	for _, p := range m.peers {
 		out.Peers = append(out.Peers, p)
@@ -256,6 +273,11 @@ func (m *Manager) startLocked(r *record) error {
 		return fmt.Errorf("at most %d transfer sessions may run at once", maxActive)
 	}
 	s := r.saved.Session
+	if s.Role == "receive" && r.saved.Automatic {
+		if err := m.prepareAutomaticDestinationLocked(r); err != nil {
+			return err
+		}
+	}
 	root, err := canonicalDirectory(s.Folder, false)
 	if err != nil {
 		return err
@@ -265,6 +287,11 @@ func (m *Manager) startLocked(r *record) error {
 	}
 	if err = m.checkRootLocked(root, s.ID); err != nil {
 		return err
+	}
+	if s.Role == "send" {
+		if err = m.checkSourceInboxLocked(root); err != nil {
+			return err
+		}
 	}
 	options := []servers.Option{servers.WithFolderID(s.ID), servers.WithTransferBudget(m.cfg.Budget), servers.WithStoredState()}
 	if s.Role == "receive" {
@@ -300,6 +327,9 @@ func (m *Manager) startLocked(r *record) error {
 	r.ctx, r.cancel = context.WithCancel(m.ctx)
 	r.done = make(chan struct{})
 	r.running = true
+	if s.Role == "receive" && r.saved.Automatic {
+		m.receiveError = ""
+	}
 	go m.run(r)
 	return nil
 }
@@ -317,6 +347,26 @@ func (m *Manager) Create(ctx context.Context, request CreateRequest) (Session, e
 	if len(request.Peers) == 0 || len(request.Peers) > 32 {
 		return Session{}, fmt.Errorf("choose between 1 and 32 receiving devices")
 	}
+	// Discovery is a hint, not a promise of current receiving readiness. Read
+	// each selected endpoint again before creating a source job or directory.
+	for _, id := range request.Peers {
+		m.mu.Lock()
+		p, known := m.peers[id]
+		m.mu.Unlock()
+		if !known {
+			return Session{}, fmt.Errorf("receiving device %s is not discovered; refresh devices first", id)
+		}
+		current, err := m.addPeer(ctx, p.Address, id)
+		if err != nil {
+			return Session{}, fmt.Errorf("refresh receiving device %s: %w", p.Name, err)
+		}
+		if current.ReceiveMode == "off" {
+			return Session{}, fmt.Errorf("%s has disabled incoming transfers", current.Name)
+		}
+		if current.ReceiveError != "" {
+			return Session{}, fmt.Errorf("%s cannot receive: %s", current.Name, current.ReceiveError)
+		}
+	}
 	id, err := randomHex(16)
 	if err != nil {
 		return Session{}, err
@@ -330,6 +380,9 @@ func (m *Manager) Create(ctx context.Context, request CreateRequest) (Session, e
 		return Session{}, fmt.Errorf("session history limit reached")
 	}
 	if err = m.checkRootLocked(root, id); err != nil {
+		return Session{}, err
+	}
+	if err = m.checkSourceInboxLocked(root); err != nil {
 		return Session{}, err
 	}
 	now := time.Now()
@@ -560,8 +613,8 @@ func (m *Manager) Resume(ctx context.Context, id string) error {
 	}
 	if r.saved.Session.Folder == "" {
 		if r.saved.Session.Role == "receive" && r.saved.Session.State == "canceled" {
-			// Undo declining an offer without granting any filesystem access.
-			// The user must still explicitly choose and accept a destination.
+			// Undo declining an offer. The next offer follows the current local
+			// receiving policy; manual mode still requires a chosen destination.
 			r.saved.Session.State = "offered"
 			r.saved.Session.Error = ""
 			r.saved.Session.Updated = time.Now()
@@ -647,7 +700,14 @@ func (m *Manager) addPeer(ctx context.Context, address, expectedID string) (Peer
 	if info.Id == m.device.ID {
 		return Peer{}, fmt.Errorf("this is the local GoSync device")
 	}
-	p := Peer{ID: info.Id, Name: info.Name, Address: address, LastSeen: time.Now(), Compatible: true}
+	mode := info.ReceiveMode
+	if mode == "" {
+		mode = "manual"
+	}
+	if mode != "automatic" && mode != "manual" && mode != "off" || info.ReceiveFolder != "" && !validLabel(info.ReceiveFolder) || info.ReceiveError != "" && !validLabel(info.ReceiveError) {
+		return Peer{}, fmt.Errorf("device returned invalid receiving capabilities")
+	}
+	p := Peer{ID: info.Id, Name: info.Name, Address: address, LastSeen: time.Now(), Compatible: true, ReceiveMode: mode, ReceiveFolder: info.ReceiveFolder, ReceiveError: info.ReceiveError}
 	m.peers[p.ID] = p
 	// Refresh saved endpoints after DHCP/restart without changing participant identity.
 	for _, r := range m.jobs {

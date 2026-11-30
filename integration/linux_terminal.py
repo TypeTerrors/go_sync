@@ -230,18 +230,20 @@ def exercise(q, tray_binary):
         "Private desktop preferences; installed service inspected read-only. No pixel or mouse "
         "verification. Loopback functional test, not a LAN benchmark.")
     try:
-        q.configure()
+        q.configure(receive_mode="automatic")
         for name in "ab":
             q.start(name)
         pids = {name: process.pid for name, process in q.processes.items()}
         q.peer_ids["b"] = q.snapshot("b")["device"]["id"]
         q.command("a", "add-peer", f"127.0.0.1:{q.ports['b']}", "--json")
-        source, destination = q.root / "source", q.root / "destination"
+        source = q.root / "source"
         source.mkdir()
-        destination.mkdir()
         session = q.create(source, "b")
-        q.check("receiver sees test session offer", lambda: q.session("b", session) is not None)
-        q.accept("b", session, destination)
+        q.check("receiver starts automatically before any tray or terminal opens",
+                lambda: bool((q.session("b", session) or {}).get("folder")))
+        destination = Path(q.session("b", session)["folder"])
+        if not destination.is_relative_to(q.receive_folders["b"]):
+            raise AssertionError("automatic destination escaped the private incoming folder")
         payload = os.urandom(128 * 1024 + 7)
         (source / "before-tray.bin").write_bytes(payload)
         q.check("test session transfers before tray opens",
@@ -252,6 +254,7 @@ def exercise(q, tray_binary):
             directory.mkdir(parents=True, mode=0o700)
         state = q.root / "a/state"
         profile = {"sync-folder": str(q.root / "a/permanent"), "state-dir": str(state),
+                   "receive-folder": str(q.receive_folders["a"]), "receive-mode": "automatic",
                    "folder-id": "session-qualification", "port": q.ports["a"], "no-mdns": True}
         for key, name in (("tls-ca", "ca.pem"), ("tls-cert", "peer.pem"), ("tls-key", "peer-key.pem")):
             profile[key] = str(q.root / "a/identity" / name)

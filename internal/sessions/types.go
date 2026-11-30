@@ -12,11 +12,13 @@ import (
 const Protocol = sessionmodel.Protocol
 
 type Config struct {
-	StateDir    string
-	Name        string
-	Port        int
-	Interval    time.Duration
-	DialOptions []grpc.DialOption
+	StateDir      string
+	Name          string
+	ReceiveMode   string
+	ReceiveFolder string
+	Port          int
+	Interval      time.Duration
+	DialOptions   []grpc.DialOption
 	// ReservedRoots includes permanent folders managed by this daemon.
 	ReservedRoots   []string
 	Transfers       int
@@ -31,6 +33,7 @@ type Peer = sessionmodel.Peer
 type Participant = sessionmodel.Participant
 type Session = sessionmodel.Session
 type Snapshot = sessionmodel.Snapshot
+type ReceivingConfig = sessionmodel.ReceivingConfig
 type PermanentStatus = sessionmodel.PermanentStatus
 type CreateRequest = sessionmodel.CreateRequest
 type Controller = sessionmodel.Controller

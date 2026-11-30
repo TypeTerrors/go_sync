@@ -77,6 +77,8 @@ func runDaemon(arguments []string, describe bool) error {
 	var deviceName string
 	flags.BoolVar(&sessionsOnly, "sessions-only", false, "Run session-capable daemon without permanent folder synchronization")
 	flags.StringVar(&deviceName, "device-name", "", "Friendly name advertised for transfer sessions")
+	flags.StringVar(&cfg.ReceiveMode, "receive-mode", "automatic", "Incoming sessions: automatic, manual, or off")
+	flags.StringVar(&cfg.ReceiveFolder, "receive-folder", "", "Automatic incoming folder (default: ~/GoSync Incoming; each session gets a separate subfolder)")
 	flags.IntVar(&cfg.Transfers, "transfers", 2, "Maximum concurrent transfers per direction (1–64)")
 	flags.Int64Var(&cfg.UploadLimit, "upload-limit", 0, "Aggregate outgoing file bytes/second (0 unlimited)")
 	flags.Int64Var(&cfg.TransferQuantum, "transfer-quantum", 8<<20, "Payload bytes before yielding a delta transfer (0 unlimited)")
@@ -107,6 +109,13 @@ func runDaemon(arguments []string, describe bool) error {
 	}
 	if debug {
 		log.SetLevel(log.DebugLevel)
+	}
+	if err = configfile.ValidateReceiveMode(cfg.ReceiveMode); err != nil {
+		return err
+	}
+	cfg.ReceiveFolder, err = configfile.ReceiveFolder(cfg.ReceiveFolder)
+	if err != nil {
+		return err
 	}
 	if cfg.Fanout < 0 || cfg.Fanout > 32 {
 		return fmt.Errorf("--fanout must be 0–32")
@@ -169,7 +178,11 @@ func runDaemon(arguments []string, describe bool) error {
 		return json.NewEncoder(os.Stdout).Encode(configfile.Description{
 			ConfigPath: configPath, Folder: folder, StateDir: state, FolderID: cfg.FolderID,
 			Insecure: cfg.Insecure, ExplicitState: explicit, Bootstrap: cfg.Bootstrap, SyncInterval: cfg.SyncInterval,
+			ReceiveFolder: cfg.ReceiveFolder, ReceiveMode: cfg.ReceiveMode,
 		})
+	}
+	if cfg.ReceiveMode == "automatic" && cfg.ReceiveFolder == "" {
+		log.Warn("Automatic incoming transfers are unavailable: no home directory is configured; set --receive-folder explicitly. Permanent synchronization remains available.")
 	}
 	return runHost(cfg, folder, port, serverCreds, clientCreds, sessionsOnly, deviceName)
 }

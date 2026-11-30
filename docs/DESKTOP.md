@@ -10,9 +10,17 @@ Stop GoSync stops the whole daemon; there is no pretend Pause/Resume control.
 
 **Transfer Manager…** opens the Bubble Tea terminal menu connected to this
 daemon. **New Transfer…** opens its source-directory picker directly. Select the
-folder a download will arrive in, select receiving computers, and accept the
-offer in the receiver's Transfer Manager with an empty destination directory.
-The folder can be empty when you start. Existing contents are included.
+folder a download will arrive in, select receiving computers, and start the
+transfer. **You do not need to visit each receiving computer.** By default, its
+running GoSync daemon automatically creates a separate destination beneath
+`~/GoSync Incoming`; its tray and Transfer Manager can remain closed. The source
+folder can be empty when you start. Existing contents are included.
+
+The device picker reports each peer's receiving policy and incoming-folder name.
+Peers explicitly configured for manual receiving still require approval; older
+versions without automatic-receiving support are shown as manual. Update those
+receivers to use the unattended flow. A receiver configured with receiving off
+cannot be selected for a new transfer.
 
 Use **Tab** to type a directory, **Enter** to choose it, or browse with the arrow
 keys. **Ctrl+S** selects the current directory; while typing, **Ctrl+N** creates
@@ -31,7 +39,7 @@ Terminal (normally included), Konsole, Xfce Terminal, or xterm. An unavailable
 terminal produces an actionable error; `gosync tui` also works from an existing
 terminal. The menu never installs or starts another daemon. Start the configured
 GoSync service in Settings first. See the [transfer session guide](TRANSFER_SESSIONS.md)
-for security, final verification, receiver consent, and command-line control.
+for security, automatic receiving, final verification, and command-line control.
 
 <img src="media/desktop-ubuntu.png" alt="Actual Ubuntu GoSync GTK dashboard with live transfer history, peer counts, and service controls" width="401">
 
@@ -133,7 +141,8 @@ On both **macOS and Ubuntu**, a native Settings window opens on first launch.
    **synchronization stays stopped until you click Start**, including after a
    tray relaunch. Canceling preserves the previous selection.
 3. Click **Start** when ready to synchronize. Existing files will be published;
-   remote edits and deletions can arrive. Keep a separate backup.
+   remote edits and deletions can arrive. Automatic incoming transfers also
+   become available while the daemon runs. Keep a separate backup.
 4. Choose **Start synchronization at login** and **Show GoSync in the tray at
    login** independently. Setup does not automatically enable either preference.
 
@@ -150,7 +159,10 @@ the picker will not silently initialize replacement history.
 <img src="media/desktop-ubuntu-settings.png" alt="Actual Ubuntu Settings with a mutually authenticated folder, independent login preferences, and service controls" width="570">
 
 **Automatic LAN mode is unauthenticated and unencrypted.** Other peers in the
-`gosync-lan` group can read and modify the selected folder. Use only on a trusted
+`gosync-lan` group can read and modify the selected permanent folder. With
+automatic receiving enabled, reachable GoSync peers can also deliver files into
+the incoming folder without per-transfer approval. This consumes local storage;
+discovery names and LAN membership are not authentication. Use only on a trusted
 LAN. There are no pairing codes. Existing mutual-TLS configurations keep their
 certificates, keys, group, and history; invalid TLS never falls back to LAN mode.
 
@@ -163,6 +175,48 @@ recognized if YAML is absent. The selected path is saved in `gosync/desktop.json
 its backward-compatible `knownConfigs` list also remembers previously selected
 configuration paths. These preferences do not rewrite daemon configurations or
 contain key material.
+
+### Incoming transfers
+
+Settings on macOS and Ubuntu has an **Incoming transfers** section. It shows the
+selected configuration's incoming folder and receiving policy. The default is
+`~/GoSync Incoming`, with automatic receiving enabled. Each new transfer gets an
+exclusive subfolder named from the source folder with a unique suffix; GoSync
+does not merge a new transfer into an arbitrary existing destination.
+
+- **Open Incoming Folder** opens Finder or the desktop file manager. If the
+  configured inbox does not exist yet, this action creates it after checking
+  that it is separate from known synchronized folders and private state.
+- **Choose Incoming Folder…** uses the native directory picker. First stop the
+  daemon with **Stop GoSync**; stopping only permanent synchronization in Transfer
+  Manager is insufficient. A running managed service or another process owning
+  the selected state directory blocks the change. Existing configurations,
+  history, and already assigned transfer destinations remain in place. The new
+  folder applies to future transfers, and changing it does not start GoSync.
+
+The advanced configuration option `receive-mode` accepts `automatic` (the
+default), `manual` (approve an offer and choose its destination), or `off` (reject
+new incoming transfers). `receive-folder` selects the automatic inbox. Settings
+displays explicit manual/off policies honestly; choosing another inbox changes
+only `receive-folder` and never silently enables receiving or changes TLS.
+YAML comments and environment placeholders are retained, and legacy JSON
+configurations remain supported. Edit an advanced receiving policy through the
+existing configuration file while GoSync is stopped, then start it again.
+
+Keep the inbox separate from permanent sync roots, private configuration/state,
+and active source transfers that contain it. An unavailable or overlapping inbox
+reports a receiving error in Transfer Manager; it does not reset history or stop
+permanent synchronization. Received session folders are retained after completion
+or cancellation. Closing a receiving tray or terminal does not disable receipt;
+stop its daemon or configure receiving off when new deliveries should cease.
+
+Explicit headless deployments without a configured home directory can still use
+permanent synchronization or manual/off receiving. Set `receive-folder` to a
+writable absolute path to enable their automatic inbox; otherwise automatic
+receiving reports unavailable, without stopping the permanent job.
+
+The Settings screenshots above record the earlier desktop qualification and
+predate the Incoming transfers section. They are retained as genuine captures.
 
 ## Reading the menu
 
@@ -214,7 +268,8 @@ opens Badger to read status and introduces no network control endpoint.
   while per-file upload names are not. The same measured graph is used by the
   dashboard and Activity. Missing/stale snapshots never appear as live activity.
 - **View Logs:** recent per-user daemon logs.
-- **Settings:** choose a sync folder, import an existing configuration,
+- **Settings:** choose a sync folder or automatic incoming folder, open the inbox,
+  inspect the receiving policy, import an existing configuration,
   start/stop synchronization, change login preferences, or remove service
   integration. No destructive history operations are offered.
 - **Start / Stop GoSync:** current user's managed service only. Start waits for a
@@ -289,7 +344,34 @@ Native CI targets AMD64/ARM64 on Ubuntu and macOS. GUI adapters require the
 `desktop` build tag. On Ubuntu, `xvfb-run -a /usr/bin/python3 scripts/test-dashboard.py`
 also exercises real GTK widgets, action gating, theme rendering and window closure
 without a physical desktop. Shared parsing, lifecycle, locking, and status tests are part
-of the normal race suite. On Spark, native GNOME dialogs/menu actions were tested
+of the normal race suite.
+
+For automatic receiving, the full Go race suite and vet passed on Spark. Desktop
+race tests/vet and 13 GTK widget tests also passed on its GNOME X11 display,
+including incoming-folder selection/cancellation, changed-service gating,
+automatic/manual/off and missing settings, and light/dark rendering. The config
+tests cover preservation of TLS/policy/history, YAML comments and placeholders,
+JSON, and literal selected paths. These fixture tests do not start user services.
+The real Ubuntu tray-to-GNOME-Terminal harness passed all 24 checks with disposable
+mutual-TLS loopback peers: automatic receipt began before any tray or terminal
+opened; both native terminal entry points connected to the intended daemon; and
+another file transferred and final verification completed after both interfaces
+closed, with the daemon PIDs unchanged. Installed service state remained unchanged,
+and all test-owned processes were stopped. The
+[sanitized result](results/automatic-receiving-ubuntu-terminal.json) records the
+checks and scope. This harness uses D-Bus menu activation and native PTY/accessibility
+inspection; it does not establish mouse/pixel behavior or real-LAN performance.
+
+The matching native Mac checks and 27 physical Mac-to-Spark checks are recorded
+in the [automatic-receiving Mac report](results/automatic-receiving-macos.md).
+Both directions discovered through mDNS, received without approval, and finished
+with matching hashes. These LAN checks used a Terminal-launched Mac daemon:
+separate temporary LaunchAgent attempts could not reach Spark and are recorded
+as failures. Native AppKit and Terminal checks do not establish clean-machine
+privacy prompts, Gatekeeper approval, or unattended LaunchAgent LAN access.
+
+Earlier platform qualification follows, retained with its original scope.
+On Spark, native GNOME dialogs/menu actions were tested
 for folder selection and security cancellation, adoption of an existing mutual-TLS
 config, service start/stop/restart, real two-peer replication (including a 4 MiB
 binary), rescan acknowledgement, logs, tray autostart registration, independent

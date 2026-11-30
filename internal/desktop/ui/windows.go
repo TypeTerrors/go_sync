@@ -20,6 +20,9 @@ import (
 // Window actions share the same configuration and lifecycle rules on both OSes.
 func (a *App) handleWindowAction(action string) bool {
 	switch action {
+	case "incoming-folder":
+		a.action(a.openReceiveFolder)
+		return true
 	case "config-folder":
 		a.action(func(ctx context.Context) error {
 			path, _ := a.selection()
@@ -45,6 +48,10 @@ func (a *App) handleWindowAction(action string) bool {
 	}
 	if folder, ok := strings.CutPrefix(action, "choose-folder:"); ok {
 		a.action(func(ctx context.Context) error { return a.createFolderProfile(ctx, folder) })
+		return true
+	}
+	if folder, ok := strings.CutPrefix(action, "choose-incoming:"); ok {
+		a.action(func(ctx context.Context) error { return a.changeReceiveFolder(ctx, folder) })
 		return true
 	}
 	if path, ok := strings.CutPrefix(action, "choose-config:"); ok {
@@ -236,6 +243,7 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 	sort.Slice(issues, func(i, j int) bool { return issues[i]["name"] < issues[j]["name"] })
 	return map[string]any{
 		"configPath": path, "statePath": cfg.StateDir, "group": cfg.FolderID,
+		"receiveFolder": cfg.ReceiveFolder, "receiveMode": cfg.ReceiveMode,
 		"peerRows": peers, "transferRows": transfers, "issueRows": issues,
 		"heartbeat": snapshotTime(m.Snapshot.Updated), "lastScan": snapshotTime(m.Snapshot.LastScan),
 		"uploads": m.Snapshot.ActiveUploads, "downloads": m.Snapshot.ActiveDownloads,

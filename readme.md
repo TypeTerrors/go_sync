@@ -22,7 +22,8 @@ curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh
 
 Install and start GoSync on each computer. Already running it? Open the tray and
 choose **New Transfer…** to send a download folder. GoSync finds available peers
-on your LAN; each receiver chooses where its copy goes.
+on your LAN. Selected peers receive automatically in a separate session folder
+inside **`~/GoSync Incoming`**; there is no receiver window to visit or approve.
 
 macOS 12+ · Ubuntu 24.04+ · Apple Silicon / ARM64 · Intel / AMD 64-bit
 
@@ -54,16 +55,16 @@ not a network-speed benchmark. [Recording details](docs/demo/README.md)*
 ## Choose a folder. Choose your peers.
 
 The file does not have to exist yet. Pick the folder your download will land in,
-then select one or more computers. On each receiving computer, accept the offer
-and choose an empty destination folder. Existing source files are included too.
+then select one or more computers and start. Each selected computer creates its
+own session folder inside **`~/GoSync Incoming`** and receives unattended.
+Existing source files are included too.
 
-![Actual Bubble Tea workflow: choose an empty source folder, select two discovered peers, review the session, and accept a local destination on each receiver.](docs/media/session-setup.gif)
+![Actual Bubble Tea workflow: choose an empty source folder, select two discovered peers, and start from the sender. Both receivers create their own inbox folders automatically.](docs/media/session-setup.gif)
 
 1. **Send:** tray → **New Transfer…** → choose the source folder and receivers.
-2. **Receive:** open **Transfer Manager…** on each receiver and choose its destination.
-3. **Download:** write into the source folder normally. New files, growing files,
+2. **Download:** write into the source folder normally. New files, growing files,
    edits, subfolders, renames, and deletions follow the source.
-4. **Finish:** once the downloader is done, choose **Finish and Verify**.
+3. **Finish:** once the downloader is done, choose **Finish and Verify**.
 
 The Bubble Tea menu runs in your terminal and controls the existing daemon.
 There is no extra service to start for each transfer, and no pairing code.
@@ -71,8 +72,14 @@ You can also open it directly with `gosync tui`.
 
 Temporary sessions are **one-way copies**. Originals remain on the sending
 computer. Receiver edits are preserved and require attention; they never become
-changes on the sender. The receiving folder may have a different name and
-location, while filenames inside it stay the same.
+changes on the sender. Separate session subfolders keep same-named downloads
+apart, while filenames inside each session stay the same. Receivers can configure
+a different inbox, require manual approval, or disable new incoming sessions.
+
+**Use automatic receiving only with peers you trust.** In simple LAN mode,
+any reachable peer can offer files into your inbox without a prompt; that mode
+is unauthenticated and unencrypted. Existing mutual-TLS configurations remain
+secured. [Receiving policies and security](docs/TRANSFER_SESSIONS.md#receiving-policies)
 
 ## Close the menu. Keep transferring.
 
@@ -100,13 +107,13 @@ including one that is temporarily offline.
 |:---|:---|:---|
 | **Best for** | Sending a download or a folder for a particular job | Shared projects, always-on peers, and replicated NAS folders |
 | **Direction** | One sender → selected receivers | Changes can originate on any peer |
-| **Destination** | Each receiver accepts an empty local folder | A configured shared folder on each peer |
+| **Destination** | Automatic per-session folder in each receiver's inbox | A configured shared folder on each peer |
 | **Lifetime** | Watches until you finish or cancel | Runs with your configured background service |
 | **Distribution** | Direct transfers to each selected receiver | Existing cascading relay tree with fallback |
 
 Both modes can run in the same daemon. This release supports one permanent folder
-per daemon plus multiple temporary sessions. Session cascading, custom per-file
-names, and remembered automatic acceptance policies are future work.
+per daemon plus multiple temporary sessions. Session cascading and custom
+per-file names are future work.
 
 ## Always-on folders and NAS replicas
 
@@ -148,10 +155,10 @@ and is intended for a LAN you trust.
 
 | Feature | What it does |
 |:---|:---|
-| **Folder transfer sessions** | Watch an empty or populated folder and copy its changes to selected peers. |
+| **Folder transfer sessions** | Select a folder and peers on the sender; receivers use separate inbox folders automatically. |
 | **LAN discovery** | Finds session-capable peers with mDNS. Explicit addresses work where multicast is unavailable. |
 | **Verified completion** | Seals a final manifest and collects verified receipts from every selected receiver. |
-| **Interruption recovery** | Revalidates retained staging and resumes without discarding accepted destinations or session history. |
+| **Interruption recovery** | Revalidates retained staging and resumes without discarding destinations or session history. |
 | **Incremental updates** | Reuses unchanged blocks after insertions, deletions, and moved ranges. |
 | **Cheaper growing files** | Append transfers read the source suffix; receivers verify snapshots before publication. |
 | **Always-on cascading** | A preferred relay tree spreads permanent-sync upload work; fallback handles missing relays. |
@@ -163,8 +170,9 @@ and is intended for a LAN you trust.
 
 **Desktop:** [install in one command](#install-in-one-command), configure and start
 GoSync on each peer, then choose **New Transfer…**. Update every participating peer
-to a version that supports transfer sessions. Older versions can still use
-permanent synchronization, but cannot accept session offers.
+to a version that supports automatic receiving. Earlier session-capable versions
+still need manual acceptance; versions without sessions can use permanent
+synchronization only.
 
 **Build from source:** install **Go 1.25.1+**, then:
 
@@ -238,8 +246,14 @@ Docker deployment, and background services.
 
 ## Tested, with evidence
 
-The [transfer-session qualification report](docs/results/transfer-sessions.md)
-records real folder selection, receiver acceptance, growing downloads,
+The [automatic-receiving qualification report](docs/results/automatic-receiving.md)
+records sender-only creation, unattended receivers, duplicate-offer handling,
+distinct session destinations, restart, and exact final hashes.
+The [Mac-to-Spark report](docs/results/automatic-receiving-macos.md) adds real
+bidirectional mDNS transfers and native Mac checks, including the unsuccessful
+LaunchAgent launch context and the successful Terminal launch context.
+The earlier [transfer-session qualification report](docs/results/transfer-sessions.md)
+records the original manual-receiving workflow, growing downloads,
 rename/edit/delete behavior, cancel/resume, crash recovery, offline completion,
 and transfers continuing after the terminal closes. It distinguishes native
 runtime tests from builds and desktop automation.
@@ -257,7 +271,7 @@ mirrored file model. [Measurements and limits](docs/PERFORMANCE.md)
 
 | | |
 |:---|:---|
-| [**Temporary transfers**](docs/TRANSFER_SESSIONS.md) | Terminal workflow, receiver acceptance, completion, recovery, and scripting |
+| [**Temporary transfers**](docs/TRANSFER_SESSIONS.md) | Sender-only workflow, receiving policies, completion, recovery, and scripting |
 | [**Desktop guide**](docs/DESKTOP.md) | Menu-bar/tray controls, Settings, Activity, installation, and service lifecycle |
 | [**Operating guide**](docs/GUIDE.md) | Configuration, trust, file semantics, conflicts, and deployment |
 | [**Releases**](docs/RELEASING.md) | Downloadable builds, checksums, tags, and release automation |

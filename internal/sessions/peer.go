@@ -22,7 +22,10 @@ type peerService struct {
 }
 
 func (m *Manager) deviceMessage() *pb.SessionDevice {
-	return &pb.SessionDevice{Id: m.device.ID, Name: m.device.Name, Protocol: Protocol, Port: uint32(m.cfg.Port)}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	receiving, publicError := m.receivingLocked()
+	return &pb.SessionDevice{Id: m.device.ID, Name: m.device.Name, Protocol: Protocol, Port: uint32(m.cfg.Port), ReceiveMode: receiving.Mode, ReceiveFolder: m.receiveLabel(), ReceiveError: publicError}
 }
 func (s *peerService) Device(context.Context, *pb.Empty) (*pb.SessionDevice, error) {
 	return s.manager.deviceMessage(), nil
@@ -33,6 +36,9 @@ func tokenEqual(a, b string) bool {
 func (s *peerService) Offer(ctx context.Context, offer *pb.SessionOffer) (*pb.SessionReply, error) {
 	if offer == nil || !validHex(offer.Id, 16) || !validHex(offer.Capability, 32) || !validLabel(offer.Label) || offer.Source == nil || !validHex(offer.Source.Id, 16) || !validLabel(offer.Source.Name) || offer.Source.Protocol != Protocol || offer.Source.Port == 0 || offer.Source.Port > 65535 {
 		return nil, status.Error(codes.InvalidArgument, "invalid transfer session offer")
+	}
+	if offer.SourceFolderLabel != "" && !validLabel(offer.SourceFolderLabel) {
+		return nil, status.Error(codes.InvalidArgument, "invalid source folder label")
 	}
 	m := s.manager
 	if offer.Source.Id == m.device.ID {
@@ -48,23 +54,35 @@ func (s *peerService) Offer(ctx context.Context, offer *pb.SessionOffer) (*pb.Se
 	}
 	source := Peer{ID: offer.Source.Id, Name: offer.Source.Name, Address: net.JoinHostPort(host, strconv.Itoa(int(offer.Source.Port))), LastSeen: time.Now(), Compatible: true}
 	m.mu.Lock()
-	defer m.mu.Unlock()
 	if m.closed {
+		m.mu.Unlock()
 		return nil, status.Error(codes.Unavailable, "GoSync is stopping")
 	}
 	if r := m.jobs[offer.Id]; r != nil {
 		if r.saved.Session.Role != "receive" || r.saved.Session.Source.ID != source.ID || !tokenEqual(r.saved.Capability, offer.Capability) {
+			m.mu.Unlock()
 			return nil, status.Error(codes.PermissionDenied, "session identity collision")
 		}
 		if r.saved.Session.Source.Address != source.Address {
 			r.saved.Session.Source = source
 			if err = m.persistLocked(r); err != nil {
+				m.mu.Unlock()
 				return nil, err
 			}
 		}
-		return &pb.SessionReply{State: r.saved.Session.State}, nil
+		if m.cfg.ReceiveMode == "off" && r.saved.Session.Folder == "" && !terminal(r.saved.Session.State) {
+			m.mu.Unlock()
+			return nil, status.Error(codes.PermissionDenied, "receiving new transfers is disabled")
+		}
+		m.mu.Unlock()
+		return s.receiveOffer(ctx, r, offer)
+	}
+	if m.cfg.ReceiveMode == "off" {
+		m.mu.Unlock()
+		return nil, status.Error(codes.PermissionDenied, "receiving new transfers is disabled")
 	}
 	if len(m.jobs) >= maxRecords {
+		m.mu.Unlock()
 		return nil, status.Error(codes.ResourceExhausted, "too many session offers/history records")
 	}
 	pending := 0
@@ -74,16 +92,36 @@ func (s *peerService) Offer(ctx context.Context, offer *pb.SessionOffer) (*pb.Se
 		}
 	}
 	if pending >= 32 {
+		m.mu.Unlock()
 		return nil, status.Error(codes.ResourceExhausted, "too many pending session offers")
+	}
+	if m.cfg.ReceiveMode == "automatic" && !m.availableReceiveSlotLocked() {
+		m.mu.Unlock()
+		return nil, status.Error(codes.ResourceExhausted, "receiver is busy; the transfer will retry automatically")
 	}
 	now := time.Now()
 	r := &record{saved: savedRecord{Session: Session{ID: offer.Id, Label: offer.Label, Role: "receive", State: "offered", Source: source, Created: now, Updated: now, Participants: []Participant{}}, Capability: offer.Capability}}
 	if err = m.persistLocked(r); err != nil {
+		m.mu.Unlock()
 		return nil, err
 	}
 	m.jobs[offer.Id] = r
 	m.peers[source.ID] = source
-	return &pb.SessionReply{State: "offered"}, nil
+	m.mu.Unlock()
+	return s.receiveOffer(ctx, r, offer)
+}
+
+func (s *peerService) receiveOffer(ctx context.Context, r *record, offer *pb.SessionOffer) (*pb.SessionReply, error) {
+	label := offer.SourceFolderLabel
+	if label == "" {
+		label = offer.Label
+	}
+	if err := s.manager.automaticReceive(ctx, r, label); err != nil {
+		return nil, err
+	}
+	s.manager.mu.Lock()
+	defer s.manager.mu.Unlock()
+	return &pb.SessionReply{State: r.saved.Session.State}, nil
 }
 
 // authorizedLocked is used by every session control and data route. Legacy

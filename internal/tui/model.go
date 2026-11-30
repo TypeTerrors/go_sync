@@ -180,7 +180,7 @@ func (m *model) refreshLists() tea.Cmd {
 		if !p.Compatible {
 			state = "Session protocol unsupported"
 		}
-		items = append(items, row{id: p.ID, title: mark + p.Name, description: state + " · " + p.Address, compatible: p.Compatible})
+		items = append(items, row{id: p.ID, title: mark + p.Name, description: state + " · " + p.Address, compatible: canSelectPeer(p)})
 	}
 	commands = append(commands, m.peers.SetItems(items))
 	reselect(&m.peers, oldPeer)
@@ -193,14 +193,42 @@ func selectedID(l list.Model) string {
 	return ""
 }
 func peerDescription(p sessions.Peer) string {
+	delivery := receiveDescription(p)
 	if p.LastSeen.IsZero() {
-		return "Session-capable · reachability not measured"
+		return delivery + " · reachability not measured"
 	}
 	age := time.Since(p.LastSeen)
 	if age < 0 {
 		age = 0
 	}
-	return "Session-capable · last reached " + age.Round(time.Second).String() + " ago"
+	return delivery + " · last reached " + age.Round(time.Second).String() + " ago"
+}
+
+func canSelectPeer(p sessions.Peer) bool {
+	if !p.Compatible || p.ReceiveError != "" {
+		return false
+	}
+	return p.ReceiveMode == "automatic" || p.ReceiveMode == "manual" || p.ReceiveMode == ""
+}
+
+func receiveDescription(p sessions.Peer) string {
+	if p.ReceiveError != "" {
+		return "Incoming unavailable: " + clean(p.ReceiveError)
+	}
+	switch p.ReceiveMode {
+	case "automatic":
+		folder := p.ReceiveFolder
+		if folder == "" {
+			folder = "incoming folder"
+		}
+		return "Automatic → " + clean(folder) + " / new transfer folder"
+	case "off":
+		return "Incoming transfers disabled"
+	case "manual", "":
+		return "Manual approval required (older peer or explicit setting)"
+	default:
+		return "Unsupported receiving mode"
+	}
 }
 func reselect(l *list.Model, id string) {
 	for i, item := range l.Items() {
@@ -450,6 +478,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case " ":
 				if p, ok := m.peers.SelectedItem().(row); ok && p.compatible {
 					m.selected[p.id] = !m.selected[p.id]
+				} else {
+					m.problem = "This peer cannot receive right now; check its incoming-folder settings."
 				}
 				command := m.refreshLists()
 				return m, command
@@ -486,7 +516,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			switch msg.String() {
 			case "a":
-				if s.Role == "receive" && s.Folder == "" && s.State == "offered" {
+				if s.Role == "receive" && s.Folder == "" && s.State == "offered" && m.manualReceiving() {
 					command := m.openFolder(s.ID)
 					return m, command
 				}
@@ -610,10 +640,14 @@ func (m model) selectedPeers() []string {
 func (m model) peerAvailable(id string) bool {
 	for _, p := range m.value.Peers {
 		if p.ID == id {
-			return p.Compatible
+			return canSelectPeer(p)
 		}
 	}
 	return false
+}
+
+func (m model) manualReceiving() bool {
+	return m.value.Receiving == nil || m.value.Receiving.Mode == "manual"
 }
 func (m model) current() (sessions.Session, bool) {
 	for _, s := range m.value.Sessions {
