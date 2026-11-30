@@ -21,21 +21,21 @@ not another synchronization engine.
 2. Select the receiving devices. Session-capable peers are discovered separately
    from permanent-folder groups; no IP address or pairing code is required for
    normal discovery.
-3. On each receiver, review the incoming offer and choose its local destination.
-   The sender cannot name an unrestricted absolute path on another computer.
-4. Accept the offer. An unopened receiver interface leaves the offer pending;
-   discovery alone does not authorize a write.
-5. Download or write normally into the source folder. The receiver publishes
+3. Review and start from the sender. By default, each receiver creates a separate
+   session folder inside **`~/GoSync Incoming`**. No receiving window or acceptance
+   click is needed. The sender cannot name an unrestricted absolute path on
+   another computer.
+4. Download or write normally into the source folder. The receiver publishes
    verified snapshots while the file is still growing.
-6. When the producing application has finished, choose **Finish and Verify**.
+5. When the producing application has finished, choose **Finish and Verify**.
    GoSync verifies the final manifest on the selected receivers before reporting
    completion.
 
-The first implementation requires a new or empty receiver directory. It rejects
-an occupied destination instead of silently overwriting unrelated files. A
-receiver's directory may have a different name and location; paths inside the
-session remain relative to that directory. Per-file naming rules are separate
-from this folder-based workflow.
+Each session owns a distinct destination; two source folders with the same name
+do not share a destination. Existing inbox contents remain untouched. The
+receiving folder is selected by the receiver's saved policy; paths inside each
+session remain relative to that folder. Per-file naming rules are separate from
+this folder-based workflow.
 
 Closing the transfer manager, its terminal, or the tray detaches that interface.
 Transfers continue in the daemon. **Cancel session** is a separate action that
@@ -45,6 +45,50 @@ resume. A cancellation requested locally on a receiver stays `canceled` until
 that receiver explicitly resumes it.
 Stopping the daemon itself interrupts all of its jobs. OS service lifetime at
 logout remains governed by systemd/launchd and the user's existing preferences.
+
+## Receiving policies
+
+Every daemon has an incoming-session policy. The default is **automatic**, with
+**`~/GoSync Incoming`** as its inbox. A custom inbox changes only where new
+automatic sessions are placed; it does not move earlier destinations or erase
+their history. The receiving computer controls this policy.
+
+| Mode | New incoming sessions |
+|:---|:---|
+| `automatic` (default) | Allocate a separate destination inside the configured inbox and start receiving. |
+| `manual` | Leave an offer pending until someone chooses a new or empty local destination and accepts. |
+| `off` | Reject new incoming sessions. |
+
+Configure these values in the daemon's existing YAML file, then restart its
+service normally:
+
+```yaml
+receive-mode: automatic
+receive-folder: /path/to/GoSync-Incoming
+```
+
+The equivalent startup flags are `--receive-mode automatic|manual|off` and
+`--receive-folder PATH`. Omit the folder setting to use `~/GoSync Incoming`.
+Choose a location outside permanent synchronization folders and private state.
+Do not point another daemon at the same inbox or state directory.
+
+**Automatic receiving accepts writes without another prompt.** In simple
+`--insecure` LAN mode, any reachable peer can send an offer into your inbox;
+traffic is unauthenticated and unencrypted. Use that combination only on a LAN
+you trust, or select `manual`/`off` before starting GoSync. Mutual TLS keeps its
+existing certificate checks and encryption; automatic receiving does not
+downgrade a secured configuration. Received files are copied, never executed.
+
+Earlier session-capable peers do not advertise the new receiving policy and
+still need manual acceptance. The terminal identifies these peers as requiring
+receiver action. For those peers, or a receiver configured with `manual`, open
+its Transfer Manager, select the offer, choose an empty destination, and accept.
+An occupied manual destination is rejected instead of overwriting unrelated
+contents. Versions without transfer sessions cannot participate in sessions.
+
+Duplicate offers reuse a session's recorded destination. A locally canceled
+session stays canceled until explicitly resumed; automatic receiving does not
+silently reactivate it. Completed sessions likewise retain their result.
 
 ## Command-line control
 
@@ -68,10 +112,6 @@ gosync session peers --state-dir /path/to/state --json
 gosync session create --state-dir /path/to/state \
   --source /path/to/download-folder --peer PEER_ID --json
 
-# Run locally on the receiving computer:
-gosync session accept SESSION_ID --state-dir /path/to/receiver-state \
-  --destination /path/to/empty-receiver-folder --json
-
 # Run locally on the source computer:
 gosync session finish SESSION_ID --state-dir /path/to/state
 gosync session cancel SESSION_ID --state-dir /path/to/state
@@ -86,6 +126,14 @@ Repeat `--peer PEER_ID` when selecting multiple receivers. For explicit-address
 or isolated test environments, `gosync session add-peer HOST:PORT --state-dir
 /path/to/state --json` discovers a peer through its session protocol. This is not
 required for ordinary mDNS discovery.
+
+Only for a receiver configured with `manual` (or an older session-capable peer),
+run locally on that receiver:
+
+```sh
+gosync session accept SESSION_ID --state-dir /path/to/receiver-state \
+  --destination /path/to/empty-receiver-folder --json
+```
 
 A daemon can receive and manage sessions without a permanent folder:
 
@@ -136,7 +184,9 @@ sessions retain their result instead of becoming active again automatically.
   separate `TransferSessionService`, with session-specific authorization and
   lifecycle while sharing verified transfer primitives.
 - mDNS advertises capability and reachability. It does not authenticate a device
-  or authorize a destination folder. Existing mutual-TLS settings are preserved.
+  or choose an arbitrary destination folder. The receiver's automatic policy or
+  explicit manual acceptance determines the destination. Existing mutual-TLS
+  settings are preserved.
 - The existing `--insecure` LAN mode remains unauthenticated and unencrypted;
   use it only with its existing trusted-LAN assumptions. Device names in that
   mode are not authenticated identities. No fake pairing or silent security
@@ -148,14 +198,18 @@ sessions retain their result instead of becoming active again automatically.
 The current bounds are **8 active sessions per daemon**, **32 selected receivers
 per session**, **32 pending incoming offers per daemon**, and **1,024 retained
 session records per daemon** (including completed and canceled sessions).
-Exceeding a bound rejects the new operation rather than discarding existing
+When active receive slots are full, a new automatic offer remains pending and
+retries when capacity becomes available; it does not allocate repeated folders.
+Other exceeded bounds reject the new operation without discarding existing
 files or history. Temporary and permanent jobs share the daemon's configured
 transfer concurrency and upload budget.
 
 ## Qualification and current scope
 
-The [native qualification report](results/transfer-sessions.md) records the
-validated scenarios and their limits, with sanitized per-check evidence.
+The [automatic-receiving report](results/automatic-receiving.md) records the new
+sender-only flow and its limits. The earlier [native qualification report](results/transfer-sessions.md)
+preserves the original manual-acceptance evidence; it is historical rather than
+evidence for the new default.
 
 Run the native functional harness with:
 
@@ -163,6 +217,9 @@ Run the native functional harness with:
 python3 integration/sessions.py
 # Or test an already-built native binary:
 python3 integration/sessions.py --binary /absolute/path/to/gosync
+# Run one policy scenario separately:
+python3 integration/sessions.py --automatic-only
+python3 integration/sessions.py --manual-only
 
 # Optional native multicast discovery check (requires working mDNS):
 python3 integration/sessions.py --discovery-only
@@ -184,13 +241,21 @@ python3 integration/macos_terminal.py \
 # GNOME's accessibility bus, and the session's DISPLAY/DBUS_SESSION_BUS_ADDRESS.
 ```
 
-It provisions three disposable mutual-TLS loopback peers. Two also run permanent
+The default harness runs automatic receiving and the manual-approval regression
+suite in separate fresh fixtures. Each provisions three disposable mutual-TLS
+loopback peers with explicit private inboxes. Two also run permanent
 synchronization; the third runs sessions only. Test folders, state, identities,
 ports, and processes are isolated from installed applications and user services.
 The harness records each check and retains private logs/evidence while stopping
 all test-owned processes in `finally`.
 
-Its checks cover empty-folder growth, late receiver acceptance, existing
+Automatic checks cover two unattended receivers, growth before the producer
+finishes, matching final hashes, repeated offers, separate destinations for
+same-named sessions, local cancellation that stays canceled, restart, capacity
+queuing/retry, and completion. No receiver interface or accept command is used
+for automatic setup.
+
+The manual compatibility checks cover empty-folder growth, late receiver acceptance, existing
 destination rejection, renames and nested files, one-way authority, independent
 session cancellation, resume, an offline receiver and source changes during
 finalization, daemon restart during a partial transfer, exact final hashes,
@@ -200,11 +265,11 @@ session continues, verifying that these controls act independently.
 The default scenario uses explicit addresses to isolate transport/lifecycle
 testing from mDNS. The separate discovery mode starts two fresh sessions-only
 daemons without explicit addresses, discovers both IDs through mDNS, and verifies
-an actual mutual-TLS transfer. This checks native multicast on one host, not
+an actual mutual-TLS transfer using automatic receiving. This checks native multicast on one host, not
 physical-LAN discovery across different computers.
 
 The terminal harness exercises the actual Bubble Tea program in a
-pseudo-terminal: folder picking, receiver selection, review, accepting an offer,
+pseudo-terminal: folder picking, receiver selection, review, unattended receiving,
 file verification, finish, cancellation of the picker, and detaching/reopening
 without replacing the daemon. It also repeatedly sends SIGINT/SIGTERM to both
 terminal screens, then checks that another file transfers with the same daemon
@@ -227,8 +292,7 @@ interfaces. It uses private XDG preferences and disposable mutual-TLS state,
 leaves the installed service unchanged, and does not claim mouse or pixel checks.
 
 The first transport slice sends directly to each selected receiver. Session
-cascading, remembered automatic acceptance policies, and advanced filename
-mapping are subsequent work; permanent synchronization's existing relay behavior
+cascading and advanced filename mapping are subsequent work; permanent synchronization's existing relay behavior
 does not by itself establish those capabilities for sessions. Native runtime
 qualification must be distinguished from cross-compilation, simulated networks,
 or a visual preview. No physical-LAN throughput claim follows from this harness.

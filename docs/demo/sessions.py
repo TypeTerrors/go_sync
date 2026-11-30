@@ -79,6 +79,7 @@ class Demo(Qualification):
             reservation.close()
         peer = self.root / name
         args = [str(self.binary), "--state-dir", str(peer / "state"), "--port", str(self.ports[name]),
+                "--receive-mode", self.receive_modes[name], "--receive-folder", str(self.receive_folders[name]),
                 "--device-name", NAMES[name], "--tls-ca", str(peer / "identity/ca.pem"),
                 "--tls-cert", str(peer / "identity/peer.pem"), "--tls-key", str(peer / "identity/peer-key.pem")]
         if name in "ab":
@@ -291,9 +292,10 @@ def exercise(q, destination):
     def exact_both(name, data):
         return all((dest / name).is_file() and (dest / name).read_bytes() == data for dest in targets.values())
     try:
-        q.configure()
+        q.configure(receive_mode="automatic")
         for name in "abc":
             (q.root / NAMES[name]).mkdir()
+            q.receive_folders[name] = q.root / NAMES[name] / "GoSync Incoming"
             q.start(name)
         pids = {name: p.pid for name, p in q.processes.items()}
         ids = {name: q.snapshot(name)["device"]["id"] for name in "abc"}
@@ -305,9 +307,6 @@ def exercise(q, destination):
             q.command("a", "add-peer", f"localhost:{q.ports[name]}", "--json")
         source = q.root / "Atlas" / "Downloads"
         source.mkdir()
-        targets = {n: q.root / NAMES[n] / "Incoming" for n in "bc"}
-        for path in targets.values():
-            path.mkdir()
         sender = terminal("a", "--new")
         sender.wait("Choose a source folder")
         clip = Clip(q, "session-setup.gif", "A download folder. Your choice of computers.",
@@ -322,30 +321,29 @@ def exercise(q, destination):
         sender.send(" "); sender.send("\x1b[B"); sender.send(" ")
         time.sleep(.8)
         sender.send("\r"); sender.wait("Review transfer")
-        clip.annotate("3  Review the one-way copy", "Originals stay on Atlas. Each receiver chooses and accepts its own destination.")
+        clip.annotate("3  Review and start from the sender", "Orbit and Vault receive automatically in their own GoSync Incoming folders.")
         time.sleep(2)
         sender.send("\r")
         q.check("terminal wizard creates the selected two-receiver session", lambda: len(q.snapshot("a")["sessions"]) == 1)
         sid = q.snapshot("a")["sessions"][0]["id"]
         for name in "bc":
-            q.check(NAMES[name] + " receives a pending offer", lambda name=name: (q.session(name, sid) or {}).get("state") == "offered")
-        receiver = terminal("b", "--session", sid)
-        receiver.wait("Choose destination and accept")
-        clip.annotate("4  Accept on the receiving computer", "An offer does not write files until its receiver selects a destination.", receiver)
-        time.sleep(1.2)
-        receiver.send("a"); receiver.wait("Choose an empty destination folder")
-        receiver.folder("~/Incoming")
-        q.check("Orbit accepts through the real terminal folder picker", lambda: q.session("b", sid)["folder"] == str(targets["b"]))
-        vault = terminal("c", "--session", sid)
-        vault.wait("Choose destination and accept")
-        clip.annotate("Repeat on Vault. One source, two receivers.", "The same session can target more than two computers.", vault)
-        vault.send("a"); vault.wait("Choose an empty destination folder"); vault.folder("~/Incoming")
-        q.check("Vault accepts through its terminal folder picker", lambda: q.session("c", sid)["folder"] == str(targets["c"]))
-        q.check("both recipients accepted before the first file exists", lambda: all(p['destination'] for p in q.session('a', sid)['participants']) and not list(source.iterdir()))
-        clip.annotate("Ready before the download begins", "Two accepted receivers. Three unchanged daemon processes. No extra service per session.", sender)
-        time.sleep(2)
+            q.check(NAMES[name] + " receives automatically without opening a receiver interface",
+                    lambda name=name: bool((q.session(name, sid) or {}).get("folder")))
+        targets = {n: Path(q.session(n, sid)["folder"]) for n in "bc"}
+        q.check("each automatic destination is a private inbox subfolder",
+                lambda: all(p.parent == q.receive_folders[n] and p.is_dir() for n, p in targets.items()))
+        q.check("both receivers are ready before the first file or receiver UI exists",
+                lambda: all(p['destination'] for p in q.session('a', sid)['participants'])
+                and not list(source.iterdir()) and len(terminals) == 1)
+        clip.annotate("Ready. No receiver window, code, or approval click.", "Two automatic destinations. Three unchanged daemon processes. Start the download on Atlas.")
+        time.sleep(3)
         evidence.append(clip.finish(destination))
         clips.remove(clip)
+
+        # Open an optional read-only monitor only after setup has completed.
+        # This terminal is useful to show live payload; receiving never needed it.
+        receiver = terminal("b", "--session", sid)
+        receiver.wait("Payload received:")
 
         # Record control behavior while the session is still open; the later
         # growing-file clip ends it explicitly, avoiding fake post-finish edits.
@@ -353,7 +351,7 @@ def exercise(q, destination):
         clip = Clip(q, "session-controls.gif", "Close the menu. Keep the transfer.",
                     "The daemon owns the work. Menus are just controls.", receiver)
         clips.append(clip)
-        clip.annotate("Quit the sender's menu — leave GoSync running", "The receiving menu remains open while the source UI detaches.")
+        clip.annotate("Quit the sender's menu — leave GoSync running", "Orbit's optional monitor is open now. Receiving was already set up automatically.")
         time.sleep(1)
         sender.detach()
         after = b"A new file written after the sender menu closed.\n" * 2048
@@ -460,7 +458,7 @@ def exercise(q, destination):
                     error = caught
         q.finish(error)
         if error is None:
-            report = {"schema":1, "scope":"Actual Bubble Tea PTY output from three native same-host peers; mutual TLS, mDNS discovery, disposable fixtures. Not a physical-LAN or throughput benchmark.",
+            report = {"schema":2, "scope":"Actual Bubble Tea PTY output from three native same-host peers; automatic receiving, sender-only setup, mutual TLS, mDNS discovery, disposable private inboxes. Not a physical-LAN or throughput benchmark.",
                       "terminal":{"columns":COLS,"rows":ROWS,"fps":FPS,"renderer":"pyte VT cell replay + Pillow; no mocked UI"},
                       "editorial":"Headings and captions are outside the terminal. File progress lines are checked observed bytes. Runtime is shown at captured speed; no transfer rates are invented.",
                       "privacy":"Peers are named Atlas, Orbit, Vault. Discovered identities use real localhost endpoint aliases for this same-host recording. HOME and all paths belong to disposable fixtures.",

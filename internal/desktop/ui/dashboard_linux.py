@@ -504,6 +504,21 @@ class SettingsWindow(DesktopWindow):
         folder.pack_start(self.folder, False, False, 0)
         self.folder_note = paragraph("Previous folders, configurations, and sync history stay intact.", "muted", "small")
         folder.pack_start(self.folder_note, False, False, 0)
+        incoming = self.card()
+        row = Gtk.Box(spacing=12)
+        row.pack_start(label("Incoming transfers", "section-title"), True, True, 0)
+        row.pack_end(self.button("Choose Incoming Folder…", "choose-incoming", lambda *_: self.pick("incoming")), False, False, 0)
+        incoming.pack_start(row, False, False, 0)
+        self.incoming = paragraph("Incoming folder appears after selecting a configuration.", "path")
+        self.incoming.get_accessible().set_name("Incoming transfers folder")
+        incoming.pack_start(self.incoming, False, False, 0)
+        row = Gtk.Box(spacing=12)
+        row.pack_start(self.button("Open Incoming Folder", "incoming-folder"), False, False, 0)
+        self.receiving_mode = paragraph("Receiving mode unavailable", "small", "muted")
+        row.pack_start(self.receiving_mode, True, True, 0)
+        incoming.pack_start(row, False, False, 0)
+        self.incoming_note = paragraph("Each new transfer uses its own subfolder.", "small", "muted")
+        incoming.pack_start(self.incoming_note, False, False, 0)
         service = self.card()
         row = Gtk.Box(spacing=12)
         row.pack_start(label("Synchronization", "section-title"), True, True, 0)
@@ -540,10 +555,13 @@ class SettingsWindow(DesktopWindow):
     def pick(self, folder):
         if not self.data.get("canChangeFolder") or self.data.get("busy"):
             return
+        incoming = folder == "incoming"
+        if incoming and not text(self.data, "configPath"):
+            return
         if self.picker:
             self.picker.present()
             return
-        picker = Gtk.FileChooserDialog(title="Choose a synchronization folder" if folder else "Use an existing GoSync configuration",
+        picker = Gtk.FileChooserDialog(title="Choose an incoming transfers folder" if incoming else "Choose a synchronization folder" if folder else "Use an existing GoSync configuration",
                                        transient_for=self, modal=True,
                                        action=Gtk.FileChooserAction.SELECT_FOLDER if folder else Gtk.FileChooserAction.OPEN)
         picker.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Choose Folder" if folder else "Use Configuration", Gtk.ResponseType.ACCEPT)
@@ -564,7 +582,7 @@ class SettingsWindow(DesktopWindow):
             dialog.destroy()
             # Recheck a changing snapshot; Go also checks service/state ownership.
             if path and self.data.get("canChangeFolder") and not self.data.get("busy"):
-                self.emit(("choose-folder:" if folder else "choose-config:") + path)
+                self.emit(("choose-incoming:" if incoming else "choose-folder:" if folder else "choose-config:") + path)
         picker.connect("response", selected)
         picker.show()
 
@@ -584,6 +602,19 @@ class SettingsWindow(DesktopWindow):
         self.security.set_tooltip_text("Folder group: " + text(data, "group"))
         self.config.set_text(text(data, "configPath") or "Import a GoSync YAML or JSON file")
         self.config.set_tooltip_text("Sync history: " + text(data, "statePath"))
+        self.incoming.set_text(text(data, "receiveFolder") or "Incoming folder appears after selecting a configuration.")
+        receive_mode = text(data, "receiveMode")
+        self.receiving_mode.set_text({"automatic": "Automatic · no transfer approvals",
+                                     "manual": "Manual · receiver approval required",
+                                     "off": "Receiving off"}.get(receive_mode, "Receiving mode unavailable"))
+        note = {"automatic": "Each new transfer uses its own subfolder. Receiving interfaces can stay closed.",
+                "manual": "This configuration requires approval. Changing the folder keeps that policy.",
+                "off": "Incoming sessions are disabled in this configuration."}.get(receive_mode, "Update GoSync or check this configuration to see its receiving settings.")
+        if selected and not can_change:
+            note += " Stop GoSync before changing the incoming folder."
+        self.incoming_note.set_text(note)
+        self.controls["choose-incoming"].set_sensitive(selected and can_change and bool(text(data, "receiveFolder")))
+        self.controls["incoming-folder"].set_sensitive(selected and not busy and bool(text(data, "receiveFolder")))
         for key in ("choose-folder", "choose-config"):
             self.controls[key].set_sensitive(can_change)
         self.controls["choose-folder"].set_label("Choose New Folder…" if selected else "Choose Folder…")

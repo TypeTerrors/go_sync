@@ -116,7 +116,8 @@ payload counters, and rates come from the running application. Editorial
 headings and explanatory captions sit **outside** the terminal frame.
 
 - `session-setup.gif`: choose an empty download folder, select two discovered
-  peers, review the copy, and locally accept a destination on each receiver.
+  peers, review the copy, and start entirely from the sender. Both receivers
+  allocate their own session folders automatically, without opening either UI.
 - `session-growing.gif`: an 8 MiB simulated download reaches two receivers while
   growing; completion rename, nested files, edits, deletions, and explicit Finish
   end with matching SHA-256 hashes and receipts from both selected receivers.
@@ -130,7 +131,9 @@ are friendly names for three disposable native daemons on one host. They discove
 one another through actual mDNS. After discovery, the sender uses real
 `localhost:port` aliases for these same verified device identities so personal
 LAN addresses do not appear in the peer picker. Every terminal gets a disposable
-HOME; no personal directory listing, installed service, or user history is used.
+HOME and an explicit private `GoSync Incoming` inbox; no personal directory
+listing, installed service, or user history is used. The receiver monitor shown
+in later clips is optional and opens only after automatic setup has finished.
 
 The smaller progress text beneath the growing-file recording is **an external
 observation**, not an application widget. It reads actual files and validates

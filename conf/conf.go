@@ -11,6 +11,8 @@ type Config struct {
 	Bootstrap              string
 	SyncFolder             string
 	StateDir               string
+	ReceiveFolder          string
+	ReceiveMode            string
 	ChunkSize              int64
 	SyncInterval           time.Duration
 	RepairInterval         time.Duration

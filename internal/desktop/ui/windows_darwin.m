@@ -126,17 +126,25 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
 
 @interface GSSettingsController : NSWindowController
 @property NSDictionary *data;
-@property NSTextField *folderName, *folderHint, *health, *security, *feedback;
-@property NSPathControl *folderPath, *configPath;
-@property NSButton *chooseFolder, *chooseConfig, *startStop, *login, *trayLogin, *reveal, *remove;
+@property NSTextField *folderName, *folderHint, *health, *security, *feedback, *receiveMode, *receiveHint;
+@property NSPathControl *folderPath, *configPath, *receivePath;
+@property NSButton *chooseFolder, *chooseConfig, *startStop, *login, *trayLogin, *reveal, *remove, *chooseIncoming, *openIncoming;
 - (void)update:(NSDictionary *)data;
 @end
 
 @implementation GSSettingsController
 - (instancetype)init {
-    self = [super initWithWindow:GSWindow(@"GoSync Settings", NSMakeSize(640, 600))];
+    CGFloat available = NSScreen.mainScreen ? NSScreen.mainScreen.visibleFrame.size.height - 60 : 746;
+    self = [super initWithWindow:GSWindow(@"GoSync Settings", NSMakeSize(640, MAX(480, MIN(746, available))))];
     if (!self) return nil;
-    NSView *root = self.window.contentView;
+    NSScrollView *scroll = [[NSScrollView alloc] initWithFrame:self.window.contentView.bounds];
+    scroll.hasVerticalScroller = YES;
+    scroll.autohidesScrollers = YES;
+    scroll.drawsBackground = NO;
+    scroll.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    NSView *root = [[GSFlippedView alloc] initWithFrame:NSMakeRect(0,0,640,746)];
+    scroll.documentView = root;
+    self.window.contentView = scroll;
     GSText(root, NSMakeRect(24,18,480,32), @"Settings", 25, NSFontWeightBold, NO);
     GSText(root, NSMakeRect(24,53,580,18), @"Choose what syncs and when GoSync runs.", 12, NSFontWeightRegular, YES);
     GSButton(root,NSMakeRect(486,21,130,30),@"View Activity",@"details",self,@selector(sendAction:));
@@ -152,7 +160,16 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     _folderPath.accessibilityLabel = @"Synchronization folder";
     _folderHint = GSText(folder,NSMakeRect(20,94,552,17),@"Use a new folder, or import an existing configuration below.",11,NSFontWeightRegular,YES);
 
-    NSView *service = GSAddCard(root,NSMakeRect(24,230,592,172));
+    NSView *incoming = GSAddCard(root,NSMakeRect(24,230,592,130));
+    GSText(incoming,NSMakeRect(20,16,330,22),@"Incoming transfers",14,NSFontWeightSemibold,NO);
+    _chooseIncoming = GSButton(incoming,NSMakeRect(370,12,204,30),@"Choose Incoming Folder…",@"choose-incoming",self,@selector(pickIncoming:));
+    _receivePath = GSPath(incoming,NSMakeRect(18,46,556,24),@"Select a configuration to see its incoming folder");
+    _receivePath.accessibilityLabel = @"Incoming transfers folder";
+    _openIncoming = GSButton(incoming,NSMakeRect(14,78,176,26),@"Open Incoming Folder",@"incoming-folder",self,@selector(sendAction:));
+    _receiveMode = GSText(incoming,NSMakeRect(204,83,370,18),@"Receiving mode unavailable",11,NSFontWeightRegular,YES);
+    _receiveHint = GSText(incoming,NSMakeRect(20,109,554,17),@"Each new transfer uses its own subfolder.",11,NSFontWeightRegular,YES);
+
+    NSView *service = GSAddCard(root,NSMakeRect(24,376,592,172));
     GSText(service,NSMakeRect(20,16,330,22),@"Synchronization",14,NSFontWeightSemibold,NO);
     _health = GSText(service,NSMakeRect(20,42,410,19),@"Not configured",12,NSFontWeightRegular,YES);
     _startStop = GSButton(service,NSMakeRect(456,16,116,30),@"Start",@"start-stop",self,@selector(startStop:));
@@ -164,15 +181,15 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     [service addSubview:_trayLogin];
     _security = GSText(service,NSMakeRect(20,145,550,17),@"Connection mode appears after selecting a folder.",11,NSFontWeightRegular,YES);
 
-    NSView *config = GSAddCard(root,NSMakeRect(24,418,592,108));
+    NSView *config = GSAddCard(root,NSMakeRect(24,564,592,108));
     GSText(config,NSMakeRect(20,16,300,22),@"Existing configuration",14,NSFontWeightSemibold,NO);
     _chooseConfig = GSButton(config,NSMakeRect(406,12,168,30),@"Use Existing…",@"choose-config",self,@selector(pickConfig:));
     _configPath = GSPath(config,NSMakeRect(18,47,556,24),@"Import a GoSync YAML or JSON file");
     _configPath.accessibilityLabel = @"Configuration file";
     _reveal = GSButton(config,NSMakeRect(14,76,144,24),@"Show in Finder",@"config-folder",self,@selector(sendAction:));
     GSText(config,NSMakeRect(170,80,404,17),@"Imports preserve your identity and sync history.",11,NSFontWeightRegular,YES);
-    _remove = GSButton(root,NSMakeRect(18,548,192,28),@"Remove Service…",@"remove-service",self,@selector(sendAction:));
-    _feedback = GSText(root,NSMakeRect(226,553,390,20),@"Closing this window keeps GoSync running.",11,NSFontWeightRegular,YES);
+    _remove = GSButton(root,NSMakeRect(18,694,192,28),@"Remove Service…",@"remove-service",self,@selector(sendAction:));
+    _feedback = GSText(root,NSMakeRect(226,699,390,20),@"Closing this window keeps GoSync running.",11,NSFontWeightRegular,YES);
     _feedback.alignment = NSTextAlignmentRight;
     return self;
 }
@@ -184,6 +201,23 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     GSSetText(_folderName, GSString(data,@"fullPath").length ? GSString(data,@"folder") : @"Choose your sync folder");
     GSSetPath(_folderPath, GSString(data,@"fullPath"));
     GSSetPath(_configPath, GSString(data,@"configPath"));
+    GSSetPath(_receivePath, GSString(data,@"receiveFolder"));
+    NSString *receiveMode = GSString(data,@"receiveMode");
+    NSString *mode = @"Receiving mode unavailable", *hint = @"Update GoSync or check this configuration for receiving settings.";
+    if ([receiveMode isEqualToString:@"automatic"]) {
+        mode = @"Automatic · no transfer approvals";
+        hint = @"Each transfer gets its own subfolder. Receiving interfaces can stay closed.";
+    } else if ([receiveMode isEqualToString:@"manual"]) {
+        mode = @"Manual · receiver approval required";
+        hint = @"Changing this folder keeps the configured approval policy.";
+    } else if ([receiveMode isEqualToString:@"off"]) {
+        mode = @"Receiving off";
+        hint = @"Incoming sessions are disabled in this configuration.";
+    }
+    GSSetText(_receiveMode, mode);
+    GSSetText(_receiveHint, !canChange && selected ? @"Stop GoSync before changing this folder; previous transfers stay intact." : hint);
+    _chooseIncoming.enabled = selected && canChange && GSString(data,@"receiveFolder").length > 0;
+    _openIncoming.enabled = selected && !busy && GSString(data,@"receiveFolder").length > 0;
     GSSetText(_folderHint, !canChange && selected ? @"Stop synchronization before switching folders." : @"Previous folders, configurations, and sync history stay intact.");
     GSSetText(_health,GSString(data,@"title"));
     GSSetText(_security, !selected ? @"Connection mode appears after selecting a folder." : [GSString(data,@"security") isEqualToString:@"Mutual TLS"] ? @"Mutual TLS · authenticated and encrypted" : [GSString(data,@"security") isEqualToString:@"Open LAN"] ? @"Open LAN · unauthenticated and unencrypted" : @"Configuration needs attention before starting.");
@@ -202,6 +236,21 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
 }
 - (void)sendAction:(NSButton *)sender { GSDispatchWindowAction(sender.identifier.UTF8String); }
 - (void)startStop:(id)sender { GSDispatchWindowAction([self.data[@"canStop"] boolValue] ? "stop" : "start"); }
+- (void)pickIncoming:(id)sender {
+    if (self.window.attachedSheet || ![self.data[@"canChangeFolder"] boolValue] || [self.data[@"busy"] boolValue] || !GSString(self.data,@"configPath").length) return;
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.title = @"Choose an incoming transfers folder";
+    panel.prompt = @"Choose Folder";
+    panel.canChooseDirectories = YES; panel.canChooseFiles = NO;
+    panel.allowsMultipleSelection = NO; panel.canCreateDirectories = YES;
+    NSString *current = GSString(self.data,@"receiveFolder");
+    if (current.length) panel.directoryURL = [NSURL fileURLWithPath:current];
+    [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse result) {
+        [panel orderOut:nil];
+        if (result == NSModalResponseOK && [self.data[@"canChangeFolder"] boolValue] && ![self.data[@"busy"] boolValue])
+            GSDispatchWindowAction([@"choose-incoming:" stringByAppendingString:panel.URL.path].UTF8String);
+    }];
+}
 - (void)pickFolder:(id)sender {
     if (self.window.attachedSheet) return;
     NSOpenPanel *panel = [NSOpenPanel openPanel];

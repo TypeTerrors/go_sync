@@ -169,6 +169,54 @@ class WindowTests(unittest.TestCase):
             self.settings.picker.response(dashboard.Gtk.ResponseType.ACCEPT)
             self.assertEqual(len(self.actions), 1, "service started while picker was open")
 
+    def test_incoming_folder_policy_and_actions(self):
+        data = {"configPath": "/secure.yaml", "receiveFolder": "/Incoming <&>",
+                "receiveMode": "automatic", "canChangeFolder": True}
+        self.settings.update(data)
+        self.assertEqual(self.settings.incoming.get_text(), "/Incoming <&>")
+        self.assertIn("no transfer approvals", self.settings.receiving_mode.get_text())
+        self.assertIn("own subfolder", self.settings.incoming_note.get_text())
+        self.assertTrue(self.settings.controls["choose-incoming"].get_sensitive())
+        self.settings.controls["incoming-folder"].clicked()
+        self.assertEqual(self.actions, ["incoming-folder"])
+        for mode, expected in (("manual", "approval required"), ("off", "Receiving off")):
+            data["receiveMode"] = mode
+            self.settings.update(data)
+            self.assertIn(expected, self.settings.receiving_mode.get_text())
+        data.update(canChangeFolder=False, receiveMode="automatic")
+        self.settings.update(data)
+        self.assertFalse(self.settings.controls["choose-incoming"].get_sensitive())
+        self.assertTrue(self.settings.controls["incoming-folder"].get_sensitive())
+        self.assertIn("Stop GoSync", self.settings.incoming_note.get_text())
+        self.settings.pick("incoming")
+        self.assertIsNone(self.settings.picker)
+        self.settings.update({"receiveFolder": None, "receiveMode": None, "canChangeFolder": True})
+        self.assertIn("unavailable", self.settings.receiving_mode.get_text())
+        self.assertFalse(self.settings.controls["choose-incoming"].get_sensitive())
+        self.assertFalse(self.settings.controls["incoming-folder"].get_sensitive())
+
+    def test_incoming_picker_cancel_accept_and_changing_service(self):
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="gosync incoming ${literal} ") as folder:
+            data = {"configPath": "/config.json", "receiveFolder": folder,
+                    "receiveMode": "manual", "canChangeFolder": True}
+            self.settings.update(data)
+            self.settings.pick("incoming")
+            self.assertEqual(self.settings.picker.get_action(), dashboard.Gtk.FileChooserAction.SELECT_FOLDER)
+            self.settings.picker.response(dashboard.Gtk.ResponseType.CANCEL)
+            self.assertEqual(self.actions, [])
+            self.assertIsNone(self.settings.picker)
+            self.settings.pick("incoming")
+            self.choose_directory(folder)
+            self.settings.picker.response(dashboard.Gtk.ResponseType.ACCEPT)
+            self.assertEqual(self.actions, ["choose-incoming:" + folder])
+            self.settings.pick("incoming")
+            self.choose_directory(folder)
+            data["canChangeFolder"] = False
+            self.settings.update(data)
+            self.settings.picker.response(dashboard.Gtk.ResponseType.ACCEPT)
+            self.assertEqual(len(self.actions), 1, "started daemon must block a pending incoming selection")
+
     def test_live_tables_full_details_and_selection_survive_refresh(self):
         data = {"configPath": "/secure.yaml", "fullPath": "/Studio", "fresh": True,
                 "heartbeat": "12:34:56", "title": "Syncing", "health": "syncing",
@@ -244,7 +292,8 @@ class WindowTests(unittest.TestCase):
                 window.appearance = None
                 window.theme()
                 self.assertEqual(window.get_style_context().has_class("dark"), dark)
-                window.update({"title": "Stopped", "configPath": "/a very long path/" * 20, "fullPath": "/Studio", "points": None})
+                window.update({"title": "Stopped", "configPath": "/a very long path/" * 20, "fullPath": "/Studio", "points": None,
+                               "receiveFolder": "/an equally long incoming path/" * 20, "receiveMode": "automatic"})
                 self.drain()
                 width, height = window.get_size()
                 self.assertLessEqual(width, 1000, "long paths expanded the window")

@@ -1,0 +1,594 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-11-30T04:17:20.839371+00:00",
+  "source": {
+    "branch": "feature/automatic-transfer-receiving",
+    "base_commit": "e8a5bd57d853865f408af56c38eb1301901591dc",
+    "working_tree_build": true,
+    "binary_sha256": "5def5e3991258dd180dcff699768440a2322857830e505fe6cb2bdda7f732e7d"
+  },
+  "scope": "Real native Linux ARM64 daemons with disposable mutual-TLS identities and test-owned inboxes. Pseudoterminal UI and same-host multicast checks; not a desktop screenshot, physical-LAN benchmark, macOS, or Internet download test.",
+  "runs": [
+    {
+      "name": "automatic receiving",
+      "command": "python3 integration/sessions.py --automatic-only --binary /path/to/gosync",
+      "environment": {
+        "os": "Linux",
+        "architecture": "aarch64"
+      },
+      "scope": "Automatic receiving: three native loopback daemons, disposable mutual TLS and private receive inboxes, sender-only creation, two unattended receivers, growing files, duplicate offers, distinct same-name sessions, receiver cancel/resume, restart, verified completion. Not GUI, physical LAN or performance measurement.",
+      "duration_seconds": 29.833,
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.111
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.11
+        },
+        {
+          "test": "c: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.013
+        },
+        {
+          "test": "omitting receive-mode enables automatic receiving by default",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "two receivers assign destinations without any receiver UI or accept command",
+          "passed": true,
+          "seconds": 0.163
+        },
+        {
+          "test": "automatic destinations are separate children of each private receive inbox",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "automatic setup preserves unrelated inbox contents and daemon PIDs",
+          "passed": true,
+          "seconds": 0.016
+        },
+        {
+          "test": "repeated offers retain exactly one destination and record per receiver",
+          "passed": true,
+          "observed_seconds": 3
+        },
+        {
+          "test": "b: unattended receiver publishes an exact prefix while the source grows",
+          "passed": true,
+          "seconds": 2.004
+        },
+        {
+          "test": "c: unattended receiver publishes an exact prefix while the source grows",
+          "passed": true,
+          "seconds": 0.101
+        },
+        {
+          "test": "automatic growing-file writer finishes without errors",
+          "passed": true,
+          "seconds": 4.505
+        },
+        {
+          "test": "both unattended receivers have exact complete bytes",
+          "passed": true,
+          "seconds": 4.622
+        },
+        {
+          "test": "download completion rename reaches both automatic destinations",
+          "passed": true,
+          "seconds": 1.004
+        },
+        {
+          "test": "sender Finish collects verified completion from both unattended receivers",
+          "passed": true,
+          "seconds": 1.74
+        },
+        {
+          "test": "automatic transfers finish with identical SHA-256 on all three peers",
+          "passed": true,
+          "seconds": 0.008
+        },
+        {
+          "test": "a second session with the same folder name receives automatically",
+          "passed": true,
+          "seconds": 0.048
+        },
+        {
+          "test": "same-named sessions cannot reuse or overwrite the earlier destination",
+          "passed": true,
+          "seconds": 0.002
+        },
+        {
+          "test": "second session transfers to its own destination",
+          "passed": true,
+          "seconds": 0.1
+        },
+        {
+          "test": "automatic policy never reactivates a locally canceled session on repeated offers",
+          "passed": true,
+          "observed_seconds": 3
+        },
+        {
+          "test": "explicit receiver Resume reuses its automatic destination and catches up",
+          "passed": true,
+          "seconds": 0.111
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.111
+        },
+        {
+          "test": "restart preserves device identity and automatic destination history",
+          "passed": true,
+          "seconds": 0.016
+        },
+        {
+          "test": "new content transfers after receiver restart without another acceptance",
+          "passed": true,
+          "seconds": 1.002
+        },
+        {
+          "test": "restarted automatic session verifies and completes",
+          "passed": true,
+          "seconds": 0.961
+        },
+        {
+          "test": "completed earlier session and unrelated inbox files remain intact",
+          "passed": true,
+          "seconds": 0.001
+        },
+        {
+          "test": "eight active automatic sessions occupy the receiver limit",
+          "passed": true,
+          "seconds": 1.09
+        },
+        {
+          "test": "receiver capacity rejects or queues a new offer without allocating another folder",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "capacity retries cannot allocate duplicate destination folders",
+          "passed": true,
+          "observed_seconds": 2
+        },
+        {
+          "test": "queued automatic offer starts unattended when a receive slot becomes free",
+          "passed": true,
+          "seconds": 1.012
+        },
+        {
+          "test": "retried offer transfers exact contents without local acceptance",
+          "passed": true,
+          "seconds": 0.1
+        },
+        {
+          "test": "freeing capacity does not reactivate the locally canceled session",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "capacity-retried session verifies and finishes",
+          "passed": true,
+          "seconds": 0.969
+        }
+      ],
+      "error": null,
+      "cleanup_errors": [],
+      "all_owned_processes_stopped": true,
+      "passed": true
+    },
+    {
+      "name": "manual compatibility",
+      "command": "python3 integration/sessions.py --manual-only --binary /path/to/gosync",
+      "environment": {
+        "os": "Linux",
+        "architecture": "aarch64"
+      },
+      "scope": "Manual-policy compatibility and lifecycle qualification: three native loopback daemons, disposable mutual TLS, private inboxes; A/B permanent sync plus sessions; C sessions-only. Not physical LAN or performance measurement.",
+      "duration_seconds": 49.193,
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.111
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.037
+        },
+        {
+          "test": "c: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.012
+        },
+        {
+          "test": "duplicate daemon cannot claim the same state through a symlink",
+          "passed": true,
+          "seconds": 0.017
+        },
+        {
+          "test": "session-capable devices have distinct identities",
+          "passed": true,
+          "seconds": 0.017
+        },
+        {
+          "test": "permanent sync continues beside the session controller",
+          "passed": true,
+          "seconds": 2.005
+        },
+        {
+          "test": "session source cannot overlap the permanent root",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "session source cannot expose a sibling of private session state",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "two live sessions cannot own the same source directory",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "both receivers see pending offers without automatic acceptance",
+          "passed": true,
+          "seconds": 0.024
+        },
+        {
+          "test": "incoming sessions cannot claim the permanent receiver root",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "nonempty destination is rejected without overwriting unrelated contents",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "starting a session creates no replacement daemon process",
+          "passed": true,
+          "seconds": 0.015
+        },
+        {
+          "test": "accepted receiver gets verified contents while the download is growing",
+          "passed": true,
+          "seconds": 1.603
+        },
+        {
+          "test": "unaccepted receiver remains pending while source writes",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "late receiver catches up before the source writer finishes",
+          "passed": true,
+          "seconds": 1.303
+        },
+        {
+          "test": "controlled source writer completes successfully",
+          "passed": true,
+          "seconds": 3.703
+        },
+        {
+          "test": "both receivers have the exact completed download",
+          "passed": true,
+          "seconds": 2.616
+        },
+        {
+          "test": "temporary download rename reaches both receivers",
+          "passed": true,
+          "seconds": 1.003
+        },
+        {
+          "test": "stopping permanent sync keeps the same daemon and live sessions",
+          "passed": true,
+          "seconds": 0.024
+        },
+        {
+          "test": "session nested files transfer while permanent synchronization is stopped",
+          "passed": true,
+          "seconds": 1.002
+        },
+        {
+          "test": "stopped permanent synchronization does not propagate new edits",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "restarting only permanent sync catches up without replacing the daemon",
+          "passed": true,
+          "seconds": 0.993
+        },
+        {
+          "test": "source edits propagate within the session",
+          "passed": true,
+          "seconds": 1.102
+        },
+        {
+          "test": "source removal deletes unchanged session-owned files",
+          "passed": true,
+          "seconds": 1.002
+        },
+        {
+          "test": "an idle download session does not claim completion",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "cancel reaches the source and both receivers",
+          "passed": true,
+          "seconds": 0.903
+        },
+        {
+          "test": "canceling a session leaves the same daemons alive",
+          "passed": true,
+          "seconds": 0.016
+        },
+        {
+          "test": "canceled sessions preserve received files without continuing transfer",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "canceling sessions does not stop permanent bidirectional sync",
+          "passed": true,
+          "seconds": 1.001
+        },
+        {
+          "test": "resuming reuses accepted destinations and catches up",
+          "passed": true,
+          "seconds": 1.008
+        },
+        {
+          "test": "an offline selected receiver prevents premature completion",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "online receiver records its verified receipt while another peer is offline",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "source changes invalidate the unfinished manifest and prior receipts",
+          "passed": true,
+          "seconds": 0.432
+        },
+        {
+          "test": "an early acknowledging receiver continues after finalization was invalidated",
+          "passed": true,
+          "seconds": 0.604
+        },
+        {
+          "test": "c: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.111
+        },
+        {
+          "test": "all receivers verify the sealed final manifest after reconnect",
+          "passed": true,
+          "seconds": 1.091
+        },
+        {
+          "test": "completion includes a receipt from each selected receiver",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "completed source and both replicas have identical SHA-256",
+          "passed": true,
+          "seconds": 0.01
+        },
+        {
+          "test": "restart scenario offer arrives",
+          "passed": true,
+          "seconds": 0.008
+        },
+        {
+          "test": "receiver has received a bounded partial payload before crash",
+          "passed": true,
+          "seconds": 1.085
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.11
+        },
+        {
+          "test": "receiver restart preserves device identity and session acceptance",
+          "passed": true,
+          "seconds": 0.014
+        },
+        {
+          "test": "interrupted session resumes to exact contents",
+          "passed": true,
+          "seconds": 10.822
+        },
+        {
+          "test": "receiver restart reuses retained payload",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "restarted session finishes with verified receipt",
+          "passed": true,
+          "seconds": 0.964
+        },
+        {
+          "test": "a session may begin from an already populated source folder",
+          "passed": true,
+          "seconds": 0.009
+        },
+        {
+          "test": "local-edit scenario reaches its initial snapshot",
+          "passed": true,
+          "seconds": 0.1
+        },
+        {
+          "test": "receiver edits require attention without overwriting them",
+          "passed": true,
+          "seconds": 0.958
+        },
+        {
+          "test": "receiver edits never become source revisions",
+          "passed": true,
+          "observed_seconds": 2.5
+        },
+        {
+          "test": "permanent service still works after temporary-session recovery",
+          "passed": true,
+          "seconds": 0.0
+        }
+      ],
+      "error": null,
+      "cleanup_errors": [],
+      "all_owned_processes_stopped": true,
+      "passed": true
+    },
+    {
+      "name": "native same-host mDNS",
+      "command": "python3 integration/sessions.py --discovery-only --binary /path/to/gosync",
+      "environment": {
+        "os": "Linux",
+        "architecture": "aarch64"
+      },
+      "scope": "Two native sessions-only daemons on one host discover through mDNS and exchange a verified folder using disposable mutual TLS, with no explicit peer addresses. Not multi-host LAN or performance measurement.",
+      "duration_seconds": 1.958,
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.014
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.11
+        },
+        {
+          "test": "mDNS discovers both session-only devices without explicit addresses",
+          "passed": true,
+          "seconds": 0.011
+        },
+        {
+          "test": "automatically discovered receiver assigns its destination without an accept command",
+          "passed": true,
+          "seconds": 0.05
+        },
+        {
+          "test": "automatically discovered peers transfer exact contents with mutual TLS",
+          "passed": true,
+          "seconds": 0.601
+        },
+        {
+          "test": "discovered session verifies and finishes on both original daemons",
+          "passed": true,
+          "seconds": 0.971
+        },
+        {
+          "test": "discovered session ends with identical SHA-256",
+          "passed": true,
+          "seconds": 0.001
+        }
+      ],
+      "error": null,
+      "cleanup_errors": [],
+      "all_owned_processes_stopped": true,
+      "passed": true
+    },
+    {
+      "name": "sender-only terminal workflow",
+      "command": "python3 integration/tui.py --binary /path/to/gosync",
+      "environment": {
+        "os": "Linux",
+        "architecture": "aarch64"
+      },
+      "scope": "Two native mutual-TLS loopback peers, real Bubble Tea clients on pseudoterminals, sender-only creation with automatic receiving in private inboxes, permanent jobs plus temporary transfers. No GUI or physical LAN qualification.",
+      "duration_seconds": 15.133,
+      "checks": [
+        {
+          "test": "a: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.109
+        },
+        {
+          "test": "b: local controller reports the owned daemon PID",
+          "passed": true,
+          "seconds": 0.11
+        },
+        {
+          "test": "PTY wizard creates exactly one session after review",
+          "passed": true,
+          "seconds": 0.006
+        },
+        {
+          "test": "sender-only PTY flow assigns an automatic receiver destination",
+          "passed": true,
+          "seconds": 0.004
+        },
+        {
+          "test": "automatic destination belongs to the receiver's private inbox",
+          "passed": true,
+          "seconds": 0.0
+        },
+        {
+          "test": "PTY-created session transfers real payload without opening any receiver UI",
+          "passed": true,
+          "seconds": 0.902
+        },
+        {
+          "test": "q detaches UI and leaves daemon PIDs unchanged",
+          "passed": true,
+          "seconds": 0.012
+        },
+        {
+          "test": "a new file transfers after sender UI quits",
+          "passed": true,
+          "seconds": 0.601
+        },
+        {
+          "test": "24 repeated SIGTERM/SIGINT terminal shutdowns preserve daemon PIDs",
+          "passed": true,
+          "seconds": 0.009
+        },
+        {
+          "test": "another file transfers after repeated signal detachment",
+          "passed": true,
+          "seconds": 0.601
+        },
+        {
+          "test": "PTY Finish verifies and completes both peers",
+          "passed": true,
+          "seconds": 0.01
+        },
+        {
+          "test": "Ctrl+C detaches UI and leaves daemon PIDs unchanged",
+          "passed": true,
+          "seconds": 0.011
+        },
+        {
+          "test": "canceling folder selection creates no session",
+          "passed": true,
+          "seconds": 0.006
+        }
+      ],
+      "error": null,
+      "cleanup_errors": [],
+      "all_owned_processes_stopped": true,
+      "passed": true
+    }
+  ],
+  "total_checks": 103,
+  "privacy": "Only sanitized environment, commands and check results are included. Raw logs and private identities remain outside the repository."
+}

@@ -54,6 +54,11 @@ func (d *testDevice) stop() {
 		d.server.Stop()
 		d.server = nil
 	}
+	// A restart may race Serve registering its listener with grpc.Server.
+	// Close our owned listener explicitly even when Stop ran before Serve.
+	if d.listener != nil {
+		_ = d.listener.Close()
+	}
 	if d.m != nil {
 		_ = d.m.Close()
 	}

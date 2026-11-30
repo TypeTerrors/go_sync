@@ -37,6 +37,20 @@ func (m model) content() string {
 			}
 			b.WriteString("Permanent sync: " + state + " · p Start/stop independently\n\n")
 		}
+		if receiving := m.value.Receiving; receiving != nil {
+			switch receiving.Mode {
+			case "automatic":
+				b.WriteString("Incoming: automatic · " + clean(receiving.Folder) + "\n")
+			case "off":
+				b.WriteString("Incoming transfers: disabled\n")
+			default:
+				b.WriteString("Incoming transfers: manual approval enabled\n")
+			}
+			if receiving.Error != "" {
+				b.WriteString("Incoming attention: " + clean(receiving.Error) + "\n")
+			}
+			b.WriteString("\n")
+		}
 		b.WriteString("Temporary folder transfers\n")
 		if len(m.value.Sessions) == 0 {
 			b.WriteString("\nNo transfer sessions yet. Press n to choose a source folder.\n")
@@ -79,19 +93,26 @@ func (m model) content() string {
 		b.WriteString(fmt.Sprintf("\n%d selected · Space Toggle · / Search · Enter Review · Esc Back\n", len(m.selectedPeers())))
 	case reviewPage:
 		b.WriteString("Review transfer\n\nSource: " + clean(m.source) + "\n")
+		manual := false
 		for _, id := range m.selectedPeers() {
 			p := m.peerCache[id]
 			name := p.Name
 			if name == "" {
 				name = id
 			}
-			b.WriteString("  → " + clean(name) + " · receiver chooses its destination\n")
+			b.WriteString("  → " + clean(name) + " · " + receiveDescription(p) + "\n")
+			manual = manual || p.ReceiveMode == "" || p.ReceiveMode == "manual"
 		}
-		b.WriteString("\nOne-way copy. Originals remain on this computer.\nThe receiver must accept before any files are written.\n")
+		b.WriteString("\nOne-way copy. Originals remain on this computer.\n")
+		if manual {
+			b.WriteString("Selected manual receivers require approval. Update older peers or\nenable automatic receiving to send without visiting them.\n")
+		} else {
+			b.WriteString("Receivers start automatically in a separate folder for this transfer.\nNo receiving window or approval is needed.\n")
+		}
 		if m.value.Insecure {
 			b.WriteString("\nLAN mode: peers are unauthenticated and traffic is unencrypted.\nUse only a LAN you trust. Secured configurations are never downgraded.\n")
 		}
-		b.WriteString("\nEnter Create session · Esc Back\n")
+		b.WriteString("\nEnter Start transfer · Esc Back\n")
 	case detailPage:
 		if s, ok := m.current(); ok {
 			b.WriteString(clean(s.Label) + "\nSession: " + clean(s.ID) + "\n")
@@ -131,7 +152,13 @@ func (m model) content() string {
 			if s.State == "complete" {
 				b.WriteString("\nComplete · the declared final manifest was verified.\n")
 			} else if s.Role == "receive" && s.Folder == "" && s.State == "offered" {
-				b.WriteString("\na Choose destination and accept · c Decline\n")
+				if m.manualReceiving() {
+					b.WriteString("\na Choose destination and accept · c Decline\n")
+				} else if m.value.Receiving.Mode == "automatic" {
+					b.WriteString("\nWaiting for automatic receiving. The sender retries when capacity\nand the incoming folder are ready. No approval is needed.\nc Cancel\n")
+				} else {
+					b.WriteString("\nIncoming receiving is disabled in Settings.\nc Decline\n")
+				}
 			} else {
 				var actions []string
 				if s.Role == "send" && s.State != "canceled" {

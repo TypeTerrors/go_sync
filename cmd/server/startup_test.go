@@ -89,6 +89,9 @@ func TestLANInitPublishesExistingFolderOnce(t *testing.T) {
 	if values["state-dir"] != config+".state" {
 		t.Fatal("state was not selected automatically")
 	}
+	if values["receive-mode"] != "automatic" || values["receive-folder"] != "" {
+		t.Fatal("new profiles should use the automatic home inbox without creating it")
+	}
 	engine, err := servers.NewEngine(folder, values["state-dir"], servers.WithFolderID(lanFolderID))
 	if err != nil {
 		t.Fatal(err)

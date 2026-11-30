@@ -20,10 +20,19 @@ int main(void) {
         [settings update:data]; [activity update:data];
         check(settings.chooseFolder.enabled && settings.chooseConfig.enabled,@"empty setup exposes pickers");
         check(!settings.startStop.enabled && !settings.login.enabled,@"unconfigured service actions disabled");
+        check(!settings.chooseIncoming.enabled && !settings.openIncoming.enabled,@"no incoming controls without a configuration");
+        check([settings.receiveMode.stringValue containsString:@"unavailable"],@"empty configuration invents no receiving policy");
         check(![settings.security.stringValue containsString:@"Mutual TLS"],@"no invented security mode");
         check(!activity.empty.hidden && activity.table.numberOfRows == 0,@"empty activity explains setup");
         [data addEntriesFromDictionary:@{@"configPath":@"/private/profile.json",@"fullPath":@"/private/Workspace",@"folder":@"Workspace",@"security":@"Mutual TLS",@"title":@"Syncing",@"health":@"syncing",@"canChangeFolder":@NO,@"canStop":@YES,@"installed":@YES,@"fresh":@YES,@"login":@YES,@"canRescan":@YES,@"heartbeat":@"Nov 22, 14:00:00",@"peers":@"1 / 1",@"receive":@"1.2 MB/s",@"send":@"800 kB/s",@"peerRows":@[@{@"name":@"127.0.0.1:1234",@"state":@"Recently reachable",@"time":@"Just now",@"detail":@"Node: peer-1"}],@"transferRows":@[@{@"name":@"a<b>.bin",@"received":@"1.0 MiB",@"target":@"8.0 MiB",@"time":@"Just now",@"detail":@"Payload received this attempt, not a completion percentage."}]}];
         [settings update:data]; [activity update:data];
+        data[@"receiveFolder"] = @"/private/Incoming <&>"; data[@"receiveMode"] = @"automatic";
+        [settings update:data];
+        check([settings.receivePath.URL.path isEqualToString:@"/private/Incoming <&>"],@"incoming folder preserves literal path");
+        check([settings.receiveMode.stringValue containsString:@"no transfer approvals"],@"automatic receiving needs no confirmation");
+        check(!settings.chooseIncoming.enabled && settings.openIncoming.enabled,@"running service allows open but prevents incoming folder edits");
+        [settings pickIncoming:nil];
+        check(settings.window.attachedSheet == nil,@"running service never opens an incoming picker");
         check(!settings.chooseFolder.enabled && !settings.chooseConfig.enabled,@"running folder cannot switch");
         check(settings.startStop.enabled && [settings.startStop.title isEqualToString:@"Stop"],@"running service exposes stop");
         check(actions.count == 0,@"snapshot updates must not invoke login or service actions");
@@ -40,6 +49,18 @@ int main(void) {
         [activity update:data]; [settings update:data];
         check([activity.freshness.stringValue hasPrefix:@"Historical"],@"stale snapshot explicitly historical");
         check(!activity.rescan.enabled && settings.chooseFolder.enabled,@"stopped state gating");
+        check(settings.chooseIncoming.enabled,@"stopped service enables incoming picker");
+        [settings.openIncoming performClick:nil];
+        check([actions.lastObject isEqualToString:@"incoming-folder"],@"opening incoming folder routes through controller");
+        for (NSString *mode in @[@"manual",@"off"]) {
+            data[@"receiveMode"] = mode; [settings update:data];
+            NSString *expected = [mode isEqualToString:@"manual"] ? @"approval required" : @"Receiving off";
+            check([settings.receiveMode.stringValue containsString:expected],@"explicit receiving policy remains honest");
+        }
+        data[@"receiveFolder"] = NSNull.null; data[@"receiveMode"] = NSNull.null; [settings update:data];
+        check(!settings.chooseIncoming.enabled && !settings.openIncoming.enabled,@"null receiving snapshot disables actions");
+        data[@"receiveFolder"] = @"/private/Incoming <&>"; data[@"receiveMode"] = @"automatic"; [settings update:data];
+        check([settings.window.contentView isKindOfClass:NSScrollView.class],@"settings remains accessible on smaller displays");
         for (NSAppearanceName name in @[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]) {
             for (NSWindow *window in @[settings.window,activity.window]) {
                 window.appearance = [NSAppearance appearanceNamed:name];
@@ -51,8 +72,8 @@ int main(void) {
             }
         }
         [settings.window close]; [activity.window close];
-        check(actions.count == 1,@"closing windows never stops the daemon");
-        puts("AppKit window checks passed: empty, live, historical, actions, tables, light/dark rendering, window closure.");
+        check(actions.count == 2,@"closing windows never stops the daemon");
+        puts("AppKit window checks passed: empty, live, historical, incoming policy/actions, tables, light/dark rendering, window closure.");
     }
     return 0;
 }

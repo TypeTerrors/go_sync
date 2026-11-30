@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/TypeTerrors/go_sync/conf"
+	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/gonfig"
 	"gopkg.in/yaml.v3"
@@ -82,7 +83,7 @@ func parseConfigFlags(flags *flag.FlagSet, args []string) error {
 				return fmt.Errorf("unknown config setting %q", name)
 			}
 			switch name {
-			case "sync-folder", "state-dir", "tls-cert", "tls-key", "tls-ca":
+			case "sync-folder", "state-dir", "receive-folder", "tls-cert", "tls-key", "tls-ca":
 				if value != "" && !filepath.IsAbs(value) {
 					value = filepath.Join(filepath.Dir(config), value)
 				}
@@ -102,11 +103,16 @@ func initCommand(args []string) error {
 	identity := flags.String("identity", "", "Optional peer identity bundle for mutual TLS instead of automatic LAN access")
 	folderID := flags.String("folder-id", "", "Sync group (default: gosync-lan, or a new ID with --identity)")
 	bootstrap := flags.String("bootstrap", "", "Prepare first history: seed publishes existing files; join archives them (LAN default: seed)")
+	receiveFolder := flags.String("receive-folder", "", "Automatic incoming folder (default: ~/GoSync Incoming)")
+	receiveMode := flags.String("receive-mode", "automatic", "Incoming sessions: automatic, manual, or off")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if *folder == "" || flags.NArg() != 0 {
 		return fmt.Errorf("choose a folder: gosync init --sync-folder /path/to/shared")
+	}
+	if err := configfile.ValidateReceiveMode(*receiveMode); err != nil {
+		return err
 	}
 	if *bootstrap != "" && *bootstrap != "seed" && *bootstrap != "join" {
 		return fmt.Errorf("--bootstrap must be seed or join")
@@ -144,7 +150,14 @@ func initCommand(args []string) error {
 			return err
 		}
 	}
-	values := map[string]any{"sync-folder": root, "state-dir": statePath, "sync-interval": "1s", "fanout": 2}
+	incoming, err := configfile.ReceiveFolder(*receiveFolder)
+	if err != nil {
+		return err
+	}
+	values := map[string]any{"sync-folder": root, "state-dir": statePath, "sync-interval": "1s", "fanout": 2, "receive-mode": *receiveMode}
+	if *receiveFolder != "" {
+		values["receive-folder"] = incoming
+	}
 	lan := *identity == ""
 	if lan {
 		values["insecure"] = true
@@ -228,6 +241,11 @@ func initCommand(args []string) error {
 	}
 	saved = true
 	fmt.Printf("Created %s\nShared folder: %s\nState: %s\n", configPath, root, statePath)
+	if *receiveMode == "automatic" {
+		fmt.Printf("Incoming transfers: automatic, in separate folders under %s (no per-transfer approval).\n", incoming)
+	} else {
+		fmt.Printf("Incoming transfers: %s.\n", *receiveMode)
+	}
 	if lan {
 		fmt.Printf("LAN mode: automatic mDNS discovery in group %s; connections are unencrypted and peers are not authenticated.\n", *folderID)
 	} else {

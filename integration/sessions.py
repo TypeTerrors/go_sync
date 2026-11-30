@@ -2,9 +2,10 @@
 """Qualify temporary sessions in real, isolated native daemon processes.
 
 Three loopback peers use disposable mutual-TLS identities, private state, unused
-ports, and test-owned folders. A/B also run permanent synchronization; C starts
-without a permanent folder. This is functional qualification, not a LAN or
-throughput benchmark. No installed service, preference, or user folder is used.
+ports, and test-owned receive inboxes. The default run covers automatic receiving
+and the earlier manual-approval lifecycle suite in separate fresh fixtures.
+A/B also run permanent synchronization; C starts without a permanent folder.
+This is functional qualification, not a LAN or throughput benchmark.
 """
 import argparse
 import hashlib
@@ -46,6 +47,8 @@ class Qualification:
         self.reservations = {}
         self.writer_errors = []
         self.peer_ids = {}
+        self.receive_modes = {name: "manual" for name in "abc"}
+        self.receive_folders = {name: self.root / name / "receive-inbox" for name in "abc"}
         self.started = time.monotonic()
         self.scope = "Three native loopback daemons with disposable mutual TLS; A/B permanent sync plus temporary sessions; C sessions-only. Not physical LAN or performance measurement."
         if not binary:
@@ -104,7 +107,10 @@ class Qualification:
         self.checks.append({"test": name, "passed": True, "observed_seconds": seconds})
         print("PASS", name, flush=True)
 
-    def configure(self):
+    def configure(self, receive_mode="manual"):
+        # Existing acceptance-focused and native-launcher callers deliberately
+        # retain manual coverage. No test daemon may use the real user's inbox.
+        self.receive_modes = {name: receive_mode for name in "abc"}
         self.run("trust", "init", "--out", self.root / "authority")
         for name in "abc":
             peer = self.root / name
@@ -121,9 +127,12 @@ class Qualification:
         peer = self.root / name
         args = [str(self.binary), "--state-dir", str(peer / "state"),
                 "--port", str(self.ports[name]), "--debug",
+                "--receive-folder", str(self.receive_folders[name]),
                 "--tls-ca", str(peer / "identity/ca.pem"),
                 "--tls-cert", str(peer / "identity/peer.pem"),
                 "--tls-key", str(peer / "identity/peer-key.pem")]
+        if self.receive_modes[name] is not None:
+            args += ["--receive-mode", self.receive_modes[name]]
         if discovery:
             args += ["--device-name", "GoSync test " + name]
         else:
@@ -208,6 +217,7 @@ class Qualification:
         return 0 < len(current) < len(expected) and current == expected[:len(current)]
 
     def exercise(self):
+        self.scope = "Manual-policy compatibility and lifecycle qualification: three native loopback daemons, disposable mutual TLS, private inboxes; A/B permanent sync plus sessions; C sessions-only. Not physical LAN or performance measurement."
         self.configure()
         for name in "abc":
             self.start(name)
@@ -221,7 +231,8 @@ class Qualification:
         alias = self.root / "same-state-alias"
         alias.symlink_to(self.root / "a/state", target_is_directory=True)
         duplicate = self.run("--sessions-only", "--state-dir", alias,
-                             "--port", duplicate_port, "--no-mdns", "--insecure", ok=False)
+                             "--port", duplicate_port, "--no-mdns", "--insecure",
+                             "--receive-mode", "manual", "--receive-folder", self.receive_folders["a"], ok=False)
         self.check("duplicate daemon cannot claim the same state through a symlink",
                    lambda: duplicate.returncode != 0 and "owns this state" in duplicate.stderr
                    and self.pids_unchanged(initial_pids))
@@ -416,9 +427,141 @@ class Qualification:
         self.check("permanent service still works after temporary-session recovery",
                    lambda: self.exact(self.root / "b/permanent/background.txt", permanent.read_bytes()))
 
+    def exercise_automatic(self):
+        self.scope = "Automatic receiving: three native loopback daemons, disposable mutual TLS and private receive inboxes, sender-only creation, two unattended receivers, growing files, duplicate offers, distinct same-name sessions, receiver cancel/resume, restart, verified completion. Not GUI, physical LAN or performance measurement."
+        self.configure(receive_mode="automatic")
+        # C verifies the application's actual default rather than passing an
+        # explicit automatic flag. Its receive folder is still test-owned.
+        self.receive_modes["c"] = None
+        for name in "abc":
+            self.start(name)
+        original_pids = {n: p.pid for n, p in self.processes.items()}
+        self.check("omitting receive-mode enables automatic receiving by default",
+                   lambda: self.snapshot("c")["receiving"]["mode"] == "automatic")
+        for name in "bc":
+            peer = json.loads(self.command("a", "add-peer", f"127.0.0.1:{self.ports[name]}", "--json").stdout)
+            self.peer_ids[name] = peer["id"]
+            self.receive_folders[name].mkdir(exist_ok=True)
+            (self.receive_folders[name] / "unrelated.txt").write_bytes(b"existing inbox content")
+
+        source = self.root / "a/first/downloads"
+        source.mkdir(parents=True)
+        session_id = self.create(source, "bc")
+        self.check("two receivers assign destinations without any receiver UI or accept command",
+                   lambda: all(bool((self.session(n, session_id) or {}).get("folder")) for n in "bc"))
+        targets = {n: Path(self.session(n, session_id)["folder"]) for n in "bc"}
+        self.check("automatic destinations are separate children of each private receive inbox",
+                   lambda: all(p.is_dir() and p.parent == self.receive_folders[n].resolve()
+                               and not list(p.iterdir()) for n, p in targets.items()))
+        self.check("automatic setup preserves unrelated inbox contents and daemon PIDs",
+                   lambda: all(self.exact(self.receive_folders[n] / "unrelated.txt", b"existing inbox content") for n in "bc")
+                   and self.pids_unchanged(original_pids))
+        directories = {n: set(self.receive_folders[n].iterdir()) for n in "bc"}
+        self.observe("repeated offers retain exactly one destination and record per receiver",
+                     lambda: all(set(self.receive_folders[n].iterdir()) == directories[n]
+                                 and len(self.snapshot(n)["sessions"]) == 1
+                                 and self.session(n, session_id)["folder"] == str(targets[n]) for n in "bc"), seconds=3)
+        payload = hashlib.shake_256(b"gosync-automatic-growing-v1").digest(4 * 1024 * 1024 + 29)
+        done = self.start_writer(source / "download.part", payload)
+        for name in "bc":
+            self.check(f"{name}: unattended receiver publishes an exact prefix while the source grows",
+                       lambda name=name: self.live_prefix(targets[name] / "download.part", payload, done), timeout=15)
+        self.check("automatic growing-file writer finishes without errors", lambda: done.is_set() and not self.writer_errors)
+        self.check("both unattended receivers have exact complete bytes",
+                   lambda: all(self.exact(p / "download.part", payload) for p in targets.values()))
+        (source / "download.part").rename(source / "download.bin")
+        self.check("download completion rename reaches both automatic destinations",
+                   lambda: all(self.exact(p / "download.bin", payload) and not (p / "download.part").exists() for p in targets.values()))
+        self.command("a", "finish", session_id)
+        self.check("sender Finish collects verified completion from both unattended receivers",
+                   lambda: all(self.session(n, session_id)["state"] == "complete" for n in "abc"))
+        self.check("automatic transfers finish with identical SHA-256 on all three peers",
+                   lambda: all(digest(p / "download.bin") == digest(source / "download.bin") for p in targets.values()))
+
+        second = self.root / "a/second/downloads"
+        second.mkdir(parents=True)
+        second_id = self.create(second, "b")
+        self.check("a second session with the same folder name receives automatically",
+                   lambda: bool((self.session("b", second_id) or {}).get("folder")))
+        second_target = Path(self.session("b", second_id)["folder"])
+        self.check("same-named sessions cannot reuse or overwrite the earlier destination",
+                   lambda: second_target != targets["b"] and second_target.parent == self.receive_folders["b"]
+                   and self.exact(targets["b"] / "download.bin", payload))
+        (second / "notes.txt").write_bytes(b"second automatic session")
+        self.check("second session transfers to its own destination",
+                   lambda: self.exact(second_target / "notes.txt", b"second automatic session"))
+        self.command("b", "cancel", second_id)
+        (second / "notes.txt").write_bytes(b"source changed while receiver canceled")
+        before_cancel = set(self.receive_folders["b"].iterdir())
+        self.observe("automatic policy never reactivates a locally canceled session on repeated offers",
+                     lambda: self.session("b", second_id)["state"] == "canceled"
+                     and self.exact(second_target / "notes.txt", b"second automatic session")
+                     and set(self.receive_folders["b"].iterdir()) == before_cancel, seconds=3)
+        self.command("b", "resume", second_id)
+        self.check("explicit receiver Resume reuses its automatic destination and catches up",
+                   lambda: self.session("b", second_id)["folder"] == str(second_target)
+                   and self.exact(second_target / "notes.txt", b"source changed while receiver canceled"))
+        old_identity = self.snapshot("b")["device"]["id"]
+        self.stop("b", crash=True)
+        self.start("b")
+        self.check("restart preserves device identity and automatic destination history",
+                   lambda: self.snapshot("b")["device"]["id"] == old_identity
+                   and self.session("b", second_id)["folder"] == str(second_target)
+                   and self.session("b", session_id)["state"] == "complete"
+                   and set(self.receive_folders["b"].iterdir()) == before_cancel)
+        (second / "after-restart.txt").write_bytes(b"no reapproval after daemon restart")
+        self.check("new content transfers after receiver restart without another acceptance",
+                   lambda: self.exact(second_target / "after-restart.txt", b"no reapproval after daemon restart"))
+        self.command("a", "finish", second_id)
+        self.check("restarted automatic session verifies and completes",
+                   lambda: all(self.session(n, second_id)["state"] == "complete" for n in "ab"))
+        self.check("completed earlier session and unrelated inbox files remain intact",
+                   lambda: all(self.exact(p / "download.bin", payload) for p in targets.values())
+                   and all(self.exact(self.receive_folders[n] / "unrelated.txt", b"existing inbox content") for n in "bc"))
+
+        # Fill B using A's independent source slots, then use C as a ninth
+        # sender. This exercises the real receiver limit rather than merely
+        # hitting A's source limit first. Empty jobs keep resource use bounded.
+        active = []
+        for index in range(8):
+            folder = self.root / "a/capacity" / f"source-{index}"
+            folder.mkdir(parents=True)
+            active.append(self.create(folder, "b"))
+        self.check("eight active automatic sessions occupy the receiver limit",
+                   lambda: all(bool((self.session("b", sid) or {}).get("folder")) for sid in active))
+        self.command("c", "add-peer", f"127.0.0.1:{self.ports['b']}", "--json")
+        queued_source = self.root / "c/queued-source"
+        queued_source.mkdir()
+        queued = json.loads(self.command("c", "create", "--source", queued_source,
+                                        "--peer", self.peer_ids["b"], "--json").stdout)["id"]
+        def waiting_for_capacity():
+            incoming = self.session("b", queued)
+            return incoming is None or (incoming["state"] == "offered" and not incoming.get("folder"))
+        self.check("receiver capacity rejects or queues a new offer without allocating another folder",
+                   waiting_for_capacity)
+        at_capacity = set(self.receive_folders["b"].iterdir())
+        self.observe("capacity retries cannot allocate duplicate destination folders",
+                     lambda: waiting_for_capacity()
+                     and set(self.receive_folders["b"].iterdir()) == at_capacity, seconds=2)
+        self.command("b", "cancel", active[0])
+        self.check("queued automatic offer starts unattended when a receive slot becomes free",
+                   lambda: bool((self.session("b", queued) or {}).get("folder")))
+        queued_target = Path(self.session("b", queued)["folder"])
+        (queued_source / "after-capacity.txt").write_bytes(b"automatic retry after capacity becomes available")
+        self.check("retried offer transfers exact contents without local acceptance",
+                   lambda: self.exact(queued_target / "after-capacity.txt", b"automatic retry after capacity becomes available"))
+        self.check("freeing capacity does not reactivate the locally canceled session",
+                   lambda: self.session("b", active[0])["state"] == "canceled")
+        self.command("c", "finish", queued)
+        self.check("capacity-retried session verifies and finishes",
+                   lambda: all(self.session(n, queued)["state"] == "complete" for n in "bc"))
+        for sid in active:
+            self.command("a", "cancel", sid)
+            self.command("b", "cancel", sid)
+
     def exercise_discovery(self):
         self.scope = "Two native sessions-only daemons on one host discover through mDNS and exchange a verified folder using disposable mutual TLS, with no explicit peer addresses. Not multi-host LAN or performance measurement."
-        self.configure()
+        self.configure(receive_mode="automatic")
         for name in "ab":
             self.start(name, sessions_only=True, discovery=True)
         initial_pids = {n: p.pid for n, p in self.processes.items()}
@@ -428,14 +571,13 @@ class Qualification:
                                    for p in self.snapshot(name)["peers"])
                                for name, other in (("a", "b"), ("b", "a"))), timeout=60)
         self.peer_ids["b"] = ids["b"]
-        source, target = self.root / "a/downloads", self.root / "b/incoming"
+        source = self.root / "a/downloads"
         source.mkdir()
-        target.mkdir()
         session_id = self.create(source, "b")
-        self.check("automatically discovered address delivers an incoming offer",
+        self.check("automatically discovered receiver assigns its destination without an accept command",
                    lambda: self.session("b", session_id) is not None
-                   and self.session("b", session_id)["state"] == "offered")
-        self.accept("b", session_id, target)
+                   and bool(self.session("b", session_id).get("folder")))
+        target = Path(self.session("b", session_id)["folder"])
         payload = hashlib.shake_256(b"gosync-native-discovery-v1").digest(512 * 1024 + 13)
         (source / "download.bin").write_bytes(payload)
         self.check("automatically discovered peers transfer exact contents with mutual TLS",
@@ -480,19 +622,28 @@ def main():
     parser.add_argument("--binary", help="Use this already-built native gosync binary")
     parser.add_argument("--discovery-only", action="store_true",
                         help="Test native mDNS using two isolated sessions-only daemons instead")
+    parser.add_argument("--automatic-only", action="store_true",
+                        help="Run only the automatic-receiving scenario")
+    parser.add_argument("--manual-only", action="store_true",
+                        help="Run only the manual-approval compatibility scenario")
     args = parser.parse_args()
-    qualification = Qualification(args.binary)
-    error = None
-    try:
-        if args.discovery_only:
-            qualification.exercise_discovery()
-        else:
-            qualification.exercise()
-    except BaseException as caught:
-        error = caught
-        raise
-    finally:
-        qualification.finish(error)
+    if sum((args.discovery_only, args.automatic_only, args.manual_only)) > 1:
+        parser.error("choose only one scenario selector")
+    scenarios = (["exercise_discovery"] if args.discovery_only else
+                 ["exercise_automatic"] if args.automatic_only else
+                 ["exercise"] if args.manual_only else ["exercise_automatic", "exercise"])
+    binary = args.binary
+    for scenario in scenarios:
+        qualification = Qualification(binary)
+        binary = qualification.binary
+        error = None
+        try:
+            getattr(qualification, scenario)()
+        except BaseException as caught:
+            error = caught
+            raise
+        finally:
+            qualification.finish(error)
 
 
 if __name__ == "__main__":

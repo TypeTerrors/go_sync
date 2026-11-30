@@ -13,4 +13,6 @@ type Description struct {
 	ExplicitState bool          `json:"explicit_state"`
 	Bootstrap     string        `json:"bootstrap"`
 	SyncInterval  time.Duration `json:"sync_interval"`
+	ReceiveFolder string        `json:"receive_folder"`
+	ReceiveMode   string        `json:"receive_mode"`
 }

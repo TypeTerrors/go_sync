@@ -11,11 +11,14 @@ import (
 const Protocol = 1
 
 type Peer struct {
-	ID         string    `json:"id"`
-	Name       string    `json:"name"`
-	Address    string    `json:"address"`
-	LastSeen   time.Time `json:"last_seen"`
-	Compatible bool      `json:"compatible"`
+	ID            string    `json:"id"`
+	Name          string    `json:"name"`
+	Address       string    `json:"address"`
+	LastSeen      time.Time `json:"last_seen"`
+	Compatible    bool      `json:"compatible"`
+	ReceiveMode   string    `json:"receive_mode,omitempty"`
+	ReceiveFolder string    `json:"receive_folder,omitempty"`
+	ReceiveError  string    `json:"receive_error,omitempty"`
 }
 
 type Participant struct {
@@ -48,6 +51,7 @@ type Session struct {
 }
 
 type Snapshot struct {
+	Receiving *ReceivingConfig `json:"receiving,omitempty"`
 	Permanent *PermanentStatus `json:"permanent,omitempty"`
 	Protocol  int              `json:"protocol"`
 	PID       int              `json:"pid"`
@@ -56,6 +60,14 @@ type Snapshot struct {
 	Peers     []Peer           `json:"peers"`
 	Sessions  []Session        `json:"sessions"`
 	Insecure  bool             `json:"insecure"`
+}
+
+// ReceivingConfig is local-only configuration. Peer.ReceiveFolder contains
+// only the inbox label, never this private absolute filesystem path.
+type ReceivingConfig struct {
+	Mode   string `json:"mode"`
+	Folder string `json:"folder,omitempty"`
+	Error  string `json:"error,omitempty"`
 }
 
 type PermanentStatus struct {
