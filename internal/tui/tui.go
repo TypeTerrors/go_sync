@@ -36,7 +36,11 @@ func Run(ctx context.Context, client Client, options Options) error {
 	}
 	uiCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	_, err := tea.NewProgram(newModel(uiCtx, client, options), tea.WithContext(uiCtx), tea.WithAltScreen()).Run()
+	// The CLI owns SIGINT/SIGTERM through its context. Installing Bubble Tea's
+	// additional handler races context cancellation: its signal goroutine can
+	// block sending QuitMsg after the event loop exits, deadlocking shutdown.
+	_, err := tea.NewProgram(newModel(uiCtx, client, options), tea.WithContext(uiCtx),
+		tea.WithoutSignalHandler(), tea.WithAltScreen()).Run()
 	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
 		return ctx.Err()
 	}

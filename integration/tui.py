@@ -13,6 +13,7 @@ import os
 import pty
 import re
 import select
+import signal
 import struct
 import subprocess
 import termios
@@ -98,7 +99,12 @@ class Terminal:
             except subprocess.TimeoutExpired:
                 # Only this test-owned UI child is signaled, never its daemon.
                 self.process.terminate()
-                self.process.wait(timeout=3)
+                try:
+                    self.process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                    self.process.wait(timeout=3)
+                    raise AssertionError("test terminal ignored normal detach and SIGTERM")
             self.drain(.05)
             path = self.qualification.root / f"terminal-{self.peer}-{self.process.pid}.txt"
             path.write_text(self.text())
@@ -163,6 +169,24 @@ def exercise(q):
         (source / "after-ui-quit.bin").write_bytes(os.urandom(128 * 1024))
         q.check("a new file transfers after sender UI quits",
                 lambda: identical(source / "after-ui-quit.bin", destination / "after-ui-quit.bin"))
+        # Real subprocess signals exercise the race between context cancellation
+        # and the terminal event loop. Previously the CLI and Bubble Tea both
+        # handled these signals, intermittently deadlocking shutdown.
+        for index in range(24):
+            interrupted = terminal("a", *(["--new"] if index % 2 else []))
+            interrupted.wait("Connected")
+            if index % 2:
+                interrupted.wait("Choose a source folder")
+            interrupted.process.send_signal(signal.SIGTERM if index % 3 else signal.SIGINT)
+            code = interrupted.process.wait(timeout=4)
+            interrupted.drain(.05)
+            if code not in (0, 1) or (code == 1 and "context canceled" not in interrupted.text()):
+                raise AssertionError(f"signal-detached terminal exited unexpectedly: {code}")
+        q.check("24 repeated SIGTERM/SIGINT terminal shutdowns preserve daemon PIDs",
+                lambda: q.pids_unchanged(pids))
+        (source / "after-signals.bin").write_bytes(os.urandom(128 * 1024))
+        q.check("another file transfers after repeated signal detachment",
+                lambda: identical(source / "after-signals.bin", destination / "after-signals.bin"))
         sender = terminal("a", "--session", session)
         sender.wait("Finish and verify")
         sender.send("f")
