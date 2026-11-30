@@ -186,7 +186,17 @@ func TestRecoverStaleSocketButNeverReplaceOtherFiles(t *testing.T) {
 }
 
 func TestSocketPathWorksInMinimalContainersAndLongMacPaths(t *testing.T) {
-	state := t.TempDir()
+	// macOS's default temp root itself is long enough to need the fallback.
+	// Use an explicitly short fixture for this part and resolve /tmp's alias.
+	state, err := os.MkdirTemp("/tmp", "gsc-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(state) })
+	state, err = filepath.EvalSymlinks(state)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Chmod(state, 0755); err != nil {
 		t.Fatal(err)
 	}

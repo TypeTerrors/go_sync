@@ -96,7 +96,7 @@ func TestTerminalErrorsAndPreCanceledContext(t *testing.T) {
 	if err := startTransferTerminal(ctx, terminalCommand{"/bin/true", nil}, time.Second); !errors.Is(err, context.Canceled) {
 		t.Fatalf("ignored cancellation: %v", err)
 	}
-	if err := startTransferTerminal(context.Background(), terminalCommand{"/bin/false", nil}, time.Second); err == nil || !strings.Contains(err.Error(), "desktop session") {
+	if err := startTransferTerminal(context.Background(), terminalCommand{"/bin/sh", []string{"-c", "exit 1"}}, time.Second); err == nil || !strings.Contains(err.Error(), "desktop session") {
 		t.Fatalf("lost failed launch: %v", err)
 	}
 }

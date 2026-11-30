@@ -170,6 +170,12 @@ python3 integration/sessions.py --discovery-only
 # Exercise the real terminal wizard in a pseudo-terminal:
 python3 integration/tui.py
 # Both harnesses also accept --binary /absolute/path/to/gosync.
+
+# On a logged-in Mac, open actual Terminal windows with the platform launcher:
+python3 integration/macos_terminal.py
+# To exercise the CLI bundled in a newly built app:
+python3 integration/macos_terminal.py \
+  --binary dist/desktop/darwin-arm64/GoSync.app/Contents/MacOS/gosync
 ```
 
 It provisions three disposable mutual-TLS loopback peers. Two also run permanent
@@ -196,6 +202,14 @@ pseudo-terminal: folder picking, receiver selection, review, accepting an offer,
 file verification, finish, cancellation of the picker, and detaching/reopening
 without replacing the daemon. It is not a screenshot or a native terminal/tray
 launcher smoke test; those require the relevant desktop environment.
+
+The optional Mac harness opens the real Transfer Manager and New Transfer screens
+in Terminal using the production launcher. It starts disposable mutual-TLS peers,
+checks connected content in only its own new windows, closes its UI processes,
+then verifies that another file still transfers and the session can finish.
+macOS may request ordinary Automation consent for Terminal. The harness does not
+change privacy permissions or touch installed services, applications, or saved
+profiles. It does not click the tray or certify the app bundle's TCC prompt.
 
 The first transport slice sends directly to each selected receiver. Session
 cascading, remembered automatic acceptance policies, and advanced filename

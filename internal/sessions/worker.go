@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"time"
@@ -9,6 +10,8 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 func (m *Manager) run(r *record) {
@@ -92,11 +95,54 @@ func (m *Manager) run(r *record) {
 		}
 		<-m.scanSlots
 		if err != nil && ctx.Err() == nil {
-			m.setProblem(r, err)
+			if expectedTransferRetry(err) {
+				m.mu.Lock()
+				if !terminal(r.saved.Session.State) {
+					r.saved.Session.State = "watching"
+					r.saved.Session.Error = ""
+					r.saved.Session.Updated = time.Now()
+				}
+				m.mu.Unlock()
+			} else {
+				m.setProblem(r, err)
+			}
 		}
 		r.op.Unlock()
 		timer.Reset(m.cfg.Interval)
 	}
+}
+
+// A cooperative payload yield or a changed source revision is a normal next
+// pass, not a broken receiver. Keep the allowlist narrow: local basis edits,
+// storage/permission failures, corrupt payload and connection loss remain
+// attention items even when another layer marks them retryable.
+func expectedTransferRetry(err error) bool {
+	// Reconcile wraps failures with the relative filename. Inspect the original
+	// status, rather than matching a filename-prefixed, human-readable error.
+	var original interface{ GRPCStatus() *status.Status }
+	if !errors.As(err, &original) {
+		return false
+	}
+	s := original.GRPCStatus()
+	if s == nil {
+		return false
+	}
+	if s.Code() == codes.Aborted {
+		switch s.Message() {
+		case "transfer quantum reached; resume next pass", "revision changed",
+			"source shrank or changed type", "source changed during transfer",
+			"source changed during suffix read", "source prefix changed; retry a newer revision",
+			"file changed during read: EOF", "file changed during read: unexpected EOF":
+			return true
+		}
+	}
+	if s.Code() == codes.FailedPrecondition {
+		switch s.Message() {
+		case "final manifest changed; wait for a new finish request", "source changed during final verification":
+			return true
+		}
+	}
+	return false
 }
 func (m *Manager) setProblem(r *record, err error) {
 	m.mu.Lock()
@@ -238,6 +284,13 @@ func (m *Manager) receiveStep(ctx context.Context, r *record) error {
 	}
 	defer conn.Close()
 	client := pb.NewTransferSessionServiceClient(conn)
+	device, err := client.Device(callCtx, &pb.Empty{})
+	if err != nil {
+		return err
+	}
+	if device.Id != s.Source.ID || device.Protocol != Protocol {
+		return fmt.Errorf("sending endpoint identity changed; refresh devices")
+	}
 	access := &pb.SessionAccess{Id: s.ID, Member: self, Capability: capability, DestinationLabel: filepath.Base(s.Folder)}
 	state, err := client.Poll(callCtx, access)
 	if err != nil {

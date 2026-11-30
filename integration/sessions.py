@@ -33,7 +33,9 @@ def digest(path):
 
 class Qualification:
     def __init__(self, binary=None):
-        self.root = Path(tempfile.mkdtemp(prefix="gosync-sessions-"))
+        # macOS aliases /var and /tmp through /private. Match the daemon's
+        # canonical folder identities before comparing accepted paths.
+        self.root = Path(tempfile.mkdtemp(prefix="gosync-sessions-")).resolve()
         self.binary = Path(binary).resolve() if binary else self.root / "gosync"
         self.checks = []
         self.processes = {}

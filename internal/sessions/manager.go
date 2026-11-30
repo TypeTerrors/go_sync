@@ -30,15 +30,16 @@ type savedRecord struct {
 	Origin        string            `json:"source_origin,omitempty"`
 }
 type record struct {
-	command  sync.Mutex // serializes local lifecycle requests across worker cancellation
-	op       sync.Mutex
-	engineMu sync.RWMutex
-	engine   *servers.Engine
-	saved    savedRecord // protected by Manager.mu
-	ctx      context.Context
-	cancel   context.CancelFunc
-	done     chan struct{}
-	running  bool // protected by Manager.mu
+	command          sync.Mutex // serializes local lifecycle requests across worker cancellation
+	op               sync.Mutex
+	engineMu         sync.RWMutex
+	engine           *servers.Engine
+	engineGeneration string      // protected by engineMu, paired with engine counters
+	saved            savedRecord // protected by Manager.mu
+	ctx              context.Context
+	cancel           context.CancelFunc
+	done             chan struct{}
+	running          bool // protected by Manager.mu
 }
 type Manager struct {
 	cfg       Config
@@ -195,12 +196,13 @@ func (m *Manager) Snapshot() Snapshot {
 		records = append(records, r)
 	}
 	m.mu.Unlock()
-	// Counters are atomic, so live payload remains visible during a long file
-	// transfer without opening the database or waiting for reconciliation.
 	for i, r := range records {
+		// Read the generation together with its engine counters. Do not hold
+		// the manager mutex while waiting for engine shutdown or data handlers.
 		r.engineMu.RLock()
 		if r.engine != nil {
 			out.Sessions[i].Metrics = r.engine.Metrics()
+			out.Sessions[i].MetricsGeneration = r.engineGeneration
 		}
 		r.engineMu.RUnlock()
 	}
@@ -238,6 +240,9 @@ func (m *Manager) checkRootLocked(root, id string) error {
 	return nil
 }
 func (m *Manager) startLocked(r *record) error {
+	if m.closed || m.ctx.Err() != nil {
+		return fmt.Errorf("GoSync is stopping")
+	}
 	if r.running {
 		return nil
 	}
@@ -290,6 +295,7 @@ func (m *Manager) startLocked(r *record) error {
 	}
 	r.engineMu.Lock()
 	r.engine = engine
+	r.engineGeneration = generation
 	r.engineMu.Unlock()
 	r.ctx, r.cancel = context.WithCancel(m.ctx)
 	r.done = make(chan struct{})
@@ -374,6 +380,9 @@ func (m *Manager) Accept(ctx context.Context, id, folder string) (Session, error
 	defer r.op.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.closed {
+		return Session{}, fmt.Errorf("GoSync is stopping")
+	}
 	if r.saved.Session.Role != "receive" {
 		return Session{}, fmt.Errorf("only an incoming offer can be accepted")
 	}
@@ -425,7 +434,11 @@ func (m *Manager) Finish(ctx context.Context, id string) error {
 	m.mu.Lock()
 	s := r.saved.Session
 	running := r.running
+	closed := m.closed
 	m.mu.Unlock()
+	if closed {
+		return fmt.Errorf("GoSync is stopping")
+	}
 	if s.Role != "send" {
 		return fmt.Errorf("finish must be requested on the sending computer")
 	}
@@ -511,6 +524,9 @@ func (m *Manager) Cancel(ctx context.Context, id string) error {
 	defer r.op.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.closed {
+		return fmt.Errorf("GoSync is stopping")
+	}
 	if r.saved.Session.State == "complete" {
 		return fmt.Errorf("session completed while cancellation was requested")
 	}
@@ -530,6 +546,9 @@ func (m *Manager) Resume(ctx context.Context, id string) error {
 	defer r.op.Unlock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.closed {
+		return fmt.Errorf("GoSync is stopping")
+	}
 	if r.running && r.saved.Session.State == "watching" {
 		return nil
 	}
@@ -540,19 +559,32 @@ func (m *Manager) Resume(ctx context.Context, id string) error {
 		return fmt.Errorf("session is complete; create a new session for more downloads")
 	}
 	if r.saved.Session.Folder == "" {
+		if r.saved.Session.Role == "receive" && r.saved.Session.State == "canceled" {
+			// Undo declining an offer without granting any filesystem access.
+			// The user must still explicitly choose and accept a destination.
+			r.saved.Session.State = "offered"
+			r.saved.Session.Error = ""
+			r.saved.Session.Updated = time.Now()
+			return m.persistLocked(r)
+		}
 		return fmt.Errorf("accept the incoming offer before resuming")
 	}
 	r.saved.Session.State = "watching"
 	r.saved.Session.Error = ""
-	r.saved.Session.FinalDigest = ""
-	for i := range r.saved.Session.Participants {
-		r.saved.Session.Participants[i].Receipt = ""
-		if r.saved.Session.Participants[i].Destination != "" {
-			r.saved.Session.Participants[i].State = "accepted"
+	if r.saved.Session.Role == "send" {
+		r.saved.Session.FinalDigest = ""
+		for i := range r.saved.Session.Participants {
+			r.saved.Session.Participants[i].Receipt = ""
+			if r.saved.Session.Participants[i].Destination != "" {
+				r.saved.Session.Participants[i].State = "accepted"
+			}
 		}
+		r.saved.FinalManifest = nil
+		r.saved.Session.FinishEpoch++
 	}
-	r.saved.FinalManifest = nil
-	r.saved.Session.FinishEpoch++
+	// A receiver's verified receipt remains useful after local cancellation:
+	// the source may have completed while this receiver was stopped. Poll
+	// compares the epoch, and completion still verifies local contents again.
 	r.saved.Session.Updated = time.Now()
 	if err = m.persistLocked(r); err != nil {
 		return err
