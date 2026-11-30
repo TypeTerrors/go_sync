@@ -10,6 +10,7 @@ import (
 	"time"
 
 	sessions "github.com/TypeTerrors/go_sync/internal/sessionmodel"
+	"github.com/TypeTerrors/go_sync/internal/version"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/spinner"
 	"github.com/charmbracelet/bubbles/textinput"
@@ -84,6 +85,7 @@ type model struct {
 	directoryVersion       uint64
 	scroll                 int
 	permanentRunning       bool
+	buildVersion           string
 }
 
 func newList() list.Model {
@@ -108,7 +110,7 @@ func newModel(ctx context.Context, client Client, options Options) model {
 	m := model{ctx: ctx, client: client, width: 80, height: 26, page: homePage,
 		spinner: s, rows: newList(), peers: newList(), directories: newList(), path: input,
 		selected: map[string]bool{}, peerCache: map[string]sessions.Peer{}, rates: map[string]rate{},
-		currentID: options.SessionID, initialNew: options.StartAtNew, polling: true}
+		currentID: options.SessionID, initialNew: options.StartAtNew, polling: true, buildVersion: version.Label()}
 	m.directories.SetFilteringEnabled(false)
 	if options.SessionID != "" {
 		m.page = detailPage

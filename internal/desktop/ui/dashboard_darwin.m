@@ -95,6 +95,7 @@ static NSTextField *GSLabel(NSView *parent, NSRect frame, CGFloat size, NSFontWe
 @property NSTextField *send;
 @property NSTextField *detail;
 @property NSTextField *graphCaption;
+@property NSTextField *version;
 @property NSImageView *healthIcon;
 @property GSActivityGraph *graph;
 - (void)update:(NSDictionary *)data;
@@ -103,7 +104,7 @@ static NSTextField *GSLabel(NSView *parent, NSRect frame, CGFloat size, NSFontWe
 @implementation GSDashboard
 - (BOOL)isFlipped { return YES; }
 - (instancetype)init {
-    self = [super initWithFrame:NSMakeRect(0, 0, 344, 344)];
+    self = [super initWithFrame:NSMakeRect(0, 0, 344, 366)];
     if (!self) return nil;
     _healthIcon = [[NSImageView alloc] initWithFrame:NSMakeRect(17, 17, 27, 27)];
     [self addSubview:_healthIcon];
@@ -140,6 +141,9 @@ static NSTextField *GSLabel(NSView *parent, NSRect frame, CGFloat size, NSFontWe
     _graphCaption = GSLabel(self, NSMakeRect(112, 295, 215, 14), 9, NSFontWeightRegular, NSColor.secondaryLabelColor);
     _graphCaption.alignment = NSTextAlignmentRight;
     _detail = GSLabel(self, NSMakeRect(17, 319, 310, 17), 10, NSFontWeightRegular, NSColor.secondaryLabelColor);
+    _version = GSLabel(self, NSMakeRect(17, 344, 310, 14), 10, NSFontWeightRegular, NSColor.secondaryLabelColor);
+    _version.alignment = NSTextAlignmentRight;
+    _version.accessibilityLabel = @"GoSync Desktop version";
     [self update:@{@"title": @"Loading…", @"folder": @"Choose a folder", @"location": @"Open Settings to get started"}];
     return self;
 }
@@ -155,6 +159,10 @@ static NSTextField *GSLabel(NSView *parent, NSRect frame, CGFloat size, NSFontWe
     [line stroke];
 }
 - (void)update:(NSDictionary *)data {
+    NSString *version = [data[@"version"] isKindOfClass:NSString.class] ? data[@"version"] : @"";
+    _version.stringValue = [version stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length ? version : @"Version unavailable";
+    NSString *versionDetail = [data[@"versionDetail"] isKindOfClass:NSString.class] ? data[@"versionDetail"] : @"";
+    _version.toolTip = versionDetail.length ? versionDetail : [@"GoSync Desktop " stringByAppendingString:_version.stringValue];
     _health.stringValue = data[@"title"] ?: @"Status unavailable";
     _security.stringValue = data[@"security"] ?: @"";
     _security.toolTip = [_security.stringValue isEqualToString:@"Open LAN"] ? @"Unauthenticated, unencrypted LAN" : _security.stringValue;

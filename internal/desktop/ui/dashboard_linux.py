@@ -227,6 +227,12 @@ class Dashboard(Gtk.Window):
         quit_button = Gtk.Button(label="Quit Tray · keep syncing")
         quit_button.connect("clicked", lambda *_: self.activate("quit"))
         root.pack_start(quit_button, False, False, 0)
+        self.version = label("Version unavailable", "small", "muted")
+        self.version.set_xalign(1)
+        self.version.set_max_width_chars(44)
+        self.version.set_margin_top(8)
+        self.version.get_accessible().set_name("GoSync Desktop version")
+        root.pack_start(self.version, False, False, 0)
 
         settings = Gtk.Settings.get_default()
         settings.connect("notify::gtk-theme-name", self.theme)
@@ -281,6 +287,11 @@ class Dashboard(Gtk.Window):
         data = {key: value for key, value in data.items() if value is not None}
         self.data = data
         self.updating = True
+        version = data.get("version")
+        version = version if isinstance(version, str) and version.strip() else "Version unavailable"
+        self.version.set_text(version)
+        detail = data.get("versionDetail")
+        self.version.set_tooltip_text(detail if isinstance(detail, str) and detail else "GoSync Desktop " + version)
         self.health.set_text(data.get("title", "Status unavailable"))
         style = self.health.get_style_context()
         for name in ("idle", "syncing", "warning", "error"):

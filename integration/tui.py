@@ -5,6 +5,9 @@ Reuses the native session harness's disposable mutual-TLS identities, private
 state, process ownership, port reservation, and cleanup. This verifies terminal
 input/output and actual transfers, not macOS Terminal or a desktop screenshot.
 Requires a POSIX host; no additional Python dependencies are needed.
+Version checks compare real PTY output with this executable's --version and
+require a fresh footer repaint after resizing. Exact terminal cell positions
+are covered by the Go presentation tests, not inferred from this transcript.
 """
 import argparse
 import fcntl
@@ -92,6 +95,18 @@ class Terminal:
         os.write(self.master, text.encode())
         self.drain(.35)
 
+    def resize(self, columns, rows):
+        # Return an output boundary: the next assertion must see a fresh
+        # repaint, not a version label left in the initial transcript.
+        self.drain(.1)
+        boundary = len(self.transcript)
+        fcntl.ioctl(self.master, termios.TIOCSWINSZ,
+                    struct.pack("HHHH", rows, columns, 0, 0))
+        # The child owns no controlling terminal in this isolated harness, so
+        # send SIGWINCH explicitly just as a real terminal would do on resize.
+        self.process.send_signal(signal.SIGWINCH)
+        return boundary
+
     def folder(self, path):
         self.send("\t\x15" + str(path) + "\r")
 
@@ -136,7 +151,25 @@ def exercise(q):
 
     error = None
     cleanup_errors = []
+    version_output = None
+    version_label = None
+
+    def version_visible(client, page, heading, boundary=0, size="110x44"):
+        def repainted():
+            client.drain(.1)
+            output = client.transcript[boundary:]
+            if version_label.encode() not in output or heading.encode() not in output:
+                raise AssertionError(f"{page} repaint lacks version or heading: {output[-1500:]!r}")
+            return True
+
+        q.check(f"{page} PTY at {size} renders this binary's version label", repainted, timeout=8)
+
     try:
+        version_output = q.run("--version").stdout.strip()
+        match = re.fullmatch(r"GoSync (\S+) \(commit (?:[0-9a-f]{40}|unknown)\)", version_output)
+        if not match:
+            raise AssertionError(f"unexpected executable version output: {version_output!r}")
+        version_label = match[1]
         q.configure(receive_mode="automatic")
         q.start("a")
         q.start("b")
@@ -145,7 +178,14 @@ def exercise(q):
         source.mkdir()
         pids = {name: process.pid for name, process in q.processes.items()}
 
-        sender = terminal("a", "--new")
+        sender = terminal("a")
+        sender.wait("Temporary folder transfers")
+        version_visible(sender, "home", "Temporary folder transfers")
+        for columns, rows in ((80, 26), (48, 20), (110, 44)):
+            boundary = sender.resize(columns, rows)
+            version_visible(sender, "resized home", "Temporary folder transfers",
+                            boundary, f"{columns}x{rows}")
+        sender.send("n")
         sender.wait("Choose a source folder")
         sender.folder(source)
         sender.wait("Select receiving computers")
@@ -165,10 +205,16 @@ def exercise(q):
         q.check("PTY-created session transfers real payload without opening any receiver UI",
                 lambda: identical(source / "first.bin", destination / "first.bin"))
         sender.wait("Payload received:")
+        version_visible(sender, "sending detail", "Session:")
+        for columns, rows in ((80, 26), (48, 20), (110, 44)):
+            boundary = sender.resize(columns, rows)
+            version_visible(sender, "resized sending detail", "Session:",
+                            boundary, f"{columns}x{rows}")
         # Monitoring on the receiver is optional and happens only after files
         # already arrived. No receiver acceptance command or picker is used.
         receiver = terminal("b", "--session", session)
         receiver.wait("Payload received:")
+        version_visible(receiver, "receiving detail", "Session:")
 
         sender.detach()
         q.check("q detaches UI and leaves daemon PIDs unchanged",
@@ -236,7 +282,12 @@ def exercise(q):
             "Two native mutual-TLS loopback peers, real Bubble Tea clients on "
             "pseudoterminals, sender-only creation with automatic receiving in "
             "private inboxes, permanent jobs plus temporary transfers. "
+            "Executable version matched on home and detail PTY output and "
+            "re-emitted on real SIGWINCH resize/repaint; exact footer cell "
+            "placement is covered separately by Go presentation unit tests. "
             "No GUI or physical LAN qualification.")
+        report["executable_version"] = version_output
+        report["tui_version_label"] = version_label
         report_path.write_text(json.dumps(report, indent=2) + "\n")
         if cleanup_errors:
             raise AssertionError("; ".join(cleanup_errors))

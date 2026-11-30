@@ -42,6 +42,63 @@ does not publish a release. An existing tag pointing elsewhere is an error; the
 workflow never moves it. Per-PR concurrency prevents overlapping reruns without
 cancelling unrelated merges. Previously published tags and releases are retained.
 
+### Identity inside the executable
+
+Release builds embed that **exact tag and full source SHA** in both `gosync` and
+`gosync-desktop` with Go linker `-X` values. `gosync --version` (or `gosync version`)
+and CLI help display the built version; the terminal menu footer and desktop tray
+display the same release tag. `gosync-desktop --version` prints its identity
+without starting the tray. No configuration file, network lookup, or separately
+installed version file controls these labels.
+
+The release jobs pass `needs.tag.outputs.tag` and `needs.tag.outputs.sha` to both
+build scripts through `GOSYNC_RELEASE_TAG` and `GOSYNC_RELEASE_COMMIT`. Before
+compiling, the shared build helper validates the tag format, its six-character
+commit prefix, the full checked-out SHA, the local tag target, and a clean working
+tree. Tracked edits and untracked source files prevent release stamping; ignored
+build outputs such as `dist/` do not. Build checkouts fetch the full history and
+tags while continuing to select the exact merge SHA.
+
+Ordinary `go build`, `make dist`, and `make desktop` builds remain clearly marked
+`dev`, with the source revision and dirty indication when Go records them. They
+never adopt the most recent Git tag automatically, even when run from a tagged
+checkout. When Go has no VCS metadata, the honest fallback is `dev (commit unknown)`;
+the executable does not run Git to invent missing build information. A deliberate
+local release build requires an existing, fetched tag:
+
+```sh
+git fetch origin --tags
+git switch --detach v_123456.6b023080  # replace with the actual release tag
+export GOSYNC_RELEASE_TAG=v_123456.6b023080
+export GOSYNC_RELEASE_COMMIT=$(git rev-parse HEAD)
+make dist
+make desktop  # run separately on each native desktop target
+```
+
+Do this in a clean checkout; development work belongs on its own branch. Unset
+both `GOSYNC_RELEASE_TAG` and `GOSYNC_RELEASE_COMMIT` when returning to development.
+The scripts reject partial, malformed, mismatched, or dirty release identities.
+They pass linker flags as a quoted argument without shell evaluation.
+
+Native builds verify both executables' actual `--version` output before desktop
+packaging. All six CLI targets also receive architecture checks and source metadata
+checks when Go records that metadata (some toolchains omit it in Git worktrees);
+foreign-platform executables are not claimed to have run on the build host. Go
+omits linker flags from build metadata with `-trimpath`, so metadata inspection
+alone is not proof of a displayed tag. Fixture tests compile and execute both
+entrypoints with the real version package to verify the linker contract.
+
+Desktop packages additionally contain `build-info.json` with the full tag, SHA,
+and source modification flag. Ubuntu exposes the tag/revision in the package's
+`X-GoSync-Release-Tag` and `X-GoSync-Revision` fields. macOS records
+`GoSyncReleaseTag` and `GoSyncRevision` in `Info.plist`; `CFBundleVersion` remains
+numeric for Apple compatibility. Development DEBs use a `~dev` version suffix.
+These metadata files supplement the executable's built-in identity.
+
+Previously published assets are immutable. Older releases without embedded tags
+are not relabeled or rebuilt in place; this behavior begins with the release
+that introduces it.
+
 ## Release contents and checks
 
 Default-branch merges run the release behavior tests, Go race tests, `go vet`, and
@@ -118,6 +175,7 @@ the workflow by a direct push does not itself create a release.
 
 ```sh
 node --test scripts/release-workflow.test.cjs
+python3 scripts/test-build-version.py
 go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 make dist
 make desktop # native host only; see desktop build dependencies
@@ -128,6 +186,9 @@ GitHub API and temporary local artifacts. They cover branch selection, exact
 commits, duplicate runs, invalid tags, interrupted uploads, incomplete public
 releases, and bad checksums. They create no real tags or releases. The ordinary
 regression workflow also runs these tests and workflow linting on pushes and PRs.
+Build-identity tests create temporary Git repositories and test-only tags,
+exercise rejected source/tag combinations, and execute native linker fixtures.
+They never create tags or change release artifacts in the project repository.
 
 GitHub references: [merged PR events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_target),
 [token-trigger behavior](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow),

@@ -11,6 +11,7 @@ import (
 
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
+	"github.com/TypeTerrors/go_sync/internal/version"
 )
 
 // dashboardData is shared by the native Cocoa and GTK renderers. Neither
@@ -75,6 +76,7 @@ func (a *App) dashboardData(path string, m status.Model, cfg configfile.Descript
 		security = "Unverified"
 	}
 	return map[string]any{
+		"version": version.Label(), "versionDetail": "GoSync Desktop " + version.Summary(),
 		"health": m.Health, "title": title, "detail": m.Detail, "summary": summary,
 		"folder": folder, "location": location, "fullPath": cfg.Folder,
 		"security": security, "receive": down, "send": up,

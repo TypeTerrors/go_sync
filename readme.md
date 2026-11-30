@@ -31,6 +31,10 @@ Ubuntu asks for your administrator password during installation. Mac builds are
 currently ad-hoc signed: macOS may require **Privacy & Security → Open Anyway**.
 [Installation, updates & alternatives](docs/INSTALLING.md)
 
+Find your version in the tray/dashboard footer or the terminal interface's
+bottom-right corner. `gosync --version` and `gosync --help` show the same build
+tag. Release binaries embed their exact GitHub tag; local builds are marked `dev`.
+
 <p align="center">
   <a href="#send-a-download-while-it-grows">Send a download</a> ·
   <a href="#choose-a-folder-choose-your-peers">Choose your peers</a> ·

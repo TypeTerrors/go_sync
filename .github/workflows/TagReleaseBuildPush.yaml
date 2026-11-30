@@ -79,13 +79,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ needs.tag.outputs.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
           cache: false
       - name: Test release workflow behavior
-        run: node --test scripts/release-workflow.test.cjs
+        run: |
+          node --test scripts/release-workflow.test.cjs
+          python3 scripts/test-build-version.py
       - name: Run race tests and static analysis
         run: |
           make test
@@ -93,6 +96,9 @@ jobs:
       - name: Verify three-peer synchronization
         run: make integration
       - name: Build all six platform binaries
+        env:
+          GOSYNC_RELEASE_TAG: ${{ needs.tag.outputs.tag }}
+          GOSYNC_RELEASE_COMMIT: ${{ needs.tag.outputs.sha }}
         run: make dist
       - name: Generate download checksums
         working-directory: dist
@@ -133,6 +139,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.tag.outputs.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
@@ -151,6 +158,9 @@ jobs:
         if: matrix.os == 'linux'
         run: xvfb-run -a /usr/bin/python3 scripts/test-dashboard.py
       - name: Native desktop tests and build
+        env:
+          GOSYNC_RELEASE_TAG: ${{ needs.tag.outputs.tag }}
+          GOSYNC_RELEASE_COMMIT: ${{ needs.tag.outputs.sha }}
         run: |
           CGO_ENABLED=1 go test -race -tags desktop ./internal/desktop/... ./cmd/tray
           CGO_ENABLED=1 go vet -tags desktop ./internal/desktop/... ./cmd/tray

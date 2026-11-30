@@ -15,6 +15,7 @@ import (
 	"github.com/TypeTerrors/go_sync/conf"
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/servers"
+	"github.com/TypeTerrors/go_sync/internal/version"
 	"github.com/charmbracelet/log"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
@@ -27,6 +28,13 @@ func main() {
 	}
 }
 func run() error {
+	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "-version" || os.Args[1] == "version") {
+		if len(os.Args) != 2 {
+			return fmt.Errorf("version takes no additional arguments")
+		}
+		fmt.Println("GoSync " + version.Summary())
+		return nil
+	}
 	if len(os.Args) > 1 && os.Args[1] == "config" {
 		return runDaemon(os.Args[2:], true)
 	}
@@ -65,7 +73,10 @@ func runDaemon(arguments []string, describe bool) error {
 	}
 	flags := flag.NewFlagSet("gosync", flag.ContinueOnError)
 	flags.Usage = func() {
+		fmt.Fprintln(flags.Output(), "GoSync "+version.Summary())
+		fmt.Fprintln(flags.Output())
 		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete, session, tui")
+		fmt.Fprintln(flags.Output(), "Version: gosync --version")
 		flags.PrintDefaults()
 	}
 	var configPath string

@@ -7,10 +7,19 @@ import shutil
 import subprocess
 import sys
 
+from build_version import metadata, verify_binary
+
 system, arch, staging = sys.argv[1:]
 stage = pathlib.Path(staging)
-commit = subprocess.check_output(["git", "rev-parse", "--short=12", "HEAD"], text=True).strip()
-epoch = subprocess.check_output(["git", "show", "-s", "--format=%ct", "HEAD"], text=True).strip()
+build = metadata()
+commit, epoch = build["commit"], build["epoch"]
+for binary in ("gosync", "gosync-desktop"):
+    verify_binary(stage / "bin" / binary, build, system, arch,
+                  "GoSync Desktop" if binary == "gosync-desktop" else "GoSync")
+
+
+def copy_build_info(destination):
+    (destination / "build-info.json").write_text(json.dumps(build, indent=2, sort_keys=True) + "\n")
 
 
 def copy_licenses(destination):
@@ -49,9 +58,13 @@ if system == "linux":
     shutil.copy2("docs/INSTALLING.md", package / "usr/share/doc/gosync-desktop")
     shutil.copy2("docs/TRANSFER_SESSIONS.md", package / "usr/share/doc/gosync-desktop")
     copy_licenses(package / "usr/share/doc/gosync-desktop/third-party")
+    copy_build_info(package / "usr/share/doc/gosync-desktop")
+    version_prefix = "0.1.0" if build["release"] else "0.1.0~dev"
     (package / "DEBIAN/control").write_text(f"""Package: gosync-desktop
-Version: 0.1.0+git{epoch}.{commit}
+Version: {version_prefix}+git{epoch}.{commit[:12]}
 Architecture: {arch}
+X-GoSync-Release-Tag: {build["tag"]}
+X-GoSync-Revision: {commit}
 Maintainer: TypeTerrors
 Section: net
 Priority: optional
@@ -77,9 +90,11 @@ elif system == "darwin":
         info = plistlib.load(source)
     # Three numeric components, rather than a timestamp exceeding Apple's
     # CFBundleVersion component lengths. Exact source identity is separate.
-    count = int(subprocess.check_output(["git", "rev-list", "--count", "HEAD"], text=True))
+    count = build["count"]
     info["CFBundleVersion"] = f"{1 + count // 10000}.{(count // 100) % 100}.{count % 100}"
     info["GoSyncRevision"] = commit
+    info["GoSyncReleaseTag"] = build["tag"]
+    info["GoSyncSourceModified"] = build["dirty"]
     with (app / "Contents/Info.plist").open("wb") as destination:
         plistlib.dump(info, destination)
     iconset = stage / "GoSync.iconset"
@@ -95,6 +110,7 @@ elif system == "darwin":
     for doc in ["DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md", "TRANSFER_SESSIONS.md"]:
         shutil.copy2("docs/" + doc, resources)
     copy_licenses(resources / "third-party")
+    copy_build_info(resources)
     # Ad-hoc signatures enable native execution; these are NOT Developer ID
     # signatures or notarization. Distribution signing is documented separately.
     for target in [macos / "gosync", macos / "gosync-desktop", app]:

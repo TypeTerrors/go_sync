@@ -84,6 +84,20 @@ class DashboardTests(unittest.TestCase):
         self.window.activate("quit")
         self.assertEqual(self.actions, ["quit"])
 
+    def test_version_footer_is_visible_literal_and_bounded(self):
+        for version in ("v_d5e6eb.6b0cfffc", "dev", "dev-d5e6eb-dirty", "v_" + "long<&>" * 120):
+            self.window.update({"version": version, "versionDetail": "GoSync Desktop " + version})
+            self.assertEqual(self.window.version.get_text(), version)
+            self.assertEqual(self.window.version.get_tooltip_text(), "GoSync Desktop " + version)
+            self.assertTrue(self.window.version.get_visible())
+            self.assertEqual(self.window.version.get_xalign(), 1)
+            self.assertEqual(self.window.version.get_ellipsize(), dashboard.Pango.EllipsizeMode.END)
+            self.assertLessEqual(self.window.version.get_preferred_width().natural_width, 400)
+        for missing in ({}, {"version": None}, {"version": ""}, {"version": "  "}, {"version": 123}):
+            self.window.update(missing)
+            self.assertEqual(self.window.version.get_text(), "Version unavailable")
+        self.assertEqual(self.actions, [], "version updates must never trigger service actions")
+
 class WindowTests(unittest.TestCase):
     def setUp(self):
         self.actions = []
