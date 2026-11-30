@@ -126,6 +126,31 @@ try:
         out.write(b"PATCH")
     expected_download = expected_download[:70000] + b"PATCH" + expected_download[70005:]
     check("same-size binary patch propagates from B", lambda: equals("download.bin", expected_download))
+    # A reproducible, non-repeating basis makes offset shifts meaningful: a
+    # repeated-byte fixture could appear reusable even with the old matcher.
+    shifted = hashlib.shake_256(b"gosync-shifted-block-integration-v1").digest(2 * 1024 * 1024 + 137)
+    def publish_shifted(peer, data):
+        temporary = peer / ".gosync-local-shift-input"
+        temporary.write_bytes(data)
+        temporary.replace(peer / "shifted.bin")
+    publish_shifted(peers[0], shifted)
+    check("non-repeating delta basis reaches every peer", lambda: equals("shifted.bin", shifted))
+    shifted = b"inserted before the original first byte\n" + shifted
+    publish_shifted(peers[1], shifted)
+    check("prefix insertion preserves shifted binary contents", lambda: equals("shifted.bin", shifted))
+    middle = len(shifted) // 2 + 17
+    shifted = shifted[:middle] + b"unaligned middle insertion\x00\xff" + shifted[middle:]
+    publish_shifted(peers[2], shifted)
+    check("middle insertion converges from another origin", lambda: equals("shifted.bin", shifted))
+    shifted = shifted[:70001] + shifted[70001 + 12345:]
+    publish_shifted(peers[0], shifted)
+    check("unaligned deletion preserves exact shorter binary contents", lambda: equals("shifted.bin", shifted))
+    # Rotate at unaligned boundaries so matching must find old bytes at new
+    # offsets, including reads beyond the replacement's current output position.
+    cut = 5 * 65536 + 113
+    shifted = shifted[cut:] + shifted[:cut]
+    publish_shifted(peers[1], shifted)
+    check("moved binary ranges preserve exact content on all peers", lambda: equals("shifted.bin", shifted))
     subprocess.run([str(repo / ".test-bin/gosync"), "complete", "--file", str(peers[1] / "download.bin")], check=True, capture_output=True)
     check("explicit completion marker validates on all peers", lambda: all(subprocess.run([str(repo / ".test-bin/gosync"), "verify-complete", "--file", str(p / "download.bin")], capture_output=True).returncode == 0 for p in peers))
     (peers[0] / "conflict-demo.txt").write_bytes(b"common base")

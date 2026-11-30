@@ -189,7 +189,10 @@ func (e *Engine) pull(ctx context.Context, client pb.FileSyncServiceClient, entr
 	}()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	err = e.receiveDelta(ctx, client, entry, temp, resumed)
+	err = e.receiveRollingDelta(ctx, client, entry, temp, resumed)
+	if status.Code(err) == codes.Unimplemented {
+		err = e.receiveDelta(ctx, client, entry, temp, resumed)
+	}
 	if status.Code(err) == codes.Unimplemented {
 		if err = temp.Truncate(0); err != nil {
 			return err

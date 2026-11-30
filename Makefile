@@ -17,6 +17,10 @@ run: build
 benchmark:
 	go test ./internal/servers -run '^$$' -bench BenchmarkTransferWorkloads -benchtime=1x -count=1
 
+.PHONY: benchmark-shifted
+benchmark-shifted:
+	go test ./internal/servers -run '^$$' -bench BenchmarkShiftedTransferWorkloads -benchtime=1x -count=3
+
 PREFIX ?= $(HOME)/.local
 install: build
 	install -Dm755 gosync "$(DESTDIR)$(PREFIX)/bin/gosync"

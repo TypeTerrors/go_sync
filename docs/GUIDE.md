@@ -211,8 +211,11 @@ zero content payload. Whole-directory moves are not globally atomic.
 
 Peers reconcile manifests repeatedly. For a newer revision, the receiver seeds
 an isolated staging file from its current local bytes and streams their block
-hashes to the sender in small batches. The sender transmits only blocks whose
-SHA-256 differs at the same offset. The assembled staging file is checked for
+signatures to the sender in small batches. Updated peers use a rolling checksum
+to find reusable full blocks even after insertions, deletions, or moved ranges.
+A weak checksum only identifies candidates; SHA-256 must match before the sender
+references local bytes. The receiver validates every copy reference and rechecks
+shifted bytes before writing them. The assembled staging file is checked for
 exact length and whole-file SHA-256 before an atomic rename. Neither unverified
 chunks nor an interrupted transfer are written into the live destination. Empty
 files work without data chunks. Truncation is
@@ -246,13 +249,16 @@ ordinary bytes until changed. A producer must decide when its work is finished. 
 the receiving machine keep their old inode after atomic replacement; reopen the
 path to see the latest snapshot.
 
-The regression suite measures actual file-data RPC payload: a one-byte edit in a
-9 MiB file sends one 64 KiB block; appending 1,000 bytes at an aligned boundary
-sends 1,000 bytes; a prefix-only truncation sends no file data. Block hashes and
-protocol framing add traffic beyond those payload figures. Appending to a
-partial final block retransmits that block; inserting bytes can shift many later
-blocks and require substantial retransmission. This is fixed-block delta sync,
-not a rolling-window/rsync matching algorithm.
+With the default 64 KiB blocks, a small insertion normally sends the inserted
+bytes and any unmatched block fragments, instead of retransmitting all later
+bytes merely because their offsets changed. Whole-block moves can reuse all file
+content. Partial final blocks are reused only at their original offsets; a shifted
+short tail is sent again. Same-offset appends can reuse a previous short tail, and
+prefix truncations need no file-data payload. Weak-checksum collisions can reduce
+reuse, but cannot authorize a copy without a matching SHA-256. Block signatures,
+copy references, and protocol framing add traffic beyond file-data payload.
+See [the reproducible comparison](PERFORMANCE.md#matching-after-insertions) for
+measured payload and local I/O costs.
 
 Per-file version vectors distinguish causal successors from independent edits.
 Concurrent same-path edits choose a deterministic `(revision, origin)` winner;
@@ -286,7 +292,13 @@ Protocol v2 intentionally rejects the old v1 push RPCs, which could write paths
 outside the configured folder. All peers must run at least v2. The new `ReadDelta`
 RPC is additive: updated receivers fall back to full-file `ReadFile` transfers
 when an older v2 peer returns `Unimplemented`; old v2 receivers still work with
-updated senders. Incremental/growing-file guarantees require updated peers.
+updated senders. `ReadRollingDelta` adds shifted-block matching without changing
+`ReadDelta`. Updated receivers negotiate it before preparing a rolling basis,
+then fall back to fixed-offset deltas if unsupported. Cold transfers without a
+local basis and targets smaller than one block use the existing fixed-offset path.
+No configuration or state migration is needed; both peers need the update for
+shifted matching.
+Incremental/growing-file guarantees require updated peers.
 The default state folder is now `badgerdb-v2`; v1 metadata is not migrated. The original public Go
 service internals were replaced as part of this lifecycle repair.
 
@@ -297,6 +309,10 @@ Remaining limitations:
   basis hashes grows with its block count. The in-memory block index reduces repeated scans. Linux attempts copy-on-write
   staging on reflink-capable filesystems, otherwise it copies the basis normally.
   Prefix preservation is checked during final verification without another pass.
+  The rolling index is capped at 262,144 basis blocks (16 GiB with default blocks);
+  larger bases use fixed-offset matching. Rolling signatures require reading the
+  basis, and shifted copies add local reads and writes. Less network payload does
+  not guarantee lower CPU use or faster completion on a fast local network.
 - Append-only writers can keep running during replication. Continuously rewriting
   existing bytes can invalidate snapshots and postpone convergence until those
   bytes stabilize. Preallocated/out-of-order downloads have no "which ranges are
@@ -307,8 +323,13 @@ Remaining limitations:
   A newer revision can reuse a valid earlier prefix. Only one transfer per path
   writes staging at a time. Successful commits, deletions and invalid transfers
   clean up staging. Transient interruptions retain at most one partial file per
-  path; pending data has no automatic age-based expiry yet. Legacy v2 full-file
-  fallback cannot resume at block granularity.
+  path; pending data has no automatic age-based expiry yet. A resumed rolling
+  transfer freezes its stage into one private `.gosync-stage-*.basis` snapshot so
+  shifted writes cannot overwrite bytes needed later. This can require up to one
+  additional basis-sized file while the attempt is active (reflink where supported,
+  copying otherwise). It is removed on return, replaced after a crash on the next
+  attempt, and removed by transfer cleanup. Legacy v2 full-file fallback cannot
+  resume at block granularity.
 - Cascading/swarm routing and bandwidth scheduling remain future work.
 - Manifests are currently a single RPC response (gRPC's default 4 MiB limit).
   Pagination is needed before very large directory trees.
@@ -326,7 +347,8 @@ Remaining limitations:
 
 Implementation entry points are `cmd/server/main.go`, `internal/servers/file.go`
 (scans, confinement, atomic apply), `meta.go` (persistent revisions), `grpc.go`
-(verified transfer), `delta.go` (block comparison and incremental transport),
+(verified transfer), `delta.go` (fixed-offset compatibility), `rolling.go` and
+`rolling_match.go` (shifted-block transport and matching),
 `conn.go` (reconciliation/retry), and `mdns.go` (discovery).
 
 To regenerate protobufs, install `protoc`, run `make install` for the pinned Go

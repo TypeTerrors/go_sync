@@ -3,9 +3,13 @@ package servers
 import (
 	"bytes"
 	"context"
+	"os"
 	"sync"
 	"testing"
 	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 func TestConcurrentSourcesDoNotDuplicatePayload(t *testing.T) {
@@ -88,4 +92,46 @@ func TestUploadBandwidthLimitAndCancellation(t *testing.T) {
 	if _, err = acquire(ctx, slots); err == nil {
 		t.Fatal("ignored queue cancellation")
 	}
+}
+
+func TestRollingTransferQuantumYieldsAndResumes(t *testing.T) {
+	a, b := newFixture(t), newFixture(t)
+	serve(t, a)
+	base := rollingTestBytes(1<<20, 73)
+	write(t, a, "large", base)
+	pull(t, b, a)
+	const quantum = 128 << 10
+	if err := WithTransferLimits(1, 0, quantum)(a.e); err != nil {
+		t.Fatal(err)
+	}
+	want := append(rollingTestBytes(4*defaultBlockSize+17, 74), base...)
+	write(t, a, "large", want)
+	expected, revision := copyEntry(b.e.files["large"]), copyEntry(a.e.files["large"])
+	yielded := false
+	for attempt := 0; attempt < 32; attempt++ {
+		before := a.e.Metrics().PayloadSent
+		err := b.e.pull(context.Background(), a.client, revision, expected)
+		if sent := a.e.Metrics().PayloadSent - before; sent > quantum+defaultBlockSize {
+			t.Fatalf("rolling quantum exceeded bounded literal overrun: %d", sent)
+		}
+		if err == nil {
+			if !yielded {
+				t.Fatal("rolling transfer never yielded")
+			}
+			equalFile(t, b, "large", want)
+			if a.e.Metrics().Reused == 0 {
+				t.Fatal("rolling transfer did not reuse the local basis")
+			}
+			if _, err := b.e.root.Stat(rollingBasisName("large")); !os.IsNotExist(err) {
+				t.Fatalf("frozen basis leaked: %v", err)
+			}
+			return
+		}
+		if status.Code(err) != codes.Aborted {
+			t.Fatalf("unexpected transfer failure: %v", err)
+		}
+		yielded = true
+		equalFile(t, b, "large", base)
+	}
+	t.Fatal("quantized rolling transfer failed to converge")
 }

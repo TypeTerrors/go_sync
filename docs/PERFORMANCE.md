@@ -139,3 +139,62 @@ Apple Silicon macOS subsequently passed native LaunchAgent/controller and two-pe
 mutual-TLS loopback checks, including a 12 MiB binary hash and growing-file arrival
 before source completion. This was functional desktop validation, not a physical
 LAN throughput measurement; see [the Mac report](results/native-macos-desktop.json).
+
+## Matching after insertions
+
+Run `make benchmark-shifted` to compare rolling matching with a peer that exposes
+only the original fixed-offset RPC. The new `ReadRollingDelta` RPC finds complete
+basis blocks at different target offsets after insertions, deletions, and moved
+ranges. Both endpoints still verify content, and publication remains atomic.
+
+The 2026-11-30 UTC sample used Linux ARM64, Go 1.26.4, local in-memory gRPC
+transport, a reproducible non-repeating 2 MiB basis, and default 64 KiB blocks.
+Each workload was measured three times with initial synchronization excluded;
+all final files were checked byte-for-byte. Inserts/appends add 54 bytes. The
+middle insertion is 17 bytes past the midpoint, deliberately inside a block.
+The overwrite changes one byte; the rewrite replaces all bytes with a different
+seeded sequence. [Individual samples and counters](results/shifted-block-benchmark.json)
+are retained for review.
+
+| Workload | Fixed payload bytes | Rolling payload bytes | Fixed median ms (range) | Rolling median ms (range) |
+|---|---:|---:|---:|---:|
+| Prefix insertion | 2,097,206 | 54 | 30.27 (28.62–31.27) | 29.98 (29.56–32.29) |
+| Middle insertion | 1,048,630 | 65,590 | 29.71 (27.71–30.02) | 30.95 (28.73–32.05) |
+| One-byte overwrite | 65,536 | 65,536 | 28.70 (27.71–28.73) | 30.49 (29.76–32.72) |
+| Aligned append | 54 | 54 | 22.77 (21.59–23.17) | 25.91 (25.77–26.06) |
+| Unrelated rewrite | 2,097,152 | 2,097,152 | 29.79 (27.70–30.61) | 74.30 (70.69–94.30) |
+
+The prefix and middle insertions reduce file-data payload by 99.997% and 93.745%,
+respectively. Signatures, copy references, and protocol framing are additional
+traffic; these percentages are not total wire-byte reductions. The sender's and
+receiver's payload counters agree in every measured operation.
+
+This is a bandwidth improvement, with a measurable processing tradeoff. Rolling
+matching added 2,097,152 logical read bytes for the prefix insertion and 983,040
+for the middle insertion, because shifted copies read local data. Logical writes
+were unchanged from fixed-offset matching: both paths seed staging and write the
+changed ranges, but rolling writes can obtain those bytes locally. These counters
+include both engines' scan, verification, staging, and retention work; they do
+not measure physical disk traffic. Reflinks are unsupported on this workspace.
+
+There was no consistent local latency improvement. In particular, searching a
+completely unrelated replacement cost about 2.5 times the fixed-path median here,
+with no payload savings. Matching also adds signature-index memory and checksum
+work. The bounded collision budget can choose literals over additional searching;
+repetitive content and deliberate weak-checksum collisions have correctness and
+payload regression tests. No claim is made that all unchanged bytes are always
+found.
+
+Timing covers the source edit/write and scan, reconciliation, transfer, final
+integrity verification, and publication. Fixed-fallback includes negotiation of
+an unsupported rolling RPC. Rolling workloads run before fixed-fallback workloads;
+ordering, filesystem caches, and host load can affect timings. Three samples are
+reported as median and range, not a p95 or confidence interval. There is no LAN,
+Wi-Fi, 2 GiB download, or native Mac/Windows runtime measurement in this comparison.
+
+The rolling index accepts up to 262,144 basis blocks, plus a clipped target-tail
+signature: 16 GiB of basis at default block size. Larger bases, empty/tiny targets,
+and cold transfers keep the existing fixed-offset path. Resumed rolling transfers
+freeze the private stage before reading shifted data, potentially adding a full
+basis copy on filesystems without reflinks. The benchmark above does not measure
+that interrupted-transfer storage cost. Fault/restart tests cover correctness.
