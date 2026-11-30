@@ -22,7 +22,11 @@ func automaticDevice(t *testing.T, name string) *testDevice {
 	t.Helper()
 	d := newDevice(t, name)
 	d.cfg.ReceiveMode = "automatic"
-	d.cfg.ReceiveFolder = filepath.Join(t.TempDir(), "Incoming")
+	parent, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.cfg.ReceiveFolder = filepath.Join(parent, "Incoming")
 	d.restart(t)
 	return d
 }
