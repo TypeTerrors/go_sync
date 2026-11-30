@@ -249,6 +249,9 @@ Docker deployment, and background services.
 The [automatic-receiving qualification report](docs/results/automatic-receiving.md)
 records sender-only creation, unattended receivers, duplicate-offer handling,
 distinct session destinations, restart, and exact final hashes.
+The [Mac-to-Spark report](docs/results/automatic-receiving-macos.md) adds real
+bidirectional mDNS transfers and native Mac checks, including the unsuccessful
+LaunchAgent launch context and the successful Terminal launch context.
 The earlier [transfer-session qualification report](docs/results/transfer-sessions.md)
 records the original manual-receiving workflow, growing downloads,
 rename/edit/delete behavior, cancel/resume, crash recovery, offline completion,

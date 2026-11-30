@@ -90,6 +90,12 @@ func TestHeadlessAutomaticInboxDoesNotStopPermanentDaemon(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer os.RemoveAll(dir)
+	// Resolve the existing parent before deriving a not-yet-created state path.
+	// macOS's /var alias otherwise changes the fallback IPC socket hash at startup.
+	dir, err = filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	folder, state, config := filepath.Join(dir, "files"), filepath.Join(dir, "state"), filepath.Join(dir, "config.json")
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

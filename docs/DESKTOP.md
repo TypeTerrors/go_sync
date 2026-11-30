@@ -362,6 +362,14 @@ and all test-owned processes were stopped. The
 checks and scope. This harness uses D-Bus menu activation and native PTY/accessibility
 inspection; it does not establish mouse/pixel behavior or real-LAN performance.
 
+The matching native Mac checks and 27 physical Mac-to-Spark checks are recorded
+in the [automatic-receiving Mac report](results/automatic-receiving-macos.md).
+Both directions discovered through mDNS, received without approval, and finished
+with matching hashes. These LAN checks used a Terminal-launched Mac daemon:
+separate temporary LaunchAgent attempts could not reach Spark and are recorded
+as failures. Native AppKit and Terminal checks do not establish clean-machine
+privacy prompts, Gatekeeper approval, or unattended LaunchAgent LAN access.
+
 Earlier platform qualification follows, retained with its original scope.
 On Spark, native GNOME dialogs/menu actions were tested
 for folder selection and security cancellation, adoption of an existing mutual-TLS
