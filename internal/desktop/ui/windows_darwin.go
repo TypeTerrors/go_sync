@@ -57,15 +57,11 @@ func (a *App) showMessage(title, message string, failure bool) error {
 	return nil
 }
 
-func (a *App) handlePresentationAction(action string) bool {
-	switch action {
-	case "settings", "details":
-		name := C.CString(action)
-		C.GSShowWindow(name)
-		C.free(unsafe.Pointer(name))
-		return true
-	}
-	return a.handleWindowAction(action)
+func (a *App) openWindow(action string) error {
+	name := C.CString(action)
+	C.GSShowWindow(name)
+	C.free(unsafe.Pointer(name))
+	return nil
 }
 
 func (a *App) updateWindows(data map[string]any, path string, cfg configfile.Description, m status.Model, service status.Service, now time.Time) {

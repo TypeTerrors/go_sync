@@ -96,9 +96,16 @@ func (a *App) newPeer(ctx context.Context) error {
 			return err
 		}
 	case options[3]:
-		return a.setup(ctx)
+		return a.openWindow("settings")
 	case options[4]:
-		return a.chooseConfig(ctx)
+		path, err := zenity.SelectFile(append(a.options("Choose existing configuration"), zenity.FileFilters{{Name: "GoSync configuration", Patterns: []string{"*.yaml", "*.yml", "*.json"}}})...)
+		if err != nil {
+			return err
+		}
+		if err = a.selectExisting(ctx, path); err != nil {
+			return err
+		}
+		return a.openWindow("settings")
 	default:
 		return zenity.ErrCanceled
 	}

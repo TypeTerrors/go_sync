@@ -192,10 +192,14 @@ func (a *App) load(ctx context.Context, path string) error {
 	if err != nil {
 		return err
 	}
-	if err = a.store.Select(path); err != nil {
+	return a.rememberConfig(path, cfg)
+}
+
+func (a *App) rememberConfig(path string, cfg configfile.Description) error {
+	if err := a.store.Select(path); err != nil {
 		return err
 	}
-	if err = peerprofile.Save(a.store.Dir, peerprofile.Selection{Config: path}); err != nil {
+	if err := peerprofile.Save(a.store.Dir, peerprofile.Selection{Config: path}); err != nil {
 		return err
 	}
 	a.mu.Lock()
@@ -206,62 +210,6 @@ func (a *App) load(ctx context.Context, path string) error {
 
 const disclosure = "Automatic LAN mode is unencrypted and unauthenticated. Other GoSync peers in the same LAN group can read, modify, and delete files in this folder. With automatic receiving enabled, reachable GoSync peers can also deliver transfers into your incoming folder without per-transfer approval. Use only on a trusted network.\n\nExisting files will be published to peers; remote changes and deletions can arrive here. Concurrent edits may create conflicts. Keep a separate backup."
 
-func (a *App) setup(ctx context.Context) error {
-	if a.handlePresentationAction("settings") {
-		return nil
-	}
-	choice, err := zenity.List("Choose how to set up GoSync. Existing configurations and history are preserved.", []string{"Choose a folder for automatic LAN sync", "Use an existing YAML or JSON configuration"}, a.options("Welcome")...)
-	if err != nil {
-		return err
-	}
-	if choice == "" {
-		return zenity.ErrCanceled
-	}
-	if choice == "Use an existing YAML or JSON configuration" {
-		return a.chooseConfig(ctx)
-	}
-	folder, err := zenity.SelectFile(append(a.options("Choose synchronization folder"), zenity.Directory())...)
-	if err != nil {
-		return err
-	}
-	if err = a.question("Enable LAN synchronization?", "Folder: "+folder+"\n\n"+disclosure+"\n\nContinue to initialize this folder, start synchronization, and enable it at login?"); err != nil {
-		return err
-	}
-	// Once approved, let initialization finish even if the user closes the UI.
-	// Killing init midway could leave a newly created configuration incomplete.
-	initialize, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
-	defer cancel()
-	if err = a.client.Init(initialize, folder); err != nil {
-		return err
-	}
-	path, err := configfile.DefaultPath()
-	if err != nil {
-		return err
-	}
-	if err = a.load(ctx, path); err != nil {
-		return err
-	}
-	if err = a.startService(ctx, path); err != nil {
-		return err
-	}
-	return a.native.Enable(ctx, true)
-}
-func (a *App) adopt(ctx context.Context) error {
-	path, cfg := a.selection()
-	text := "Use the existing configuration at:\n" + path + "\n\nFolder: " + cfg.Folder + "\nHistory: " + cfg.StateDir + "\n\nIts configuration, identity, and history will be preserved."
-	if cfg.Insecure {
-		text += "\n\n" + disclosure
-	} else {
-		text += "\n\nThis configuration uses mutual TLS. Its certificates and group will be preserved."
-	}
-	if err := a.question("Enable background synchronization?", text+"\n\nStart synchronization and enable it at login?"); err != nil {
-		return err
-	}
-	if err := a.startService(ctx, path); err != nil {
-		return err
-	}
-	return a.native.Enable(ctx, true)
-}
 func (a *App) startService(ctx context.Context, path string) error {
 	a.starting.Store(true)
 	defer a.starting.Store(false)
@@ -290,60 +238,6 @@ func (a *App) startSync(ctx context.Context) error {
 		}
 	}
 	return a.startService(ctx, path)
-}
-func (a *App) chooseConfig(ctx context.Context) error {
-	s, err := a.native.Inspect(ctx)
-	if err != nil {
-		return err
-	}
-	if s.State == status.Running || s.State == status.Starting {
-		return fmt.Errorf("stop the managed service before selecting another configuration")
-	}
-	path, err := zenity.SelectFile(append(a.options("Choose existing configuration"), zenity.FileFilters{{Name: "GoSync configuration", Patterns: []string{"*.yaml", "*.yml", "*.json"}}})...)
-	if err != nil {
-		return err
-	}
-	if err = a.load(ctx, path); err != nil {
-		return err
-	}
-	return a.adopt(ctx)
-}
-func (a *App) settings(ctx context.Context) error {
-	path, cfg := a.selection()
-	security := "Mutual TLS"
-	if cfg.Insecure {
-		security = "Unauthenticated, unencrypted LAN"
-	}
-	choice, err := zenity.List("Configuration: "+path+"\nFolder: "+cfg.Folder+"\nState: "+cfg.StateDir+"\nSecurity: "+security+"\n\nStop synchronization before editing paths. Never delete history to reset a peer.", []string{"Open configuration folder", "Open configuration in editor", "Use an existing configuration", "Set up a new folder", "Remove desktop service and login integration"}, a.options("Settings")...)
-	if err != nil {
-		return err
-	}
-	switch choice {
-	case "Open configuration folder":
-		return a.native.Open(ctx, a.store.Dir)
-	case "Open configuration in editor":
-		if path == "" {
-			return fmt.Errorf("no configuration selected")
-		}
-		return a.native.Open(ctx, path)
-	case "Use an existing configuration":
-		return a.chooseConfig(ctx)
-	case "Set up a new folder":
-		if existing, err := a.store.Discover(); err != nil || existing != "" {
-			return fmt.Errorf("an existing configuration is preserved; select a separately initialized configuration to change folders")
-		}
-		return a.setup(ctx)
-	case "Remove desktop service and login integration":
-		if err = a.question("Remove background service?", "This stops the managed daemon and removes its desktop service and login integration. Synchronized files, configuration, and history remain intact. The tray will quit afterward."); err != nil {
-			return err
-		}
-		if err = a.native.Uninstall(ctx); err != nil {
-			return err
-		}
-		a.session.Close()
-		systray.Quit()
-	}
-	return nil
 }
 func (a *App) poll() {
 	ticker := time.NewTicker(time.Second)
@@ -477,7 +371,7 @@ func ReportStartupError(err error) {
 
 // dispatch is shared by native menus and the Linux dashboard.
 func (a *App) dispatch(action string) {
-	if a.handlePresentationAction(action) {
+	if a.handleWindowAction(action) {
 		return
 	}
 	switch action {
@@ -511,17 +405,12 @@ func (a *App) dispatch(action string) {
 		a.action(a.startSync)
 	case "stop":
 		a.action(a.stopPeer)
-	case "details":
-		a.action(func(ctx context.Context) error {
-			a.mu.RLock()
-			text := a.model.Details()
-			a.mu.RUnlock()
-			return a.native.ShowText(ctx, "Status, peers & transfers", text)
-		})
+	case "details", "settings":
+		if err := a.openWindow(action); err != nil {
+			a.action(func(context.Context) error { return err })
+		}
 	case "logs":
 		a.action(a.viewPeerLogs)
-	case "settings":
-		a.action(a.settings)
 	case "login":
 		a.action(a.toggleLogin)
 	case "tray-login":

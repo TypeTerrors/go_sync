@@ -87,25 +87,28 @@ func (a *App) handleWindowAction(action string) bool {
 		return true
 	}
 	if path, ok := strings.CutPrefix(action, "choose-config:"); ok {
-		a.action(func(ctx context.Context) error {
-			if err := a.canChangeFolder(ctx); err != nil {
-				return err
-			}
-			cfg, err := a.client.Resolve(ctx, path)
-			if err != nil {
-				return err
-			}
-			if busy, err := platform.StateBusy(cfg.StateDir); err != nil {
-				return err
-			} else if busy {
-				return fmt.Errorf("this folder is already syncing in another process; stop it before switching")
-			}
-			// Selecting is deliberately separate from starting synchronization.
-			return a.load(ctx, path)
-		})
+		a.action(func(ctx context.Context) error { return a.selectExisting(ctx, path) })
 		return true
 	}
 	return false
+}
+
+// First launch and Settings share the same ownership checks. Importing a
+// workspace only selects it. Starting it and enabling login are separate.
+func (a *App) selectExisting(ctx context.Context, path string) error {
+	if err := a.canChangeFolder(ctx); err != nil {
+		return err
+	}
+	cfg, err := a.client.Resolve(ctx, path)
+	if err != nil {
+		return err
+	}
+	if busy, err := platform.StateBusy(cfg.StateDir); err != nil {
+		return err
+	} else if busy {
+		return fmt.Errorf("this folder is already syncing in another process; stop it before switching")
+	}
+	return a.rememberConfig(path, cfg)
 }
 
 func (a *App) canChangeFolder(ctx context.Context) error {
@@ -116,6 +119,10 @@ func (a *App) canChangeFolder(ctx context.Context) error {
 		}
 	}
 	s, err := a.inspect(ctx, cfg)
+	if cfg.StateDir == "" {
+		// A newly opened tray can still have a managed background service.
+		s, err = a.native.Inspect(ctx)
+	}
 	if err != nil {
 		return err
 	}

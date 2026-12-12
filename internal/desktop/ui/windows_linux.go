@@ -2,21 +2,12 @@
 
 package ui
 
-import (
-	"context"
+import "github.com/ncruces/zenity"
 
-	"github.com/ncruces/zenity"
-)
-
-func (a *App) handlePresentationAction(action string) bool {
-	if action == "settings" || action == "details" {
-		if err := a.presentation.dashboard.openWindow(action); err != nil {
-			a.action(func(context.Context) error { return err })
-		}
-		return true
-	}
-	return a.handleWindowAction(action)
+func (a *App) openWindow(action string) error {
+	return a.presentation.dashboard.openWindow(action)
 }
+
 func (a *App) nativeQuestion(string, string) (bool, error) { return false, nil }
 func (a *App) showMessage(title, message string, failure bool) error {
 	if failure {
