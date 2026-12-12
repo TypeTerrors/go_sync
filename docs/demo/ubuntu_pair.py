@@ -109,6 +109,14 @@ def exercise(role, label):
         ui.open_indicator()
         ui.idle()
         follow()
+        if source:
+            ui.tty("Enter Inspect")
+            ui.key("Down")
+            ui.tty("m Request move")
+            ui.tty("p Pause")
+            if before["downloads"].get("jobs"):
+                ui.tty("j Jobs")
+            ui.key("Up")
         handshake(
             "Reopened at 16 MiB. When both show the same job, press Enter here, source first."
         )
