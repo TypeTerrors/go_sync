@@ -195,7 +195,7 @@ The selection stayed on Spring Tide across both visits to Jobs.
 
 1. **Start** · Look for the query at the top and the job number below it.
 2. **]** · Advance one job. Spring Tide is second.
-3. **↓** · Highlight its receiving device.
+3. **↓** · Select its receiver. Pause and Request move are still available.
 4. **[** · Return to the previous download.
 5. **2** · Restore the original matches above the selected transfer.
 

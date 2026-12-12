@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from clips import Clip
-from peer_lab import Lab, MIB, until
+from peer_lab import MIB, Lab, until
 
 
 def add(lab, name, source="Atlas", folder=None):
@@ -246,7 +246,8 @@ def multiple(lab, topic, screen, job):
             c = Clip(lab.binary, topic, "Switch jobs without leaving the tree", ui)
             c.show("Start", "Look for the query at the top and the job number below it.", "Search   coast")
             c.press("]", "Advance one job. Spring Tide is second.", "2/2")
-            c.press("↓", "Highlight its receiving device.", "Studio   ←")
+            c.press("↓", "Select its receiver. Pause and Request move are still available.", "Studio   ←")
+            assert all(hint in ui.text() for hint in ("p Pause", "m Request move", "j Jobs"))
             c.press("[", "Return to the previous download.", "Northern-Lights.bin")
             c.press("2", "Restore the original matches above the selected transfer.", "Coastline After Dark")
             assert "Northern-Lights.bin" in ui.text() and sum(lab.feed.catalog_hits.values()) == 1
@@ -358,7 +359,7 @@ def controls(lab, topic, screen, job, folder):
             assert not lab.job("Atlas", job)
             assert sha256(published.read_bytes()).hexdigest() == lab.feed.digest()
             lab.verify(job, "Studio")
-            from commands import shell, line
+            from commands import line, shell
 
             with shell(lab) as sh:
                 c.ui = sh

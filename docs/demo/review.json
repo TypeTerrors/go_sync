@@ -31,7 +31,7 @@
   "internal/cascade/navigation.go": "dfc4374f28d4ea7572256d2e1a125953718788983bbf9075c3543c33b33f4851",
   "internal/cascade/receiving.go": "8c8063d74bb0fb92582c3b76dc6ae493eaf64654db2c5d6ad9d2e70b3bce0d8f",
   "internal/cascade/setup.go": "4b5533858ceed50470aa424d324036376a1608d95a1494c0d70ee3ece9e5795a",
-  "internal/cascade/styles.go": "0eb7f69f688c1c5d45bec74ab0a92bb94c7ef70384251aabad9b7db06dd341cc",
+  "internal/cascade/styles.go": "7eef5d0bfeb93912eff5932a7f5a0747b555e80b4151ccac781e5d95c063ff21",
   "internal/cascade/transfer.go": "fe0bb5187dc936b17f01d4ef6ada06631a9b80b12d6aa386b054988c1d6bc6d4",
   "internal/catalog/catalog.go": "b88410a407c5c0bdb54fca3b171d1701e1b7946f719bcb3b42461087ae20c4d2",
   "internal/desktop/platform/command.go": "d589df1bf29752c78b1fc0a2a7a024ef01a131951eb093b9abce162dd1c2d1aa",

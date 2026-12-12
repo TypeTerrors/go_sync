@@ -2383,8 +2383,8 @@
     "title": "Open a job from transfer history"
   },
   "c09": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 91306,
+    "build": "GoSync dev-a498ad (commit a498ad80ca151646d6d8e4f4045283414869fec1)",
+    "bytes": 93947,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "c09.gif",
@@ -2394,10 +2394,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a2fcf5cae646ef8bfe59b849d312c74352dc8db163051fb58dfc9bdc1ed39c32",
+    "poster_sha256": "563c295532dd65f62a9800126c356f5cac4a4e60d06e7cd1935d9fe5e7ae18ff",
     "prerequisite": "",
     "result": "Both trees were available without issuing a second search.",
-    "sha256": "dd07904e379356b1df87a961f84b38ce617683899b150d5f3b386f6f7999de72",
+    "sha256": "1a827d1c7cbe570ace14d8efe8f4c18e122dfca5d443cd815b1070b4e39aa10c",
     "steps": [
       {
         "key": "Start",
@@ -2409,7 +2409,7 @@
       },
       {
         "key": "↓",
-        "text": "Highlight its receiving device."
+        "text": "Select its receiver. Pause and Request move are still available."
       },
       {
         "key": "[",
