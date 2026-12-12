@@ -27,6 +27,11 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+func helpRequested(s string) bool {
+	return s == "help" || s == "--help" || s == "-help" || s == "-h"
+}
+
 func run() error {
 	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "-version" || os.Args[1] == "version") {
 		if len(os.Args) != 2 {
@@ -85,7 +90,7 @@ func runDaemon(arguments []string, describe bool) error {
 		fmt.Fprintln(flags.Output(), "GoSync "+version.Summary())
 		fmt.Fprint(flags.Output(), peerUsage)
 		fmt.Fprintln(flags.Output())
-		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete, session, tui, downloads")
+		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: peer, downloads, destinations, session, tui, init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete\nUse gosync COMMAND --help for the selected tool.")
 		fmt.Fprintln(flags.Output(), "Version: gosync --version")
 		flags.PrintDefaults()
 	}

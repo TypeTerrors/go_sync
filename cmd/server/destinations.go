@@ -67,7 +67,7 @@ func (o *downloadOptions) destination(value string) error {
 }
 
 func destinationsCommand(args []string) error {
-	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {
+	if len(args) == 0 || helpRequested(args[0]) {
 		fmt.Print(destinationsUsage)
 		return nil
 	}

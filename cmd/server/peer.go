@@ -23,6 +23,7 @@ const peerUsage = `gosync --mode=terminal       Open search and transfers on thi
 gosync --mode=desktop        Open the installed native tray
 gosync --mode=background     Start this peer or return its current status
 gosync peer status [--json]  Inspect without starting anything
+gosync peer start            Start in the background (same as --mode=background)
 gosync peer attach           Connect or start and show the current status
 gosync peer stop [--force]   Stop the selected local background peer
 gosync peer select --profile DIR | --config FILE
@@ -33,7 +34,7 @@ opening a peer. Existing scripts can keep running gosync --config FILE.
 `
 
 func peerArgs(args []string) error {
-	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {
+	if len(args) == 0 || helpRequested(args[0]) {
 		fmt.Print(peerUsage)
 		return nil
 	}

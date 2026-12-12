@@ -73,3 +73,46 @@ func TestVersionCLIHelper(t *testing.T) {
 	}
 	os.Exit(0)
 }
+
+func TestCommandHelpLeavesProfilesAlone(t *testing.T) {
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ command, example string }{
+		{"session", "session create"}, {"trust", "trust issue"}, {"destinations", "destinations add"}, {"peer", "peer start"}, {"downloads", "downloads add"}, {"tui", "-session"},
+	} {
+		t.Run(tc.command, func(t *testing.T) {
+			home := t.TempDir()
+			args, _ := json.Marshal([]string{tc.command, "--help"})
+			cmd := exec.Command(executable, "-test.run=^TestVersionCLIHelper$")
+			cmd.Dir = home
+			cmd.Env = append(os.Environ(), "GOSYNC_VERSION_TEST_ARGS="+string(args), "HOME="+home, "XDG_CONFIG_HOME="+home)
+			data, err := cmd.CombinedOutput()
+			if err != nil || !strings.Contains(string(data), tc.example) {
+				t.Fatalf("help: %v %s", err, data)
+			}
+			entries, err := os.ReadDir(home)
+			if err != nil || len(entries) != 0 {
+				t.Fatal("help changed fresh home", entries, err)
+			}
+		})
+	}
+}
+
+func TestFolderControlsRejectAmbiguousTargets(t *testing.T) {
+	for _, fn := range []func([]string) error{sessionCommand, tuiCommand} {
+		if err := fn([]string{"--help"}); err != nil && err != flag.ErrHelp {
+			t.Fatal(err)
+		}
+	}
+	args := []string{"--config", "Service.json", "--state-dir", "State"}
+	if err := sessionCommand(append([]string{"permanent-stop"}, args...)); err == nil || !strings.Contains(err.Error(), "choose one") {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{args, {"--new", "--session", "test"}} {
+		if err := tuiCommand(args); err == nil || !strings.Contains(err.Error(), "choose one") {
+			t.Fatal(err)
+		}
+	}
+}

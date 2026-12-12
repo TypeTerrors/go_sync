@@ -18,6 +18,15 @@ import (
 )
 
 func trustCommand(args []string) error {
+	if len(args) == 1 && helpRequested(args[0]) {
+		fmt.Print(`gosync trust init --out ISSUER
+gosync trust issue --authority ISSUER --name NAME --out IDENTITY [--days 365]
+
+Keep ISSUER private. Issue a separate identity for each device.
+For a downloads profile, use gosync downloads invite and join.
+`)
+		return nil
+	}
 	if len(args) == 0 {
 		return fmt.Errorf("use trust init or trust issue")
 	}
