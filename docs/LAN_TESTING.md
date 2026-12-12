@@ -54,6 +54,31 @@ LAN address and SSH target, or run this controller locally on the Mac and make
 the two Linux entries remote. Use Python 3 and working SSH access on each
 host. The runner builds the appropriate Darwin ARM64/amd64 binary automatically.
 
+## Solo torrent on a native terminal
+
+Use a disposable account, the [terminal test dependencies](demo/session-requirements.txt), a matching CLI and a checkout with the Go dependencies already cached. Run from the repository root. This checks first launch, Search focus, **F1**, title search, a magnet interrupted after verified progress, explicit resume, a bare hash, a real three-minute metadata timeout and retry. It compares all 30 files after the temporary host stops. The title comes from a local test catalog. No receiver is required.
+
+On Linux, the wrapper sets up a throwaway network and filesystem view.
+
+```sh
+docs/demo/swarm.sh python3 -u integration/peer_sources.py /path/to/gosync --solo
+```
+
+For **macOS or the separate-machine test below**, use a test LAN with no internet route or access to everyday devices. On the origin, the bootstrap names on the `127.0.0.1 localhost Atlas` line of [swarm.sh](demo/swarm.sh) must resolve only to `127.0.0.1`. Use isolated lab DNS. Leave the regular network and the computer’s hosts file alone. The temporary seeder checks these answers before use and exits if any address is external. Set the variables below only in this test shell. They do not isolate the network.
+
+```sh
+(
+  set -e
+  work=$(mktemp -d)
+  trap 'rm -f "$work/seed"; rmdir "$work"' EXIT
+  go build -o "$work/seed" ./docs/demo/swarm.go
+  GOSYNC_PRIVATE_LAN=1 GODEBUG=netdns=go GOSYNC_DEMO_SEED="$work/seed" \
+    python3 -u integration/peer_sources.py /path/to/gosync --solo
+)
+```
+
+The solo test uses a temporary home for every case. On macOS the test configuration goes under `Library/Application Support` in that home. Repeat the first launch with a fresh account in Terminal and follow the [native desktop procedure](demo/MACOS.md) for privacy prompts, menu-bar actions and attachment.
+
 ## Plex delivery
 
 Use an unprivileged test account with Docker Engine and Compose on Linux, FFmpeg, Go and the [terminal test dependencies](demo/session-requirements.txt). Use a static Linux CLI and matching local receiver image. Load the Ubuntu and official Plex base images ahead of time and choose a trusted digest for Plex. The tests never pull images. Run from a checkout of the same revision.
@@ -73,6 +98,21 @@ The first check uses container loopback. It exercises an absent bind source, a d
 - Remove only the laptop’s copy. Leave the receiver online. Reopen the laptop, select TV Shows and repeat. The old movie must remain on the server and absent on the laptop.
 
 For a longer return test, append `--off-seconds 28800` to the second command. The foreground test keeps the disposable containers and private test folders until it finishes. It does not change the system clock. Run the [physical LAN checks](#native-lan-validation) separately. Docker multicast and local Plex indexing do not prove that your router passes mDNS, that external metadata is available or that a TV client can play a file.
+
+### Native origin and Ubuntu receiver
+
+Use the isolated network and origin DNS from [the solo trial](#solo-torrent-on-a-native-terminal). Keep only the two disposable test machines on this LAN. **Open LAN** admits nearby peers. The test permits every origin on this isolated link to select either generated library. The Linux receiver uses the shipped host network and restart policy. Keep the service port free and leave all production profiles and services outside the trial.
+
+Run from the **Ubuntu receiver** with the same Docker, Python, FFmpeg and local image prerequisites as above. Configure `test-origin` as an SSH alias for the unprivileged Mac or Linux test account with Python 3.8+ available. Verify the host key beforehand. Use a local Docker Engine and trusted matching ZIPs with their `.zip.sha256` files. The controller builds the seeder for the origin, or accepts `--seed /path/to/native-seeder` compiled from [swarm.go](demo/swarm.go) for its OS and CPU.
+
+```sh
+python3 -u integration/plex_lan.py test-origin "$image" "$plex" \
+  --packages /path/to/trusted-build --isolated-lan --off-seconds 28800
+```
+
+Omit `--off-seconds` for a quick return test. For an overnight test, start the eight-hour wait late enough to cross local midnight. Keep both systems and the foreground controller running. A separate pseudo-terminal runs bare `gosync` on the origin. The controller selects **Movies** and then **TV Shows** through the UI, checks signed receipts and exact file hashes, closes the terminal and removes only its verified test copy. Before and after the second download it checks that the first copy remains absent on the origin. The independently running Plex scanner sees only read-only test directories. The controller creates its own temporary folders and does not change DNS, install software, update a real library or open a Plex port.
+
+Record both OS versions and the matching build IDs. A remote terminal exercises the real origin executable and network. Verify the native desktop separately. If the controller loses access to the origin, inspect the test account for leftover temporary files before reusing it.
 
 ## Private project handoff
 

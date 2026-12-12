@@ -1,7 +1,8 @@
 //go:build ignore
 
 // A private seeder for live UI recordings. It binds only loopback and never
-// needs to be compiled into GoSync. Run through isolated.sh and swarm.sh.
+// needs to be compiled into GoSync. Use swarm.sh or the isolated test LAN
+// described in docs/LAN_TESTING.md.
 package main
 
 import (
@@ -60,14 +61,18 @@ func main() {
 	defer os.RemoveAll(root)
 	album := filepath.Join(root, "Field Recordings")
 	limit := rate.Limit(2 << 20)
-	if len(os.Args) == 2 && os.Args[1] == "--test-video" {
+	if len(os.Args) >= 2 && os.Args[1] == "--test-video" {
 		// The private Plex fixture supplies a generated pattern, never a
-		// user library. Leave enough time to scan both sides of publication.
-		name := os.Getenv("GOSYNC_TEST_NAME")
-		if filepath.Base(name) != name || filepath.Ext(name) != ".mp4" {
-			panic("expected a generated file under /fixture")
+		// user library. A native origin uses a private temporary directory.
+		dir := "/fixture"
+		if len(os.Args) == 3 {
+			dir = os.Args[2]
 		}
-		video, err := os.ReadFile(filepath.Join("/fixture", name))
+		name := os.Getenv("GOSYNC_TEST_NAME")
+		if !filepath.IsAbs(dir) || len(os.Args) > 3 || filepath.Base(name) != name || filepath.Ext(name) != ".mp4" {
+			panic("expected a generated file under the private fixture directory")
+		}
+		video, err := os.ReadFile(filepath.Join(dir, name))
 		check(err)
 		album = filepath.Join(root, name)
 		check(os.WriteFile(album, video, 0600))

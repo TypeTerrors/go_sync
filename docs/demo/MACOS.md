@@ -2,7 +2,7 @@
 
 Use a logged-in test account on macOS 12+ and an isolated [Ubuntu desktop](UBUNTU.md) on the same private multicast LAN. Keep personal files, accounts, notifications and live groups out of both sessions. Reserve a blank removable drive for storage tests. Record OS, architecture, display scale, network arrangement and build ID for each machine. Keep private logs and invitations outside the checkout.
 
-Also run the [two-day handoff check](ROLE_LAB.md) in a separate test account without a running service on the laptop.
+Use a separate test account without a running service on the laptop for [the solo torrent check](../LAN_TESTING.md#solo-torrent-on-a-native-terminal), [a native origin with Ubuntu and Plex](../LAN_TESTING.md#native-origin-and-ubuntu-receiver) and the [two-day handoff check](ROLE_LAB.md). Keep the desktop checks below separate from the remote terminal run.
 
 ## Prepare the app
 

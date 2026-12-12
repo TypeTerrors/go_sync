@@ -215,9 +215,11 @@ class Pair:
             "sleep",
             "infinity",
         )
+        self.configure_receiver(stack, args, network=self.name)
+
+    def configure_receiver(self, stack, args, *, network):
+        root = self.root
         self.plex = Scanner(stack, root, args.plex_image)
-        # Use the production command, user, binds and policies from Compose,
-        # replacing only the network and restart policy for the isolated trial.
         env = dict(
             os.environ,
             GOSYNC_IMAGE=args.image,
@@ -249,7 +251,12 @@ class Pair:
             )
         )
         service = config["services"]["downloads"]
-        service.update(network_mode=self.name, restart="no")
+        # The one-machine trial needs a private bridge. On an isolated
+        # two-machine LAN keep the shipped network and restart policy.
+        if network is not None:
+            service.update(network_mode=network, restart="no")
+        else:
+            assert service["network_mode"] == "host" and service["restart"] == "unless-stopped"
         service.pop("build")
         self.file = root / "lab.json"
         self.file.write_text(json.dumps(config))
@@ -263,11 +270,12 @@ class Pair:
         state = until("service start", lambda: self.status(self.receiver).get("downloads"))
         assert state["folder"] == "/downloads"
         self.rid = state["device"]["id"]
-        origin, receiver = [
-            run("docker", "exec", cid, "/gosync", "--version") for cid in (self.origin, self.receiver)
-        ]
-        assert origin == receiver
+        receiver = run("docker", "exec", self.receiver, "/gosync", "--version")
+        assert self.origin_version() == receiver
         print("Receiver started", receiver)
+
+    def origin_version(self):
+        return run("docker", "exec", self.origin, "/gosync", "--version")
 
     def terminal(self):
         # Docker's default detach prefix buffers Ctrl+P instead of passing it to Peers.
@@ -325,10 +333,13 @@ class Pair:
         ui.send("\x1b[C")
         ui.wait("TV Shows")
 
+    def seed_command(self, name):
+        return ["docker", "exec", "-i", "-e", "GOSYNC_TEST_NAME=" + name, self.origin, "/seed", "--test-video"]
+
     @contextmanager
     def seed(self, name):
         proc = subprocess.Popen(
-            ["docker", "exec", "-i", "-e", "GOSYNC_TEST_NAME=" + name, self.origin, "/seed", "--test-video"],
+            self.seed_command(name),
             text=True,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -453,10 +464,7 @@ class Pair:
         received = repo / name
         assert finished["path"] == ("/movies/" if movies else "/tv/") + name
         assert not list((self.root / "inbox").iterdir())
-        laptop = self.root / "origin/Downloads/GoSync" / name
-        assert local["path"] == "/origin/Downloads/GoSync/" + name
-        for p in (laptop, received):
-            assert hashlib.sha256(p.read_bytes()).digest() == expected
+        assert hashlib.sha256(received.read_bytes()).digest() == expected
         path = ("/films/" if movies else "/series/") + name
         until("Plex automatically indexed the completed file", lambda: self.plex.files(label) == [path], 90)
         assert self.plex.scan(label) == [path]
@@ -464,10 +472,20 @@ class Pair:
         ui.send("\x03")
         assert ui.process.wait(timeout=9) == 0
         until("temporary process stopped", lambda: not self.status(self.origin)["running"])
-        assert laptop.is_file() and not laptop.is_symlink() and laptop.stat().st_nlink == 1
-        laptop.unlink()
+        laptop = self.verify_and_remove(name, local["path"], expected)
         assert hashlib.sha256(received.read_bytes()).digest() == expected
         return laptop, received, expected
+
+    def verify_and_remove(self, name, reported, expected):
+        laptop = self.root / "origin/Downloads/GoSync" / name
+        assert reported == "/origin/Downloads/GoSync/" + name
+        assert laptop.is_file() and not laptop.is_symlink() and laptop.stat().st_nlink == 1
+        assert hashlib.sha256(laptop.read_bytes()).digest() == expected
+        laptop.unlink()
+        return laptop
+
+    def absent(self, laptop):
+        return not laptop.exists()
 
     def exercise(self, downtime):
         with self.terminal() as ui:
@@ -481,7 +499,7 @@ class Pair:
             print(time.strftime("%Y-%m-%d %H:%M:%S %Z"), "· origin closed, receiver stays up", flush=True)
             started = time.monotonic()
             time.sleep(downtime)
-            assert not self.status(self.origin)["running"] and not first.exists()
+            assert not self.status(self.origin)["running"] and self.absent(first)
             assert self.status(self.receiver)["downloads"]["device"]["id"] == self.rid
             assert hashlib.sha256(remote.read_bytes()).digest() == digest
             assert self.plex.scan("Movies") == ["/films/" + MOVIE]
@@ -498,19 +516,16 @@ class Pair:
         with self.terminal() as ui:
             ui.wait("Send only")
             self.discover(ui)
-            assert not first.exists()
+            assert self.absent(first)
             print("PASS · receiver first · returning laptop discovered the same receiver")
             self.deliver(ui, "TV Shows", EPISODE)
-            assert not first.exists() and hashlib.sha256(remote.read_bytes()).digest() == digest
+            assert self.absent(first) and hashlib.sha256(remote.read_bytes()).digest() == digest
             print("PASS · removed laptop file stayed absent and server copy remained intact")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("binary", type=lambda p: Path(p).resolve(strict=True))
+def trial(parser, pair):
     parser.add_argument("image", help="Matching local GoSync service image")
     parser.add_argument("plex_image", help="Local official Plex image. Prefer a pinned image digest")
-    parser.add_argument("--base", default="ubuntu:24.04")
     parser.add_argument(
         "--off-seconds",
         type=int,
@@ -529,9 +544,12 @@ def main():
 
     for sig in (signal.SIGHUP, signal.SIGTERM):
         signal.signal(sig, interrupted)
-    with tempfile.TemporaryDirectory(prefix="gs-media-") as tmp, ExitStack() as stack:
-        Pair(Path(tmp), stack, args).exercise(args.off_seconds)
+    with tempfile.TemporaryDirectory(prefix="gs-media-", dir="/tmp") as tmp, ExitStack() as stack:
+        pair(Path(tmp), stack, args).exercise(args.off_seconds)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=lambda p: Path(p).resolve(strict=True))
+    parser.add_argument("--base", default="ubuntu:24.04")
+    trial(parser, Pair)

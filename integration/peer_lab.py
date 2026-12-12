@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -166,7 +167,8 @@ class Lab:
         return env
 
     def profile(self, name):
-        return self.home(name) / ".config/gosync/cascade"
+        base = "Library/Application Support" if sys.platform == "darwin" else ".config"
+        return self.home(name) / base / "gosync/cascade"
 
     def run(self, name, *args, check=True):
         result = subprocess.run([self.binary, *args], env=self.env(name), cwd=self.home(name),
@@ -205,7 +207,7 @@ class Lab:
 
     def verify(self, job_id, *names):
         for name in names:
-            job = until(f"{name} complete", lambda: self.job(name, job_id, "complete"))
+            job = until(f"{name} complete", lambda name=name: self.job(name, job_id, "complete"))
             assert sha256(Path(job["path"]).read_bytes()).hexdigest() == job["sha256"] == self.feed.digest()
 
     def __enter__(self):

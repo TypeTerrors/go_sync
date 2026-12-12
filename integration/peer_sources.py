@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """End-to-end send-only downloads on the private LAN and private DHT fixture."""
+import argparse
 from contextlib import contextmanager
 import json
 import os
@@ -99,7 +100,7 @@ def swarm(binary, magnet):
         assert command("queries") > 0
         source = Path(data["path"])
         for n in (MAC, NAS):
-            row = until("verified album", lambda: lab.job(n, jid, "complete"), 60)
+            row = until("verified album", lambda n=n: lab.job(n, jid, "complete"), 60)
             assert row["total"] == data["bytes"] and len(row["files"]) == 30
             if n == MAC:
                 assert row["info_hash"] == data["hash"]
@@ -166,17 +167,78 @@ def interrupted_solo(binary):
             assert command("queries") and not lab.feed.hits and not lab.feed.catalog_hits
             quit_terminal(ui)
         stopped(lab, MAC)
-        src, dst = Path(data["path"]), Path(row["path"])
-        assert dst.parent == lab.home(MAC) / "Downloads/GoSync"
-        for path in src.rglob("*.raw"):
-            assert (dst / path.relative_to(src)).read_bytes() == path.read_bytes()
+        check_album(lab, row, data)
         print("PASS · search focus and F1, interrupted solo magnet, one paused job, resume, 30 exact files after exit")
 
 
+def check_album(lab, row, data):
+    src, dst = Path(data["path"]), Path(row["path"])
+    assert dst.parent.samefile(lab.home(MAC) / "Downloads/GoSync")
+    assert row["info_hash"] == data["hash"] and row["total"] == data["bytes"]
+    paths = {p.relative_to(src) for p in src.rglob("*.raw")}
+    assert len(paths) == 30 and paths == {p.relative_to(dst) for p in dst.rglob("*.raw")}
+    for path in paths:
+        assert (dst / path).read_bytes() == (src / path).read_bytes()
+
+
+def solo_retry(binary):
+    # Use the real timeout. A shortened clock or an explicit peer would hide
+    # failures in the default DHT lookup and retry path.
+    with seeder() as (data, command), Lab(binary) as lab:
+        lab.setup([MAC])
+        with lab.terminal(MAC) as ui:
+            ui.wait("No receivers yet")
+            ui.send(data["hash"] + "\r")
+            ui.wait("Finding metadata")
+            jid = current_job(lab)
+            ui.wait("metadata unavailable", 210)
+            assert lab.job(MAC, jid, "failed") and command("queries") > 0
+            command("serve")
+            ui.send("3")
+            ui.wait("Retry")
+            ui.send("r")
+            row = until("retried album", lambda: lab.job(MAC, jid, "complete"), 90)
+            assert len(lab.downloads(MAC, "list")["jobs"]) == 1
+            assert not row.get("delivery", {}).get("shared")
+            quit_terminal(ui)
+        stopped(lab, MAC)
+        check_album(lab, row, data)
+        print("PASS · solo bare hash, metadata timeout, retry on the same job and 30 exact files")
+
+
+def solo_catalog(binary):
+    with Lab(binary) as lab:
+        lab.setup([MAC])
+        with lab.terminal(MAC) as ui:
+            ui.wait("No receivers yet")
+            ui.send("coast\r")
+            ui.wait("Coastline After Dark")
+            ui.send("d")
+            jid = current_job(lab)
+            lab.verify(jid, MAC)
+            row = lab.job(MAC, jid, "complete")
+            assert not row.get("delivery", {}).get("shared")
+            assert lab.feed.catalog_hits and sum(lab.feed.hits.values()) == 1
+            quit_terminal(ui)
+        stopped(lab, MAC)
+        assert Path(row["path"]).is_file()
+        print("PASS · solo title search, one local catalog download, file retained after exit")
+
+
 if __name__ == "__main__":
-    if os.getenv("GOSYNC_PRIVATE_LAN") != "1" or not os.getenv("GOSYNC_DEMO_SEED"):
-        raise SystemExit("Use docs/demo/swarm.sh")
-    binary = Path(sys.argv[1]).resolve(strict=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--solo", action="store_true", help="one native origin only, including a three-minute metadata timeout")
+    args = parser.parse_args()
+    if not __debug__ or os.getenv("GOSYNC_PRIVATE_LAN") != "1" or not os.getenv("GOSYNC_DEMO_SEED"):
+        raise SystemExit("Use the isolated swarm fixture with assertions enabled")
+    binary = args.binary.resolve(strict=True)
+    if args.solo:
+        print(sys.platform, subprocess.check_output([binary, "--version"], text=True).strip(), flush=True)
+        interrupted_solo(binary)
+        solo_catalog(binary)
+        solo_retry(binary)
+        sys.exit(0)
     for use_search in (True, False):
         file_or_catalog(binary, use_search)
     for use_magnet in (True, False):
