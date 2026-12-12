@@ -1,0 +1,23 @@
+# Interactive and persistent peer checks
+
+## Starting point · 6b206f4 · 12 December 2026
+
+Measured on Linux ARM64 with Go 1.25.5. Tests used separate temporary homes, an isolated multicast network and an HTTP fixture. No user library was involved. The MacBook, NAS and Plex names in these tests denote independent GoSync processes.
+
+| Scenario | Observed on the original revision |
+| --- | --- |
+| Fresh terminal | Bare startup required a saved workspace. Starting with `--mode=terminal` enabled automatic intake. |
+| Job started on another host | The terminal peer fetched the file. The process remained alive after the last window closed. |
+| Completed file removed on the source | The other copy retained its SHA-256. The source still reported Complete across restart. |
+| Open LAN service offline for the entire job | After 16 seconds, the known service missed that file but received a subsequent test job. Named LAN late arrival already worked. |
+| Two attached terminals in succession | On an existing peer the same PID and job survived detach and continued receiving verified chunks, with one HTTP GET per file. |
+| Permanent sync regression | All 14 Docker startup checks passed, including bare saved workspace launch, bidirectional changes, deletion and offline catch-up. |
+
+The reference build and disposable profile were captured before changes. For comparison, run the following from a separate checkout of the starting revision.
+
+```sh
+go build -o /tmp/gosync-before ./cmd/server
+docs/demo/isolated.sh python3 integration/peer_lifetime.py /tmp/gosync-before
+docs/demo/isolated.sh python3 integration/peer_automatic.py /tmp/gosync-before
+python3 integration/startup.py
+```
