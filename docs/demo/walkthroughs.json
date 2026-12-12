@@ -6652,5 +6652,902 @@
     ],
     "still": "e43-ubuntu.png",
     "title": "Join a trusted group from Ubuntu"
+  },
+  "f01": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 78616,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f01.gif",
+    "id": "F01",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "45c6f0f00df24b32732d2694d762b4321a376a4087970d46cac2f0c5e3846d9a",
+    "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group.",
+    "result": "An empty source folder is selected and can receive new files from the downloading app.",
+    "sha256": "c15dc329607d1d34a6cbb5fb1bba17a17e9e5d71571413862834f1354f99186a",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check the connected device in Transfer Manager."
+      },
+      {
+        "key": "n",
+        "text": "Begin a new temporary transfer."
+      },
+      {
+        "key": "End",
+        "text": "In this example Clips is the last directory. Highlight it."
+      },
+      {
+        "key": "Enter",
+        "text": "Open Clips. It can be empty when the transfer starts."
+      },
+      {
+        "key": "Ctrl+S",
+        "text": "Use the current folder. Check the source on the next screen."
+      }
+    ],
+    "still": "f01.png",
+    "title": "Select an empty folder for a growing download"
+  },
+  "f02": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 82545,
+    "duration_ms": 14400,
+    "frames": 11,
+    "gif": "f02.gif",
+    "id": "F02",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "9f3c9266aad157ec3c5df1937f1ba799456d37f5cfecb87a58a342d3faa3095d",
+    "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group.",
+    "result": "The new source exists and is ready for receiver selection. No session has started.",
+    "sha256": "ba665b67387d48ee831632358d13ca9bff22576d979454801fa4d37d9cba48d6",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check the connected device in Transfer Manager."
+      },
+      {
+        "key": "n",
+        "text": "Begin a new temporary transfer."
+      },
+      {
+        "key": "Tab",
+        "text": "Switch to the editable path."
+      },
+      {
+        "key": "Type",
+        "text": "Append a new directory name to the current path."
+      },
+      {
+        "key": "Ctrl+N",
+        "text": "Create Takes deliberately and enter it."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose the typed directory."
+      }
+    ],
+    "still": "f02.png",
+    "title": "Type a path and create a folder"
+  },
+  "f03": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 70213,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f03.gif",
+    "id": "F03",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "847dac8027bee8fceb3d4e50ba068e80b849cb348ee8f84254c245d19f0e56bf",
+    "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group. Choose Clips as the source.",
+    "result": "Both devices appear in review. Starting the transfer is a separate action.",
+    "sha256": "b5bf056879f628a6720fc7548867dbf3d5ce0b741044dc8882d2660c943213ca",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check each computer’s receive policy and inbox label."
+      },
+      {
+        "key": "Space",
+        "text": "Mark the first receiver, Mini."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Studio."
+      },
+      {
+        "key": "Space",
+        "text": "Add Studio and check the selected count."
+      },
+      {
+        "key": "Enter",
+        "text": "Review both names and the one-way transfer direction."
+      }
+    ],
+    "still": "f03.png",
+    "title": "Select the receivers for a folder transfer"
+  },
+  "f04": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 113711,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f04.gif",
+    "id": "F04",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "67cc3cc2269b380936f9a836f5c025130d27c887d73fc792f25daf8495f8ebd9",
+    "prerequisite": "Select Clips and mark Mini and Studio. Both receivers are in Automatic mode.",
+    "result": "Both peers received the same data in separate directories. No approval was required.",
+    "sha256": "f6ad3d331bf0b3ef8ff5802a38d18ce5b183d08d47f1a53a3e67477dc1cbc6d4",
+    "steps": [
+      {
+        "key": "Review",
+        "text": "Confirm the source, receivers and one-way direction."
+      },
+      {
+        "key": "Enter",
+        "text": "Start watching the source directory."
+      },
+      {
+        "key": "Check",
+        "text": "Look for two accepted rows and distinct directory names."
+      },
+      {
+        "key": "Enter",
+        "text": "On Studio, inspect the folder allocated for this session."
+      },
+      {
+        "key": "Enter",
+        "text": "On Mini, inspect the folder allocated for this session."
+      },
+      {
+        "key": "Atlas",
+        "text": "Leave the session watching until the external download finishes."
+      }
+    ],
+    "still": "f04.png",
+    "title": "Start a one-way folder transfer"
+  },
+  "f05": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 111649,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f05.gif",
+    "id": "F05",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "dc8a669eb4bcf6b1845a11e001012b1c5765d495353124525370c6d1c3f55dcf",
+    "prerequisite": "Studio receives folder transfers manually. Atlas offered a folder called Clips.",
+    "result": "Studio saved the first file in Box. Only this session owns the directory.",
+    "sha256": "b80853ae652f498e175d9c5924db98962a672eec1177fa6c429d8623eb526645",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "Open Folder Transfers and find the pending offer."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the session ID and source before deciding."
+      },
+      {
+        "key": "a",
+        "text": "Choose a directory reserved for this session."
+      },
+      {
+        "key": "End",
+        "text": "In this example Box is the last empty folder."
+      },
+      {
+        "key": "Enter",
+        "text": "Open Box and check its path."
+      },
+      {
+        "key": "Ctrl+S",
+        "text": "Accept the transfer into the current folder."
+      },
+      {
+        "key": "Ready",
+        "text": "Studio now receives changes while Atlas watches the source."
+      }
+    ],
+    "still": "f05.png",
+    "title": "Accept a folder into an empty directory"
+  },
+  "f06": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 134633,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f06.gif",
+    "id": "F06",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d136bb28445d21127d0ff3910a22b220567e988280ca3e9cbfd671bbb8e065f2",
+    "prerequisite": "Nine receivers are following Clips while another app appends to a file.",
+    "result": "All nine receivers matched the growing file before its writer closed. The session kept watching.",
+    "sha256": "da6c6660942aa7707fe6ca074cb0a6367542e3d0f32c34957155cdf3e2933c69",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Select Clips on Atlas, the source of this folder session."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the session ID, state and current counters."
+      },
+      {
+        "key": "Watch",
+        "text": "The file is still open. Look for more snapshot bytes."
+      },
+      {
+        "key": "Watch",
+        "text": "The file is still open. Look for more snapshot bytes."
+      },
+      {
+        "key": "PgDn",
+        "text": "Scroll through the receiver list to the last device."
+      },
+      {
+        "key": "Home",
+        "text": "Return to the top to compare the updated totals."
+      }
+    ],
+    "still": "f06.png",
+    "title": "Inspect a growing file across receivers"
+  },
+  "f07": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 147783,
+    "duration_ms": 14800,
+    "frames": 6,
+    "gif": "f07.gif",
+    "id": "F07",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a84876100b6971e41a91805859e073c0f7adae5ea299b7559abe92a6c4959c60",
+    "prerequisite": "Stop the external download or writer first. The receiver copies are already up to date.",
+    "result": "Both receivers returned verified receipts. Their files match the closed source.",
+    "sha256": "eac56e4fe5eacbfd4a905ca66a8666f81ee7b7cf1bbee50d4d9884a4756a5afd",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Select Clips on Atlas, the source of this folder session."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the session ID, state and current counters."
+      },
+      {
+        "key": "f",
+        "text": "Review Finish and Verify only after the writer closes."
+      },
+      {
+        "key": "Enter",
+        "text": "Ask every selected receiver to verify the final manifest."
+      },
+      {
+        "key": "Done",
+        "text": "Look for a verified final receipt from each receiver."
+      },
+      {
+        "key": "PgDn",
+        "text": "Read the final manifest and completion message."
+      }
+    ],
+    "still": "f07.png",
+    "title": "Finish and verify the folder session"
+  },
+  "f08": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 162295,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f08.gif",
+    "id": "F08",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "55502057d27911e12bd408a869c4d65bc98f3d863e1aeb4e4a23a0b31a6fdaa7",
+    "prerequisite": "Atlas is sending Clips to two paired receivers.",
+    "result": "Atlas stopped sending changes. Both receivers retained their earlier files.",
+    "sha256": "928427f99af55bedd9b902ac6b34f2e79aa27d175144569edd28264adaef4de3",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Select Clips on Atlas, the source of this folder session."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the session ID, state and current counters."
+      },
+      {
+        "key": "c",
+        "text": "Review the cancellation. Existing files are retained."
+      },
+      {
+        "key": "Esc",
+        "text": "Go back without interrupting the session."
+      },
+      {
+        "key": "c",
+        "text": "Check the session once more before stopping it."
+      },
+      {
+        "key": "Enter",
+        "text": "Stop only this session. Its resume record stays available."
+      },
+      {
+        "key": "Esc",
+        "text": "The canceled row remains available for later."
+      }
+    ],
+    "still": "f08.png",
+    "title": "Cancel a folder session and keep the files"
+  },
+  "f09": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 170197,
+    "duration_ms": 19000,
+    "frames": 8,
+    "gif": "f09.gif",
+    "id": "F09",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "81585389b592d554f295eb62940748b98bd640f505fd8cffc166ac626fa7da91",
+    "prerequisite": "The writer appended data while the session was canceled. The receiver directories were retained.",
+    "result": "Both receivers returned verified receipts. Their files match the closed source.",
+    "sha256": "e463bab39cce88ab6cb32304ec302f6cbb2829d30e745905a684048a50d32a52",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Select Clips on Atlas, the source of this folder session."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the session ID, state and current counters."
+      },
+      {
+        "key": "r",
+        "text": "Resume the existing session after the writer has closed."
+      },
+      {
+        "key": "Check",
+        "text": "The original directories have caught up with the source."
+      },
+      {
+        "key": "f",
+        "text": "Review Finish and Verify only after the writer closes."
+      },
+      {
+        "key": "Enter",
+        "text": "Ask every selected receiver to verify the final manifest."
+      },
+      {
+        "key": "Done",
+        "text": "Look for a verified final receipt from each receiver."
+      },
+      {
+        "key": "PgDn",
+        "text": "Read the final manifest and completion message."
+      }
+    ],
+    "still": "f09.png",
+    "title": "Resume the same folder session"
+  },
+  "f10": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 123230,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f10.gif",
+    "id": "F10",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "ebd7e2040bc85c89d65dbce037b2025458d402c410ee3f70ea6f03f4a50a7987",
+    "prerequisite": "Open Folder Transfers on Atlas with a configured sync folder and a mirrored download in progress.",
+    "result": "The download finished on both devices and the permanent folder remained paused.",
+    "sha256": "ab476ab07546b42ea2935ff50d3002af56462ed21cdf2bd794f512bb50ea68e6",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "The configured permanent folder is currently running."
+      },
+      {
+        "key": "p",
+        "text": "Check which job will stop. The peer will keep running."
+      },
+      {
+        "key": "Enter",
+        "text": "Stop permanent sync only."
+      },
+      {
+        "key": "F2",
+        "text": "Open Go to without closing the peer."
+      },
+      {
+        "key": "1",
+        "text": "Return to Downloads on the same host."
+      },
+      {
+        "key": "Check",
+        "text": "The download continued on Atlas and Studio."
+      },
+      {
+        "key": "Ready",
+        "text": "Both copies finished with permanent sync still paused."
+      }
+    ],
+    "still": "f10.png",
+    "title": "Pause sync without pausing a download"
+  },
+  "f11": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 95609,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f11.gif",
+    "id": "F11",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b437df0282924990c4b81c571c1123429284dff193c1178a6cc7aa38bd9508cc",
+    "prerequisite": "Open Folder Transfers on Atlas with a configured sync folder and a mirrored download in progress.",
+    "result": "Atlas reconciled the missed change. The download continued on the same peer.",
+    "sha256": "be5bd02fd66a9ddb2346619dd8ba6fd65f360220f0f375bc9538abc84a2323a8",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "While Atlas was paused, Studio created Notes.txt."
+      },
+      {
+        "key": "p",
+        "text": "Review the restart of permanent sync."
+      },
+      {
+        "key": "Enter",
+        "text": "Resume changes on the same peer."
+      },
+      {
+        "command": "cat ~/Shared/Notes.txt",
+        "key": "Run",
+        "text": "The file created on Studio is now on Atlas."
+      },
+      {
+        "command": "gosync peer status --config Sync.json",
+        "key": "Run",
+        "text": "Check that permanent sync is running beside the download."
+      }
+    ],
+    "still": "f11.png",
+    "title": "Resume the permanent sync folder"
+  },
+  "f12": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 73097,
+    "duration_ms": 20900,
+    "frames": 9,
+    "gif": "f12.gif",
+    "id": "F12",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "124428d76c9b38c741a292e7f13a6bebe5075bc409289c7b98fdec463c7a6a9e",
+    "prerequisite": "Both disposable Shared folders are paired and running. Deleting a synced file propagates that deletion.",
+    "result": "Both devices exchanged changes in both directions, including the deletion.",
+    "sha256": "9b0f625cde34c3e83023d2ae4f6a9de110c48b608838fd4dd240fd15b6eb39ea",
+    "steps": [
+      {
+        "command": "cd ~/Shared",
+        "key": "Run",
+        "text": "Start inside the permanent sync folder on Atlas."
+      },
+      {
+        "command": "echo Draft > Notes.txt",
+        "key": "Run",
+        "text": "Create a disposable text file."
+      },
+      {
+        "command": "cd ~/Shared && cat Notes.txt",
+        "key": "Run",
+        "text": "Check the new file on Studio."
+      },
+      {
+        "command": "echo Reviewed > Notes.txt",
+        "key": "Run",
+        "text": "Edit it on the other device."
+      },
+      {
+        "command": "cat Notes.txt",
+        "key": "Run",
+        "text": "Read Studio’s edit on Atlas."
+      },
+      {
+        "command": "mv Notes.txt Final.txt",
+        "key": "Run",
+        "text": "Rename the file on Atlas."
+      },
+      {
+        "command": "ls -l Final.txt",
+        "key": "Run",
+        "text": "Look for the new name on Studio."
+      },
+      {
+        "command": "rm Final.txt",
+        "key": "Run",
+        "text": "Delete this test file only. The deletion will also sync."
+      },
+      {
+        "command": "ls -l",
+        "key": "Run",
+        "text": "Check that the test folder on Atlas is empty."
+      }
+    ],
+    "still": "f12.png",
+    "title": "Create, edit, rename and delete a synced file"
+  },
+  "f13": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 83479,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f13.gif",
+    "id": "F13",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "bd5266230f1456e9cde9f594b5a61d413cbb7a912ff94569b0ebd5f7198acad2",
+    "prerequisite": "Atlas and Studio have synced Notes.txt. The test stops and restarts Studio’s original foreground host.",
+    "result": "Studio rejoined with the same device identity and caught up with the edit on Atlas.",
+    "sha256": "15fe94e04ab1cf31e9bd5f996991e0c6593e8efb40874d370fa74cb12c0542c4",
+    "steps": [
+      {
+        "command": "cat ~/Shared/Notes.txt",
+        "key": "Run",
+        "text": "Check the original content on Studio."
+      },
+      {
+        "command": "gosync peer status --config Sync.json",
+        "key": "Run",
+        "text": "Studio has gone offline. Its previous files remain."
+      },
+      {
+        "command": "echo Updated > ~/Shared/Notes.txt",
+        "key": "Run",
+        "text": "Edit only the copy on Atlas while Studio is away."
+      },
+      {
+        "command": "cat ~/Shared/Notes.txt",
+        "key": "Run",
+        "text": "Read the new content on Atlas."
+      },
+      {
+        "command": "cat ~/Shared/Notes.txt",
+        "key": "Run",
+        "text": "Studio still has its original copy."
+      },
+      {
+        "command": "gosync peer status --config Sync.json",
+        "key": "Run",
+        "text": "Restart Studio with its original configuration and state."
+      },
+      {
+        "command": "cat ~/Shared/Notes.txt",
+        "key": "Run",
+        "text": "Read the missed edit on Studio."
+      }
+    ],
+    "still": "f13.png",
+    "title": "Catch up after a peer goes offline"
+  },
+  "f17": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 117022,
+    "duration_ms": 16300,
+    "frames": 11,
+    "gif": "f17.gif",
+    "id": "F17",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "843aa4882d6616af333ecd7bf0891b5ea7a34fbaa2d98e7e2a948e711e3b92eb",
+    "prerequisite": "Atlas has two active folder sessions called Drafts and Clips.",
+    "result": "Opening and clearing a search kept the original Clips session selected.",
+    "sha256": "7cdb4384218a4e69432ac0a4049be4c6c42df55652f341a120c83c781bd70885",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Locate the list of temporary transfers."
+      },
+      {
+        "key": "/",
+        "text": "Open the list filter."
+      },
+      {
+        "key": "Type",
+        "text": "Narrow the list to the older transfer."
+      },
+      {
+        "key": "Enter",
+        "text": "Keep the filter and check the matching name."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the matching session and check its full ID."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the filtered list."
+      },
+      {
+        "key": "Esc",
+        "text": "Clear the filter. Both rows are visible again."
+      }
+    ],
+    "still": "f17.png",
+    "title": "Search the session list"
+  },
+  "f18": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 105101,
+    "duration_ms": 16500,
+    "frames": 12,
+    "gif": "f18.gif",
+    "id": "F18",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "7c73cd761a3221d95dc9cc7ef5cad29563a9db3b75b5e4e94d62d4efe7b68259",
+    "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group. Choose Clips as the source.",
+    "result": "The checked receiver stayed selected across filter changes.",
+    "sha256": "1ff6212d79593eedd3a4f80c50630cbb9a5045857404d0b9111015eaacf8b63d",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin with the list of receiving computers."
+      },
+      {
+        "key": "/",
+        "text": "Filter by device name."
+      },
+      {
+        "key": "Type",
+        "text": "Narrow the list to Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Keep the filter active while selecting devices."
+      },
+      {
+        "key": "Space",
+        "text": "Mark only Studio."
+      },
+      {
+        "key": "Esc",
+        "text": "Clear the filter. Studio stays checked."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the single intended receiver."
+      }
+    ],
+    "still": "f18.png",
+    "title": "Find a folder receiver by name"
+  },
+  "f19": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 92107,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f19.gif",
+    "id": "F19",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d722d47bdce8632e0ead9b4f31b7d31b3cbef8c24c2306d3f993473076b99ce9",
+    "prerequisite": "Studio receives folder transfers manually. Atlas offered a folder called Clips.",
+    "result": "Studio declined the session without allocating a folder or receiving any content.",
+    "sha256": "4bfa89fa5a9952a87db1a67f40b6e1430dbf89fc7a362d0936454a955415d418",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "Open Folder Transfers and find the pending offer."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the session ID and source before deciding."
+      },
+      {
+        "key": "c",
+        "text": "Review the offer you are about to decline."
+      },
+      {
+        "key": "Enter",
+        "text": "Decline on Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the canceled receiver row on Atlas."
+      }
+    ],
+    "still": "f19.png",
+    "title": "Decline a folder transfer"
+  },
+  "f20": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 75191,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f20.gif",
+    "id": "F20",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "bb2fb9760391d7a97704306ae3075eadebacba3533b0b738b7956e5133ea57da",
+    "prerequisite": "",
+    "result": "The refreshed row opened the same active session the host reported.",
+    "sha256": "24798ed394c7e22123310dc8ce3257458122833913324e349da8a78927a6a672",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check the device and the empty list."
+      },
+      {
+        "key": "r",
+        "text": "Ask the running host for a fresh list of sessions."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect Clips and look for Studio’s acceptance."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the live list. The session is still watching."
+      }
+    ],
+    "still": "f20.png",
+    "title": "Refresh the session list"
+  },
+  "f21": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 83616,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "f21.gif",
+    "id": "F21",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "90e96b16870461a9106c23f9ea5ce4c2b9dcefe16c4bd3874d020284a529cec9",
+    "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group.",
+    "result": "The browser found the new folder without restarting the wizard.",
+    "sha256": "e78b8f01d5382ddbf6620187064d5523104a30f76e5c87ce3323e2d72a6cccd0",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check the connected device in Transfer Manager."
+      },
+      {
+        "key": "n",
+        "text": "Begin a new temporary transfer."
+      },
+      {
+        "key": "End",
+        "text": "In this example Clips is the last directory. Highlight it."
+      },
+      {
+        "key": "Enter",
+        "text": "Open Clips. It can be empty when the transfer starts."
+      },
+      {
+        "key": "←",
+        "text": "Go back to the parent directory."
+      },
+      {
+        "key": "r",
+        "text": "Refresh after another app creates a folder called Takes."
+      },
+      {
+        "key": "End",
+        "text": "Highlight the new folder in the browser."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the new path above the directory list."
+      }
+    ],
+    "still": "f21.png",
+    "title": "Browse up and refresh a folder"
+  },
+  "f22": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 94973,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f22.gif",
+    "id": "F22",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "cf609201dd8d7ec4a421de1435764f0bef1b12767b172d46115d7eb083eb00dc",
+    "prerequisite": "Select Mini and Studio and open Review transfer.",
+    "result": "No peer created a session or received files while the selection changed.",
+    "sha256": "cd22a51941a4f755402d2951e1853eb508170a46655515a0ea202998361c1d73",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Both receivers are in the proposed transfer."
+      },
+      {
+        "key": "Esc",
+        "text": "Go back to the receiver list without sending files."
+      },
+      {
+        "key": "Space",
+        "text": "Uncheck the highlighted receiver, Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the revised list. Only Mini remains."
+      },
+      {
+        "key": "Esc",
+        "text": "You can still go back before starting."
+      }
+    ],
+    "still": "f22.png",
+    "title": "Revise the folder transfer before sending"
   }
 }

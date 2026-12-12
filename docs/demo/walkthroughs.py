@@ -110,6 +110,9 @@ def record(binary, topic):
     elif topic.startswith("D"):
         from routing_clips import routing
         routing(binary, topic, ready, screen)
+    elif topic.startswith("F"):
+        from folder_clips import folders
+        folders(binary, topic, ready, screen)
     elif topic in ("C16", "C18"):
         navigation(binary, topic)
     elif topic.startswith("C"):
