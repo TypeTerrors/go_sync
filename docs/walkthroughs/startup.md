@@ -774,7 +774,7 @@ Atlas kept the same job and identity. Reopen with gosync. Use gosync peer stop t
 
 ## Share one temporary peer between terminals
 
-[Play 18 s GIF](../media/walkthroughs/a27.gif) · [Full-size still](../media/walkthroughs/a27.png)
+[Play 20 s GIF](../media/walkthroughs/a27.gif) · [Full-size still](../media/walkthroughs/a27.png)
 
 Use two terminals with the same profile and no running service.
 
@@ -802,14 +802,20 @@ Use two terminals with the same profile and no running service.
 
 6. **Esc** · Go back to the first shell. The footer now offers Quit.
 7. **Ctrl+C** · Close the last view. There is no pending work.
-8. **Run** · The temporary peer has stopped.
+8. **Run** · Listing needs a live peer and leaves this one stopped.
+
+   ```sh
+   gosync downloads list
+   ```
+
+9. **Run** · Check that the temporary peer is still stopped.
 
    ```sh
    gosync --status
    ```
 
 
-Both windows used one process. Only the final close ended this session.
+Only the final close ended this session. Neither inspection started a receiver.
 
 <a id="a28"></a>
 

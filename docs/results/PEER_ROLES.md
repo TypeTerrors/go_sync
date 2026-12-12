@@ -119,7 +119,7 @@ The repeatable three-terminal test is in `integration/peer_roles.py`. The race s
 
 The production Compose and fixed-address examples both accept `GOSYNC_FANOUT`. The eight Compose scenarios passed again on Ubuntu ARM64 with a single preferred child. The default stays at two. The [physical test procedure](../demo/ROLE_LAB.md) covers the laptop, NAS, Plex, a returning desktop and a new service.
 
-Captured from build `3b2aa32` using 96 × 28 terminals and a separate Ubuntu ARM64 desktop guest, the guide has 209 shared and 55 Linux recordings, each with a still. This includes new send-only, service promotion, handoff, exit, local removal and resumed delivery sequences. The terminal GIFs measure 904 × 664. The inventory has 271 topics. 211 are verified, 53 have their Ubuntu variant and seven require only a Mac. All 60 macOS variants remain open.
+The guide has 209 shared and 55 Linux recordings from 96 × 28 terminals and a separate Ubuntu ARM64 desktop guest. Each recording has a still. The recordings use build `3b2aa32` except [the final terminal check](../walkthroughs/startup.md#a27), recorded again with `72d0572` to show read-only listing after exit. This includes new send-only, service promotion, handoff, exit, local removal and resumed delivery sequences. The terminal GIFs measure 904 × 664. The inventory has 271 topics. 211 are verified, 53 have their Ubuntu variant and seven require only a Mac. All 60 macOS variants remain open.
 
 `make guide` checked the 264 recordings, step sequences, local links, eight generator tests and 443 controls across 68 files. The media ZIP and desktop text export each passed `scripts/test-offline-guide.py` under WebKitGTK 4.1 on Ubuntu. The checks cover search, keyboard navigation, history, wide and narrow layouts, local requests and media playback where included. Reviewed screenshots at 1260 × 970 and 390 × 820.
 
@@ -128,3 +128,23 @@ Captured from build `3b2aa32` using 96 × 28 terminals and a separate Ubuntu ARM
 An extra step in the five-guest run exposed a regression on `3b2aa32`. Looking up a completed file with `gosync downloads list` after the final terminal closed brought up an automatic receiver. This laptop accepted the NAS's next file. The fresh-profile regression test also failed on this revision.
 
 Both list commands now require a live peer. Tested a fresh profile, explicit profile, live terminal, polling through shutdown, deliberate stop and attached service in `integration/peer_startup.py`. Both variants of `integration/peer_roles.py` now run both inspections after closing the terminal and verify that the source remains offline. The startup, role and server race tests passed. Scripts relying on the old side effect can explicitly start a receiver with `gosync --service`.
+
+## Five Ubuntu machines · 72d0572
+
+Repeated the [hardware procedure](../demo/ROLE_LAB.md) in five separate Ubuntu ARM64 KVM guests. The laptop here was a Linux PTY, the receiver volume was a temporary mount and the network was a private virtual Ethernet segment. The two days were simulated by actual process exits, restarts and a wait past the discovery window. This does not cover physical NICs, real disk removal, overnight sleep or macOS.
+
+Installed the matching .deb on all five guests and used the production Compose service on Plex. The package and the image reported the same commit. Built the image from the clean commit with `docker compose -f deploy/compose.downloads.yaml build --build-arg GOSYNC_COMMIT="$(git rev-parse HEAD)"`, exported it with `docker image save` and loaded it into the offline Plex guest. Ran `docker compose -f deploy/compose.downloads.yaml up -d --no-build` with a fresh project and disjoint bind mounts for each trial. The test switch blocked all direct laptop ↔ Plex frames. Verified the link to NAS from each side. Used mDNS, a preferred fanout of one and separate test profiles.
+
+| Check | Open LAN | Named LAN |
+| --- | --- | --- |
+| First hold, out of 24 MiB | NAS 8 MiB and Plex 8 MiB via NAS | NAS 8 MiB and Plex 7 MiB via NAS |
+| Pause Plex, finish on NAS | 1 verified, 1 pending | 1 verified, 1 pending |
+| Unmount and restore NAS volume | Unavailable, warning, new proof | Unavailable, warning, new proof |
+| Exit, list jobs and destinations, move only laptop file | Remained stopped | Remained stopped |
+| Restart NAS with same ID and resume Plex | Both complete | Both complete |
+| Late service with original identity | Recovered both missed files | Recovered both missed files |
+| Extra service | No archive, both subsequent files | Wrong phrase, no files |
+| Reopen laptop and start a job on Desktop | No intake or restored file | No intake or restored file |
+| Start another job on laptop, drop Plex link at 8 MiB | Others reached 16 MiB, Plex caught up | Others reached 16 MiB, Plex caught up |
+
+Both trials finished with four GETs for four distinct jobs. Every expected publication had the matching job ID, filename, 25,165,824 bytes and fixture SHA-256 `206320acc7e9ae70b2e614a2a98ef92a9aa6b3b21cb0aa378c5c16c1a4b0e993`. The last terminal stopped without a deliberate stop marker.

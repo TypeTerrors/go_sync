@@ -118,8 +118,11 @@ def terminals(lab):
         c.press("Esc", "Go back to the first shell. The footer now offers Quit.", "Quit")
         c.press("Ctrl+C", "Close the last view. There is no pending work.", "Atlas $")
         stopped(lab)
-        execute(c, "gosync --status", "The temporary peer has stopped.", "Stopped")
-        c.finish("Both windows used one process. Only the final close ended this session.", poster=2)
+        execute(c, "gosync downloads list", "Listing needs a live peer and leaves this one stopped.",
+                "no peer is running", success=False)
+        execute(c, "gosync --status", "Check that the temporary peer is still stopped.", "Stopped")
+        assert not status(lab)["running"]
+        c.finish("Only the final close ended this session. Neither inspection started a receiver.", poster=2)
 
 
 def tomorrow(lab):

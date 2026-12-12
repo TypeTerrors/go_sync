@@ -1214,10 +1214,10 @@
     "title": "Keep a live download running in the background"
   },
   "a27": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 114567,
-    "duration_ms": 18100,
-    "frames": 8,
+    "build": "GoSync dev-72d057 (commit 72d0572f30989a582b752caa8bec1a529973073f)",
+    "bytes": 125265,
+    "duration_ms": 20200,
+    "frames": 9,
     "gif": "a27.gif",
     "id": "A27",
     "pixels": [
@@ -1225,10 +1225,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "fefd7dad41406c24b0cddb4062270360274c9cd337778475669c710efc20acfa",
+    "poster_sha256": "d9d3d074b00258e51efb0a3f8cf47007da4a10001af39b8ae4333bc312d229ea",
     "prerequisite": "Use two terminals with the same profile and no running service.",
-    "result": "Both windows used one process. Only the final close ended this session.",
-    "sha256": "08a9efd2ef28d5ce60fe6f07f509110215a478f21bf874a411c60b676ac03e79",
+    "result": "Only the final close ended this session. Neither inspection started a receiver.",
+    "sha256": "2befaef530755b3142bf59c4050078247b335b33693a2bbe8c73298d77b0ebb7",
     "steps": [
       {
         "command": "gosync",
@@ -1263,10 +1263,16 @@
         "text": "Close the last view. There is no pending work."
       },
       {
+        "command": "gosync downloads list",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "Listing needs a live peer and leaves this one stopped."
+      },
+      {
         "command": "gosync --status",
         "exit_code": 0,
         "key": "Run",
-        "text": "The temporary peer has stopped."
+        "text": "Check that the temporary peer is still stopped."
       }
     ],
     "still": "a27.png",
