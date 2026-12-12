@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Package already built native binaries. No installation or user-state changes."""
-import pathlib
 import json
 import os
+import pathlib
 import plistlib
 import shutil
 import subprocess
 import sys
 
 from build_version import metadata, verify_binary
+from package_notices import copy_notices
 
 system, arch, staging = sys.argv[1:]
 stage = pathlib.Path(staging)
@@ -27,24 +28,6 @@ def copy_manuals(destination):
     subprocess.run([sys.executable, "docs/demo/offline.py", "--desktop", destination], check=True)
 
 
-def copy_licenses(destination):
-    """Ship upstream notices with the binaries, including transitive modules."""
-    destination.mkdir(parents=True, exist_ok=True)
-    output = subprocess.check_output(["go", "list", "-m", "-json", "all"], text=True)
-    decoder = json.JSONDecoder()
-    while output.strip():
-        module, end = decoder.raw_decode(output.lstrip())
-        output = output.lstrip()[end:]
-        if not module.get("Dir") or module.get("Main"):
-            continue
-        root = pathlib.Path(module["Dir"])
-        for pattern in ["LICENSE*", "COPYING*", "NOTICE*"]:
-            for notice in root.glob(pattern):
-                if notice.is_file():
-                    name = module["Path"].replace("/", "_") + "-" + notice.name
-                    shutil.copyfile(notice, destination / name)
-
-
 if system == "linux":
     package = stage / "package"
     if package.exists():
@@ -59,7 +42,7 @@ if system == "linux":
     shutil.copy2("assets/icons/gosync.png", package / "usr/share/icons/hicolor/512x512/apps")
     copy_manuals(package / "usr/share/doc/gosync-desktop")
     shutil.copy2("LICENSE", package / "usr/share/doc/gosync-desktop/copyright")
-    copy_licenses(package / "usr/share/doc/gosync-desktop/third-party")
+    copy_notices(package / "usr/share/doc/gosync-desktop/third-party")
     copy_build_info(package / "usr/share/doc/gosync-desktop")
     version_prefix = "0.1.0" if build["release"] else "0.1.0~dev"
     (package / "DEBIAN/control").write_text(f"""Package: gosync-desktop
@@ -115,7 +98,7 @@ elif system == "darwin":
     subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(resources / "GoSync.icns")], check=True)
     shutil.copy2("LICENSE", resources / "LICENSE")
     copy_manuals(resources)
-    copy_licenses(resources / "third-party")
+    copy_notices(resources / "third-party")
     copy_build_info(resources)
     # Ad-hoc signatures enable native execution; these are NOT Developer ID
     # signatures or notarization. Distribution signing is documented separately.

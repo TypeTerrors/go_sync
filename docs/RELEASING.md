@@ -95,7 +95,9 @@ and source modification flag. Ubuntu exposes the tag/revision in the package's
 numeric for Apple compatibility. Development DEBs use a `~dev` version suffix.
 These metadata files supplement the executable's built-in identity.
 
-The Ubuntu packager uses the commit time as `SOURCE_DATE_EPOCH` for `dpkg-deb` unless the caller sets it. To compare a repeat build, use the same clean revision, platform, toolchain and dependencies. Compare `sha256sum dist/gosync-desktop-linux-*.deb` from both builds.
+The desktop packager includes the Go distribution's license and patent notice. It extracts the selected modules with source checksums in `go.sum`, including dependencies whose sources the current desktop build did not need to compile. A cold build needs the configured Go module proxy or a populated offline module cache. To prepare an offline build on the same platform, run `python3 scripts/package_notices.py dist/third-party` while connected to the proxy, then run `go mod verify`. Check that the checkout is still clean.
+
+The Ubuntu packager uses the commit time as `SOURCE_DATE_EPOCH` for `dpkg-deb` unless the caller sets it. To compare a repeat build, use the same clean revision, platform, toolchain, dependencies and file creation mask from checkout through packaging. Compare `sha256sum dist/gosync-desktop-linux-*.deb` from both builds.
 
 Previously published assets are immutable. Older releases without embedded tags
 are not relabeled or rebuilt in place; this behavior begins with the release

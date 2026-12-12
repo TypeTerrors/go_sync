@@ -1,13 +1,55 @@
 #!/usr/bin/env python3
 """Real Git/linker fixtures; never creates or moves tags in the working project."""
 import os
-from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+import zipfile
+from pathlib import Path
 
-from build_version import ROOT, PACKAGE, git, ldflags, metadata, verify_binary
+from build_version import PACKAGE, ROOT, git, ldflags, metadata, verify_binary
+
+
+class PackageNoticeTests(unittest.TestCase):
+    def test_notices_match_with_and_without_extracted_sources(self):
+        with tempfile.TemporaryDirectory(prefix="gosync-notices-") as temp:
+            root = Path(temp)
+            proxy = root / "proxy"
+            module = "example.org/fixture"
+            files = proxy / module / "@v"
+            files.mkdir(parents=True)
+            (root / "go.mod").write_text(f"module example.org/test\n\ngo 1.23\nrequire {module} v1.0.0\n")
+            (files / "v1.0.0.info").write_text('{"Version":"v1.0.0","Time":"2025-01-01T00:00:00Z"}')
+            mod = f"module {module}\n\ngo 1.23\n"
+            (files / "v1.0.0.mod").write_text(mod)
+            with zipfile.ZipFile(files / "v1.0.0.zip", "w") as archive:
+                prefix = module + "@v1.0.0/"
+                archive.writestr(prefix + "go.mod", mod)
+                for filename in ("LICENCE", "License.txt", "COPYRIGHT", "NOTICE.md", "COPYING", "README"):
+                    archive.writestr(prefix + filename, filename)
+            goroot = Path(subprocess.check_output(["go", "env", "GOROOT"], text=True).strip())
+            env = dict(os.environ, GOWORK="off", GOPROXY=proxy.as_uri(), GOSUMDB="off", GOPRIVATE="",
+                       GOTOOLCHAIN="local", PATH=str(goroot / "bin") + os.pathsep + os.environ["PATH"],
+                       GONOPROXY="none", GOFLAGS="-modcacherw", GOMODCACHE=str(root / "warm"))
+            subprocess.run(["go", "mod", "download", module], cwd=root, env=env, check=True)
+            checksums = (root / "go.sum").read_bytes()
+            expected = {"Go-LICENSE", "Go-PATENTS"} | {
+                "example.org_fixture-" + n for n in ("LICENCE", "License.txt", "COPYRIGHT", "NOTICE.md", "COPYING")
+            }
+            command = [sys.executable, ROOT / "scripts/package_notices.py"]
+            for cache in ("warm", "empty"):
+                env["GOMODCACHE"] = str(root / cache)
+                output = root / (cache + "-notices")
+                subprocess.run([*command, output], cwd=root, env=env, check=True)
+                self.assertEqual(expected, {entry.name for entry in output.iterdir()})
+                self.assertEqual(checksums, (root / "go.sum").read_bytes())
+            # Missing source archives must fail the build instead of silently omitting a notice.
+            env.update(GOMODCACHE=str(root / "missing"), GOPROXY="off")
+            result = subprocess.run([*command, root / "bad"], cwd=root, env=env, capture_output=True, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"example.org/fixture", result.stderr)
 
 
 class BuildVersionTests(unittest.TestCase):
@@ -109,7 +151,7 @@ class BuildVersionTests(unittest.TestCase):
         self.commit()
         env = dict(os.environ, GOSYNC_RELEASE_TAG="v_bad.$(echo unexpected)", GOSYNC_RELEASE_COMMIT=self.sha)
         for script in ("build-release.sh", "build-tray.sh"):
-            result = subprocess.run(["sh", str(scripts / script)], env=env, capture_output=True, text=True)
+            result = subprocess.run(["sh", str(scripts / script)], env=env, capture_output=True, text=True, check=False)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("GoSync build identity", result.stderr)
             self.assertFalse((self.root / "dist").exists())
