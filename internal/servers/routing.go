@@ -18,7 +18,7 @@ type routePolicy struct {
 
 // Every origin gets its own tree. Node identities, not addresses or discovery
 // order, determine edges. Data is still verified independently at every relay.
-func relayParent(self, origin string, ids []string, fanout int) string {
+func RelayParent(self, origin string, ids []string, fanout int) string {
 	if fanout <= 0 || self == origin {
 		return ""
 	}
@@ -80,7 +80,7 @@ func (c *Connections) route(addr string) *routePolicy {
 		for _, id := range c.nodes {
 			ids = append(ids, id)
 		}
-		parent := relayParent(c.engine.ID(), entry.Origin, ids, c.fanout)
+		parent := RelayParent(c.engine.ID(), entry.Origin, ids, c.fanout)
 		if source == parent {
 			return true
 		}

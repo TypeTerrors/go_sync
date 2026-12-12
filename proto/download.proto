@@ -1,0 +1,55 @@
+syntax = "proto3";
+option go_package = "github.com/TypeTerrors/go_sync/proto;filesync";
+
+// Device IDs on this service are fingerprints of authenticated TLS clients.
+// Job descriptions are signed by the initiating device and survive relaying.
+service DownloadService {
+  rpc List(DownloadHello) returns (stream DownloadListing);
+  rpc Describe(DownloadRef) returns (DownloadDescriptor);
+  rpc ReadChunk(DownloadRef) returns (DownloadChunk);
+}
+
+message DownloadHello {
+  string name = 1;
+  uint32 port = 2;
+  string receive_mode = 3;
+  // Reports already received directly need not be repeated through a relay.
+  repeated string direct = 4;
+}
+
+message DownloadListing {
+  DownloadHello device = 1;
+  string job = 2;
+  uint64 generation = 3;
+  bytes revision = 4;
+  repeated DownloadProgress progress = 5;
+}
+
+message DownloadProgress {
+  string id = 1;
+  string name = 2;
+  string parent = 3;
+  string state = 4;
+  int64 verified_bytes = 5;
+  bytes verified = 6; // Complete implicitly covers all chunks.
+  bytes receiving = 7;
+  int64 rate = 8;
+  int64 updated_ms = 9; // Reporter clock, forwarded unchanged for ordering.
+}
+
+message DownloadRef {
+  string job = 1;
+  uint64 generation = 2;
+  uint32 index = 3;
+}
+
+message DownloadDescriptor {
+  // Exact JSON bytes signed by the origin. Contains only public metadata.
+  bytes manifest = 1;
+  bytes signature = 2;
+}
+
+message DownloadChunk {
+  bytes data = 1;
+  bytes signature = 2;
+}

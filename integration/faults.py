@@ -98,7 +98,9 @@ def storage_snapshot():
 
 try:
     (repo / ".test-bin").mkdir(exist_ok=True)
-    command(["go", "build", "-o", str(binary), "./cmd/server"])
+    # The test image starts FROM scratch, without a host dynamic loader.
+    subprocess.run(["go", "build", "-o", str(binary), "./cmd/server"], cwd=repo,
+                   env=dict(os.environ, CGO_ENABLED="0"), check=True)
     command(["docker", "build", "-f", str(repo / "integration/Dockerfile.network"), "-t", "gosync-network-tools:local", str(repo)])
     compose("up", "-d", "--build")
     ids = {n: compose("ps", "-q", n).strip() for n in names}

@@ -16,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TypeTerrors/go_sync/internal/servers"
+	"github.com/TypeTerrors/go_sync/internal/statefile"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc"
 )
@@ -123,7 +124,7 @@ func New(ctx context.Context, cfg Config) (*Manager, error) {
 	if errors.Is(err, os.ErrNotExist) {
 		m.device.ID, err = randomHex(16)
 		if err == nil {
-			err = writeJSON(identityFile, Peer{ID: m.device.ID})
+			err = statefile.Write(identityFile, Peer{ID: m.device.ID})
 		}
 	} else if err == nil {
 		err = json.Unmarshal(raw, &m.device)
@@ -186,7 +187,7 @@ func (m *Manager) Register(reg grpc.ServiceRegistrar) {
 	pb.RegisterTransferSessionServiceServer(reg, &peerService{manager: m})
 }
 func (m *Manager) persistLocked(r *record) error {
-	err := writeJSON(filepath.Join(m.cfg.StateDir, "records", r.saved.Session.ID+".json"), r.saved)
+	err := statefile.Write(filepath.Join(m.cfg.StateDir, "records", r.saved.Session.ID+".json"), r.saved)
 	if err != nil {
 		r.saved.Session.State = "attention"
 		r.saved.Session.Error = "cannot persist session state: " + err.Error()
@@ -197,6 +198,18 @@ func (m *Manager) copySessionLocked(r *record) Session {
 	s := r.saved.Session
 	s.Participants = append([]Participant{}, s.Participants...)
 	return s
+}
+
+// PeerAddresses returns endpoints discovered by session mDNS or added by
+// local controls without polling metrics for every active transfer.
+func (m *Manager) PeerAddresses() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make([]string, 0, len(m.peers))
+	for _, p := range m.peers {
+		out = append(out, p.Address)
+	}
+	return out
 }
 func (m *Manager) Snapshot() Snapshot {
 	m.mu.Lock()

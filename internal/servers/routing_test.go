@@ -20,7 +20,7 @@ func TestRelayTreesBoundFanoutFromEveryOrigin(t *testing.T) {
 			if self == origin {
 				continue
 			}
-			parent := relayParent(self, origin, ids, 2)
+			parent := RelayParent(self, origin, ids, 2)
 			children[parent]++
 			visited := map[string]bool{self: true}
 			for parent != origin {
@@ -28,7 +28,7 @@ func TestRelayTreesBoundFanoutFromEveryOrigin(t *testing.T) {
 					t.Fatal("routing cycle")
 				}
 				visited[parent] = true
-				parent = relayParent(parent, origin, ids, 2)
+				parent = RelayParent(parent, origin, ids, 2)
 			}
 		}
 		for node, count := range children {
