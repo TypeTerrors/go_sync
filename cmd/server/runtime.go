@@ -264,7 +264,7 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		if !cfg.LocalOnly {
 			manager.Register(grpcServer)
 		}
-		transfers, err = openDownloads(ctx, cfg, manager, roots, port, clientCreds, budget, mode)
+		transfers, err = openDownloads(ctx, cfg, manager, roots, port, clientCreds, budget, mode, profile)
 		if err != nil {
 			if mode == downloadHost {
 				return err

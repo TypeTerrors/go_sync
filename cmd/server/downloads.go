@@ -23,6 +23,7 @@ import (
 )
 
 type downloadOptions struct {
+	resetMode, resetFolder                       bool
 	jobID, deviceID                              string
 	action, arg, state, config                   string
 	profile                                      downloadProfile
@@ -40,7 +41,9 @@ const downloadsUsage = `gosync downloads [options]             Open search and l
 gosync downloads search [QUERY]        Search enabled sources (empty to browse)
 gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info hash
 gosync downloads list                  Print devices, files, jobs and verified ranges
-gosync downloads pause|resume|retry|accept|cancel|forget ID
+gosync downloads pause|resume|retry|cancel|forget ID
+gosync downloads accept ID [--folder DIR]
+gosync destinations --help             Manage receiving and named folders
 gosync downloads start|stop            Manage the standalone background host
 gosync downloads host                  Run the standalone host in the foreground
 gosync downloads invite --name NAME --out NEW_DIR
@@ -101,8 +104,10 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		if o.action == "shutdown" {
 			flags.BoolVar(&o.force, "force", false, "Confirm stopping active jobs")
 		}
-		if o.action == "add" {
+		if o.action == "add" || o.action == "accept" {
 			flags.StringVar(&o.folder, "folder", "", "Destination directory")
+		}
+		if o.action == "add" {
 			flags.Var(&o.peers, "peer", "Restrict mirroring to this device ID (repeatable)")
 		}
 	}

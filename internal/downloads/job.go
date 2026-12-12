@@ -26,7 +26,8 @@ import (
 // Only Header and Signature cross the network. The original URL, validators,
 // device-local paths and signing key stay in the private state directory.
 type record struct {
-	Private                   bool `json:",omitempty"`
+	Assigned                  location `json:",omitzero"`
+	Private                   bool     `json:",omitempty"`
 	Header                    manifest
 	Signature                 []byte
 	Key                       ed25519.PrivateKey
@@ -85,7 +86,7 @@ func (j *job) recordPath() string { return filepath.Join(j.host.cfg.StateDir, j.
 func (j *job) saveLocked() error {
 	j.rec.Parent = j.local.Parent
 	j.rec.Checkpoint = nil
-	if j.rec.State == dm.Paused || j.rec.State == dm.Failed {
+	if j.rec.State == dm.Paused || j.rec.State == dm.Failed || j.rec.State == dm.NeedsFolder {
 		j.rec.Checkpoint = &checkpoint{slices.Clone(j.local.Verified), j.local.Bytes, j.swarmBytes}
 	}
 	return statefile.Write(j.recordPath(), j.rec)
@@ -112,7 +113,10 @@ func (m *Manager) load(id string) (*job, error) {
 			return nil, errors.New("invalid stored manifest")
 		}
 	}
-	if r.FinalName != "" && filepath.Base(r.FinalName) != r.FinalName {
+	if r.Assigned.Folder != "" && r.Folder != r.Assigned.Folder {
+		return nil, errors.New("inconsistent saved destination")
+	}
+	if r.FinalName != "" && (!filepath.IsLocal(r.FinalName) || filepath.Base(r.FinalName) != r.FinalName || r.FinalName == ".") {
 		return nil, errors.New("invalid output name")
 	}
 	if r.Stage != "" && (!strings.HasPrefix(r.Stage, ".gosync-local-") || filepath.Base(r.Stage) != r.Stage) {
@@ -120,7 +124,7 @@ func (m *Manager) load(id string) (*job, error) {
 	}
 	j := m.newJob(r)
 	j.local.Parent = r.Parent
-	if p := r.Checkpoint; p != nil && (r.State == dm.Paused || r.State == dm.Failed) {
+	if p := r.Checkpoint; p != nil && (r.State == dm.Paused || r.State == dm.Failed || r.State == dm.NeedsFolder) {
 		j.local.Verified, j.local.Bytes, j.swarmBytes = slices.Clone(p.Verified), p.Bytes, p.SwarmBytes
 	}
 	if r.State == dm.Complete {
@@ -138,12 +142,16 @@ func (j *job) storage(base string) *payload {
 	if base == "" {
 		base = j.rec.Stage
 	}
-	return newPayload(j.rec.Folder, base, filepath.Join(j.host.cfg.StateDir, name+".proofs"), j.rec.Header.Files)
+	p := newPayload(j.rec.Folder, base, filepath.Join(j.host.cfg.StateDir, name+".proofs"), j.rec.Header.Files)
+	p.volume = j.rec.Assigned.Volume
+	return p
 }
 
 func (j *job) localLocked() dm.Progress {
 	p := j.local
+	p.Peer = j.host.device()
 	p.State = j.rec.State
+	p.Destination = j.rec.Assigned.Label
 	if p.State == dm.Complete {
 		// Complete implies the full interval. This keeps old downloads
 		// from repeatedly transmitting identical all-ones bitmaps.
@@ -201,7 +209,7 @@ func (j *job) view(detail bool) dm.Job {
 
 func (j *job) start() {
 	switch j.rec.State {
-	case dm.Complete, dm.Canceled, dm.Paused, dm.Failed, dm.Offered:
+	case dm.Complete, dm.Canceled, dm.Paused, dm.Failed, dm.Offered, dm.NeedsFolder:
 		return
 	}
 	ctx, cancel := context.WithCancel(j.host.ctx)
@@ -216,6 +224,9 @@ func (j *job) start() {
 		j.swarmPeers = 0
 		if err != nil && ctx.Err() == nil {
 			j.rec.State = dm.Failed
+			if storageError(err) {
+				j.rec.State = dm.NeedsFolder
+			}
 			j.rec.Error = err.Error()
 			if saveErr := j.saveLocked(); saveErr != nil {
 				j.rec.Error += "; " + saveErr.Error()
@@ -242,7 +253,8 @@ func (j *job) halt() {
 	}
 }
 
-func (j *job) action(action string) error {
+func (j *job) action(req dm.Request) error {
+	action := req.Action
 	j.control.Lock()
 	defer j.control.Unlock()
 	j.mu.Lock()
@@ -254,7 +266,7 @@ func (j *job) action(action string) error {
 		next = dm.Canceled
 	case action == "pause" && (state == dm.Running || state == dm.Queued || state == dm.Waiting || state == dm.Verifying):
 		next = dm.Paused
-	case action == "resume" && (state == dm.Paused || state == dm.Failed):
+	case action == "resume" && (state == dm.Paused || state == dm.Failed || state == dm.NeedsFolder):
 		next = dm.Queued
 	case action == "accept" && state == dm.Offered:
 		next = dm.Queued
@@ -266,6 +278,17 @@ func (j *job) action(action string) error {
 	defer j.mu.Unlock()
 	if j.rec.State == dm.Complete {
 		return errors.New("download already complete")
+	}
+	if req.Folder != "" {
+		if action != "accept" {
+			return errors.New("assign a folder when accepting an offer")
+		}
+		loc, err := j.host.bind(location{Folder: req.Folder, Label: "Local folder"}, true, j.rec.Header.Total)
+		if err != nil {
+			return err
+		}
+		j.rec.Assigned = loc
+		j.rec.Folder = loc.Folder
 	}
 	j.rec.State = next
 	j.rec.Error = ""
@@ -281,7 +304,7 @@ func (j *job) action(action string) error {
 	if next == dm.Queued {
 		j.start()
 	}
-	if next == dm.Canceled {
+	if next == dm.Canceled && state != dm.Offered {
 		_ = os.Remove(j.infoPath())
 		return j.discardStage()
 	}
@@ -294,8 +317,15 @@ func (j *job) discardStage() error {
 		return nil
 	}
 	stage := j.storage("")
-	if err := os.RemoveAll(filepath.Join(stage.folder, stage.base)); err != nil {
-		return err
+	if j.rec.Assigned.Volume != (directoryID{}) || len(j.rec.Signature) > 0 && j.rec.State != dm.Canceled {
+		root, err := stage.root(true)
+		if err != nil {
+			return err
+		}
+		defer root.Close()
+		if err = root.RemoveAll(stage.base); err != nil {
+			return err
+		}
 	}
 	if err := os.Remove(stage.proofs); err != nil && !os.IsNotExist(err) {
 		return err
@@ -303,7 +333,43 @@ func (j *job) discardStage() error {
 	return nil
 }
 
+// Pin the original local choice before any writer starts. A restart,
+// a new default or an unavailable mount cannot silently redirect a job.
+func (j *job) pinLocked(need int64) error {
+	loc := j.rec.Assigned
+	if loc.Folder == "" {
+		loc.Folder = j.rec.Folder
+	}
+	var err error
+	if loc.Label == "Default inbox" && loc.Volume == (directoryID{}) {
+		loc, err = j.host.inbox(loc, need)
+	} else {
+		loc, err = j.host.bind(loc, true, need)
+	}
+	if err != nil {
+		return err
+	}
+	if j.rec.Assigned != loc {
+		j.rec.Assigned = loc
+		j.rec.Folder = loc.Folder
+		return j.saveLocked()
+	}
+	return nil
+}
+
 func (j *job) run(ctx context.Context) error {
+	j.mu.Lock()
+	need := int64(0)
+	if len(j.rec.Signature) > 0 && j.rec.FinalName == "" {
+		if _, err := os.Lstat(filepath.Join(j.rec.Folder, j.rec.Stage)); os.IsNotExist(err) {
+			need = max(0, j.rec.Header.Total)
+		}
+	}
+	err := j.pinLocked(need)
+	j.mu.Unlock()
+	if err != nil {
+		return err
+	}
 	if len(j.rec.Signature) > 0 {
 		if err := j.restore(ctx); err != nil {
 			return err
@@ -346,6 +412,9 @@ func (j *job) prepare(h manifest, signature []byte, validator string) error {
 	if err != nil {
 		return err
 	}
+	if err = j.pinLocked(max(0, h.Total-j.local.Bytes)); err != nil {
+		return err
+	}
 	if len(j.rec.Key) > 0 {
 		signature = ed25519.Sign(j.rec.Key, data)
 	}
@@ -367,7 +436,7 @@ func (j *job) prepare(h manifest, signature []byte, validator string) error {
 	if err = j.saveLocked(); err != nil {
 		return err
 	}
-	return j.payload.prepare()
+	return folderError(j.payload.prepare())
 }
 
 func (j *job) restore(ctx context.Context) error {
@@ -398,7 +467,7 @@ func (j *job) restore(ctx context.Context) error {
 		}
 	}
 	if err := stage.prepare(); err != nil {
-		return err
+		return folderError(err)
 	}
 	info, err := os.Stat(stage.proofs)
 	if os.IsNotExist(err) {
@@ -516,7 +585,10 @@ func (j *job) finish(ctx context.Context) error {
 		if err = j.saveLocked(); err != nil {
 			return err
 		}
-		err = publish(filepath.Join(p.folder, p.base), filepath.Join(p.folder, name))
+		if _, err = j.host.bind(j.rec.Assigned, false, 0); err != nil {
+			return err
+		}
+		err = publishAt(j.rec.Assigned, p.base, j.rec.Assigned, name)
 		if errors.Is(err, os.ErrExist) {
 			continue
 		}
@@ -533,5 +605,5 @@ func (j *job) finish(ctx context.Context) error {
 		}
 		return nil
 	}
-	return errors.New("too many destination name collisions")
+	return folderError(errors.New("too many destination name collisions"))
 }

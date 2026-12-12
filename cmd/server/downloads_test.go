@@ -126,7 +126,7 @@ func (n *downloadNode) serve(t *testing.T, name string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m, err := openDownloads(ctx, n.cfg, session, nil, port, clientCreds, budget, downloadHost)
+	m, err := openDownloads(ctx, n.cfg, session, nil, port, clientCreds, budget, downloadHost, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -268,10 +268,17 @@ func TestDownloadPolicyAndPrivateGroup(t *testing.T) {
 		t.Fatal("manual copied before accepting")
 	}
 	a.wait(t, id, func(j dm.Job) bool { return j.Device(manual.id).State == dm.Offered })
-	if _, err := manual.Action(t.Context(), dm.Request{Action: "accept", ID: id}); err != nil {
+	if _, err := manual.Action(t.Context(), dm.Request{Action: "accept", ID: id, Folder: manual.cfg.StateDir}); err == nil || manual.job(id).State != dm.Offered {
+		t.Fatal("invalid location accepted the offer")
+	}
+	chosen := t.TempDir()
+	if _, err := manual.Action(t.Context(), dm.Request{Action: "accept", ID: id, Folder: chosen}); err != nil {
 		t.Fatal(err)
 	}
 	got := manual.check(t, id, data)
+	if got.Path != filepath.Join(chosen, "project.zip") {
+		t.Fatal("manual choice ignored", got.Path)
+	}
 	client := func(n *downloadNode, creds credentials.TransportCredentials) pb.DownloadServiceClient {
 		conn, err := grpc.NewClient(n.addr, grpc.WithTransportCredentials(creds))
 		if err != nil {

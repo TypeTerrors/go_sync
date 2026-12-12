@@ -150,7 +150,7 @@ func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListin
 	m.mu.Lock()
 	j, ignore := m.jobs[offer.Job], m.forgotten[offer.Job]
 	m.mu.Unlock()
-	if ignore || j == nil && m.cfg.Device.Mode == "off" {
+	if ignore || j == nil && m.current().Mode == "off" {
 		return nil
 	}
 	if j == nil || j.needsHeader(offer) {
@@ -179,10 +179,6 @@ func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListin
 }
 
 func (m *Manager) admit(h manifest, sig []byte) (*job, error) {
-	folder, err := m.destination("")
-	if err != nil {
-		return nil, err
-	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if existing := m.jobs[fingerprint(h.Key)]; existing != nil {
@@ -191,13 +187,17 @@ func (m *Manager) admit(h manifest, sig []byte) (*job, error) {
 	if m.closed || m.forgotten[fingerprint(h.Key)] || len(m.jobs) >= maxJobs {
 		return nil, errors.New("cannot accept another download")
 	}
+	p := m.current()
+	if p.Mode == "off" {
+		return nil, errors.New("receiving is off")
+	}
 	state := dm.Queued
-	if m.cfg.Device.Mode == "manual" {
+	if p.Mode == "manual" {
 		state = dm.Offered
 	}
-	rec := record{Header: h, Signature: sig, Folder: folder, State: state, Created: time.Now()}
+	rec := record{Assigned: p.Inbox, Header: h, Signature: sig, Folder: p.Inbox.Folder, State: state, Created: time.Now()}
 	j := m.newJob(rec)
-	if err = statefile.Write(j.recordPath(), j.rec); err != nil {
+	if err := statefile.Write(j.recordPath(), j.rec); err != nil {
 		return nil, err
 	}
 	m.jobs[j.id] = j
@@ -270,7 +270,7 @@ func (j *job) note(l *link, offer *pb.DownloadListing) {
 			continue
 		}
 		switch p.State {
-		case dm.Queued, dm.Running, dm.Waiting, dm.Verifying, dm.Paused, dm.Failed:
+		case dm.Queued, dm.Running, dm.Waiting, dm.Verifying, dm.Paused, dm.Failed, dm.NeedsFolder:
 		case dm.Offered, dm.Canceled:
 			if p.VerifiedBytes != 0 || len(p.Verified) != 0 || len(p.Receiving) != 0 {
 				continue

@@ -145,7 +145,7 @@ func TestStorageUnavailableThenRetry(t *testing.T) {
 	}
 	m := openTest(t, cfg)
 	id := addTest(t, m, src)
-	if j := waitJob(t, m, id, failed); j.Error == "" {
+	if j := waitJob(t, m, id, func(j dm.Job) bool { return j.State == dm.NeedsFolder }); j.Error == "" {
 		t.Fatal("missing failure reason")
 	}
 	checkFile(t, cfg.Folder, []byte("preserve"))

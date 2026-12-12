@@ -8,16 +8,17 @@ import (
 )
 
 const (
-	ChunkSize = 1 << 20
-	Queued    = "queued"
-	Running   = "downloading"
-	Waiting   = "waiting"
-	Offered   = "offered"
-	Verifying = "verifying"
-	Paused    = "paused"
-	Failed    = "failed"
-	Canceled  = "canceled"
-	Complete  = "complete"
+	ChunkSize   = 1 << 20
+	Queued      = "queued"
+	Running     = "downloading"
+	Waiting     = "waiting"
+	Offered     = "offered"
+	NeedsFolder = "needs folder"
+	Verifying   = "verifying"
+	Paused      = "paused"
+	Failed      = "failed"
+	Canceled    = "canceled"
+	Complete    = "complete"
 )
 
 type Request struct {
@@ -81,12 +82,13 @@ type Peer struct {
 type Progress struct {
 	Peer
 	// A complete job has all chunks verified and omits the two bitmaps.
-	Parent    string `json:"parent,omitempty"`
-	State     string `json:"state"`
-	Bytes     int64  `json:"verified_bytes"`
-	Verified  Map    `json:"verified,omitempty"`
-	Receiving Map    `json:"receiving,omitempty"`
-	Rate      int64  `json:"bytes_per_second"`
+	Destination string `json:"destination,omitempty"`
+	Parent      string `json:"parent,omitempty"`
+	State       string `json:"state"`
+	Bytes       int64  `json:"verified_bytes"`
+	Verified    Map    `json:"verified,omitempty"`
+	Receiving   Map    `json:"receiving,omitempty"`
+	Rate        int64  `json:"bytes_per_second"`
 }
 
 type File struct {

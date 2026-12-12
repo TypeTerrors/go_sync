@@ -1,0 +1,143 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/internal/catalog"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/mattn/go-isatty"
+)
+
+const destinationsUsage = `gosync destinations list [--peer DEVICE]
+gosync destinations mode automatic|manual|off
+gosync destinations default DIR
+gosync destinations add LABEL DIR [--sender DEVICE] [--show-path]
+gosync destinations rename ID LABEL
+gosync destinations allow|revoke ID --sender DEVICE
+gosync destinations display ID --show-path=true|false
+gosync destinations remove ID
+
+Use full IDs. Repeat --sender for multiple trusted devices. New locations
+are private unless granted. Removing one leaves all files on disk.
+Append --profile DIR, --config FILE or --state-dir DIR to select a host.
+Use --json for machine-readable output (automatic when piped).
+`
+
+func destinationsCommand(args []string) error {
+	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {
+		fmt.Print(destinationsUsage)
+		return nil
+	}
+	req := dm.DestinationRequest{Action: args[0]}
+	args = args[1:]
+	var positionals []*string
+	switch req.Action {
+	case "list":
+	case "mode":
+		positionals = []*string{&req.Mode}
+	case "default":
+		positionals = []*string{&req.Path}
+	case "add":
+		positionals = []*string{&req.Label, &req.Path}
+	case "remove", "allow", "revoke", "display":
+		positionals = []*string{&req.ID}
+	case "rename":
+		positionals = []*string{&req.ID, &req.Label}
+	default:
+		return errors.New("unknown command, see gosync destinations --help")
+	}
+	for _, arg := range positionals {
+		if len(args) == 0 || strings.HasPrefix(args[0], "-") {
+			return errors.New(destinationsUsage)
+		}
+		*arg, args = args[0], args[1:]
+	}
+	fs := flag.NewFlagSet("destinations "+req.Action, flag.ContinueOnError)
+	fs.Usage = func() { fmt.Fprint(fs.Output(), destinationsUsage) }
+	var options []string
+	for _, name := range []string{"profile", "config", "state-dir"} {
+		fs.Func(name, "", func(s string) error { options = append(options, "--"+name+"="+s); return nil })
+	}
+	asJSON := fs.Bool("json", !isatty.IsTerminal(os.Stdout.Fd()), "Print JSON")
+	if req.Action == "add" || req.Action == "display" {
+		fs.BoolVar(&req.ShowPath, "show-path", false, "Share a folder hint with allowed senders")
+	}
+	if req.Action == "add" || req.Action == "allow" || req.Action == "revoke" {
+		fs.Var((*peerFlags)(&req.Senders), "sender", "Trusted sender ID")
+	}
+	if req.Action == "list" {
+		fs.StringVar(&req.Peer, "peer", "", "Direct receiver ID")
+	}
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 0 {
+		return errors.New("unexpected argument, see gosync destinations --help")
+	}
+	if req.Action == "display" {
+		var specified bool
+		fs.Visit(func(f *flag.Flag) { specified = specified || f.Name == "show-path" })
+		if !specified {
+			return errors.New("specify --show-path=true or --show-path=false")
+		}
+	}
+	if req.Path != "" {
+		if slices.Contains(strings.Split(filepath.ToSlash(req.Path), "/"), "..") {
+			return errors.New("choose a folder without parent traversal")
+		}
+		path, err := filepath.Abs(req.Path)
+		if err != nil {
+			return err
+		}
+		req.Path = path
+	}
+	o, err := parseDownloadOptions(append([]string{"list"}, options...))
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	if err = o.resolve(ctx); err != nil {
+		return err
+	}
+	c, err := o.attach(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	b, err := c.Destinations(ctx, req)
+	if err != nil {
+		return err
+	}
+	if *asJSON {
+		return json.NewEncoder(os.Stdout).Encode(b)
+	}
+	fmt.Printf("%s  ·  Receiving %s\n", catalog.Clean(b.Device.Name), b.Device.Mode)
+	for _, d := range append([]dm.Destination{b.Default}, b.Entries...) {
+		fmt.Printf("  %s  %s", catalog.Clean(d.Label), catalog.Clean(d.Path))
+		if !d.Available {
+			fmt.Printf("  ·  %s", catalog.Clean(d.Issue))
+		}
+		fmt.Println()
+		if d.ID != "" {
+			fmt.Printf("    %s  ·  revision %d", d.ID, d.Revision)
+			if req.Peer == "" {
+				fmt.Printf("  ·  %d senders", len(d.Senders))
+			}
+			fmt.Println()
+			for _, id := range d.Senders {
+				fmt.Println("      " + id)
+			}
+		}
+	}
+	return nil
+}

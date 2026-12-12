@@ -10,7 +10,7 @@ import (
 // Activity takes one small snapshot under each job's mutex. A job has a
 // single report per receiver even if several relays forwarded that report.
 func (m *Manager) Activity() dm.Activity {
-	a := dm.Activity{Device: m.cfg.Device, Peers: m.peers(), Folder: m.cfg.Folder, Up: m.upload.rate()}
+	a := dm.Activity{Device: m.device(), Peers: m.peers(), Folder: m.current().Inbox.Folder, Up: m.upload.rate()}
 	a.Device.LastSeen = time.Now()
 	jobs := m.list()
 	// Created is fixed for the lifetime of a job.

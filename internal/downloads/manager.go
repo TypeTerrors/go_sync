@@ -28,23 +28,26 @@ import (
 const maxJobs = 256
 
 type Config struct {
-	Private   bool
-	StateDir  string
-	Folder    string
-	Reserved  []string
-	Device    dm.Peer
-	Port      int
-	Fanout    int
-	NoDHT     bool
-	Budget    *servers.TransferBudget
-	Dial      []grpc.DialOption
-	Addresses func() []string
+	ResetMode, ResetFolder bool
+	Private                bool
+	StateDir               string
+	Folder                 string
+	Reserved               []string
+	Device                 dm.Peer
+	Port                   int
+	Fanout                 int
+	NoDHT                  bool
+	Budget                 *servers.TransferBudget
+	Dial                   []grpc.DialOption
+	Addresses              func() []string
 }
 
 // Registry and endpoint changes use mu. Each job owns its writer, progress
 // and cancellation independently, even when two jobs come from the same peer.
 type Manager struct {
 	cfg       Config
+	policyMu  sync.RWMutex
+	policy    receiving
 	ctx       context.Context
 	cancel    context.CancelFunc
 	mu        sync.Mutex
@@ -69,6 +72,10 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 	}
 	ctx, cancel := context.WithCancel(parent)
 	m := &Manager{cfg: cfg, ctx: ctx, cancel: cancel, jobs: map[string]*job{}, links: map[string]*link{}}
+	if err := m.loadPolicy(); err != nil {
+		cancel()
+		return nil, fmt.Errorf("read receiving settings: %w", err)
+	}
 	b, err := os.ReadFile(filepath.Join(cfg.StateDir, "forgotten.json"))
 	if err == nil {
 		err = json.Unmarshal(b, &m.forgotten)
@@ -135,7 +142,7 @@ func (m *Manager) Snapshot() dm.Snapshot { return m.snapshot("", true) }
 func (m *Manager) DownloadView(id string) dm.Snapshot { return m.snapshot(id, false) }
 
 func (m *Manager) snapshot(id string, all bool) dm.Snapshot {
-	s := dm.Snapshot{Device: m.cfg.Device, Folder: m.cfg.Folder, Peers: m.peers(), Up: m.upload.rate()}
+	s := dm.Snapshot{Device: m.device(), Folder: m.current().Inbox.Folder, Peers: m.peers(), Up: m.upload.rate()}
 	s.Device.LastSeen = time.Now()
 	jobs := m.list()
 	s.Jobs = make([]dm.Job, 0, len(jobs))
@@ -174,7 +181,7 @@ func (m *Manager) Action(ctx context.Context, req dm.Request) (string, error) {
 	if req.Action == "forget" {
 		return req.ID, m.forget(j)
 	}
-	return req.ID, j.action(req.Action)
+	return req.ID, j.action(req)
 }
 
 // Forget removes local history and stops serving a finished job. Retain the
@@ -239,12 +246,12 @@ func canonical(name string) (string, error) {
 
 func (m *Manager) destination(folder string) (string, error) {
 	if folder == "" {
-		folder = m.cfg.Folder
+		folder = m.current().Inbox.Folder
 	}
 	if folder == "" || !filepath.IsAbs(folder) {
 		return "", errors.New("choose an absolute download folder")
 	}
-	folder, err := canonical(folder)
+	folder, err := cleanLocation(folder)
 	if err != nil {
 		return "", err
 	}
@@ -359,7 +366,11 @@ func (m *Manager) add(req dm.Request) (string, error) {
 			return "", errors.New("invalid receiver")
 		}
 	}
-	rec := record{Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
+	assignment := location{Folder: folder, Label: "Local folder"}
+	if req.Folder == "" {
+		assignment = m.current().Inbox
+	}
+	rec := record{Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
 	j := m.newJob(rec)
 	m.mu.Lock()
 	defer m.mu.Unlock()

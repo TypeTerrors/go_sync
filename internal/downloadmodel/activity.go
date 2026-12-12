@@ -37,5 +37,5 @@ func Active(state string) bool {
 }
 
 func NeedsAttention(state string) bool {
-	return state == Offered || state == Failed
+	return state == Offered || state == Failed || state == NeedsFolder
 }

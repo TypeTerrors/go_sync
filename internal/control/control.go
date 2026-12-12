@@ -20,13 +20,14 @@ import (
 var ErrUnavailable = errors.New("GoSync local controller is unavailable")
 
 type request struct {
-	Action   string                 `json:"action"`
-	ID       string                 `json:"id,omitempty"`
-	Folder   string                 `json:"folder,omitempty"`
-	Address  string                 `json:"address,omitempty"`
-	Create   sessions.CreateRequest `json:"create,omitempty"`
-	Enabled  bool                   `json:"enabled,omitempty"`
-	Download *dm.Request            `json:"download,omitempty"`
+	Action      string                 `json:"action"`
+	ID          string                 `json:"id,omitempty"`
+	Folder      string                 `json:"folder,omitempty"`
+	Address     string                 `json:"address,omitempty"`
+	Create      sessions.CreateRequest `json:"create,omitempty"`
+	Enabled     bool                   `json:"enabled,omitempty"`
+	Destination *dm.DestinationRequest `json:"destination,omitempty"`
+	Download    *dm.Request            `json:"download,omitempty"`
 }
 
 type DownloadHost interface {
@@ -111,6 +112,14 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 				result = host.Activity()
 			} else {
 				err = errors.New("update the GoSync host to view activity")
+			}
+		case "destinations":
+			if len(downloads) == 0 || req.Destination == nil {
+				err = errors.New("missing download host or destination request")
+			} else if host, ok := downloads[0].(dm.DestinationHost); ok {
+				result, err = host.Destinations(r.Context(), *req.Destination)
+			} else {
+				err = errors.New("update the GoSync host to manage destinations")
 			}
 		case "downloads", "download-view", "download":
 			if len(downloads) == 0 {
@@ -236,6 +245,12 @@ func (c *Client) Downloads(ctx context.Context) (dm.Snapshot, error) {
 func (c *Client) DownloadView(ctx context.Context, id string) (dm.Snapshot, error) {
 	var out dm.Snapshot
 	err := c.call(ctx, &request{Action: "download-view", ID: id}, &out)
+	return out, err
+}
+
+func (c *Client) Destinations(ctx context.Context, cmd dm.DestinationRequest) (dm.DestinationBook, error) {
+	var out dm.DestinationBook
+	err := c.call(ctx, &request{Action: "destinations", Destination: &cmd}, &out)
 	return out, err
 }
 

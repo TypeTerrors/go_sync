@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 )
@@ -21,6 +22,7 @@ import (
 // opens files under os.Root, including reads after a user moves a download.
 type payload struct {
 	folder, base, proofs string
+	volume               directoryID
 	files                []dm.File
 	offsets              []int64
 }
@@ -42,11 +44,38 @@ func (p *payload) name(i int) string {
 	return filepath.Join(p.base, filepath.FromSlash(p.files[i].Name))
 }
 
-func (p *payload) prepare() error {
-	if err := os.MkdirAll(p.folder, 0700); err != nil {
-		return err
+// In a resumed tree even a link pointing back inside the download root
+// could otherwise redirect writes to a different job.
+func stageTree(root *os.Root, base string) (*os.Root, error) {
+	info, err := root.Lstat(base)
+	if err != nil {
+		return nil, err
 	}
-	root, err := os.OpenRoot(p.folder)
+	if !info.IsDir() {
+		return nil, errors.New("invalid download directory")
+	}
+	return root.OpenRoot(base)
+}
+
+func stageParents(root *os.Root, filename string) error {
+	path := "."
+	for _, name := range strings.Split(filepath.Dir(filename), string(filepath.Separator)) {
+		if name == "." {
+			continue
+		}
+		path = filepath.Join(path, name)
+		if err := root.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		if info, err := root.Lstat(path); err != nil || !info.IsDir() {
+			return errors.New("unexpected link in partial download")
+		}
+	}
+	return nil
+}
+
+func (p *payload) prepare() error {
+	root, err := p.root(true)
 	if err != nil {
 		return err
 	}
@@ -56,23 +85,25 @@ func (p *payload) prepare() error {
 			if !errors.Is(err, os.ErrExist) {
 				return err
 			}
-			info, err := root.Lstat(p.base)
-			if err != nil || !info.IsDir() {
-				return errors.New("invalid staging directory")
-			}
 		}
+		root, err = stageTree(root, p.base)
+		if err != nil {
+			return err
+		}
+		defer root.Close()
 	}
 	for i := 0; i < max(1, len(p.files)); i++ {
 		path := p.name(i)
 		if len(p.files) > 0 {
-			if err = root.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			path = filepath.FromSlash(p.files[i].Name)
+			if err = stageParents(root, path); err != nil {
 				return err
 			}
 		}
 		f, err := root.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 		if errors.Is(err, os.ErrExist) {
 			st, err := root.Lstat(path)
-			if err != nil || !st.Mode().IsRegular() {
+			if err != nil || !privateFile(st) {
 				return fmt.Errorf("invalid partial file %q", path)
 			}
 			continue
@@ -88,11 +119,11 @@ func (p *payload) prepare() error {
 }
 
 // visit handles chunks crossing file boundaries, including empty files.
-func (p *payload) visit(offset int64, length int, fn func(*os.Root, string, int64, int) error) error {
+func (p *payload) visit(offset int64, length int, write bool, fn func(*os.Root, string, int64, int) error) error {
 	if offset < 0 || offset > maxBytes-int64(length) {
 		return errors.New("invalid chunk offset")
 	}
-	root, err := os.OpenRoot(p.folder)
+	root, err := p.root(write)
 	if err != nil {
 		return err
 	}
@@ -102,7 +133,7 @@ func (p *payload) visit(offset int64, length int, fn func(*os.Root, string, int6
 	}
 	// Confine links inside a multi-file job to its own tree, even if
 	// someone has replaced a directory since the original metadata check.
-	tree, err := root.OpenRoot(p.base)
+	tree, err := stageTree(root, p.base)
 	if err != nil {
 		return err
 	}
@@ -127,8 +158,8 @@ func (p *payload) visit(offset int64, length int, fn func(*os.Root, string, int6
 }
 
 func (p *payload) readAt(b []byte, offset int64) error {
-	return p.visit(offset, len(b), func(root *os.Root, name string, pos int64, n int) error {
-		f, err := root.Open(name)
+	return p.visit(offset, len(b), false, func(root *os.Root, name string, pos int64, n int) error {
+		f, err := root.OpenFile(name, os.O_RDONLY|noFollow, 0)
 		if err != nil {
 			return err
 		}
@@ -139,9 +170,25 @@ func (p *payload) readAt(b []byte, offset int64) error {
 	})
 }
 
+func openPartial(root *os.Root, name string) (*os.File, error) {
+	f, err := root.OpenFile(name, os.O_WRONLY|noFollow, 0)
+	if err != nil {
+		return nil, folderError(err)
+	}
+	info, err := f.Stat()
+	if err == nil && !privateFile(info) {
+		err = errors.New("partial file was replaced or linked")
+	}
+	if err != nil {
+		f.Close()
+		return nil, folderError(err)
+	}
+	return f, nil
+}
+
 func (p *payload) writeAt(b []byte, offset int64, durable bool) error {
-	return p.visit(offset, len(b), func(root *os.Root, name string, pos int64, n int) error {
-		f, err := root.OpenFile(name, os.O_WRONLY, 0)
+	return p.visit(offset, len(b), true, func(root *os.Root, name string, pos int64, n int) error {
+		f, err := openPartial(root, name)
 		if err != nil {
 			return err
 		}
@@ -158,8 +205,8 @@ func (p *payload) writeAt(b []byte, offset int64, durable bool) error {
 }
 
 func (p *payload) syncRange(offset int64, length int) error {
-	return p.visit(offset, length, func(root *os.Root, name string, _ int64, _ int) error {
-		f, err := root.OpenFile(name, os.O_WRONLY, 0)
+	return p.visit(offset, length, true, func(root *os.Root, name string, _ int64, _ int) error {
+		f, err := openPartial(root, name)
 		if err != nil {
 			return err
 		}
@@ -213,7 +260,7 @@ func (p *payload) checked(h manifest, index int, b []byte) ([]byte, error) {
 }
 
 func (p *payload) digest(ctx context.Context, h manifest) ([]byte, error) {
-	root, err := os.OpenRoot(p.folder)
+	root, err := p.root(false)
 	if err != nil {
 		return nil, err
 	}
@@ -250,7 +297,7 @@ func (p *payload) digest(ctx context.Context, h manifest) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		if !info.Mode().IsRegular() || info.Size() != size {
+		if !privateFile(info) || info.Size() != size {
 			return nil, fmt.Errorf("unexpected length for %s", p.name(i))
 		}
 	}

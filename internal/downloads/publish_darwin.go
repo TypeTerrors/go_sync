@@ -2,6 +2,6 @@ package downloads
 
 import "golang.org/x/sys/unix"
 
-func publish(src, dst string) error {
-	return unix.RenamexNp(src, dst, unix.RENAME_EXCL)
+func publish(from int, src string, to int, dst string) error {
+	return unix.RenameatxNp(from, src, to, dst, unix.RENAME_EXCL)
 }

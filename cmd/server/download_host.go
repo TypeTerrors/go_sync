@@ -68,7 +68,7 @@ func (d downloadController) Action(ctx context.Context, req dm.Request) (string,
 	return "", nil
 }
 
-func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager, reserved []string, port int, creds credentials.TransportCredentials, budget *servers.TransferBudget, mode hostMode) (*downloads.Manager, error) {
+func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager, reserved []string, port int, creds credentials.TransportCredentials, budget *servers.TransferBudget, mode hostMode, profile *downloadOptions) (*downloads.Manager, error) {
 	device := host.Snapshot().Device
 	opts := downloads.Config{
 		Private:  cfg.LocalOnly || cfg.Insecure,
@@ -76,6 +76,9 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 		Reserved: reserved,
 		Device:   dm.Peer{ID: device.ID, Name: device.Name, Mode: "off", Online: true},
 		Port:     port, Fanout: cfg.Fanout, Budget: budget, NoDHT: cfg.NoDHT,
+	}
+	if profile != nil {
+		opts.ResetMode, opts.ResetFolder = profile.resetMode, profile.resetFolder
 	}
 	if cfg.ReceiveFolder != "" {
 		opts.Folder = filepath.Join(cfg.ReceiveFolder, "Downloads")

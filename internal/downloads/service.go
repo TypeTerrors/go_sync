@@ -40,7 +40,7 @@ func remoteID(ctx context.Context) (string, error) {
 }
 
 func (m *Manager) hello() *pb.DownloadHello {
-	return &pb.DownloadHello{Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), ReceiveMode: m.cfg.Device.Mode}
+	return &pb.DownloadHello{Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), ReceiveMode: m.current().Mode}
 }
 
 func (m *Manager) subscriptions() *pb.DownloadHello {

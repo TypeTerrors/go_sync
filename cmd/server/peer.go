@@ -107,6 +107,7 @@ func openDesktop(o downloadOptions) error {
 func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 	explicit := map[string]bool{}
 	flags.Visit(func(f *flag.Flag) { explicit[f.Name] = true })
+	o.resetMode, o.resetFolder = explicit["receive-mode"], explicit["folder"]
 	b, err := os.ReadFile(o.profile.path("host-options.json"))
 	if err == nil {
 		var saved map[string]string

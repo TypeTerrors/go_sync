@@ -45,6 +45,8 @@ func run() error {
 		switch os.Args[1] {
 		case "peer":
 			return peerArgs(os.Args[2:])
+		case "destinations":
+			return destinationsCommand(os.Args[2:])
 		case "downloads":
 			return downloadsCommand(os.Args[2:])
 		case "session":
