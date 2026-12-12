@@ -32,8 +32,8 @@ func runArgs(args []string, output io.Writer) error {
 		_, err := fmt.Fprintln(output, "GoSync Desktop "+version.Summary())
 		return err
 	}
-	if len(args) > 0 {
-		return fmt.Errorf("GoSync Desktop accepts --version; choose configuration in Settings")
+	if len(args) > 0 && (len(args) != 2 || (args[0] != "--profile" && args[0] != "--config" && args[0] != "--state-dir") || !filepath.IsAbs(args[1])) {
+		return fmt.Errorf("choose --version or a single absolute --profile, --config or --state-dir")
 	}
 	executable, err := os.Executable()
 	if err != nil {
@@ -54,5 +54,5 @@ func runArgs(args []string, output io.Writer) error {
 	if err = os.Chdir(home); err != nil {
 		return err
 	}
-	return ui.Run(binary, executable)
+	return ui.Run(binary, executable, args...)
 }

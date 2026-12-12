@@ -188,11 +188,14 @@ class Dashboard(Gtk.Window):
         root.pack_start(Gtk.Separator(), False, False, 0)
 
         for key, title, icon, shortcut in [
+            ("search", "Search & Download…", "system-search-symbolic", ""),
+            ("details", "Activity…", "utilities-system-monitor-symbolic", ""),
+            ("downloads-folder", "Open Downloads Folder", "folder-download-symbolic", ""),
             ("open", "Open Sync Folder", "folder-symbolic", "Ctrl O"),
             ("rescan", "Rescan Now", "view-refresh-symbolic", "Ctrl R"),
-            ("details", "Status, Peers & Transfers…", "utilities-system-monitor-symbolic", ""),
+            ("toggle-sync", "Pause or Resume Sync", "media-playback-pause-symbolic", ""),
             ("transfer-manager", "Transfer Manager…", "utilities-terminal-symbolic", ""),
-            ("new-transfer", "New Transfer…", "list-add-symbolic", ""),
+            ("new-transfer", "Send a Folder…", "list-add-symbolic", ""),
             (None, "", "", ""),
             ("start", "Start GoSync", "media-playback-start-symbolic", ""),
             ("stop", "Stop GoSync", "media-playback-stop-symbolic", ""),
@@ -216,7 +219,7 @@ class Dashboard(Gtk.Window):
         root.pack_start(Gtk.Separator(), False, False, 0)
         login = Gtk.Expander(label="Launch at Login")
         login_options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin=8)
-        for key, title in [("login", "Start synchronization"), ("tray-login", "Show tray app")]:
+        for key, title in [("login", "Start peer at login"), ("tray-login", "Show tray app")]:
             check = Gtk.CheckButton(label=title)
             check.connect("toggled", lambda _, action=key: self.activate(action))
             login_options.pack_start(check, False, False, 0)
@@ -224,7 +227,7 @@ class Dashboard(Gtk.Window):
         login.add(login_options)
         root.pack_start(login, False, False, 0)
         root.pack_start(Gtk.Separator(), False, False, 0)
-        quit_button = Gtk.Button(label="Quit Tray · keep syncing")
+        quit_button = Gtk.Button(label="Quit Tray · keep peer running")
         quit_button.connect("clicked", lambda *_: self.activate("quit"))
         root.pack_start(quit_button, False, False, 0)
         self.version = label("Version unavailable", "small", "muted")
@@ -319,8 +322,10 @@ class Dashboard(Gtk.Window):
             self.controls[key].set_sensitive(data.get(field, False))
         self.controls["start"].set_visible(data.get("showStart", True))
         self.controls["stop"].set_visible(data.get("showStop", False))
-        for key in ("open", "details", "logs", "settings", "tray-login", "transfer-manager", "new-transfer"):
+        for key in ("open", "search", "downloads-folder", "toggle-sync", "details", "logs", "settings", "tray-login", "transfer-manager", "new-transfer"):
             self.controls[key].set_sensitive(not data.get("busy", False))
+        for key in ("open", "rescan", "toggle-sync"):
+            self.controls[key].set_visible(bool(data.get("fullPath")))
         self.controls["login"].set_active(data.get("login", False))
         self.controls["tray-login"].set_active(data.get("trayLogin", False))
         self.updating = False
@@ -634,7 +639,7 @@ class SettingsWindow(DesktopWindow):
         self.controls["start-stop"].set_label("Stop" if stop else "Start")
         self.controls["start-stop"].get_accessible().set_name("Stop" if stop else "Start")
         self.controls["start-stop"].set_sensitive(not busy and (stop or bool(data.get("canStart"))))
-        self.controls["login"].set_sensitive(bool(data.get("installed")) and not busy)
+        self.controls["login"].set_sensitive(bool(data.get("canLogin")) and not busy)
         self.controls["tray-login"].set_sensitive(not busy)
         self.controls["login"].set_active(bool(data.get("login")))
         self.controls["tray-login"].set_active(bool(data.get("trayLogin")))
@@ -703,13 +708,16 @@ class ActivityPage(Gtk.Box):
         rows = [row for row in (rows or []) if isinstance(row, dict)]
         if rows != self.rows:
             model, selected = self.table.get_selection().get_selected()
-            name = model.get_value(selected, 0) if selected is not None else None
+            identifier = None
+            if selected is not None:
+                previous = self.rows[model.get_path(selected).get_indices()[0]]
+                identifier = previous.get("id") or text(previous, "name")
             self.table.get_selection().unselect_all()
             self.rows = rows
             self.store.clear()
             for index, row in enumerate(rows):
                 self.store.append([text(row, key) for key in self.keys])
-                if name is not None and text(row, "name") == name:
+                if identifier is not None and (row.get("id") or text(row, "name")) == identifier:
                     self.table.get_selection().select_path(Gtk.TreePath.new_from_indices([index]))
         self.empty.set_text(empty)
         self.empty.set_visible(not rows)
@@ -752,13 +760,14 @@ class ActivityWindow(DesktopWindow):
         definitions = [
             ("peers", "Peers", [("name", "Peer", 310), ("state", "Status", 210), ("time", "Last successful sync", 220)],
              "Recently reachable means a successful reconciliation, not a live connection. Select a peer for its identity and any reported error."),
-            ("transfers", "Transfers", [("name", "Receiving file", 300), ("received", "Payload received", 155), ("target", "Target size", 125), ("time", "Started", 160)],
+            ("transfers", "Transfers", [("name", "Transfer", 300), ("received", "Received", 155), ("target", "Target", 125), ("time", "Status / start", 160)],
              "Payload received counts only bytes received in this attempt, not reused blocks. It is not a completion percentage. Uploads are counted, but per-file upload names are not reported by the service."),
             ("attention", "Attention", [("name", "Item", 280), ("detail", "Needs attention", 460)],
              "Conflicts, scan failures, unsupported paths, configuration errors, and peer errors appear here. Select an item to read its full explanation.")]
         for key, title, columns, hint in definitions:
             self.pages[key] = ActivityPage(columns, hint)
             self.stack.add_titled(self.pages[key], key, title)
+            self.pages[key].table.connect("row-activated", self.open_row, self.pages[key])
         tabs = Gtk.Box(spacing=12)
         switcher = Gtk.StackSwitcher(stack=self.stack)
         tabs.pack_start(switcher, False, False, 0)
@@ -773,6 +782,11 @@ class ActivityWindow(DesktopWindow):
         self.show_all()
         self.update({})
 
+    def open_row(self, table, path, column, page):
+        row = page.rows[path.get_indices()[0]]
+        if row.get("action"):
+            self.emit(row["action"])
+
     def update_footer(self):
         data = self.data
         historical = text(data, "heartbeat") not in ("", "Not yet")
@@ -780,13 +794,13 @@ class ActivityWindow(DesktopWindow):
         if not data.get("fresh") and historical:
             value = "These are last-known values. " + ("Start synchronization to receive fresh measurements." if data.get("canStart") else "Fresh measurements are unavailable; check Attention for details.")
         elif self.stack.get_visible_child_name() == "transfers" and data.get("fresh"):
-            value = f"{data.get('downloads') or 0} receiving · {data.get('uploads') or 0} sending · Upload file names are not included in the snapshot."
+            value = "Double-click a download to open its transfer tree in the terminal."
         self.footnote.set_text(value)
 
     def update(self, data):
         self.data = data
         self.title_label.set_text(text(data, "title", "Activity"))
-        self.folder.set_text(text(data, "fullPath") or "Choose a folder in Settings to get started.")
+        self.folder.set_text(text(data, "fullPath") or text(data, "summary"))
         health_icon(self.icon, data)
         for key, widget in self.metrics.items():
             widget.set_text(text(data, key, "—"))
@@ -803,7 +817,7 @@ class ActivityWindow(DesktopWindow):
         self.graph_caption.set_text(caption)
         self.graph.queue_draw()
         for key, field, empty in [("peers", "peerRows", "No peers discovered yet"),
-                                  ("transfers", "transferRows", "No receiving files in this snapshot"),
+                                  ("transfers", "transferRows", "No transfers on this peer"),
                                   ("attention", "issueRows", "No issues reported in this snapshot")]:
             if not text(data, "configPath"):
                 empty = "Choose a folder in Settings to see activity here."

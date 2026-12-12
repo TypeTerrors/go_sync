@@ -81,9 +81,18 @@ func newModel(ctx context.Context, client Client, settings catalog.Settings, sea
 }
 
 func Run(ctx context.Context, client Client, settings catalog.Settings, search Search) error {
+	return RunAt(ctx, client, settings, search, "", "")
+}
+
+func RunAt(ctx context.Context, client Client, settings catalog.Settings, search Search, jobID, deviceID string) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	_, err := tea.NewProgram(newModel(ctx, client, settings, search), tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
+	m := newModel(ctx, client, settings, search)
+	if jobID != "" {
+		m.input.Blur()
+		m.layout, m.transfer, m.jobID, m.deviceID = transferView, true, jobID, deviceID
+	}
+	_, err := tea.NewProgram(m, tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
 	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
 		return ctx.Err()
 	}

@@ -4,6 +4,7 @@ package ui
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,17 +16,34 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/desktop/platform"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 )
 
 // Window actions share the same configuration and lifecycle rules on both OSes.
+func downloadLink(action string) (string, bool) {
+	id, ok := strings.CutPrefix(action, "download:")
+	if !ok || len(id) != 32 {
+		return "", false
+	}
+	_, err := hex.DecodeString(id)
+	return id, err == nil
+}
+
 func (a *App) handleWindowAction(action string) bool {
+	if id, ok := downloadLink(action); ok {
+		a.action(func(ctx context.Context) error { return a.peerAction(ctx, "search", id, "") })
+		return true
+	}
 	switch action {
 	case "incoming-folder":
 		a.action(a.openReceiveFolder)
 		return true
 	case "config-folder":
 		a.action(func(ctx context.Context) error {
-			path, _ := a.selection()
+			path, cfg := a.selection()
+			if cfg.Profile != "" {
+				return a.native.Open(ctx, cfg.Profile)
+			}
 			if path == "" {
 				return a.native.Open(ctx, a.store.Dir)
 			}
@@ -77,7 +95,13 @@ func (a *App) handleWindowAction(action string) bool {
 }
 
 func (a *App) canChangeFolder(ctx context.Context) error {
-	s, err := a.native.Inspect(ctx)
+	_, cfg := a.selection()
+	if cfg.Profile != "" {
+		if _, err := a.readPeer(ctx, cfg); err == nil {
+			return fmt.Errorf("stop this peer before switching profiles")
+		}
+	}
+	s, err := a.inspect(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -87,7 +111,6 @@ func (a *App) canChangeFolder(ctx context.Context) error {
 	if s.State == status.Running || s.State == status.Starting {
 		return fmt.Errorf("stop synchronization before choosing another folder")
 	}
-	_, cfg := a.selection()
 	if cfg.StateDir != "" {
 		busy, err := platform.StateBusy(cfg.StateDir)
 		if err != nil {
@@ -240,9 +263,37 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 	for p, why := range m.Snapshot.Unsupported {
 		issues = append(issues, map[string]string{"name": p, "detail": why})
 	}
+	if p := m.Peer; p != nil {
+		for _, device := range p.Downloads.Peers {
+			state := "Offline"
+			if device.Online {
+				state = "Online · " + device.Mode
+			}
+			peers = append(peers, map[string]string{"id": device.ID, "name": device.Name, "state": state, "time": snapshotTime(device.LastSeen), "detail": "Trusted download peer · " + device.ID})
+		}
+		for _, row := range p.Downloads.Jobs {
+			size := "Resolving…"
+			if row.Total >= 0 {
+				size = byteSize(row.Total)
+			}
+			detail := fmt.Sprintf("Download · %s · %d/%d remote copies ready · %d offline · %d need attention\nOpen this row to inspect the transfer tree.", row.State, row.Ready, row.Copies, row.Offline, row.Pending)
+			key := "download:" + row.ID
+			transfers = append(transfers, map[string]string{"id": key, "name": row.Name, "received": byteSize(row.Bytes), "target": size, "time": row.State, "detail": detail, "action": key})
+			if dm.NeedsAttention(row.State) || row.Pending > 0 {
+				issues = append(issues, map[string]string{"id": key, "name": row.Name, "detail": detail, "action": key})
+			}
+		}
+		for _, row := range p.Transfers {
+			detail := "Folder transfer · " + row.Role + " · " + row.State
+			transfers = append(transfers, map[string]string{"id": "session:" + row.ID, "name": row.Label, "received": "Folder", "target": row.Role, "time": row.State, "detail": detail})
+			if dm.NeedsAttention(row.State) {
+				issues = append(issues, map[string]string{"id": "session:" + row.ID, "name": row.Label, "detail": detail})
+			}
+		}
+	}
 	sort.Slice(issues, func(i, j int) bool { return issues[i]["name"] < issues[j]["name"] })
 	return map[string]any{
-		"configPath": path, "statePath": cfg.StateDir, "group": cfg.FolderID,
+		"standalone": cfg.Profile != "", "configPath": path, "statePath": cfg.StateDir, "group": cfg.FolderID,
 		"receiveFolder": cfg.ReceiveFolder, "receiveMode": cfg.ReceiveMode,
 		"peerRows": peers, "transferRows": transfers, "issueRows": issues,
 		"heartbeat": snapshotTime(m.Snapshot.Updated), "lastScan": snapshotTime(m.Snapshot.LastScan),
@@ -257,8 +308,9 @@ func (a *App) fillWindowData(data map[string]any, path string, cfg configfile.De
 	}
 	data["busy"] = a.busy.Load()
 	data["canStart"] = !a.busy.Load() && path != "" && service.State != status.Unknown && service.State != status.Running && service.State != status.Starting && !m.Fresh
-	data["canStop"] = !a.busy.Load() && service.Installed && (service.State == status.Running || service.State == status.Starting || service.State == status.Failed)
-	data["canRescan"] = !a.busy.Load() && m.Fresh
+	data["canStop"] = !a.busy.Load() && canStop(m, service)
+	data["canRescan"] = !a.busy.Load() && m.Fresh && cfg.Folder != ""
+	data["canLogin"] = !a.busy.Load() && (service.Installed || cfg.Profile != "")
 	data["installed"] = service.Installed
 	data["login"] = service.Enabled
 	data["trayLogin"] = a.native.TrayLogin()

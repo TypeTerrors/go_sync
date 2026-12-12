@@ -170,11 +170,14 @@ func (p *dashboardProcess) close() {
 }
 
 func dashboardAction(s string) bool {
-	switch s {
-	case "open", "rescan", "details", "transfer-manager", "new-transfer", "start", "stop", "settings", "logs", "login", "tray-login", "quit", "config-folder", "remove-service":
+	if _, ok := downloadLink(s); ok {
 		return true
 	}
-	for _, prefix := range []string{"choose-folder:", "choose-config:"} {
+	switch s {
+	case "search", "downloads-folder", "toggle-sync", "incoming-folder", "open", "rescan", "details", "transfer-manager", "new-transfer", "start", "stop", "settings", "logs", "login", "tray-login", "quit", "config-folder", "remove-service":
+		return true
+	}
+	for _, prefix := range []string{"choose-folder:", "choose-config:", "choose-incoming:"} {
 		if path, ok := strings.CutPrefix(s, prefix); ok {
 			return filepath.IsAbs(path) && !strings.ContainsRune(path, 0) && len(path) <= 4096
 		}

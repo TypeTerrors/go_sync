@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""A download outlives the terminal and (with --ubuntu) the real native tray.
+
+Use the same binary for the companion CLI and the private test hosts. Ubuntu
+tests need GNOME Terminal and an isolated display/session bus. No login or
+service integration is installed.
+"""
+import argparse
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+
+from peer_lab import Lab, MIB, until
+
+
+@contextmanager
+def tray(lab, name, native):
+    if not native:
+        yield None
+        return
+    from linux_terminal import TrayMenu
+    env = dict(os.environ, HOME=str(lab.home(name)), XDG_CONFIG_HOME=str(lab.home(name) / ".config"),
+               XDG_CACHE_HOME=str(lab.home(name) / ".cache"))
+    with (lab.root / "tray.log").open("ab") as log:
+        child = subprocess.Popen([lab.binary.with_name("gosync-desktop"), "--profile", lab.profile(name)],
+                                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                 start_new_session=True, env=env)
+    try:
+        menu = TrayMenu(child)
+        until("tray attaches to the selected peer", lambda: any(
+            name in label for label in menu.items(True)))
+        yield menu
+        menu.activate("Quit Tray · keep peer running")
+        assert child.wait(timeout=6) == 0
+    except Exception:
+        print((lab.root / "tray.log").read_text()[-2000:])
+        raise
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            child.wait(timeout=5)
+
+
+def check_terminal(lab, name, menu):
+    from linux_terminal import command_line, connected_to_daemon, find_terminal_child, live_terminal
+    args = [str(lab.binary), "downloads", "--profile", str(lab.profile(name))]
+    assert not find_terminal_child(args)
+    menu.activate("Search & Download…")
+    pid = until("GNOME Terminal CLI", lambda: find_terminal_child(args))
+    try:
+        assert live_terminal(pid)
+        until("native terminal connects to the same host",
+              lambda: connected_to_daemon(pid, lab.profile(name) / "state"))
+    finally:
+        if command_line(pid) == args:
+            os.kill(pid, signal.SIGTERM)
+            until("test terminal exits", lambda: command_line(pid) != args)
+
+
+def exercise(lab, name, other, label, native):
+    names = [name, other] if other else [name]
+    status = lambda: lab.command(name, "peer", "status", "--profile", lab.profile(name))
+    before = status()
+    assert before["running"] and not before["permanent"]["configured"]
+    hits = sum(lab.feed.hits.values())
+    lab.feed.limit = 3*MIB
+    with tray(lab, name, native) as menu:
+        if menu:
+            check_terminal(lab, name, menu)
+        with lab.terminal(name, "--mode=terminal", "--profile", lab.profile(name)) as ui:
+            ui.wait("Search or paste")
+            ui.send(lab.feed.url(label) + "\r")
+            ui.wait(label + ".bin")
+            job_id = until("job ID", lambda: next((j["id"] for j in status()["downloads"].get("jobs", [])
+                                                   if j["name"] == label + ".bin"), None))
+            for target in names:
+                until("pre-EOF " + target, lambda: lab.job(target, job_id, minimum=2*MIB))
+            if other:
+                until("origin reports a single remote copy", lambda:
+                      any(j["id"] == job_id and j.get("copies") == 1
+                          for j in status()["downloads"]["jobs"]))
+            if menu:
+                until("live tray count", lambda: any("1 downloading" in s for s in menu.items(True)))
+                menu.activate("Activity…")
+                until("real GTK activity window", lambda: "GoSync Activity" in subprocess.check_output(
+                    ["xwininfo", "-root", "-tree"], text=True))
+            stop = lab.run(name, "peer", "stop", "--profile", lab.profile(name), check=False)
+            assert stop.returncode != 0 and "--force" in stop.stderr
+    lab.feed.limit = 6*MIB
+    for target in names:
+        until("progress after detach " + target, lambda: lab.job(target, job_id, minimum=5*MIB))
+    with tray(lab, name, native):
+        with lab.terminal(name, "downloads", "--profile", lab.profile(name), "--job", job_id) as ui:
+            ui.wait(label + ".bin")
+            reopened = status()
+            for key in ("pid", "socket", "group", "state_dir"):
+                assert reopened[key] == before[key]
+            assert reopened["downloads"]["device"]["id"] == before["downloads"]["device"]["id"]
+            assert len([j for j in reopened["downloads"]["jobs"] if j["id"] == job_id]) == 1
+            lab.feed.limit = lab.feed.size
+            lab.verify(job_id, *names)
+    assert sum(lab.feed.hits.values()) - hits == 1
+    print(json.dumps(dict(source=name, receiver=other, native_tray=native, pid=before["pid"],
+                          device=before["downloads"]["device"]["id"], job=job_id, upstream_gets=1,
+                          before_close_limit=3*MIB, detached_verified_min=5*MIB,
+                          final_sha256=lab.feed.digest())))
+
+
+def check_order(binary):
+    # All launches use an isolated profile with discovery disabled. Each
+    # ordering must observe one and only one successful host start.
+    from contextlib import ExitStack
+    from concurrent.futures import ThreadPoolExecutor
+    for order in ("tray", "terminal", "simultaneous", "background"):
+        with Lab(binary) as lab, ExitStack() as stack:
+            lab.setup(["Atlas"])
+            profile = lab.profile("Atlas")
+            (profile / "host-options.json").write_text(json.dumps({
+                "name": "Atlas", "no-mdns": "true", "no-dht": "true"}))
+            status = lambda: lab.command("Atlas", "peer", "status", "--profile", profile)
+
+            def launch_terminal():
+                window = lab.terminal("Atlas", "--mode=terminal", "--profile", profile)
+                try:
+                    window.wait("Search or paste")
+                    return window
+                except Exception:
+                    window.close()
+                    raise
+
+            if order == "background":
+                lab.command("Atlas", "--mode=background", "--profile", profile)
+            if order == "terminal":
+                stack.enter_context(launch_terminal())
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                concurrent = pool.submit(launch_terminal) if order == "simultaneous" else None
+                stack.enter_context(tray(lab, "Atlas", True))
+                first = status()
+                if order != "terminal":
+                    stack.enter_context(concurrent.result() if concurrent else launch_terminal())
+            last = status()
+            assert all(first[k] == last[k] for k in ("pid", "socket", "group"))
+            log = (profile / "host.log").read_text()
+            assert "another GoSync daemon" not in log and log.count("GoSync listening") == 1
+            print("PASS ·", order, "startup · one host")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("binary", type=Path)
+    p.add_argument("--ubuntu", action="store_true", help="Exercise native D-Bus, GTK and GNOME Terminal")
+    args = p.parse_args()
+    if args.ubuntu:
+        check_order(args.binary)
+    with Lab(args.binary) as lab:
+        lab.setup(["Atlas", "Studio"])
+        lab.start("Atlas")
+        lab.start("Studio", "Atlas")
+        exercise(lab, "Atlas", "Studio", "Coastline", args.ubuntu)
+        exercise(lab, "Studio", "Atlas", "Evening", args.ubuntu)
+    with Lab(args.binary) as lab:
+        lab.setup(["Atlas"])
+        lab.start("Atlas")
+        exercise(lab, "Atlas", None, "Solo", args.ubuntu)
+
+
+if __name__ == "__main__":
+    main()

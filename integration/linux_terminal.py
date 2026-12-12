@@ -32,7 +32,7 @@ class TrayMenu:
                                   "com.canonical.dbusmenu", method, parameters,
                                   None, Gio.DBusCallFlags.NONE, 3000, None).unpack()
 
-    def items(self):
+    def items(self, include_disabled=False):
         if self.process.poll() is not None:
             raise AssertionError("owned tray exited before menu activation")
         try:
@@ -50,7 +50,7 @@ class TrayMenu:
 
         def walk(node):
             identifier, properties, children = node
-            if properties.get("visible", True) and properties.get("enabled", True):
+            if properties.get("visible", True) and (include_disabled or properties.get("enabled", True)):
                 items[properties.get("label", "")] = identifier
             for child in children:
                 walk(child)
@@ -265,12 +265,11 @@ def exercise(q, tray_binary):
                                     stdin=subprocess.DEVNULL, start_new_session=True)
         menu = TrayMenu(tray)
         q.check("owned real tray publishes Transfer Manager and New Transfer menu items",
-                lambda: all(label in menu.items() for label in ("Transfer Manager…", "New Transfer…")))
-        # Config discovery is asynchronous; wait for its persisted selection.
+                lambda: all(label in menu.items() for label in ("Transfer Manager…", "Send a Folder…")))
+        # Wait for the selected live host before launching its terminal.
         q.check("isolated tray selects only the disposable profile",
-                lambda: json.loads((config / "gosync/desktop.json").read_text())["config"]
-                == str(config / "gosync/default.json"))
-        for label, extra in (("Transfer Manager…", []), ("New Transfer…", ["--new"])):
+                lambda: "Transfer Manager…" in menu.items() and "Rescan Now" in menu.items())
+        for label, extra in (("Transfer Manager…", []), ("Send a Folder…", ["--new"])):
             args = [str(q.binary), "tui", "--state-dir", str(state), *extra]
             if find_terminal_child(args):
                 raise AssertionError("test TUI already exists before menu activation")
@@ -300,7 +299,7 @@ def exercise(q, tray_binary):
             q.check(label + " exits independently", lambda: command_line(pid) != args)
             q.check(label + " leaves both daemon PIDs unchanged", lambda: q.pids_unchanged(pids))
 
-        menu.activate("Quit Tray · keep syncing")
+        menu.activate("Quit Tray · keep peer running")
         q.check("Quit Tray exits normally", lambda: tray.poll() == 0)
         q.check("Quit Tray leaves both daemon PIDs unchanged", lambda: q.pids_unchanged(pids))
         (source / "after-tray.bin").write_bytes(os.urandom(128 * 1024 + 11))

@@ -17,14 +17,17 @@ import (
 	"fyne.io/systray"
 	"github.com/TypeTerrors/go_sync/assets/icons"
 	"github.com/TypeTerrors/go_sync/internal/configfile"
+	"github.com/TypeTerrors/go_sync/internal/control"
 	"github.com/TypeTerrors/go_sync/internal/desktop/config"
 	"github.com/TypeTerrors/go_sync/internal/desktop/controller"
 	"github.com/TypeTerrors/go_sync/internal/desktop/platform"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/ncruces/zenity"
 )
 
 type App struct {
+	initial                                                []string
 	store                                                  config.Store
 	client                                                 config.Client
 	native                                                 *platform.Native
@@ -44,7 +47,7 @@ type App struct {
 	start, stop, rescan, login, trayLogin                  *systray.MenuItem
 }
 
-func Run(binary, executable string) error {
+func Run(binary, executable string, initial ...string) error {
 	store, err := config.DefaultStore()
 	if err != nil {
 		return err
@@ -61,7 +64,7 @@ func Run(binary, executable string) error {
 	if err != nil {
 		return err
 	}
-	a := &App{store: store, client: config.Client{Binary: binary, Run: platform.Exec{}}, native: native, session: controller.NewSession(), actions: make(chan string, 16)}
+	a := &App{initial: initial, store: store, client: config.Client{Binary: binary, Run: platform.Exec{}}, native: native, session: controller.NewSession(), actions: make(chan string, 16)}
 	a.control = &controller.Controller{Service: native, Daemon: a.client, Read: status.Read, Busy: platform.StateBusy}
 	defer a.session.Close()
 	return a.runPresentation()
@@ -108,11 +111,15 @@ func (a *App) ready() {
 	a.send = systray.AddMenuItem("↑ Sending: —", "")
 	a.send.Disable()
 	systray.AddSeparator()
-	open := systray.AddMenuItem("Open Sync Folder", "")
-	a.rescan = systray.AddMenuItem("Rescan Now", "")
-	details := systray.AddMenuItem("Status, Peers & Transfers…", "")
+	search := systray.AddMenuItem("Search & Download…", "Search and inspect downloads in your terminal")
+	details := systray.AddMenuItem("Activity…", "Downloads, folder transfers and peers")
+	downloadsFolder := systray.AddMenuItem("Open Downloads Folder", "")
+	syncMenu := systray.AddMenuItem("Folder Sync", "Permanent synchronization controls")
+	open := syncMenu.AddSubMenuItem("Open Sync Folder", "")
+	a.rescan = syncMenu.AddSubMenuItem("Rescan Now", "")
+	pauseSync := syncMenu.AddSubMenuItem("Pause or Resume Sync", "Leave downloads and folder transfers running")
 	transferManager := systray.AddMenuItem("Transfer Manager…", "Open the terminal menu for temporary folder transfers")
-	newTransfer := systray.AddMenuItem("New Transfer…", "Choose a source folder and receiving computers")
+	newTransfer := systray.AddMenuItem("Send a Folder…", "Choose a source folder and receiving computers")
 	systray.AddSeparator()
 	a.start = systray.AddMenuItem("Start GoSync", "")
 	a.stop = systray.AddMenuItem("Stop GoSync", "Stop the daemon and all jobs, including temporary transfers. Use Transfer Manager to stop only permanent sync.")
@@ -121,7 +128,7 @@ func (a *App) ready() {
 	systray.AddSeparator()
 	a.login, a.trayLogin = loginItems(a.native.TrayLogin())
 	systray.AddSeparator()
-	quit := systray.AddMenuItem("Quit Tray · keep syncing", "")
+	quit := systray.AddMenuItem("Quit Tray · keep peer running", "")
 	a.finishPresentation()
 	go a.poll()
 	go func() {
@@ -133,6 +140,12 @@ func (a *App) ready() {
 				a.session.Close()
 				systray.Quit()
 				return
+			case <-search.ClickedCh:
+				a.dispatch("search")
+			case <-downloadsFolder.ClickedCh:
+				a.dispatch("downloads-folder")
+			case <-pauseSync.ClickedCh:
+				a.dispatch("toggle-sync")
 			case <-open.ClickedCh:
 				a.dispatch("open")
 			case <-a.rescan.ClickedCh:
@@ -161,32 +174,11 @@ func (a *App) ready() {
 		}
 	}()
 	a.action(func(ctx context.Context) error {
-		path, err := a.store.Discover()
-		if err != nil {
+		err := a.selectInitialPeer(ctx)
+		if err != nil && !errors.Is(err, zenity.ErrCanceled) {
 			a.setProblem(err)
-			return err
 		}
-		if path == "" {
-			return a.setup(ctx)
-		}
-		a.mu.Lock()
-		a.path = path
-		a.mu.Unlock()
-		if err = a.load(ctx, path); err != nil {
-			a.setProblem(err)
-			return err
-		}
-		state, err := a.native.Inspect(ctx)
-		if err != nil {
-			return err
-		}
-		if !state.Installed {
-			if a.handlePresentationAction("settings") {
-				return nil
-			}
-			return a.adopt(ctx)
-		}
-		return nil
+		return err
 	})
 }
 func (a *App) selection() (string, configfile.Description) {
@@ -201,6 +193,9 @@ func (a *App) load(ctx context.Context, path string) error {
 		return err
 	}
 	if err = a.store.Select(path); err != nil {
+		return err
+	}
+	if err = peerprofile.Save(a.store.Dir, peerprofile.Selection{Config: path}); err != nil {
 		return err
 	}
 	a.mu.Lock()
@@ -277,7 +272,13 @@ func (a *App) startService(ctx context.Context, path string) error {
 func (a *App) startSync(ctx context.Context) error {
 	path, cfg := a.selection()
 	if path == "" {
-		return a.setup(ctx)
+		return a.selectInitialPeer(ctx)
+	}
+	if cfg.Profile != "" {
+		return a.attachPeer(ctx, cfg.Profile, true)
+	}
+	if cfg.ConfigPath == "" {
+		return fmt.Errorf("start this peer through its owning service")
 	}
 	if err := a.load(ctx, path); err != nil {
 		return err
@@ -357,7 +358,8 @@ func (a *App) poll() {
 			previousPath = path
 		}
 		ctx, cancel := context.WithTimeout(a.session.Context, 3*time.Second)
-		service, serviceErr := a.native.Inspect(ctx)
+		peer, peerErr := a.readPeer(ctx, cfg)
+		service, serviceErr := a.inspect(ctx, cfg)
 		cancel()
 		s, readErr := status.Read(cfg.StateDir)
 		if cfg.StateDir == "" {
@@ -372,10 +374,25 @@ func (a *App) poll() {
 			service.State = status.Starting
 		}
 		model := status.Classify(service, s, readErr, now, cfg.SyncInterval, meter.Observe(s, now))
+		if peerErr == nil {
+			model = model.WithPeer(peer, now)
+			if cfg.Profile != "" {
+				cfg.ReceiveMode, cfg.ReceiveFolder = peer.Downloads.Device.Mode, peer.Downloads.Folder
+			}
+		} else if cfg.Profile != "" && !errors.Is(peerErr, control.ErrUnavailable) {
+			model.Health, model.Title, model.Detail = status.Unavailable, "Peer unavailable", peerErr.Error()
+		}
 		if path == "" {
 			model.Health, model.Title = status.Unavailable, "Choose a folder in Settings"
 		}
 		a.mu.Lock()
+		if a.path != path {
+			a.mu.Unlock()
+			continue
+		}
+		if cfg.Profile != "" && peerErr == nil {
+			a.cfg.ReceiveMode, a.cfg.ReceiveFolder = cfg.ReceiveMode, cfg.ReceiveFolder
+		}
 		if a.problem != "" {
 			model.Health, model.Title, model.Detail = status.Error, "Configuration error", a.problem
 		}
@@ -385,13 +402,23 @@ func (a *App) poll() {
 			return
 		}
 		a.health.SetTitle("GoSync · " + model.Title)
-		a.folder.SetTitle("Folder: " + cfg.Folder)
+		if model.Peer != nil {
+			a.folder.SetTitle("This device · " + model.Peer.Downloads.Device.Name)
+		} else if cfg.Folder != "" {
+			a.folder.SetTitle("Folder: " + filepath.Base(cfg.Folder))
+		} else {
+			a.folder.SetTitle("This device · offline")
+		}
 		a.peers.SetTitle(fmt.Sprintf("Peers: %d recently reachable / %d known", model.Peers, model.KnownPeers))
 		files := "—"
 		if model.Fresh {
 			files = fmt.Sprint(model.Files)
 		}
-		a.files.SetTitle("Tracked entries: " + files)
+		if model.Peer != nil {
+			a.files.SetTitle(fmt.Sprintf("%d downloading · %d mirroring · %d need attention", model.Peer.Downloads.Active, model.Peer.Downloads.Mirroring, model.Peer.Downloads.Attention+model.Peer.PendingTransfers))
+		} else {
+			a.files.SetTitle("Tracked entries: " + files)
+		}
 		a.transfers.SetTitle(fmt.Sprintf("Transfers: %d active", model.Transfers))
 		down, up := "—", "—"
 		if model.Rates.Valid {
@@ -415,8 +442,8 @@ func (a *App) poll() {
 		}
 		available := !a.busy.Load()
 		setEnabled(a.start, available && service.State != status.Running && service.State != status.Starting && !model.Fresh)
-		setEnabled(a.stop, available && service.Installed && (service.State == status.Running || service.State == status.Starting || service.State == status.Failed))
-		setEnabled(a.rescan, available && model.Fresh)
+		setEnabled(a.stop, available && canStop(model, service))
+		setEnabled(a.rescan, available && model.Fresh && cfg.Folder != "")
 		a.present(path, model, cfg, service, now)
 		select {
 		case <-a.session.Context.Done():
@@ -454,6 +481,8 @@ func (a *App) dispatch(action string) {
 		return
 	}
 	switch action {
+	case "search", "downloads-folder", "toggle-sync":
+		a.action(func(ctx context.Context) error { return a.peerAction(ctx, action, "", "") })
 	case "transfer-manager", "new-transfer":
 		a.action(func(ctx context.Context) error {
 			_, cfg := a.selection()
@@ -481,7 +510,7 @@ func (a *App) dispatch(action string) {
 	case "start":
 		a.action(a.startSync)
 	case "stop":
-		a.action(func(ctx context.Context) error { _, cfg := a.selection(); return a.control.Stop(ctx, cfg) })
+		a.action(a.stopPeer)
 	case "details":
 		a.action(func(ctx context.Context) error {
 			a.mu.RLock()
@@ -490,20 +519,11 @@ func (a *App) dispatch(action string) {
 			return a.native.ShowText(ctx, "Status, peers & transfers", text)
 		})
 	case "logs":
-		a.action(a.native.ViewLogs)
+		a.action(a.viewPeerLogs)
 	case "settings":
 		a.action(a.settings)
 	case "login":
-		a.action(func(ctx context.Context) error {
-			s, err := a.native.Inspect(ctx)
-			if err != nil {
-				return err
-			}
-			if !s.Installed {
-				return fmt.Errorf("start GoSync once to install the service")
-			}
-			return a.native.Enable(ctx, !s.Enabled)
-		})
+		a.action(a.toggleLogin)
 	case "tray-login":
 		a.action(func(ctx context.Context) error { return a.native.SetTrayLogin(ctx, !a.native.TrayLogin()) })
 	}

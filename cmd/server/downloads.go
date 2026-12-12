@@ -23,6 +23,7 @@ import (
 )
 
 type downloadOptions struct {
+	jobID, deviceID                              string
 	action, arg, state, config                   string
 	profile                                      downloadProfile
 	explicit                                     bool
@@ -93,6 +94,10 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	default:
 		flags.StringVar(&o.state, "state-dir", "", "Attach to a running daemon by state directory")
 		flags.StringVar(&o.config, "config", "", "Attach to a running daemon by configuration")
+		if o.action == "" {
+			flags.StringVar(&o.jobID, "job", "", "Open a download by ID")
+			flags.StringVar(&o.deviceID, "device", "", "Inspect a specific copy of --job")
+		}
 		if o.action == "shutdown" {
 			flags.BoolVar(&o.force, "force", false, "Confirm stopping active jobs")
 		}
@@ -244,7 +249,26 @@ func downloadsCommand(args []string) error {
 	}
 	defer c.Close()
 	if o.action == "" {
-		return cascade.Run(ctx, c, settings, catalog.Search)
+		if o.deviceID != "" && o.jobID == "" {
+			return errors.New("--device needs --job")
+		}
+		if o.jobID != "" {
+			snap, err := c.DownloadView(ctx, o.jobID)
+			if err != nil {
+				return err
+			}
+			found := false
+			for _, job := range snap.Jobs {
+				if job.ID == o.jobID && (o.deviceID == "" || job.Device(o.deviceID).ID != "") {
+					found = true
+					break
+				}
+			}
+			if !found {
+				return errors.New("that download or device is no longer available")
+			}
+		}
+		return cascade.RunAt(ctx, c, settings, catalog.Search, o.jobID, o.deviceID)
 	}
 
 	ctx, stop := context.WithTimeout(ctx, 30*time.Second)
