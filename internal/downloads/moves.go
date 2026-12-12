@@ -80,7 +80,7 @@ func (j *job) setLocation(ctx context.Context, to location, sender string, confi
 	r := j.rec
 	j.mu.Unlock()
 	remote := sender != ""
-	if remote && (r.Private || r.OwnerChoice || sender != r.Header.Origin || len(r.Key) != 0 || r.Unresolved) {
+	if remote && (r.Private || !j.host.sameNetwork(r.Header) || r.OwnerChoice || sender != r.Header.Origin || len(r.Key) != 0 || r.Unresolved) {
 		return errors.New("receiver controls this destination")
 	}
 	published := r.State == dm.Complete || r.publishedMove()

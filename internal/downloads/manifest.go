@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/TypeTerrors/go_sync/internal/autolan"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"golang.org/x/text/cases"
@@ -36,8 +37,9 @@ type manifest struct {
 	Name       string
 	Kind       string
 	Total      int64
-	Files      []dm.File `json:",omitempty"`
-	Digest     []byte    `json:",omitempty"`
+	Files      []dm.File       `json:",omitempty"`
+	Digest     []byte          `json:",omitempty"`
+	LAN        *autolan.Origin `json:",omitempty"`
 }
 
 func fingerprint(b []byte) string {

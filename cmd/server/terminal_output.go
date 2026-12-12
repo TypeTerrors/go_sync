@@ -50,6 +50,11 @@ func peerSummary(s peerStatus) string {
 	if s.Discovery {
 		network = "mDNS discovery"
 	}
+	if s.LAN == "open" {
+		network = "Open LAN · automatic downloads"
+	} else if s.LAN == "named" {
+		network = "Named LAN · shared phrase"
+	}
 	if s.LocalOnly {
 		network = "Local only"
 	}
@@ -83,6 +88,11 @@ func downloadSummary(s dm.Snapshot) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "GoSync  ·  %s  ·  %s\n", shortText(s.Device.Name, 25), s.Device.ID)
 	fmt.Fprintf(&b, "Inbox  ·  %s\n", catalog.Clean(s.Folder))
+	if s.LAN == "open" {
+		b.WriteString("Open LAN · nearby GoSync devices can send and receive downloads.\n")
+	} else if s.LAN == "named" {
+		b.WriteString("Named LAN · shared phrase required.\n")
+	}
 	for _, p := range s.Peers {
 		state := p.Mode
 		if state == "" {

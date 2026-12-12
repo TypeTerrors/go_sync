@@ -202,6 +202,10 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	if profile != nil {
 		info.Owner = profile.owner
 	}
+	automatic := mode == downloadHost && profile != nil && profile.lan != nil
+	if automatic && !cfg.LocalOnly {
+		info.LAN = profile.lan.Mode()
+	}
 	var endpoint *control.Endpoint
 	if control.Supported() {
 		endpoint, err = control.Listen(cfg.StateDir)
@@ -261,7 +265,7 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 			return err
 		}
 		defer manager.Close()
-		if !cfg.LocalOnly {
+		if !cfg.LocalOnly && !automatic {
 			manager.Register(grpcServer)
 		}
 		transfers, err = openDownloads(ctx, cfg, manager, roots, port, clientCreds, budget, mode, profile)
@@ -280,6 +284,9 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		}
 	}
 	if profile != nil {
+		if err = profile.saveNetwork(); err != nil {
+			return err
+		}
 		if err = profile.saveOptions(); err != nil {
 			return err
 		}
@@ -301,7 +308,9 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		}
 	}
 	var stopDiscovery func()
-	if manager != nil && !cfg.NoMDNS {
+	if automatic && !cfg.NoMDNS {
+		stopDiscovery = profile.lan.Start(ctx, port)
+	} else if manager != nil && !cfg.NoMDNS {
 		stopDiscovery, err = manager.Discover(ctx)
 		if err != nil && mode == downloadHost {
 			log.Warnf("LAN discovery unavailable, continuing locally and retrying: %v", err)

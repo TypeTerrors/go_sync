@@ -54,7 +54,7 @@ def launch_modes(binary):
         assert not peer("status")["running"]
         assert not (profile / "state").exists() and not (profile / "group").exists()
         assert lab.run("Atlas", "--mode=terminal", "--mode=desktop", check=False).returncode
-        with lab.terminal("Atlas", "--mode=terminal") as term:
+        with lab.terminal("Atlas", "--mode=terminal", "--setup") as term:
             term.wait("Use this computer only")
             term.send("\r")
             term.wait("Search or paste")
@@ -104,7 +104,7 @@ def signal_detach(binary):
     with Lab(binary) as lab:
         lab.setup(["Atlas"])
         for sig in (signal.SIGTERM, signal.SIGINT):
-            with lab.terminal("Atlas", "--mode=terminal") as screen:
+            with lab.terminal("Atlas", "--mode=terminal", "--setup") as screen:
                 screen.wait("Use this computer only")
                 screen.process.send_signal(sig)
                 assert screen.process.wait(timeout=3) == 0, screen.text()

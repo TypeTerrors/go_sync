@@ -17,7 +17,7 @@ from peer_lab import Lab, MIB, until
 
 
 @contextmanager
-def tray(lab, name, native):
+def tray(lab, name, native, default_launch=False):
     if not native:
         yield None
         return
@@ -25,7 +25,8 @@ def tray(lab, name, native):
     env = dict(os.environ, HOME=str(lab.home(name)), XDG_CONFIG_HOME=str(lab.home(name) / ".config"),
                XDG_CACHE_HOME=str(lab.home(name) / ".cache"))
     with (lab.root / "tray.log").open("ab") as log:
-        child = subprocess.Popen([lab.binary.with_name("gosync-desktop"), "--profile", lab.profile(name)],
+        flags = [] if default_launch else ["--profile", lab.profile(name)]
+        child = subprocess.Popen([lab.binary.with_name("gosync-desktop"), *flags],
                                  stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                  start_new_session=True, env=env)
     try:
@@ -148,11 +149,46 @@ def check_order(binary):
             print("PASS ·", order, "startup · one host")
 
 
+def fresh_tray(binary):
+    if os.getenv("GOSYNC_PRIVATE_LAN") != "1" or os.uname().nodename != "Atlas":
+        raise RuntimeError("Run this check through docs/demo/isolated.sh")
+    from peer_automatic import connected, status
+
+    with Lab(binary, size=8*MIB, delay=.002) as lab:
+        for name in ["Atlas", "Studio"]:
+            lab.setup([name])
+        lab.command("Studio", "--mode=background", "--name", "Studio")
+        with tray(lab, "Atlas", True, default_launch=True) as menu:
+            host = status(lab, "Atlas")
+            assert host["lan"] == "open"
+            connected(lab, "Atlas", "Studio")
+            lab.feed.limit = 4*MIB
+            job = lab.downloads("Studio", "add", lab.feed.url("Horizon"))["id"]
+            until("first mirrored chunks", lambda: lab.job("Atlas", job, minimum=3*MIB))
+            assert "Activity…" in menu.items()
+            menu.activate("Activity…")
+            until("Activity opened", lambda: "GoSync Activity" in subprocess.check_output(
+                ["xwininfo", "-root", "-tree"], text=True))
+            with lab.terminal("Atlas", "--mode=terminal") as shell:
+                shell.wait("Open LAN")
+                shell.wait("Horizon.bin")
+                assert status(lab, "Atlas")["pid"] == host["pid"]
+        assert status(lab, "Atlas")["pid"] == host["pid"]
+        lab.feed.limit = lab.feed.size
+        lab.verify(job, "Studio", "Atlas")
+        assert sum(lab.feed.hits.values()) == 1
+        print("PASS · first desktop launch, mDNS, Activity, same terminal host and detached completion")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("binary", type=Path)
     p.add_argument("--ubuntu", action="store_true", help="Exercise native D-Bus, GTK and GNOME Terminal")
+    p.add_argument("--fresh-tray", action="store_true", help="Run only the isolated Ubuntu first-launch check")
     args = p.parse_args()
+    if args.fresh_tray:
+        fresh_tray(args.binary)
+        return
     if args.ubuntu:
         check_order(args.binary)
     with Lab(args.binary) as lab:

@@ -20,6 +20,8 @@ import (
 )
 
 const peerUsage = `gosync --mode=terminal       Open search and transfers on this peer
+gosync --mode=terminal --network -    Set the shared LAN phrase privately
+gosync --mode=terminal --setup        Optional local-only or invitation setup
 gosync --mode=desktop        Open the installed native tray
 gosync --mode=background     Start this peer or return its current status
 gosync peer status [--json]  Inspect without starting anything
@@ -71,7 +73,7 @@ func launchMode(args []string) error {
 	return errors.New("choose --mode=desktop, --mode=terminal or --mode=background")
 }
 
-func openDesktop(o downloadOptions) error {
+func openDesktop(ctx context.Context, o downloadOptions) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -84,7 +86,22 @@ func openDesktop(o downloadOptions) error {
 	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0111 == 0 {
 		return errors.New("install the native GoSync desktop package or run gosync --mode=terminal")
 	}
+	if len(o.networkKey) > 0 {
+		o.action = "background"
+		if err := o.resolve(ctx); err != nil {
+			return err
+		}
+		c, err := o.attach(ctx)
+		if err != nil {
+			return err
+		}
+		c.Close()
+		o.explicit = true
+	}
 	var args []string
+	if o.setup {
+		args = []string{"--setup"}
+	}
 	if o.explicit {
 		args = []string{"--profile", string(o.profile)}
 	}
@@ -117,7 +134,7 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 			return fmt.Errorf("read peer settings: %w", err)
 		}
 		for k, v := range saved {
-			if flags.Lookup(k) == nil || k == "profile" {
+			if flags.Lookup(k) == nil || k == "profile" || k == "network" {
 				return fmt.Errorf("unknown saved peer option %q", k)
 			}
 			if !explicit[k] {
@@ -131,7 +148,7 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 	}
 	o.prefs = map[string]string{}
 	flags.Visit(func(f *flag.Flag) {
-		if f.Name != "profile" {
+		if f.Name != "profile" && f.Name != "network" {
 			o.prefs[f.Name] = f.Value.String()
 		}
 	})
@@ -194,7 +211,7 @@ func (o *downloadOptions) resolve(ctx context.Context) error {
 		}
 		var s peerprofile.Selection
 		if o.action == "" && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
-			s, err = pickStartup(ctx, dir)
+			s, err = pickStartup(ctx, dir, o.setup)
 		} else {
 			s, err = peerprofile.Resolve(dir)
 		}
@@ -222,7 +239,7 @@ func (o *downloadOptions) resolve(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		if len(o.hostFlags) > 0 {
+		if len(o.hostFlags) > 0 || len(o.networkKey) > 0 {
 			return errors.New("edit the managed configuration to change its startup settings")
 		}
 	}
@@ -294,9 +311,12 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 	c := control.NewClient(control.SocketPath(o.stateDir()))
 	s, err := o.probe(ctx, c)
 	if err == nil && s.Running {
-		if len(o.hostFlags) > 0 && !o.sameOptions() {
+		if len(o.networkKey) > 0 {
+			err = o.checkRunningNetwork(s)
+		}
+		if err == nil && len(o.hostFlags) > 0 && !o.sameOptions() {
 			err = errors.New("host is running, stop it before changing startup options")
-		} else if s.Downloads.Device.ID == "" {
+		} else if err == nil && s.Downloads.Device.ID == "" {
 			err = errors.New("downloads are unavailable on this host, inspect its logs")
 		}
 	} else if err == nil {
@@ -351,7 +371,20 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	if o.state != "" {
 		return fmt.Errorf("selected daemon is stopped, start its owning service first (%s)", o.state)
 	}
-	if err := o.profile.launch(ctx, c, o.hostFlags); err != nil {
+	if len(o.networkKey) > 0 {
+		if saved, err := o.profile.networkSettings(); err != nil {
+			return err
+		} else if saved != nil && saved.Mode == "named" {
+			if err = o.checkSavedNetwork(); err != nil {
+				return err
+			}
+		} else if saved == nil {
+			if _, err = os.Stat(o.profile.path("group")); err == nil {
+				return errors.New("this peer uses invitations, use a new --profile for a named network")
+			}
+		}
+	}
+	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey); err != nil {
 		return err
 	}
 	status, err := o.probe(ctx, c)
@@ -360,6 +393,9 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	}
 	if !status.Running {
 		return errors.New("peer stopped during startup")
+	}
+	if len(o.networkKey) > 0 {
+		return o.checkRunningNetwork(status)
 	}
 	return nil
 }

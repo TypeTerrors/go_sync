@@ -303,6 +303,15 @@ func (m model) navigationView() string {
 		} else if p.LocalOnly {
 			body[12] = dim("  Only this computer receives downloads.")
 			body[13] = dim("  Pair devices in a secure group to enable automatic mirrors.")
+		} else if p.LAN != "" {
+			body[9] = dim(pad("  Device ID", 21)) + clean(p.Downloads.Device.ID, w-22)
+			if p.LAN == "open" {
+				body[12] = hot("  Open LAN · nearby GoSync peers can send and receive downloads.")
+				body[13] = dim("  For a shared phrase, stop the peer and start with --network -")
+			} else {
+				body[12] = dim("  Named LAN · peers prove they know the shared phrase.")
+			}
+			body[14] = dim("  Use an invitation profile for temporary folder transfers.")
 		} else if p.Group != "" {
 			body[9] = dim(pad("  Trust group", 21)) + clean(p.Group, w-22)
 		}

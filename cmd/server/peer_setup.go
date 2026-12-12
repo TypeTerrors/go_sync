@@ -12,13 +12,16 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/statefile"
 )
 
-func pickStartup(ctx context.Context, dir string) (peerprofile.Selection, error) {
+func pickStartup(ctx context.Context, dir string, setup bool) (peerprofile.Selection, error) {
 	choices, err := peerprofile.Choices(dir)
 	if err != nil {
 		return peerprofile.Selection{}, err
 	}
 	if len(choices) == 1 {
 		return choices[0], nil
+	}
+	if len(choices) == 0 && !setup {
+		return peerprofile.Selection{Profile: filepath.Join(dir, "cascade")}, nil
 	}
 	var labels []string
 	for _, s := range choices {

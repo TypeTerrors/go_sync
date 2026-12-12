@@ -23,6 +23,7 @@ type Activity struct {
 	LocalOnly        bool                      `json:"local_only"`
 	Insecure         bool                      `json:"insecure"`
 	Discovery        bool                      `json:"discovery"`
+	LAN              string                    `json:"lan,omitempty"`
 	Fanout           int                       `json:"fanout"`
 	Port             int                       `json:"port"`
 	Permanent        *sessions.PermanentStatus `json:"permanent,omitempty"`

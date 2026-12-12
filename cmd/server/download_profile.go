@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -17,10 +18,11 @@ import (
 
 	"github.com/TypeTerrors/go_sync/conf"
 	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/statefile"
 )
 
-// The standalone profile reuses the same CA and separate peer certificates
-// as a managed GoSync group. Only the first machine keeps the issuer key.
+// Standalone profiles persist their own key. Only the owner of an
+// invitation group keeps an issuer key for additional devices.
 type downloadProfile string
 
 func (p downloadProfile) path(parts ...string) string {
@@ -30,6 +32,9 @@ func (p downloadProfile) client() *control.Client {
 	return control.NewClient(control.SocketPath(p.path("state")))
 }
 func (p downloadProfile) init(identity string) error {
+	return p.initialize(identity, nil)
+}
+func (p downloadProfile) initialize(identity string, lan *lanSettings) error {
 	if _, err := os.Stat(p.path("group")); err == nil {
 		if identity != "" {
 			return errors.New("this profile already has an identity, use --profile with a new directory")
@@ -58,6 +63,16 @@ func (p downloadProfile) init(identity string) error {
 		}
 		if err = generatePeer(ca, peer, hostname, 3650, io.Discard); err != nil {
 			return err
+		}
+		if lan != nil {
+			// This peer has its own persistent leaf. There is no shared
+			// issuer, and it cannot sign identities for other devices.
+			if err = os.Remove(filepath.Join(ca, "ca-key.pem")); err != nil {
+				return err
+			}
+			if err = statefile.Write(filepath.Join(tmp, "lan.json"), lan); err != nil {
+				return err
+			}
 		}
 	} else {
 		files := map[string][]byte{}
@@ -102,7 +117,7 @@ func (p downloadProfile) init(identity string) error {
 }
 
 func (p downloadProfile) run(o downloadOptions) error {
-	if err := p.init(""); err != nil {
+	if err := o.prepareNetwork(); err != nil {
 		return err
 	}
 	if o.folder == "" {
@@ -126,6 +141,9 @@ func (p downloadProfile) run(o downloadOptions) error {
 		Peers: o.addresses, Fanout: o.fanout, ChunkSize: 64 << 10, Transfers: 2, TransferQuantum: 8 << 20, SyncInterval: time.Second,
 		TLSCert: filepath.Join(peer, "peer.pem"), TLSCA: filepath.Join(peer, "ca.pem"), TLSKey: filepath.Join(peer, "peer-key.pem"),
 	}
+	if o.lan != nil {
+		return runHost(cfg, "", o.port, o.lan.Credentials(), o.lan.Credentials(), downloadHost, o.name, &o)
+	}
 	srv, cli, err := transport(cfg)
 	if err != nil {
 		return err
@@ -133,7 +151,7 @@ func (p downloadProfile) run(o downloadOptions) error {
 	return runHost(cfg, "", o.port, srv, cli, downloadHost, o.name, &o)
 }
 
-func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []string) error {
+func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []string, networkKey []byte) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -147,8 +165,14 @@ func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []
 	}
 	defer out.Close()
 	cmd := exec.Command(exe, append([]string{"downloads", "host", "--profile", string(p)}, flags...)...)
-	cmd.Env = slices.DeleteFunc(os.Environ(), func(v string) bool { return strings.HasPrefix(v, "GOSYNC_BITTORRENTED_COOKIE=") })
+	cmd.Env = slices.DeleteFunc(os.Environ(), func(v string) bool {
+		return strings.HasPrefix(v, "GOSYNC_BITTORRENTED_COOKIE=") || strings.HasPrefix(v, "GOSYNC_LAN_KEY_STDIN=")
+	})
 	cmd.Env = append(cmd.Env, "GOSYNC_HOST_OWNER=detached")
+	if len(networkKey) > 0 {
+		cmd.Env = append(cmd.Env, "GOSYNC_LAN_KEY_STDIN=1")
+		cmd.Stdin = bytes.NewReader(networkKey)
+	}
 	cmd.Stdout, cmd.Stderr = out, out
 	detachHost(cmd)
 	if err = cmd.Start(); err != nil {

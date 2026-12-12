@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/autolan"
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/servers"
@@ -30,6 +31,7 @@ import (
 const maxJobs = 256
 
 type Config struct {
+	LAN                    *autolan.Network
 	ResetMode, ResetFolder bool
 	Private                bool
 	StateDir               string
@@ -154,6 +156,9 @@ func (m *Manager) DownloadView(id string) dm.Snapshot { return m.snapshot(id, fa
 func (m *Manager) snapshot(id string, all bool) dm.Snapshot {
 	p := m.current()
 	s := dm.Snapshot{Device: m.device(), Folder: p.Inbox.Folder, Peers: m.peers(), Up: m.upload.rate(), Preferences: maps.Clone(p.Preferences)}
+	if m.cfg.LAN != nil {
+		s.LAN = m.cfg.LAN.Mode()
+	}
 	s.Device.LastSeen = time.Now()
 	jobs := m.list()
 	s.Jobs = make([]dm.Job, 0, len(jobs))
@@ -392,6 +397,12 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 		return "", err
 	}
 	h := manifest{Key: pub, Origin: m.cfg.Device.ID, Generation: 1, Targets: unique(req.Peers), Name: name, Kind: kind, Total: -1}
+	if m.cfg.LAN != nil {
+		h.LAN, err = m.cfg.LAN.SignOrigin(pub)
+		if err != nil {
+			return "", err
+		}
+	}
 	if len(h.Targets) > maxMembers {
 		return "", errors.New("too many selected devices")
 	}
@@ -429,6 +440,10 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 			same = catalog.InfoHash(input) == catalog.InfoHash(other.rec.Source)
 		}
 		duplicate := same && other.rec.State != dm.Canceled && other.rec.State != dm.Complete
+		if duplicate && (m.cfg.Private != other.rec.Private || !m.sameNetwork(other.rec.Header)) {
+			other.mu.Unlock()
+			return other.id, dm.ExistingJob{ID: other.id}
+		}
 		conflict := duplicate && (!slices.Equal(unique(other.rec.Header.Targets), h.Targets) || !sameRoutes(routes, other.rec.Routes) || req.Folder != "" && folder != other.rec.Folder)
 		other.mu.Unlock()
 		if conflict {

@@ -24,8 +24,21 @@ import (
 // Opt in because this advertises real mDNS services on the local network.
 // Each host is an independent binary with its own identity and storage.
 func TestDownloadsLAN(t *testing.T) {
+	testDownloadsLAN(t, "invited")
+}
+
+func TestDownloadsAutomaticLAN(t *testing.T) {
+	for _, mode := range []string{"open", "named"} {
+		t.Run(mode, func(t *testing.T) { testDownloadsLAN(t, mode) })
+	}
+}
+
+func testDownloadsLAN(t *testing.T, mode string) {
 	if os.Getenv("GOSYNC_TEST_MDNS") != "1" {
 		t.Skip("set GOSYNC_TEST_MDNS=1 on a multicast-capable LAN")
+	}
+	if mode != "invited" && os.Getenv("GOSYNC_PRIVATE_LAN") != "1" {
+		t.Skip("automatic discovery tests require docs/demo/isolated.sh")
 	}
 	// Keep Unix socket paths short, including on macOS.
 	root, err := os.MkdirTemp("/tmp", "gs-lan-")
@@ -37,13 +50,34 @@ func TestDownloadsLAN(t *testing.T) {
 	if out, err := exec.CommandContext(t.Context(), "go", "build", "-o", exe, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
+	alternate := exe
+	if mode != "invited" {
+		alternate = filepath.Join(root, "gosync-other-build")
+		if out, err := exec.CommandContext(t.Context(), "go", "build", "-ldflags", "-X github.com/TypeTerrors/go_sync/internal/version.Tag=v0.0.0-compat-test", "-o", alternate, ".").CombinedOutput(); err != nil {
+			t.Fatalf("alternate build: %v\n%s", err, out)
+		}
+		if out, err := exec.CommandContext(t.Context(), alternate, "--version").Output(); err != nil || !bytes.Contains(out, []byte("v0.0.0-compat-test")) {
+			t.Fatalf("expected alternate version: %s %v", out, err)
+		}
+	}
 	const count = 10
 	var profiles [count]downloadProfile
 	var stop [count]func()
 	start := func(i int) {
 		profile := string(profiles[i])
-		cmd := exec.Command(exe, "downloads", "host", "--profile", profile, "--name", fmt.Sprintf("Test-%d", i),
+		binary := exe
+		if i%2 != 0 {
+			binary = alternate
+		}
+		cmd := exec.Command(binary, "downloads", "host", "--profile", profile,
 			"--folder", filepath.Join(root, fmt.Sprintf("inbox-%d", i)), "--no-dht")
+		if mode == "invited" {
+			cmd.Args = append(cmd.Args, "--name", fmt.Sprintf("Test-%d", i))
+		}
+		if mode == "named" && stop[i] == nil {
+			cmd.Args = append(cmd.Args, "--network", "-")
+			cmd.Stdin = bytes.NewBufferString("simulated lab network secret\n")
+		}
 		log := &bytes.Buffer{}
 		cmd.Stdout, cmd.Stderr = log, log
 		if err := cmd.Start(); err != nil {
@@ -68,7 +102,7 @@ func TestDownloadsLAN(t *testing.T) {
 	}
 	for i := range profiles {
 		profiles[i] = downloadProfile(filepath.Join(root, fmt.Sprintf("p%d", i)))
-		if i > 0 {
+		if i > 0 && mode == "invited" {
 			invitation := filepath.Join(root, fmt.Sprintf("i%d", i))
 			if err := downloadsCommand([]string{"invite", "--profile", string(profiles[0]), "--name", fmt.Sprintf("Test-%d", i), "--out", invitation}); err != nil {
 				t.Fatal(err)

@@ -23,6 +23,7 @@ const offlineAfter = 5 * time.Second
 type link struct {
 	device dm.Peer // guarded by Manager.mu
 	client pb.DownloadServiceClient
+	cancel context.CancelFunc
 }
 type report struct {
 	progress dm.Progress
@@ -60,7 +61,20 @@ func (m *Manager) discover() {
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
-		for _, addr := range m.cfg.Addresses() {
+		addresses := m.cfg.Addresses()
+		// Automatic endpoints are leases. Reclaim slots when a laptop
+		// roams, or a peer comes back on a different port.
+		if m.cfg.LAN != nil {
+			m.mu.Lock()
+			for addr, l := range m.links {
+				if !slices.Contains(addresses, addr) {
+					l.cancel()
+					delete(m.links, addr)
+				}
+			}
+			m.mu.Unlock()
+		}
+		for _, addr := range addresses {
 			m.connect(addr)
 		}
 		select {
@@ -84,22 +98,24 @@ func (m *Manager) connect(addr string) {
 	if err != nil {
 		return
 	}
-	l := &link{client: pb.NewDownloadServiceClient(conn)}
+	ctx, cancel := context.WithCancel(m.ctx)
+	l := &link{client: pb.NewDownloadServiceClient(conn), cancel: cancel}
 	m.links[addr] = l
 	m.network.Add(1)
 	go func() {
 		defer m.network.Done()
 		defer conn.Close()
+		defer cancel()
 		delay := time.Duration(0)
 		var observed string
 		var refresh time.Time
 		for {
 			select {
-			case <-m.ctx.Done():
+			case <-ctx.Done():
 				return
 			case <-time.After(delay):
 			}
-			if err := m.poll(l); err != nil {
+			if err := m.poll(ctx, l); err != nil {
 				delay = 2 * time.Second
 				observed = ""
 			} else {
@@ -131,8 +147,8 @@ func (m *Manager) checkSession(conn *grpc.ClientConn, address, id string) {
 	}
 }
 
-func (m *Manager) poll(l *link) error {
-	ctx, cancel := context.WithTimeout(m.ctx, 5*time.Second)
+func (m *Manager) poll(parent context.Context, l *link) error {
+	ctx, cancel := context.WithTimeout(parent, 5*time.Second)
 	defer cancel()
 	start := time.Now()
 	stream, err := l.client.List(ctx, m.subscriptions())
@@ -189,7 +205,7 @@ func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListin
 		if err != nil {
 			return err
 		}
-		if !h.eligible(m.cfg.Device.ID) || !h.eligible(offer.Progress[0].Id) || h.Origin == m.cfg.Device.ID || h.Generation != offer.Generation {
+		if !m.cfg.LAN.VerifyOrigin(h.LAN, h.Origin, h.Key) || !h.eligible(m.cfg.Device.ID) || !h.eligible(offer.Progress[0].Id) || h.Origin == m.cfg.Device.ID || h.Generation != offer.Generation {
 			return errInvalidReport
 		}
 		if j == nil {

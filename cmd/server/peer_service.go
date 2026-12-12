@@ -37,6 +37,11 @@ func (o downloadOptions) startManaged(ctx context.Context, c *control.Client, ex
 	if service == nil || err != nil {
 		return false, err
 	}
+	if len(o.networkKey) > 0 {
+		if err := o.checkSavedNetwork(); err != nil {
+			return true, err
+		}
+	}
 	if len(o.hostFlags) != 0 {
 		return true, errors.New("update the installed service settings before starting it")
 	}

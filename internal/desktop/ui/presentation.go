@@ -85,6 +85,10 @@ func (a *App) dashboardData(path string, m status.Model, cfg configfile.Descript
 			security = "Open LAN"
 		} else if p.LocalOnly {
 			security = "Local downloads"
+		} else if p.LAN == "open" {
+			security = "Open LAN · TLS"
+		} else if p.LAN == "named" {
+			security = "Named LAN · TLS"
 		} else {
 			security = "Mutual TLS"
 		}

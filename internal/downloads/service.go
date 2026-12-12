@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
+	"slices"
 	"strconv"
 	"time"
 
@@ -27,8 +28,8 @@ func (m *Manager) Register(server grpc.ServiceRegistrar) {
 	pb.RegisterDownloadServiceServer(server, &service{host: m})
 }
 
-// The service belongs to the TLS trust group. A claimed mDNS identity or a
-// record in the local peer table is never sufficient to read any job.
+// Both the invitation and automatic transports verify the TLS client and
+// server. An mDNS name alone never establishes the caller's identity.
 func remoteID(ctx context.Context) (string, error) {
 	p, ok := peer.FromContext(ctx)
 	if ok {
@@ -65,7 +66,7 @@ func (s *service) List(hello *pb.DownloadHello, stream pb.DownloadService_ListSe
 	// Dial back only the authenticated caller's network address. This lets
 	// progress travel upstream even if only one side discovered the other.
 	p, _ := peer.FromContext(ctx)
-	if host, _, err := net.SplitHostPort(p.Addr.String()); err == nil && net.ParseIP(host) != nil {
+	if host, _, err := net.SplitHostPort(p.Addr.String()); s.host.cfg.LAN == nil && err == nil && net.ParseIP(host) != nil {
 		s.host.connect(net.JoinHostPort(host, strconv.Itoa(int(hello.Port))))
 	}
 	if err := stream.Send(&pb.DownloadListing{Device: s.host.hello()}); err != nil {
@@ -95,7 +96,7 @@ func (j *job) listing(id string, direct map[string]bool) *pb.DownloadListing {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	h := j.rec.Header
-	if j.rec.Private || !h.eligible(id) || len(j.rec.Signature) == 0 {
+	if j.rec.Private || !j.host.sameNetwork(h) || !h.eligible(id) || len(j.rec.Signature) == 0 {
 		return nil
 	}
 	// Report an unaccepted or canceled copy only to devices already
@@ -104,6 +105,9 @@ func (j *job) listing(id string, direct map[string]bool) *pb.DownloadListing {
 		if _, known := j.remote[id]; !known {
 			return nil
 		}
+	}
+	if !j.allowListing(id) {
+		return nil
 	}
 	rev := sha256.Sum256(j.rec.Signature)
 	result := &pb.DownloadListing{Job: j.id, Generation: h.Generation, Revision: rev[:], Progress: []*pb.DownloadProgress{progressMessage(j.localLocked())}}
@@ -129,6 +133,38 @@ func (j *job) listing(id string, direct map[string]bool) *pb.DownloadListing {
 	return result
 }
 
+func (m *Manager) sameNetwork(h manifest) bool {
+	if m.cfg.LAN == nil {
+		return h.LAN == nil
+	}
+	return h.LAN != nil && h.LAN.Mode == m.cfg.LAN.Mode()
+}
+
+func (r record) participant(id string) bool {
+	h := r.Header
+	return h.LAN == nil || h.LAN.Mode != "open" || id == h.Origin || slices.Contains(h.Targets, id) || slices.Contains(r.OpenPeers, id)
+}
+
+// In open mode a newcomer may join a live job but must not receive the
+// archive from a different LAN. Allow brief discovery time for small files.
+// Remember actual subscribers so a returning device can finish after restart.
+// Caller holds j.mu. Describe and ReadChunk require the same admission.
+func (j *job) allowListing(id string) bool {
+	r := &j.rec
+	if r.participant(id) {
+		return true
+	}
+	if len(r.OpenPeers) >= maxMembers || (r.State != dm.Running && r.State != dm.Verifying && r.State != dm.Waiting && time.Since(r.Created) > 15*time.Second) {
+		return false
+	}
+	r.OpenPeers = append(r.OpenPeers, id)
+	if err := j.saveLocked(); err != nil {
+		r.OpenPeers = r.OpenPeers[:len(r.OpenPeers)-1]
+		return false
+	}
+	return true
+}
+
 func (s *service) access(ctx context.Context, ref *pb.DownloadRef) (record, *payload, error) {
 	id, err := remoteID(ctx)
 	if err != nil {
@@ -139,7 +175,7 @@ func (s *service) access(ctx context.Context, ref *pb.DownloadRef) (record, *pay
 		j.mu.Lock()
 		defer j.mu.Unlock()
 		r := j.rec
-		if !r.Private && r.Header.eligible(id) && r.Header.Generation == ref.Generation && len(r.Signature) > 0 && r.State != dm.Canceled && r.State != dm.Offered {
+		if !r.Private && s.host.sameNetwork(r.Header) && r.participant(id) && r.Header.eligible(id) && r.Header.Generation == ref.Generation && len(r.Signature) > 0 && r.State != dm.Canceled && r.State != dm.Offered {
 			if r.State == dm.Paused || r.State == dm.Failed || !j.local.Verified.Has(int(ref.Index)) {
 				return r, nil, nil
 			}

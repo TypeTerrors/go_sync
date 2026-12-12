@@ -35,6 +35,7 @@ type record struct {
 	Unresolved                bool                 `json:",omitempty"`
 	Assigned                  location             `json:",omitzero"`
 	Private                   bool                 `json:",omitempty"`
+	OpenPeers                 []string             `json:",omitempty"`
 	Header                    manifest
 	Signature                 []byte
 	Key                       ed25519.PrivateKey

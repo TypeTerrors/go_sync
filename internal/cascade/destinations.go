@@ -302,7 +302,7 @@ func (m model) targetScreen(body []string) {
 		body[5+i-start] = selectLine(line, i+1 == m.targetRow, w)
 	}
 	if len(list) == 0 {
-		body[6] = dim("  No paired peers yet. Local downloads still work.")
+		body[6] = dim("  No peers yet. Local downloads still work.")
 	}
 	body[n-4] = rule(w)
 	body[n-3] = dim("  Select a subset to limit both receivers and relays.")

@@ -102,6 +102,12 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 		}
 		opts.Device.Mode = cfg.ReceiveMode
 		opts.Dial = []grpc.DialOption{grpc.WithTransportCredentials(creds)}
+		if profile != nil && profile.lan != nil {
+			opts.LAN = profile.lan
+			opts.Addresses = profile.lan.Addresses
+			opts.Dial = append(opts.Dial, grpc.WithNoProxy())
+			return downloads.Open(ctx, opts)
+		}
 		opts.SessionPeer = host.ObservePeer
 		opts.Addresses = func() []string {
 			addrs := host.PeerAddresses()

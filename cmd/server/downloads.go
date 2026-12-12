@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/autolan"
 	"github.com/TypeTerrors/go_sync/internal/cascade"
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/TypeTerrors/go_sync/internal/control"
@@ -23,6 +24,9 @@ import (
 )
 
 type downloadOptions struct {
+	setup, inviteOnly                            bool
+	networkKey                                   []byte
+	lan                                          *autolan.Network
 	asJSON                                       bool
 	routes                                       map[string]dm.Choice
 	incoming                                     string
@@ -52,6 +56,8 @@ gosync downloads move ID --destination DEVICE=ID@REVISION|default  Request an ac
 gosync destinations --help             Manage receiving and named folders
 gosync downloads start|stop            Manage the standalone background host
 gosync downloads host                  Run the standalone host in the foreground
+gosync --mode=terminal --network -     Set a shared LAN phrase privately
+gosync --mode=terminal --setup         Optional local or invitation-only setup
 gosync downloads invite --name NAME --out NEW_DIR
 gosync downloads join --identity DIR   Enroll a fresh profile with an invitation
 
@@ -80,6 +86,14 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	flags := flag.NewFlagSet("downloads "+o.action, flag.ContinueOnError)
 	flags.Usage = func() { fmt.Fprint(flags.Output(), downloadsUsage); flags.PrintDefaults() }
 	profile := flags.String("profile", "", "Standalone profile directory (default: user config / gosync / cascade)")
+	var network string
+	switch o.action {
+	case "", "host", "background", "start", "desktop":
+		flags.StringVar(&network, "network", "", "Shared LAN phrase for this profile (use - for hidden prompt or stdin)")
+	}
+	if o.action == "" || o.action == "desktop" {
+		flags.BoolVar(&o.setup, "setup", false, "Choose local-only, invitation-only or existing setup on first launch")
+	}
 	switch o.action {
 	case "status", "attach", "shutdown", "background", "list", "start", "search":
 		flags.BoolVar(&o.asJSON, "json", !isatty.IsTerminal(os.Stdout.Fd()), "Print full results as JSON")
@@ -91,6 +105,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	case "join":
 		flags.StringVar(&o.identity, "identity", "", "Invitation directory from the first device")
 	case "host", "start", "background":
+		flags.BoolVar(&o.inviteOnly, "invite-only", false, "Initialize a new private group instead of automatic LAN sharing")
 		if o.action == "background" {
 			flags.StringVar(&o.state, "state-dir", "", "Existing daemon state directory")
 			flags.StringVar(&o.config, "config", "", "Existing configuration")
@@ -160,6 +175,23 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 			return o, err
 		}
 	}
+	givenNetwork := false
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "network" {
+			givenNetwork = true
+		}
+	})
+	if o.setup && (o.explicit || o.config != "" || o.state != "" || givenNetwork) {
+		return o, errors.New("--setup requires the default device, without --network or selectors")
+	}
+	if givenNetwork {
+		if o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "" || o.config != "" || o.state != "" {
+			return o, errors.New("--network requires standalone LAN discovery without explicit peers")
+		}
+		if o.networkKey, err = readNetworkKey(network); err != nil {
+			return o, err
+		}
+	}
 	if o.action == "start" || o.action == "host" || o.action == "background" {
 		if o.port < 0 || o.port > 65535 || o.fanout < 0 || o.fanout > 32 {
 			return o, errors.New("port must be 0–65535 and fanout must be 0–32")
@@ -194,7 +226,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	}
 	if o.action == "start" || o.action == "background" {
 		flags.Visit(func(f *flag.Flag) {
-			if f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" && f.Name != "json" {
+			if f.Name != "network" && f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" && f.Name != "json" {
 				o.hostFlags = append(o.hostFlags, "--"+f.Name+"="+f.Value.String())
 			}
 		})
@@ -231,7 +263,7 @@ func terminalExit(ctx context.Context, err error) error {
 
 func (o downloadOptions) execute(ctx context.Context) error {
 	if o.action == "desktop" {
-		return openDesktop(o)
+		return openDesktop(ctx, o)
 	}
 	if err := o.resolve(ctx); err != nil {
 		if errors.Is(err, context.Canceled) {
@@ -258,6 +290,11 @@ func (o downloadOptions) execute(ctx context.Context) error {
 			return errors.New("invite requires --name and --out")
 		}
 		if err = o.profile.init(""); err != nil {
+			return err
+		}
+		if _, err = os.Stat(o.profile.path("group", "lan.json")); err == nil {
+			return errors.New("automatic LAN peers need no invitation. For an invitation-only group use --profile with a new directory")
+		} else if !os.IsNotExist(err) {
 			return err
 		}
 		if _, err = os.Stat(o.profile.path("group", "authority")); os.IsNotExist(err) {

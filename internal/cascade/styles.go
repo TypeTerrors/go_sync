@@ -144,12 +144,22 @@ func (m model) header() string {
 	if m.width >= 88 {
 		online += " online"
 	}
+	if m.snap.LAN != "" {
+		mode := "Open LAN"
+		if m.snap.LAN == "named" {
+			mode = "Named LAN"
+		}
+		online = mode + " · " + quantity(count, "peer")
+	}
 	logo := "▞▞ GOSYNC   "
 	if m.width < 80 {
 		logo = "▞▞  "
 	}
 	left := hot(logo) + strings.Join(items, " ")
 	rates := paint(sky, fmt.Sprintf("↓ %.1f", float64(m.snap.Down)/1e6)) + "  " + hot(fmt.Sprintf("↑ %.1f", float64(m.snap.Up)/1e6)) + dim(" MB/s")
+	if m.snap.LAN != "" && lip.Width(left)+lip.Width(online)+lip.Width(rates)+6 > m.width {
+		return ends(left, paint(mint, "● ")+strong(text, online), m.width)
+	}
 	return ends(left, paint(mint, "● ")+strong(text, online)+"   "+rates, m.width)
 }
 

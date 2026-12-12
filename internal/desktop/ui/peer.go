@@ -23,7 +23,8 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 	// without starting a detached peer or racing the login service. A later
 	// click on Start can still run setup if no profile has been selected.
 	login := len(a.initial) == 1 && a.initial[0] == "--login"
-	if login {
+	setup := len(a.initial) == 1 && a.initial[0] == "--setup"
+	if login || setup {
 		a.initial = nil
 	} else if len(a.initial) > 0 {
 		flag, path := a.initial[0], a.initial[1]
@@ -49,7 +50,10 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 		return nil
 	}
 	if len(choices) == 0 {
-		return a.newPeer(ctx)
+		if setup {
+			return a.newPeer(ctx)
+		}
+		return a.attachPeer(ctx, filepath.Join(a.store.Dir, "cascade"), false)
 	}
 	selected := choices[0]
 	if len(choices) > 1 {
@@ -99,6 +103,7 @@ func (a *App) newPeer(ctx context.Context) error {
 	case options[0]:
 		extras = []string{"--local-only"}
 	case options[1]:
+		extras = []string{"--invite-only"}
 	case options[2]:
 		dir, err := zenity.SelectFile(append(a.options("Select private invitation directory"), zenity.Directory())...)
 		if err != nil {
