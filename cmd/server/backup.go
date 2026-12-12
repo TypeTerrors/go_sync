@@ -3,27 +3,48 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"time"
 
+	"filippo.io/age"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 )
 
 func backupCommand(args []string) error {
+	if len(args) > 0 {
+		switch args[0] {
+		case "keygen":
+			return backupKeygen(args[1:])
+		case "check":
+			return backupCheck(args[1:], time.Now())
+		}
+	}
 	flags := flag.NewFlagSet("backup", flag.ContinueOnError)
+	flags.Usage = func() {
+		fmt.Fprintln(flags.Output(), "Usage: gosync backup --sync-folder DIR --state-dir STATE --out NEW.tar [--age-recipients FILE]")
+		fmt.Fprintln(flags.Output(), "On a separate recovery computer: gosync backup keygen --out NEW-DIR")
+		fmt.Fprintln(flags.Output(), "Check a protected copy: gosync backup check --help")
+		flags.PrintDefaults()
+	}
 	folder := flags.String("sync-folder", "", "Shared folder of a stopped replica")
 	state := flags.String("state-dir", "", "Private state directory for that replica")
-	out := flags.String("out", "", "New tar archive outside the workspace and state. Keep the printed SHA-256 separately")
+	out := flags.String("out", "", "New archive outside the workspace and state. Keep the printed SHA-256 separately")
+	var recipients []age.Recipient
+	flags.Func("age-recipients", "Encrypt to the public keys in this age recipients file. Use .tar.age for the archive", keyFile(&recipients, age.ParsePostQuantumRecipients))
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if *folder == "" || *state == "" || *out == "" || flags.NArg() != 0 {
-		return fmt.Errorf("usage: gosync backup --sync-folder DIR --state-dir STATE --out NEW.tar")
+		return fmt.Errorf("usage: gosync backup --sync-folder DIR --state-dir STATE --out NEW.tar [--age-recipients FILE]")
 	}
 	e, err := servers.OpenStoredEngine(*folder, *state)
 	if err != nil {
 		return err
 	}
 	defer e.Close()
-	digest, err := e.Backup(*out)
+	digest, err := e.Backup(*out, recipients...)
 	if err != nil {
 		return err
 	}
@@ -33,14 +54,98 @@ func backupCommand(args []string) error {
 
 func recoverCommand(args []string) error {
 	flags := flag.NewFlagSet("recover", flag.ContinueOnError)
-	archive := flags.String("archive", "", "Tar file created by gosync backup")
+	archive := flags.String("archive", "", "Archive created by gosync backup")
 	digest := flags.String("sha256", "", "Trusted SHA-256 from the backup run")
 	out := flags.String("out", "", "New recovery directory outside all synced folders")
+	var identities []age.Identity
+	flags.Func("age-identity", "Decrypt with the offline age private key file", keyFile(&identities, age.ParseIdentities))
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if *archive == "" || *digest == "" || *out == "" || flags.NArg() != 0 {
-		return fmt.Errorf("usage: gosync recover --archive FILE.tar --sha256 DIGEST --out NEW-DIR")
+		return fmt.Errorf("usage: gosync recover --archive FILE --sha256 DIGEST --out NEW-DIR [--age-identity FILE]")
 	}
-	return servers.Recover(*archive, *digest, *out)
+	return servers.Recover(*archive, *digest, *out, identities...)
+}
+
+// An explicitly supplied but empty or malformed key file must never make
+// an intended encrypted backup fall back to writing plaintext.
+func keyFile[T any](dest *[]T, parse func(io.Reader) ([]T, error)) func(string) error {
+	return func(path string) error {
+		if path == "" || *dest != nil {
+			return fmt.Errorf("supply one age key file path")
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("use a regular age key file")
+		}
+		f, err := os.Open(path)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		keys, err := parse(f)
+		if err != nil || len(keys) == 0 {
+			return fmt.Errorf("invalid age key file for this operation, use the matching file from gosync backup keygen")
+		}
+		*dest = keys
+		return nil
+	}
+}
+
+func backupKeygen(args []string) error {
+	flags := flag.NewFlagSet("backup keygen", flag.ContinueOnError)
+	out := flags.String("out", "", "New private directory on the recovery computer, outside synced folders")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if *out == "" || flags.NArg() != 0 {
+		return fmt.Errorf("usage: gosync backup keygen --out NEW-DIR")
+	}
+	if _, err := os.Stat(filepath.Dir(*out)); err != nil {
+		return err
+	}
+	identity, err := age.GenerateHybridIdentity()
+	if err != nil {
+		return err
+	}
+	if err = writeIdentity(*out, map[string][]byte{
+		"identity.key":  []byte(identity.String() + "\n"),
+		"recipient.txt": []byte(identity.Recipient().String() + "\n"),
+	}); err != nil {
+		return err
+	}
+	_, err = fmt.Println("Keep identity.key offline. Give the backup replica only recipient.txt.")
+	return err
+}
+
+// Use the trusted recovery point, not the file's modification time. Copying
+// an old archive to new storage must never make a missed backup look current.
+func backupCheck(args []string, now time.Time) error {
+	flags := flag.NewFlagSet("backup check", flag.ContinueOnError)
+	archive := flags.String("archive", "", "Stored backup to read, including encrypted backups")
+	digest := flags.String("sha256", "", "Trusted SHA-256 from the backup run")
+	captured := flags.String("captured-at", "", "Time of the recovery point from a trusted record (RFC 3339)")
+	maximum := flags.Duration("max-age", 0, "Maximum acceptable age of the recovery point, for example 75m")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if *archive == "" || *digest == "" || *captured == "" || *maximum <= 0 || flags.NArg() != 0 {
+		return fmt.Errorf("usage: gosync backup check --archive FILE --sha256 DIGEST --captured-at RFC3339 --max-age DURATION")
+	}
+	point, err := time.Parse(time.RFC3339, *captured)
+	if err != nil || point.After(now) {
+		return fmt.Errorf("expected a valid past recovery point with a time zone")
+	}
+	if now.Sub(point) > *maximum {
+		return fmt.Errorf("backup overdue: recovery point is older than %s", *maximum)
+	}
+	if err := servers.CheckBackup(*archive, *digest); err != nil {
+		return fmt.Errorf("backup check failed: %w", err)
+	}
+	_, err = fmt.Println("Backup is current and SHA-256 matches.")
+	return err
 }

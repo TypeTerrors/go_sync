@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"syscall"
+
+	"github.com/TypeTerrors/go_sync/internal/publish"
 )
 
 type diskID struct {
@@ -192,7 +194,7 @@ func publishAt(from location, base string, to location, name string) error {
 		return err
 	}
 	defer dst.Close()
-	if err = publish(int(src.Fd()), base, int(dst.Fd()), name); err != nil {
+	if err = publish.Rename(src, base, dst, name); err != nil {
 		return folderError(err)
 	}
 	if err = dst.Sync(); err != nil {

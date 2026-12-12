@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"filippo.io/age"
 )
 
 func stoppedProject(t *testing.T) *fixture {
@@ -122,6 +124,7 @@ func TestRecoverRejectsEscapesLinksAndDuplicates(t *testing.T) {
 		{Name: "/outside", Typeflag: tar.TypeReg},
 		{Name: "alias", Typeflag: tar.TypeSymlink, Linkname: "../outside"},
 		{Name: "duplicate", Typeflag: tar.TypeReg},
+		{Name: "DuPlicatE", Typeflag: tar.TypeReg},
 	} {
 		var b bytes.Buffer
 		w := tar.NewWriter(&b)
@@ -179,4 +182,123 @@ func TestBackupGuardsCaseInsensitiveProject(t *testing.T) {
 	}
 	_, err = e.Backup(filepath.Join(base, "safe.tar"))
 	checkBackup(t, err)
+}
+
+func TestEncryptedBackupAndRecovery(t *testing.T) {
+	f := stoppedProject(t)
+	dir := t.TempDir()
+	file := filepath.Join(dir, "store.tar.age")
+	first, err := age.GenerateHybridIdentity()
+	checkBackup(t, err)
+	spare, err := age.GenerateHybridIdentity()
+	checkBackup(t, err)
+	unrelated, err := age.GenerateHybridIdentity()
+	checkBackup(t, err)
+	if _, err = f.e.Backup(file); err == nil {
+		t.Fatal("wrote plaintext under an encrypted name")
+	}
+	sum, err := f.e.Backup(file, first.Recipient(), spare.Recipient())
+	checkBackup(t, err)
+	original, err := os.ReadFile(file)
+	checkBackup(t, err)
+	if fmt.Sprintf("%x", sha256.Sum256(original)) != sum || !bytes.HasPrefix(original, []byte("age-encryption.org/v1\n")) ||
+		bytes.Contains(original, []byte("code/main.go")) || bytes.Contains(original, []byte("package main")) {
+		t.Fatal("expected the hash of a standard encrypted archive")
+	}
+	if _, err = f.e.Backup(file, first.Recipient()); err == nil {
+		t.Fatal("replaced encrypted archive")
+	}
+	again, err := os.ReadFile(file)
+	checkBackup(t, err)
+	if !bytes.Equal(original, again) {
+		t.Fatal("existing archive changed")
+	}
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
+		t.Fatal("left temporary files", err)
+	}
+
+	for i, id := range []age.Identity{first, spare} {
+		out := filepath.Join(dir, fmt.Sprintf("restore-%d", i))
+		checkBackup(t, Recover(file, sum, out, id))
+		got, err := os.ReadFile(filepath.Join(out, "code/main.go"))
+		checkBackup(t, err)
+		if string(got) != "package main\n" {
+			t.Fatal("wrong contents")
+		}
+		if _, err := os.Stat(filepath.Join(out, ".env")); !os.IsNotExist(err) {
+			t.Fatal("included ignored file")
+		}
+	}
+	out := filepath.Join(dir, "blocked")
+	for _, ids := range [][]age.Identity{nil, {unrelated}} {
+		if err := Recover(file, sum, out, ids...); err == nil {
+			t.Fatal("accepted absent or wrong identity")
+		}
+		if _, err := os.Stat(out); !os.IsNotExist(err) {
+			t.Fatal("created an unverified recovery")
+		}
+	}
+	corrupt := bytes.Clone(original)
+	corrupt[len(corrupt)-1] ^= 1
+	checkBackup(t, os.WriteFile(file, corrupt, 0600))
+	// Even a candidate digest computed over damaged data cannot bypass
+	// age's authentication of the final encrypted chunk.
+	for _, digest := range []string{sum, fmt.Sprintf("%x", sha256.Sum256(corrupt))} {
+		if err := Recover(file, digest, out, first); err == nil {
+			t.Fatal("accepted damaged archive")
+		}
+		if _, err := os.Stat(out); !os.IsNotExist(err) {
+			t.Fatal("left unauthenticated data")
+		}
+	}
+}
+
+func TestRecoveryPublicationRace(t *testing.T) {
+	f := stoppedProject(t)
+	b := t.TempDir()
+	file := filepath.Join(b, "one.tar")
+	digest, err := f.e.Backup(file)
+	checkBackup(t, err)
+	target := filepath.Join(b, "clean")
+	checkBackup(t, os.Mkdir(target, 0700))
+	if err := Recover(file, digest, target); err == nil {
+		t.Fatal("replaced existing empty folder")
+	}
+	checkBackup(t, os.Remove(target))
+	results := make(chan error, 4)
+	for range cap(results) {
+		go func() { results <- Recover(file, digest, target) }()
+	}
+	var successes int
+	for range cap(results) {
+		if err := <-results; err == nil {
+			successes++
+		} else if !strings.Contains(err.Error(), "new recovery directory") {
+			t.Error(err)
+		}
+	}
+	files, err := os.ReadDir(b)
+	checkBackup(t, err)
+	if successes != 1 || len(files) != 2 {
+		t.Fatalf("%d successful recoveries and %d entries", successes, len(files))
+	}
+	text, err := os.ReadFile(filepath.Join(target, "code/main.go"))
+	checkBackup(t, err)
+	if string(text) != "package main\n" {
+		t.Fatal("wrong winner")
+	}
+}
+
+func TestRecoverRefusesEmptyStream(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "missing.tar")
+	checkBackup(t, os.WriteFile(file, nil, 0600))
+	if err := Recover(file, fmt.Sprintf("%x", sha256.Sum256(nil)), filepath.Join(dir, "result")); err == nil {
+		t.Fatal("accepted empty stream as a valid backup")
+	}
+	list, err := os.ReadDir(dir)
+	checkBackup(t, err)
+	if len(list) != 1 {
+		t.Fatal("left partial output")
+	}
 }

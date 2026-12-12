@@ -139,6 +139,38 @@ elif op == "conflict":
 elif op in ("verify", "history", "restore"):
     text = run(binary, op, "--sync-folder", files, "--state-dir", state, *request.get("args", []))
     result = json.loads(text) if text else None
+elif op == "archive":
+    if (root / "identity.key").exists():
+        raise RuntimeError("private recovery key must never reach a source")
+    result = run(
+        binary,
+        "backup",
+        "--sync-folder",
+        files,
+        "--state-dir",
+        state,
+        "--age-recipients",
+        "recipient.txt",
+        "--out",
+        "copy.tar.age",
+        fail=request["busy"],
+    )
+    if request["busy"] and (root / "copy.tar.age").exists():
+        raise RuntimeError("published a live backup")
+elif op == "recover":
+    # The controller supplies a disposable recovery identity only to a
+    # clean offline host. Remove that temporary copy before starting sync.
+    key = root / "identity.key"
+    try:
+        if config.exists() or any(state.iterdir()):
+            raise RuntimeError("recovery needs a new profile")
+        files.rmdir()  # Only the empty directory from prepare can be removed.
+        args = ["--archive", "copy.tar.age", "--sha256", request["digest"]]
+        run(binary, "backup", "check", *args, "--captured-at", request["point"], "--max-age", "75m")
+        run(binary, "recover", *args, "--age-identity", key, "--out", files)
+    finally:
+        key.unlink(missing_ok=True)
+    result = not key.exists()
 else:
     raise ValueError("unknown project operation")
 print(json.dumps(result))
