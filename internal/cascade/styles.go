@@ -164,6 +164,37 @@ func folderHints() string {
 	return hints("Enter", "Choose", "→", "Open", "←", "Back", "Ctrl+D", "Use current folder", "Esc", "Cancel")
 }
 
+func (m model) transferHints(actions []string) string {
+	// Preserve actions for the selected copy and the route back to Search.
+	// Next and Files are also accessible through Jobs and Help.
+	room := m.width - lip.Width(hints("?", "Help")) - 1
+	nav := []string{"↑↓", "Peer", "Enter", "Inspect"}
+	if m.detail {
+		nav = []string{"←→", "Range", "Esc", "Back"}
+	}
+	row := func(extras ...string) string {
+		return hints(append(append(nav, actions...), extras...)...)
+	}
+	multiple := len(m.snap.Jobs) > 1
+	if multiple {
+		if full := row("f", "Files", "Tab", "Search", "[]", "Next", "j", "Jobs"); lip.Width(full) <= room {
+			return full
+		}
+	}
+	extras := []string{"f", "Files", "Tab", "Search"}
+	if multiple {
+		extras = append(extras, "j", "Jobs")
+	}
+	if files := row(extras...); lip.Width(files) <= room {
+		return files
+	}
+	if compact := row(extras[2:]...); lip.Width(compact) <= room || m.detail {
+		return compact
+	}
+	nav = []string{"↑↓", "Peer", "Enter", "Info"}
+	return row(extras[2:]...)
+}
+
 func (m model) footer() string {
 	switch {
 	case m.confirm != nil:
@@ -229,10 +260,7 @@ func (m model) footer() string {
 	if m.transfer {
 		left = hints("Tab", "Search")
 		if j := m.job(); j.ID != "" {
-			parts := []string{"↑↓", "Peer", "Enter", "Inspect"}
-			if m.detail {
-				parts = []string{"←→", "Range", "Esc", "Back"}
-			}
+			var parts []string
 			switch j.State {
 			case dm.Paused:
 				parts = append(parts, "p", "Resume")
@@ -252,23 +280,12 @@ func (m model) footer() string {
 			} else if canMove(j.State, true) {
 				parts = append(parts, "m", "Move")
 			}
-			left = hints(append(parts, "f", "Files", "Tab", "Search")...)
-			// Keep the move action and the way back to Search legible on
-			// compact screens. Files remains available through Help.
-			if lip.Width(left)+lip.Width(hints("?", "Help"))+1 > m.width {
-				left = hints(append(parts, "Tab", "Search")...)
-			}
-		}
-		if len(m.snap.Jobs) > 1 {
-			left += "  " + hints("[]", "Next", "j", "Jobs")
+			left = m.transferHints(parts)
 		}
 	}
 	controls := hints("b", "Peers", "s", "Sources", "F2", "Go to", "?", "Help", "q", "Quit")
 	if lip.Width(left)+lip.Width(controls)+1 > m.width {
 		controls = hints("?", "Help", "q", "Quit")
-	}
-	if lip.Width(left)+lip.Width(controls)+1 > m.width && m.transfer && len(m.snap.Jobs) > 1 {
-		left = hints("↑↓", "Peer", "Enter", "Inspect", "f", "Files", "j", "Jobs", "Tab", "Search")
 	}
 	if lip.Width(left)+lip.Width(controls)+1 > m.width {
 		controls = hints("?", "Help")

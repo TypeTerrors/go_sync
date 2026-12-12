@@ -348,3 +348,38 @@ func TestCompactReceiverHintsStayComplete(t *testing.T) {
 		}
 	}
 }
+
+func TestTransferHintsRetainActionsWithHistory(t *testing.T) {
+	m := reference(t)
+	m.snap.Jobs = append(m.snap.Jobs, dm.Job{ID: "past", State: dm.Complete})
+	m.key("3")
+	for _, selected := range []string{"local", "receiver"} {
+		move := "m Move"
+		if selected == "receiver" {
+			m.key("down")
+			move = "m Request move"
+		}
+		for width := 72; width <= 120; width++ {
+			m.width = width
+			for state, action := range map[string]string{
+				dm.Running: "p Pause", dm.Waiting: "p Pause", dm.Paused: "p Resume",
+				dm.Failed: "r Retry", dm.NeedsFolder: "r Retry",
+			} {
+				m.snap.Jobs[0].State = state
+				for _, detail := range []bool{false, true} {
+					m.detail = detail
+					row := ansi.Strip(m.footer())
+					if strings.Contains(row, "…") || ansi.StringWidth(row) > width {
+						t.Fatalf("%d columns, %s: truncated controls %q", width, state, row)
+					}
+					for _, label := range []string{action, move, "j Jobs", "Tab Search", "? Help"} {
+						if !strings.Contains(row, label) {
+							t.Fatalf("%d columns, %s, %s, detail %t: missing %q in %q", width, selected, state, detail, label, row)
+						}
+					}
+				}
+			}
+		}
+		m.detail = false
+	}
+}
