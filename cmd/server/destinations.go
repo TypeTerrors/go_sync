@@ -184,7 +184,10 @@ func destinationsCommand(args []string) error {
 		if d.ID != "" {
 			fmt.Printf("    %s  ·  revision %d", d.ID, d.Revision)
 			if req.Peer == "" {
-				fmt.Printf("  ·  %d senders", len(d.Senders))
+				fmt.Printf("  ·  %d sender", len(d.Senders))
+				if len(d.Senders) != 1 {
+					fmt.Print("s")
+				}
 			}
 			fmt.Println()
 			for _, id := range d.Senders {
