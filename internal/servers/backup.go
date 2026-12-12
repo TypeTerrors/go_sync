@@ -212,53 +212,22 @@ func Recover(archive, digest, output string, identities ...age.Identity) error {
 	}
 	// A stopped recovery may leave a private staging directory. Publish
 	// only after validating every entry and both digests, with no overwrite.
-	output = filepath.Clean(output)
-	name := filepath.Base(output)
-	parent, err := os.OpenRoot(filepath.Dir(output))
-	if err != nil {
-		return err
-	}
-	defer parent.Close()
-	if _, err := parent.Lstat(name); !os.IsNotExist(err) {
-		if err == nil {
-			err = os.ErrExist
+	err = publish.Directory(output, ".gosync-local-recover-", func(root *os.Root) error {
+		if err := extractBackup(root, stream); err != nil {
+			return err
 		}
+		if !strings.EqualFold(hex.EncodeToString(hash.Sum(nil)), digest) {
+			return errors.New("archive changed during recovery")
+		}
+		return nil
+	})
+	if errors.Is(err, os.ErrExist) {
 		return fmt.Errorf("choose a new recovery directory: %w", err)
 	}
-	tmp := ".gosync-local-recover-" + rand.Text()
-	if err := parent.Mkdir(tmp, 0700); err != nil {
-		return err
-	}
-	complete := false
-	defer func() {
-		if !complete {
-			parent.RemoveAll(tmp)
-		}
-	}()
-	if err := extractBackup(parent, tmp, stream); err != nil {
-		return err
-	}
-	if !strings.EqualFold(hex.EncodeToString(hash.Sum(nil)), digest) {
-		return errors.New("archive changed during recovery")
-	}
-	dir, err := parent.Open(".")
-	if err != nil {
-		return err
-	}
-	defer dir.Close()
-	if err := publish.Rename(dir, tmp, dir, name); err != nil {
-		return fmt.Errorf("choose a new recovery directory: %w", err)
-	}
-	complete = true
-	return publish.Sync(dir)
+	return err
 }
 
-func extractBackup(parent *os.Root, stage string, stream io.Reader) error {
-	root, err := parent.OpenRoot(stage)
-	if err != nil {
-		return err
-	}
-	defer root.Close()
+func extractBackup(root *os.Root, stream io.Reader) error {
 	// Even an empty archive emitted by tar.Writer has two end blocks.
 	data := bufio.NewReader(stream)
 	if _, err := data.Peek(1024); err != nil {
@@ -266,6 +235,7 @@ func extractBackup(parent *os.Root, stage string, stream io.Reader) error {
 	}
 	tr := tar.NewReader(data)
 	names := make(map[string]bool)
+	var directories []string
 	for {
 		h, err := tr.Next()
 		if err == io.EOF {
@@ -282,18 +252,23 @@ func extractBackup(parent *os.Root, stage string, stream io.Reader) error {
 		if err := recoverEntry(root, h, tr); err != nil {
 			return fmt.Errorf("recover %q: %w", h.Name, err)
 		}
+		if h.Typeflag == tar.TypeDir {
+			directories = append(directories, strings.TrimSuffix(h.Name, "/"))
+		}
 	}
 	// Read through age's final authentication tag even after the tar end
 	// marker. The second digest catches changes during extraction.
 	if _, err := io.Copy(io.Discard, data); err != nil {
 		return err
 	}
-	dir, err := root.Open(".")
-	if err != nil {
-		return err
+	// Parents precede their children in the archive. Persist the nested
+	// directory entries from the leaves up before publishing the root.
+	for i := len(directories) - 1; i >= 0; i-- {
+		if err := publish.SyncDirectory(root, directories[i]); err != nil {
+			return err
+		}
 	}
-	defer dir.Close()
-	return publish.Sync(dir)
+	return nil
 }
 
 func recoverEntry(root *os.Root, h *tar.Header, data io.Reader) error {
@@ -316,13 +291,13 @@ func recoverEntry(root *os.Root, h *tar.Header, data io.Reader) error {
 		if err := f.Chmod(os.FileMode(h.Mode) & 0777); err != nil {
 			return err
 		}
+		if err := root.Chtimes(name, h.ModTime, h.ModTime); err != nil {
+			return err
+		}
 		if err := f.Sync(); err != nil {
 			return err
 		}
-		if err := f.Close(); err != nil {
-			return err
-		}
-		return root.Chtimes(name, h.ModTime, h.ModTime)
+		return f.Close()
 	default:
 		return errors.New("unsupported backup entry")
 	}

@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"time"
 
 	"filippo.io/age"
+	"github.com/TypeTerrors/go_sync/internal/publish"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 )
 
@@ -105,20 +105,36 @@ func backupKeygen(args []string) error {
 	if *out == "" || flags.NArg() != 0 {
 		return fmt.Errorf("usage: gosync backup keygen --out NEW-DIR")
 	}
-	if _, err := os.Stat(filepath.Dir(*out)); err != nil {
-		return err
-	}
 	identity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		return err
 	}
-	if err = writeIdentity(*out, map[string][]byte{
-		"identity.key":  []byte(identity.String() + "\n"),
-		"recipient.txt": []byte(identity.Recipient().String() + "\n"),
-	}); err != nil {
+	// Never leave a public recipient in the requested directory if a full
+	// recovery drive prevented the matching secret from being saved.
+	err = publish.Directory(*out, ".gosync-local-keys-", func(root *os.Root) error {
+		if err := writeKey(root, "identity.key", identity.String()); err != nil {
+			return err
+		}
+		return writeKey(root, "recipient.txt", identity.Recipient().String())
+	})
+	if err != nil {
 		return err
 	}
 	_, err = fmt.Println("Keep identity.key offline. Give the backup replica only recipient.txt.")
+	return err
+}
+
+func writeKey(root *os.Root, name, value string) error {
+	f, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	if _, err = io.WriteString(f, value+"\n"); err == nil {
+		err = f.Sync()
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
 	return err
 }
 

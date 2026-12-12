@@ -20,6 +20,7 @@ func stoppedProject(t *testing.T) *fixture {
 	write(t, f, ".env", []byte("excluded"))
 	write(t, f, "node_modules/local", []byte("excluded"))
 	write(t, f, "code/main.go", []byte("package main\n"))
+	write(t, f, "code/pkg/model/id.go", []byte("package model\n"))
 	write(t, f, "run.sh", []byte("#!/bin/sh\n"))
 	checkBackup(t, os.Chmod(filepath.Join(f.dir, "run.sh"), 0751))
 	checkBackup(t, os.Mkdir(filepath.Join(f.dir, "empty"), 0755))
@@ -66,6 +67,14 @@ func TestBackupRestoresProjectIndependently(t *testing.T) {
 	checkBackup(t, os.Remove(filepath.Join(f.dir, "code/main.go")))
 	dest := filepath.Join(b, "new")
 	checkBackup(t, Recover(file, digest, dest))
+	nested := "code/pkg/model/id.go"
+	before, err := os.Stat(filepath.Join(f.dir, nested))
+	checkBackup(t, err)
+	after, err := os.Stat(filepath.Join(dest, nested))
+	checkBackup(t, err)
+	if before.ModTime().UnixMilli() != after.ModTime().UnixMilli() || before.Mode() != after.Mode() {
+		t.Fatalf("metadata changed during restore: %v, %v", before, after)
+	}
 	if err := Recover(file, digest, dest); err == nil {
 		t.Fatal("accepted nonempty output")
 	}

@@ -16,6 +16,13 @@ import (
 
 func TestBackupAgeKeysStaySeparate(t *testing.T) {
 	base := t.TempDir()
+	missing := filepath.Join(base, "absent-device")
+	if err := backupCommand([]string{"keygen", "--out", filepath.Join(missing, "keys")}); err == nil {
+		t.Fatal("created missing drive path")
+	}
+	if _, err := os.Lstat(missing); !os.IsNotExist(err) {
+		t.Fatal("created absent storage", err)
+	}
 	vault := filepath.Join(base, "offline")
 	generate := []string{"keygen", "--out", vault}
 	if err := backupCommand(generate); err != nil {

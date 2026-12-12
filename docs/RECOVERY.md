@@ -19,6 +19,8 @@ umask 077
 gosync backup keygen --out /mnt/offline/atlas-keys
 ```
 
+Wait for a successful exit before copying either file. Both appear together under `atlas-keys`. If the drive fills, free space and retry. A power loss can leave a hidden `.gosync-local-keys-*` directory. Treat it as private key material. Never distribute a recipient from an unfinished directory.
+
 - Keep **`identity.key`** offline. Anyone who has it and the archive can read your data. Make a second protected copy and test it. Losing all matching keys makes the archive unrecoverable.
 - Copy **only `recipient.txt`** to the backup replica, for example to `~/.gosync-atlas/recipient.txt`. Verify the public file through a trusted channel. A substituted public key could make future backups readable by someone else.
 - These are age hybrid ML-KEM-768 + X25519 keys, separate from peer certificates. The GoSync binary includes key generation, encryption and recovery. For multiple recovery custodians, combine their public recipients, one per line. **Any one** matching identity can decrypt the archive. Keep previous keys until their last protected generation expires.
