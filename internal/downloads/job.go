@@ -74,6 +74,7 @@ type job struct {
 	probing       bool
 	loaded        bool
 	issue         string
+	inspectNext   int
 	host          *Manager
 	id            string
 	// Control operations are serialized separately from snapshots. Exactly
@@ -159,7 +160,7 @@ func (m *Manager) load(id string) (*job, error) {
 			j.local.Verified.Set(i)
 		}
 	}
-	j.inspectPublished()
+	j.inspectPublished(false)
 	return j, nil
 }
 

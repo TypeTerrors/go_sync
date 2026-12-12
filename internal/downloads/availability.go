@@ -10,30 +10,70 @@ import (
 
 // Losing a completed file never schedules recovery or broadcasts a delete.
 // A missing mount must not be confused with a deliberate local removal.
-func (j *job) inspectPublished() {
+func (j *job) inspectPublished(full bool) {
 	j.mu.Lock()
-	p, id := j.payload, j.rec.PublishedID
-	check := j.rec.State == dm.Complete && p != nil
-	j.mu.Unlock()
-	if !check {
+	if j.rec.State != dm.Complete || j.payload == nil {
+		j.mu.Unlock()
 		return
 	}
+	p, id, size := j.payload, j.rec.PublishedID, j.rec.Header.Total
+	start, end := j.inspectNext, len(p.files)
+	// Bound metadata traffic from idle services. Check every file before
+	// resending or clearing an issue. Proofs independently check all files.
+	if full || j.issue != "" {
+		start = 0
+	} else {
+		if start >= end {
+			start = 0
+		}
+		end = min(end, start+64)
+	}
+	j.mu.Unlock()
 
+	err := p.checkPublished(id, size, start, end)
 	issue := ""
-	actual, err := p.stamp()
 	switch {
 	case errors.Is(err, errFolder):
 		issue = dm.Unavailable
 	case errors.Is(err, os.ErrNotExist):
 		issue = dm.Removed
-	case err != nil || id != (diskID{}) && actual != id:
+	case err != nil:
 		issue = dm.Unavailable
 	}
 	j.mu.Lock()
 	if j.payload == p && j.rec.State == dm.Complete {
-		j.issue = issue
+		j.issue, j.inspectNext = issue, end
 	}
 	j.mu.Unlock()
+}
+
+func (p *payload) checkPublished(id diskID, size int64, start, end int) error {
+	root, err := p.root(false)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	info, err := root.Lstat(p.base)
+	if err != nil {
+		return err
+	}
+	actual, err := identityOfEntry(info)
+	if err != nil || id != (diskID{}) && actual != id || info.IsDir() != (len(p.files) > 0) {
+		return errNotPublished
+	}
+	if len(p.files) == 0 && info.Size() != size {
+		return errNotPublished
+	}
+	for i := start; i < end; i++ {
+		child, err := root.Lstat(p.name(i))
+		if err != nil {
+			return err
+		}
+		if !privateFile(child) || child.Size() != p.files[i].Size {
+			return errNotPublished
+		}
+	}
+	return nil
 }
 
 func (m *Manager) monitorFiles() {
@@ -48,7 +88,7 @@ func (m *Manager) monitorFiles() {
 				if m.ctx.Err() != nil {
 					return
 				}
-				j.inspectPublished()
+				j.inspectPublished(false)
 			}
 		}
 	}
@@ -65,7 +105,7 @@ func (j *job) canResendLocked() bool {
 func (j *job) resend() error {
 	j.control.Lock()
 	defer j.control.Unlock()
-	j.inspectPublished()
+	j.inspectPublished(true)
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	if !j.canResendLocked() {

@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""End-to-end send-only downloads on the private LAN and private DHT fixture."""
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+from peer_automatic import connected
+from peer_lab import Lab, MIB, until
+from peer_roles import confirmed, quit_terminal, status, stopped
+
+
+@contextmanager
+def seeder():
+    seed = os.environ["GOSYNC_DEMO_SEED"]
+    with subprocess.Popen([seed], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+        try:
+            data = json.loads(proc.stdout.readline())
+
+            def command(value):
+                proc.stdin.write(value + "\n")
+                proc.stdin.flush()
+                return int(proc.stdout.readline())
+
+            yield data, command
+        finally:
+            proc.stdin.close()
+            assert proc.wait(timeout=20) == 0
+
+
+MAC, NAS = "Mac", "NAS"
+
+
+@contextmanager
+def pair(binary):
+    with Lab(binary, size=8*MIB, delay=.003) as lab:
+        for n in (MAC, NAS):
+            lab.setup([n])
+        lab.command(NAS, "--service", "--name", NAS, "--no-dht")
+        with lab.terminal(MAC) as ui:
+            ui.wait("Send only")
+            ids = connected(lab, MAC, NAS)
+            assert status(lab, MAC)["role"] == "interactive"
+            yield lab, ui, ids[NAS]
+            ui.wait("Safe to disconnect", 15)
+            quit_terminal(ui)
+        stopped(lab, MAC)
+        assert status(lab, NAS)["running"]
+
+
+def current_job(lab):
+    return until("source job", lambda: next((j["id"] for j in
+                 status(lab, MAC)["downloads"].get("jobs", [])), None))
+
+
+def file_or_catalog(binary, catalog):
+    with pair(binary) as (lab, ui, receiver):
+        if catalog:
+            ui.send("coast\r")
+            ui.wait("Coastline After Dark")
+            ui.send("d")
+        else:
+            folder = lab.home(MAC) / "Archive"
+            folder.mkdir()
+            original = folder / "Take.raw"
+            bad = lab.run(MAC, "downloads", "add", original, check=False)
+            assert bad.returncode and not lab.downloads(MAC, "list")["jobs"]
+            original.write_bytes(lab.feed.block * (lab.feed.size // len(lab.feed.block)))
+            ui.send("\x0f")
+            ui.wait("Archive")
+            ui.send("\x1b[C")
+            ui.wait("Take.raw")
+            ui.send("\r")
+        jid = current_job(lab)
+        lab.verify(jid, MAC, NAS)
+        confirmed(lab, MAC, jid, receiver)
+        if catalog:
+            assert lab.feed.catalog_hits and sum(lab.feed.hits.values()) == 1
+        else:
+            assert not lab.feed.hits and not lab.feed.catalog_hits
+            assert original.is_file() and Path(lab.job(MAC, jid)["path"]) != original
+    print("PASS ·", "catalog result and one GET" if catalog else "missing path rejected and local file picker",
+          "· service proof and clean exit")
+
+
+def swarm(binary, magnet):
+    with seeder() as (data, command), pair(binary) as (lab, ui, receiver):
+        value = data["hash"]
+        if magnet:
+            value = "magnet:?xt=urn:btih:" + value
+        ui.send(value + "\r")
+        ui.wait("Finding metadata")
+        jid = current_job(lab)
+        assert "Safe to disconnect" not in ui.text()
+        command("serve")
+        ui.wait("Field Recordings", 70)
+        assert command("queries") > 0
+        source = Path(data["path"])
+        for n in (MAC, NAS):
+            row = until("verified album", lambda: lab.job(n, jid, "complete"), 60)
+            assert row["total"] == data["bytes"] and len(row["files"]) == 30
+            if n == MAC:
+                assert row["info_hash"] == data["hash"]
+            else:
+                assert not row.get("info_hash")
+            for f in source.rglob("*.raw"):
+                saved = Path(row["path"]) / f.relative_to(source)
+                assert saved.read_bytes() == f.read_bytes()
+        confirmed(lab, MAC, jid, receiver)
+        assert not lab.feed.hits and not lab.feed.catalog_hits
+        if magnet:
+            # Removing a single nested file must invalidate the whole album
+            # even when its published directory and 29 tracks remain intact.
+            ui.wait("Safe to disconnect")
+            assert saved.resolve().is_relative_to(lab.home(NAS))
+            held = lab.home(NAS) / "missing.raw"
+            saved.rename(held)
+            ui.send("\x03")
+            ui.wait("Waiting for a verified service copy", 15)
+            ui.send("\x1b")
+            until("missing track visible", lambda: lab.job(NAS, jid, "removed locally"))
+            held.rename(saved)
+            until("track restored", lambda: lab.job(NAS, jid, "complete"))
+            confirmed(lab, MAC, jid, receiver)
+    print("PASS ·", "magnet and missing track" if magnet else "bare hash",
+          "· private metadata, 30 verified files, no receiver DHT, confirmed service")
+
+
+if __name__ == "__main__":
+    if os.getenv("GOSYNC_PRIVATE_LAN") != "1" or not os.getenv("GOSYNC_DEMO_SEED"):
+        raise SystemExit("Use docs/demo/swarm.sh")
+    binary = Path(sys.argv[1]).resolve(strict=True)
+    for use_search in (True, False):
+        file_or_catalog(binary, use_search)
+    for use_magnet in (True, False):
+        swarm(binary, use_magnet)

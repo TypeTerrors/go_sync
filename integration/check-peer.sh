@@ -53,4 +53,5 @@ for suite in lab startup roles automatic link lifetime navigation storage picker
 done
 docs/demo/isolated.sh "$python" integration/peer_previous.py "$cli" "$previous"
 docs/demo/isolated.sh "$python" integration/peer_upgrade.py "$cli" "$previous"
+docs/demo/swarm.sh "$python" integration/peer_sources.py "$cli"
 PYTHON="$python" bash integration/storage_faults.sh "$cli"

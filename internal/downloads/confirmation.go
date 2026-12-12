@@ -50,7 +50,7 @@ func (s *service) Confirm(ctx context.Context, q *pb.DeliveryChallenge) (*pb.Del
 	j.mu.Lock()
 	r, p := j.rec, j.payload
 	chunks := int((r.Header.Total + dm.ChunkSize - 1) / dm.ChunkSize)
-	eligible := !j.history && !r.Private && len(r.Key) == 0 && r.Header.Origin == id && r.Header.eligible(q.Holder) &&
+	eligible := !j.history && j.issue == "" && !r.Private && len(r.Key) == 0 && r.Header.Origin == id && r.Header.eligible(q.Holder) &&
 		m.sameNetwork(r.Header) && r.Header.Generation == q.Generation && r.State == dm.Complete &&
 		r.FinalName != "" && p != nil && r.Move == nil && !r.Unresolved && len(r.Header.Digest) == sha256.Size &&
 		j.local.Bytes == r.Header.Total && j.local.Verified.Count(0, chunks) == chunks
@@ -69,7 +69,7 @@ func (s *service) Confirm(ctx context.Context, q *pb.DeliveryChallenge) (*pb.Del
 	}
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	if j.rec.State != dm.Complete || j.rec.Move != nil || j.payload != p || j.rec.Header.Generation != q.Generation ||
+	if j.issue != "" || j.rec.State != dm.Complete || j.rec.Move != nil || j.payload != p || j.rec.Header.Generation != q.Generation ||
 		!bytes.Equal(j.rec.Header.Digest, r.Header.Digest) || ctx.Err() != nil || m.ctx.Err() != nil {
 		return nil, status.Error(codes.FailedPrecondition, "copy changed")
 	}
