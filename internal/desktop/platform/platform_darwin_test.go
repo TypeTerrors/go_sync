@@ -109,6 +109,20 @@ func TestLaunchdDisabledFormats(t *testing.T) {
 	}
 }
 
+func TestFirstFolderStartDoesNotEnableLogin(t *testing.T) {
+	r := &launchRunner{}
+	n := Native{Run: r, Home: t.TempDir(), Binary: "/app/gosync", UID: 501}
+	if err := n.Install(t.Context(), "/cfg"); err != nil || !r.disabled {
+		t.Fatal("first install should leave login off", err)
+	}
+	if err := n.Enable(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.Install(t.Context(), "/cfg"); err != nil || r.disabled {
+		t.Fatal("lost existing login choice", err)
+	}
+}
+
 func TestLaunchdNeverExitedIsNotAFailure(t *testing.T) {
 	for _, tc := range []struct {
 		code  string
@@ -157,6 +171,9 @@ func TestLaunchAgentEscapesPathsAndPassesPlutil(t *testing.T) {
 	}
 	if !n.TrayLogin() {
 		t.Fatal("login integration missing")
+	}
+	if out, err := exec.Command("plutil", "-extract", "ProgramArguments.1", "raw", "-o", "-", n.agentPath(trayLabel)).CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "--login" {
+		t.Fatalf("tray should observe the peer on login: %s (%v)", out, err)
 	}
 	for _, label := range []string{daemonLabel, trayLabel} {
 		out, err := exec.Command("plutil", "-extract", "AssociatedBundleIdentifiers.0", "raw", "-o", "-", n.agentPath(label)).CombinedOutput()

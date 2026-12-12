@@ -65,6 +65,50 @@ func TestIncomingSettingsRemainIndependentOfDownloads(t *testing.T) {
 	}
 }
 
+func TestTrayAtLoginObservesWithoutCreatingOrStartingAPeer(t *testing.T) {
+	// A nil command runner also catches any attempt to run a host command.
+	for _, setup := range []string{"fresh", "standalone", "ambiguous"} {
+		t.Run(setup, func(t *testing.T) {
+			a := &App{initial: []string{"--login"}}
+			a.store.Dir = t.TempDir()
+			profile := filepath.Join(a.store.Dir, "cascade")
+			if setup != "fresh" {
+				dir := filepath.Join(profile, "group", "identity")
+				if err := os.MkdirAll(dir, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "peer.pem"), []byte("test"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if setup == "ambiguous" {
+				if err := os.WriteFile(filepath.Join(a.store.Dir, "default.yaml"), nil, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := a.selectInitialPeer(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			path, cfg := a.selection()
+			if setup == "standalone" {
+				if path != profile || cfg.StateDir != filepath.Join(profile, "state") {
+					t.Fatal("tray lost the selected socket", path, cfg)
+				}
+			} else if path != "" {
+				t.Fatal("chose a profile without consent", path)
+			}
+			if len(a.initial) != 0 {
+				t.Fatal("manual Start must still be available after login")
+			}
+			for _, name := range []string{"selected-peer.json", "cascade/state", "cascade/host-options.json"} {
+				if _, err := os.Stat(filepath.Join(a.store.Dir, name)); !os.IsNotExist(err) {
+					t.Fatal("unexpected login side effect", name, err)
+				}
+			}
+		})
+	}
+}
+
 func TestFolderOfferOpensExactSessionAndStopListsWork(t *testing.T) {
 	id := strings.Repeat("b2", 16)
 	p := control.Activity{Updated: time.Now(), PID: 12, Owner: "foreground", ActiveTransfers: 2,

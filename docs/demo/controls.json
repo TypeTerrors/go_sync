@@ -227,6 +227,7 @@
   },
   "cli/desktop": {
     "--config": "E16 E46 F62",
+    "--login": "E22 A20 A21",
     "--profile": "E47 F61",
     "--state-dir": "F85 A04",
     "--version": "A03 A02 F68"

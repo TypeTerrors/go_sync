@@ -126,7 +126,7 @@ func (n *Native) servicePath() string { return n.agentPath(daemonLabel) }
 func (n *Native) Install(ctx context.Context, config string) error {
 	return n.install(ctx, config, false)
 }
-func (n *Native) install(_ context.Context, config string, peer bool) error {
+func (n *Native) install(ctx context.Context, config string, peer bool) error {
 	if strings.Contains(n.Binary, "/AppTranslocation/") {
 		return fmt.Errorf("move GoSync.app to Applications, then reopen it before installing the service")
 	}
@@ -134,6 +134,13 @@ func (n *Native) install(_ context.Context, config string, peer bool) error {
 		return fmt.Errorf("existing custom LaunchAgent is preserved: %s", n.agentPath(daemonLabel))
 	} else if err != nil && !os.IsNotExist(err) {
 		return err
+	} else if os.IsNotExist(err) && !peer {
+		// First Start of a shared folder is for this session only. launchd
+		// enables a new plist by default, unlike a new systemd user unit.
+		// Preserve any existing agent's preference on subsequent installs.
+		if err := n.Enable(ctx, false); err != nil {
+			return fmt.Errorf("keep login startup off for the new service: %w", err)
+		}
 	}
 	if err := os.MkdirAll(filepath.Dir(n.logPath()), 0700); err != nil {
 		return err
@@ -231,7 +238,7 @@ func (n *Native) SetTrayLogin(ctx context.Context, enabled bool) error {
 		return removeOwned(n.agentPath(trayLabel), managed)
 	}
 	// RunAtLoad takes effect next login. Do not bootstrap a second tray now.
-	return writeManaged(n.agentPath(trayLabel), n.plist(trayLabel, n.Tray, nil, false), managed)
+	return writeManaged(n.agentPath(trayLabel), n.plist(trayLabel, n.Tray, []string{"--login"}, false), managed)
 }
 func (n *Native) Uninstall(ctx context.Context) error {
 	data, err := os.ReadFile(n.agentPath(daemonLabel))

@@ -177,7 +177,7 @@ func (n *Native) SetTrayLogin(_ context.Context, enabled bool) error {
 	if err != nil {
 		return err
 	}
-	return writeManaged(path, []byte(managed+"[Desktop Entry]\nType=Application\nName=GoSync Desktop\nExec="+executable+"\nIcon=gosync\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"), managed)
+	return writeManaged(path, []byte(managed+"[Desktop Entry]\nType=Application\nName=GoSync Desktop\nExec="+executable+" --login\nIcon=gosync\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"), managed)
 }
 func (n *Native) TrayLogin() bool {
 	_, err := os.Stat(filepath.Join(n.ConfigHome, "autostart", "gosync-desktop.desktop"))

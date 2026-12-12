@@ -82,6 +82,22 @@ func TestServiceCommandsStayInUserManager(t *testing.T) {
 		}
 	}
 }
+
+func TestTrayAutostartOnlyObserves(t *testing.T) {
+	r := &recordingRunner{}
+	n := Native{Run: r, ConfigHome: t.TempDir(), Tray: "/an app/gosync-desktop"}
+	if err := n.SetTrayLogin(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(n.ConfigHome, "autostart", "gosync-desktop.desktop")
+	entry, err := os.ReadFile(file)
+	if err != nil || !strings.Contains(string(entry), "Exec=\"/an app/gosync-desktop\" --login\n") {
+		t.Fatal(string(entry), err)
+	}
+	if err = n.SetTrayLogin(t.Context(), false); err != nil || n.TrayLogin() || len(r.calls) != 0 {
+		t.Fatal("tray toggle should leave systemd alone", r.calls, err)
+	}
+}
 func TestPathsRejectUnitInjection(t *testing.T) {
 	for _, path := range []string{"/a\nExecStart=/evil", "/a\r", "/a\x00b"} {
 		if _, err := unitQuote(path); err == nil {

@@ -12,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 UI = ROOT / "internal/desktop/ui"
-VIEW_DIRS = ("internal/cascade", "internal/tui", "internal/desktop/ui", "cmd/server", "cmd/tray")
+VIEW_DIRS = ("internal/cascade", "internal/tui", "internal/desktop/ui", "internal/desktop/platform", "cmd/server", "cmd/tray")
 
 
 def string(node):

@@ -19,7 +19,13 @@ import (
 )
 
 func (a *App) selectInitialPeer(ctx context.Context) error {
-	if len(a.initial) > 0 {
+	// Desktop autostart controls only the icon. Observe the selected profile
+	// without starting a detached peer or racing the login service. A later
+	// click on Start can still run setup if no profile has been selected.
+	login := len(a.initial) == 1 && a.initial[0] == "--login"
+	if login {
+		a.initial = nil
+	} else if len(a.initial) > 0 {
 		flag, path := a.initial[0], a.initial[1]
 		switch flag {
 		case "--profile":
@@ -38,6 +44,9 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 	choices, err := peerprofile.Choices(a.store.Dir)
 	if err != nil {
 		return err
+	}
+	if login && len(choices) != 1 {
+		return nil
 	}
 	if len(choices) == 0 {
 		return a.newPeer(ctx)
@@ -65,6 +74,9 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 		}
 	}
 	if selected.Profile != "" {
+		if login {
+			return a.selectStoppedPeer(selected.Profile, profileDescription(selected.Profile))
+		}
 		return a.attachPeer(ctx, selected.Profile, false)
 	}
 	// Never install or wake a permanent folder just because the tray opened.
@@ -121,10 +133,14 @@ func (a *App) selectHost(path string, cfg configfile.Description) {
 	a.mu.Unlock()
 }
 
+func profileDescription(path string) configfile.Description {
+	return configfile.Description{Profile: path, StateDir: filepath.Join(path, "state"), ExplicitState: true}
+}
+
 // Delegate the startup lock and profile checks to exactly the same CLI as a
 // terminal launch. A deliberate stop is a normal idle state for the tray.
 func (a *App) attachPeer(ctx context.Context, path string, explicit bool, extra ...string) error {
-	cfg := configfile.Description{Profile: path, StateDir: filepath.Join(path, "state"), ExplicitState: true}
+	cfg := profileDescription(path)
 	args := []string{"peer", "attach"}
 	if explicit {
 		args = []string{"--mode=background"}
