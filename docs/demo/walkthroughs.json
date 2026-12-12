@@ -2231,8 +2231,8 @@
     "title": "Read file sizes and per-file verification"
   },
   "c08": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 139928,
+    "build": "GoSync dev-06983a (commit 06983a461cb241ff6f7b64ff5d5c81e430d9b688)",
+    "bytes": 141235,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c08.gif",
@@ -2242,10 +2242,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "40ad1e682a898644d31cad05f8a8d647968d2e3de84595fbfcd4bd3291b72708",
+    "poster_sha256": "9a8c679bf0f5ec5d1fbdc0cdf15ffcc7ff083bd7e11b86be993ad2e9625f3b70",
     "prerequisite": "",
     "result": "The selection stayed on Spring Tide across both visits to Jobs.",
-    "sha256": "e76fa48596214fcf7d646ae5a76f741a940c738bb96f86a3d892d0e0c14c8ed6",
+    "sha256": "306712b63e5317a430fc865ca07f11203cf21ae250219b01fcc7b3e04877427e",
     "steps": [
       {
         "key": "Start",
@@ -2317,8 +2317,8 @@
     "title": "Switch jobs without leaving the tree"
   },
   "c10": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 118036,
+    "build": "GoSync dev-06983a (commit 06983a461cb241ff6f7b64ff5d5c81e430d9b688)",
+    "bytes": 120058,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c10.gif",
@@ -2328,10 +2328,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ab0f7d04672626c04ce6ae58e410e47fc509a3802540c9933b5c8ab4f098bbb5",
+    "poster_sha256": "997178377efffe8a23cf1403fed44c27a0afd984ee6b02e6253490920cfe7d69",
     "prerequisite": "",
     "result": "Spring Tide advanced on both devices while Northern Lights kept its partial copy.",
-    "sha256": "99a64404a254217464c96d030d271e79d391a4e3fe8cc504e3add842ba93537b",
+    "sha256": "35ee0ad2fd43a98392850efe4110d3353666c8ad151d76ee91a7b549ac4e107f",
     "steps": [
       {
         "key": "Start",
@@ -2411,8 +2411,8 @@
     "title": "Resume after closing the terminal"
   },
   "c12": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 119849,
+    "build": "GoSync dev-06983a (commit 06983a461cb241ff6f7b64ff5d5c81e430d9b688)",
+    "bytes": 121094,
     "duration_ms": 14900,
     "frames": 6,
     "gif": "c12.gif",
@@ -2422,10 +2422,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ae18dd3607e40c03490a19fb1da20a60a82ce3bdceb93c4f1b23e5d823677331",
+    "poster_sha256": "8ea3051ebd72e1aaf8f7ba57290571a138136602ad798305f296c710d9213f5a",
     "prerequisite": "This example temporarily disconnects the local Archive directory during a download.",
     "result": "Restoring the original folder allowed the same job to finish with matching hashes.",
-    "sha256": "8d6d2941f22e6c238d11b380c69679e69c7572eaa58a3f54492135238e6b3271",
+    "sha256": "b79117e698a3b9d02cbc5cfe74d2c15b4c6342c32746a5cdae927a672439dd93",
     "steps": [
       {
         "key": "Start",
@@ -2456,8 +2456,8 @@
     "title": "Retry after restoring a missing folder"
   },
   "c13": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 125993,
+    "build": "GoSync dev-06983a (commit 06983a461cb241ff6f7b64ff5d5c81e430d9b688)",
+    "bytes": 126696,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c13.gif",
@@ -2470,7 +2470,7 @@
     "poster_sha256": "9b29a1a8ea69e9be4db1d83ebd4a526386ae4b398e9fe6276b8f3dfcdd8a2d6b",
     "prerequisite": "On Studio select a partial, disposable download supplied by Atlas.",
     "result": "Studio canceled the local copy. Atlas retained its verified download.",
-    "sha256": "896220c89125c76fb6313a91ce46486683e719c870f1ec792172f4beb77063c0",
+    "sha256": "9174f9ba1ea7b332f71381f967b54f4627e886b5630035d69547a24f09717818",
     "steps": [
       {
         "key": "Studio",
@@ -2501,8 +2501,8 @@
     "title": "Cancel only the incoming copy"
   },
   "c14": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 91596,
+    "build": "GoSync dev-06983a (commit 06983a461cb241ff6f7b64ff5d5c81e430d9b688)",
+    "bytes": 93455,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "c14.gif",
@@ -2515,7 +2515,7 @@
     "poster_sha256": "29a7eec4304af41d1ef8a8db57ddae9dcd853209636de750b28e38fe7af08ecf",
     "prerequisite": "",
     "result": "The job disappeared from local history and both published files still match.",
-    "sha256": "33caa3642b733562bd9fdc67cc726683e347470bb065c4427ae3d58158be3818",
+    "sha256": "6078d82c6a14d6c17eb1fa51aeef2065499bba94e4c21b0b4cf6267e6013b10f",
     "steps": [
       {
         "key": "Start",
@@ -3000,6 +3000,153 @@
     "still": "c24.png",
     "title": "Open Sources from Settings"
   },
+  "d01": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 93379,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "d01.gif",
+    "id": "D01",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "37ee00ef9947038e03579d2f5d4524f63529c109a02e4863506bd935b3821b31",
+    "prerequisite": "Studio is already paired and receives automatically. It starts offline.",
+    "result": "The late receiver saved a verified copy in its own inbox without prompting.",
+    "sha256": "8904cf99fc4b6283d5196206a65c6c738cb2d45f577656e2b0adc6865df03c9b",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "No peers are online yet. Choose a result as usual."
+      },
+      {
+        "key": "d",
+        "text": "Start the download. No receiver menu is needed."
+      },
+      {
+        "key": "3",
+        "text": "The download is running locally."
+      },
+      {
+        "key": "Online",
+        "text": "Studio connects and starts catching up automatically."
+      },
+      {
+        "key": "↓",
+        "text": "Its copy goes to the receiver’s default inbox."
+      },
+      {
+        "key": "Ready",
+        "text": "Studio now has the same file. No one chose a folder."
+      }
+    ],
+    "still": "d01.png",
+    "title": "Let another device join a download"
+  },
+  "d02": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 137326,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d02.gif",
+    "id": "D02",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "72dd053c98986a013705cc7947d72d7002ae4f6d3aa15a0d68035bf3a548bddd",
+    "prerequisite": "Mini and Studio are online. This choice applies to the next submission only.",
+    "result": "Studio stayed online but had no job or file. Mini’s copy matched the source.",
+    "sha256": "d536a205d0a0f919776421e960440b43a8318da6bbe17f0fd86ab668895501a3",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "Choose one search result on the source."
+      },
+      {
+        "key": "u",
+        "text": "All eligible devices are included by default."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Mini without changing the routing yet."
+      },
+      {
+        "key": "Space",
+        "text": "Include Mini alone. Check that Studio is unchecked."
+      },
+      {
+        "key": "Enter",
+        "text": "Apply the subset to the next download."
+      },
+      {
+        "key": "d",
+        "text": "Start the file with this receiver list."
+      },
+      {
+        "key": "3",
+        "text": "Check the tree. Only Mini receives a copy."
+      },
+      {
+        "key": "Ready",
+        "text": "Both selected copies are verified."
+      }
+    ],
+    "still": "d02.png",
+    "title": "Limit one download to selected receivers"
+  },
+  "d03": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 126246,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "d03.gif",
+    "id": "D03",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "81c4802ca897442b3942f27b33114636435811c986ba34f31d8512943c53c02d",
+    "prerequisite": "A subset was selected with **u** for the next download. The job has not started.",
+    "result": "The download had no receiver restriction. All three files matched.",
+    "sha256": "94783c5937cf49a3505ac9769c27ed1204ea3f5aac9149ef01c48d0e1c578698",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "The receiver choice is still editable."
+      },
+      {
+        "key": "u",
+        "text": "Open Receivers and look for the unchecked top row."
+      },
+      {
+        "key": "Space",
+        "text": "Restore All eligible devices, including future peers."
+      },
+      {
+        "key": "Enter",
+        "text": "Apply this change."
+      },
+      {
+        "key": "d",
+        "text": "Start the selected download."
+      },
+      {
+        "key": "3",
+        "text": "Both paired receivers appear in the transfer tree."
+      },
+      {
+        "key": "Ready",
+        "text": "Check that both receivers finished."
+      }
+    ],
+    "still": "d03.png",
+    "title": "Return to all eligible receivers"
+  },
   "d04": {
     "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
     "bytes": 156762,
@@ -3052,6 +3199,104 @@
     ],
     "still": "d04.png",
     "title": "Receive automatically in your chosen inbox"
+  },
+  "d05": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 158485,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d05.gif",
+    "id": "D05",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a60e3605fcd73994712d9b4dd3e33ae0ac5cc3bc79eadc29000a230950807690",
+    "prerequisite": "Studio has set Receiving to Manual. Atlas starts a download.",
+    "result": "Studio accepted a verified copy in Archive. Its general policy remains Manual.",
+    "sha256": "f8e25cc685654125775c2d9183e1eeb63e240b847c02ad97ab880b0488d0213b",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "The source sees Studio waiting for approval at zero percent."
+      },
+      {
+        "key": "Studio",
+        "text": "Open Transfers on the receiver. Check the pending filename."
+      },
+      {
+        "key": "m",
+        "text": "Choose where to save this one incoming copy."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the highlighted Archive path."
+      },
+      {
+        "key": "a",
+        "text": "Accept the offer using Archive."
+      },
+      {
+        "key": "Studio",
+        "text": "Studio is receiving verified chunks."
+      },
+      {
+        "key": "f",
+        "text": "Read the finished path below the file list."
+      },
+      {
+        "key": "Atlas",
+        "text": "The source sees both copies ready."
+      }
+    ],
+    "still": "d05.png",
+    "title": "Choose a folder when accepting an offer"
+  },
+  "d06": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 111378,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "d06.gif",
+    "id": "D06",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "396b6fdb4bd8e5bb49a0203316ce57037735853cc8ce4adccaaf5023ede329a5",
+    "prerequisite": "Studio has set Receiving to Manual. Atlas starts a download.",
+    "result": "Studio received no file content. Its decision appeared on Atlas.",
+    "sha256": "b0c911277253a30f6bd06e5f1b00bf983424d8f3a44e3ef33bbcc09961439b2c",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "The source sees Studio waiting for approval at zero percent."
+      },
+      {
+        "key": "Studio",
+        "text": "Open Transfers on the receiver. Check the pending filename."
+      },
+      {
+        "key": "c",
+        "text": "Check which incoming offer you are declining."
+      },
+      {
+        "key": "y",
+        "text": "Decline the offer on Studio."
+      },
+      {
+        "key": "Atlas",
+        "text": "The receiver row reports canceled. Atlas can continue."
+      },
+      {
+        "key": "Ready",
+        "text": "Only the source published a file."
+      }
+    ],
+    "still": "d06.png",
+    "title": "Decline an incoming download"
   },
   "d07": {
     "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
@@ -3204,6 +3449,57 @@
     "still": "d09-ubuntu.png",
     "title": "Add a private location in Ubuntu Settings"
   },
+  "d10": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 70479,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "d10.gif",
+    "id": "D10",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "5157520bf2e189dd321bd322ce8c5b25f54dc2957e1e2a68fd2c2d5e8d459726",
+    "prerequisite": "Start a background peer. Use an empty directory owned by the receiver. This example uses Bash on Linux.",
+    "result": "The named location is gone. The folder still exists and the inbox is unchanged.",
+    "sha256": "e8dbd7217e802e78dfc9545a3a61392a2cf7edfffd95db31e4413761cea92f18",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "key": "Run",
+        "text": "Check the current inbox and policy."
+      },
+      {
+        "command": "mkdir ~/Media",
+        "key": "Run",
+        "text": "Prepare a private directory."
+      },
+      {
+        "command": "gosync destinations add Media ~/Media",
+        "key": "Run",
+        "text": "Register the folder. Keep it private for now."
+      },
+      {
+        "command": "gosync destinations list",
+        "key": "Run",
+        "text": "Find the full ID and revision under Media."
+      },
+      {
+        "command": "gosync destinations remove ab071cb46f829095be4ef43f3a216d06",
+        "key": "Run",
+        "text": "Remove by ID. Existing files stay where they are."
+      },
+      {
+        "command": "gosync destinations list",
+        "key": "Run",
+        "text": "Verify that the default inbox remains."
+      }
+    ],
+    "still": "d10.png",
+    "title": "Manage destinations from the shell"
+  },
   "d11": {
     "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
     "bytes": 102508,
@@ -3302,6 +3598,59 @@
     "still": "d12.png",
     "title": "Allow a sender and show a folder hint"
   },
+  "d13": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 144842,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d13.gif",
+    "id": "D13",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "aec532cb0ac8dcc4a30cd921fc70520377956f97bd7bc4e27fa0d1dcf5ff050d",
+    "prerequisite": "Atlas is reviewing a request for Media. On Studio open **F2 → 4 Settings**.",
+    "result": "The grant is gone. Atlas needs a fresh destination before the first request.",
+    "sha256": "ba1823294c1a28366572e8cb0ff3f87389838e5225eb006a3da6dbd11f157354",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "Check that you are on the receiving device."
+      },
+      {
+        "key": "d",
+        "text": "Open Receiving."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the shared location."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the identity of the trusted sender."
+      },
+      {
+        "key": "Space",
+        "text": "Remove the grant from Atlas."
+      },
+      {
+        "key": "Esc",
+        "text": "Media is now private."
+      },
+      {
+        "key": "Atlas",
+        "text": "The sender was still reviewing the earlier choice."
+      },
+      {
+        "key": "Enter",
+        "text": "The old choice is blocked before downloading anything."
+      }
+    ],
+    "still": "d13.png",
+    "title": "Revoke a sender’s folder access"
+  },
   "d14": {
     "build": "GoSync dev-f1d622 (commit f1d622c248913cf3080ce26997958bba19cc3ee6)",
     "bytes": 177423,
@@ -3362,6 +3711,1116 @@
     ],
     "still": "d14.png",
     "title": "Choose where one receiver will save a copy"
+  },
+  "d15": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 128050,
+    "duration_ms": 19100,
+    "frames": 8,
+    "gif": "d15.gif",
+    "id": "D15",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "7b1c642f6504c66f4ae4f8ee05d9cd810b4ff7007d2dbc4af7daad7bff011a8e",
+    "prerequisite": "With **u**, a highlighted peer and **Right**, select Projects on Mini and Media on Studio. Keep both receivers enabled.",
+    "result": "Two downloads produced six verified copies. Both remote folders matched the review.",
+    "sha256": "7d1420d551669faa50f87b455b1217f6630438af2bc6820b57beb530875250b1",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check both assigned folders in the receiver list."
+      },
+      {
+        "key": "Enter",
+        "text": "Return to the two matching results."
+      },
+      {
+        "key": "Space",
+        "text": "Mark Coastline."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the next title."
+      },
+      {
+        "key": "Space",
+        "text": "Mark the second title too."
+      },
+      {
+        "key": "d",
+        "text": "Review the batch. Each receiver has its own destination."
+      },
+      {
+        "key": "Enter",
+        "text": "Start both jobs with the reviewed locations."
+      },
+      {
+        "key": "j",
+        "text": "Both jobs are now in history."
+      }
+    ],
+    "still": "d15.png",
+    "title": "Review two destinations across a batch"
+  },
+  "d16": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 137256,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d16.gif",
+    "id": "D16",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3d9b9da170817d423a6587df6e2aa663d493f17d2f6c7c562ba6376503f34783",
+    "prerequisite": "Start a normal download on Atlas. Studio is receiving automatically and has already shared Media.",
+    "result": "Studio staged data privately in the inbox and published one verified file in Media.",
+    "sha256": "09d64127887434d21d60ad46203a92515f1428056cfa6fd873267c980e743fe7",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Studio is already receiving data into its inbox."
+      },
+      {
+        "key": "↓",
+        "text": "Select the receiver on Atlas, the source."
+      },
+      {
+        "key": "m",
+        "text": "Request a move once the file passes verification."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the approved folder on Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Send the change for this job. No receiver prompt is needed."
+      },
+      {
+        "key": "Studio",
+        "text": "Studio shows where the verified file will go."
+      },
+      {
+        "key": "Ready",
+        "text": "The finished file is in Media. The inbox is clear."
+      },
+      {
+        "key": "Atlas",
+        "text": "The source now sees this copy marked Published."
+      }
+    ],
+    "still": "d16.png",
+    "title": "Redirect a mirror while it is downloading"
+  },
+  "d17": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 137268,
+    "duration_ms": 14800,
+    "frames": 6,
+    "gif": "d17.gif",
+    "id": "D17",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "f9b738f312db5ce7516001b44d5ad0c58f12dc15a9f4acc60c2cf8ec59f2427a",
+    "prerequisite": "Atlas requested Vault during receipt. This Linux example mounts a private second filesystem at ~/Vault. The inbox is on the original disk.",
+    "result": "The original stayed in the inbox until publication succeeded. Both devices have matching files from one request.",
+    "sha256": "2d00ec3b6ccd0e3d00fb89c2e5e86a1e44f662d35af399c1b0a1dc0520d0f0a8",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "Check the planned location under After verification."
+      },
+      {
+        "command": "stat -c '%d %n' ~/Downloads/GoSync ~/Vault",
+        "key": "Run",
+        "text": "Different device numbers identify two separate filesystems."
+      },
+      {
+        "command": "du -sk ~/Downloads/GoSync ~/Vault",
+        "key": "Run",
+        "text": "Compare KiB in use. The inbox retains the full copy as Vault fills."
+      },
+      {
+        "key": "Ready",
+        "text": "The receiver has verified and published the file on Vault."
+      },
+      {
+        "command": "ls -lh ~/Vault",
+        "key": "Run",
+        "text": "Only the finished file is now visible in Vault."
+      },
+      {
+        "command": "du -sh ~/Downloads/GoSync ~/Vault",
+        "key": "Run",
+        "text": "The temporary inbox copy has now been removed."
+      }
+    ],
+    "still": "d17.png",
+    "title": "Publish a mirror on a second volume"
+  },
+  "d18": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 161676,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d18.gif",
+    "id": "D18",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "5fb20ed683b1b7dc6927b2f35878940bd3b3286a4b593013d4120a8162c775ff",
+    "prerequisite": "Use the terminal on Studio, where this download is already complete. Create Archive in the home directory first.",
+    "result": "Studio moved only Coastline after confirmation. Its contents still match the source.",
+    "sha256": "83a6f8fde68c48ea5c610175a99bc42160fd7da9bc13097afb874d9ab2d69953",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Highlight Studio’s own row. Check the completed path."
+      },
+      {
+        "key": "m",
+        "text": "Choose a different local folder."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the filename and the new location."
+      },
+      {
+        "key": "Esc",
+        "text": "Keep the old location without moving the copy."
+      },
+      {
+        "key": "m",
+        "text": "Open the folder picker again."
+      },
+      {
+        "key": "Enter",
+        "text": "Verify the proposed folder once more."
+      },
+      {
+        "key": "y",
+        "text": "Allow this local move."
+      },
+      {
+        "key": "Ready",
+        "text": "Read the updated local path in Transfers."
+      }
+    ],
+    "still": "d18.png",
+    "title": "Move a finished copy on its own device"
+  },
+  "d19": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 199084,
+    "duration_ms": 20900,
+    "frames": 9,
+    "gif": "d19.gif",
+    "id": "D19",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "f1b2a637e47bae0d371bbd4c4c961b206aa3bfb3a7613c52b1ead3de144a9b8b",
+    "prerequisite": "Atlas requested Vault during receipt. This Linux example mounts a private second filesystem at ~/Vault. The inbox is on the original disk.",
+    "result": "The original stayed in the inbox until publication succeeded. Both devices have matching files from one request.",
+    "sha256": "f65ced4936a3d5146451df9eaff29f209bed985f66a2885549a2ba02ae75d113",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "Check the planned location under After verification."
+      },
+      {
+        "command": "stat -c '%d %n' ~/Downloads/GoSync ~/Vault",
+        "key": "Run",
+        "text": "Different device numbers identify two separate filesystems."
+      },
+      {
+        "key": "Offline",
+        "text": "Vault disconnects. Studio waits for the original volume."
+      },
+      {
+        "command": "du -sh ~/Downloads/GoSync ~/Vault",
+        "key": "Run",
+        "text": "The data stays in the inbox. The mount point has no files."
+      },
+      {
+        "key": "Reconnect",
+        "text": "Reconnect the same drive before retrying."
+      },
+      {
+        "key": "r",
+        "text": "Retry publication without downloading again."
+      },
+      {
+        "key": "Ready",
+        "text": "The receiver has verified and published the file on Vault."
+      },
+      {
+        "command": "ls -lh ~/Vault",
+        "key": "Run",
+        "text": "Only the finished file is now visible in Vault."
+      },
+      {
+        "command": "du -sh ~/Downloads/GoSync ~/Vault",
+        "key": "Run",
+        "text": "The temporary inbox copy has now been removed."
+      }
+    ],
+    "still": "d19.png",
+    "title": "Recover after a drive disconnects"
+  },
+  "d20": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 90125,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "d20.gif",
+    "id": "D20",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "7ed08398952564436830d11f5bd0bc504e0aa4c60542f8548c80e608c1269e45",
+    "prerequisite": "Studio has a small file with the same name as an incoming download.",
+    "result": "The new file was published as Coastline (1).bin. The original contents are unchanged.",
+    "sha256": "ea01839724053e7c8b026521a6a35608e20426fbaba3b1aee9171d912775a689",
+    "steps": [
+      {
+        "command": "cd ~/Downloads/GoSync",
+        "key": "Run",
+        "text": "Open the receiver’s default inbox."
+      },
+      {
+        "command": "ls -lh Coastline.bin",
+        "key": "Run",
+        "text": "Check the existing filename and size."
+      },
+      {
+        "key": "Studio",
+        "text": "The incoming download has the same name."
+      },
+      {
+        "key": "Ready",
+        "text": "The new copy receives a number in its final path."
+      },
+      {
+        "command": "ls -lh Coastline*",
+        "key": "Run",
+        "text": "Compare the two final sizes."
+      },
+      {
+        "command": "cat Coastline.bin",
+        "key": "Run",
+        "text": "The original small text file is unchanged."
+      }
+    ],
+    "still": "d20.png",
+    "title": "Keep both files when names collide"
+  },
+  "d21": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 166792,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "d21.gif",
+    "id": "D21",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "69cc2bad82e5d9ad4dcd3266476cf711460095cb165c2801987889402c4b147b",
+    "prerequisite": "Studio has disconnected. Older receivers also use their own inbox until they support approved destinations.",
+    "result": "An offline peer could join later. No remote folder was requested.",
+    "sha256": "9de39af09f147a75b4296c8174809001a3a0bf632c61bc74991039fb20696de9",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "A paired peer is currently unavailable."
+      },
+      {
+        "key": "u",
+        "text": "Find Studio marked offline."
+      },
+      {
+        "key": "↓",
+        "text": "Check the explanation below the device list."
+      },
+      {
+        "key": "→",
+        "text": "Only the default is available while Studio is offline."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the destination unchanged."
+      },
+      {
+        "key": "Enter",
+        "text": "Keep all eligible devices, including late joiners."
+      },
+      {
+        "key": "d",
+        "text": "Start the download without waiting for Studio."
+      },
+      {
+        "key": "3",
+        "text": "When Studio reconnects, it receives a copy."
+      },
+      {
+        "key": "Ready",
+        "text": "Studio finished in its own default inbox."
+      }
+    ],
+    "still": "d21.png",
+    "title": "Use automatic routing while a peer is offline"
+  },
+  "d22": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 200959,
+    "duration_ms": 23200,
+    "frames": 10,
+    "gif": "d22.gif",
+    "id": "D22",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3e5c4d216ae07d74edaec70c9527309b2d1fc0b8681a9ba7f93107d5bfdb2db9",
+    "prerequisite": "Coastline is active with the default inbox. This example tries the same link with a different destination.",
+    "result": "The active job kept its inbox. No second request was sent. Use **m** to request a move during receipt.",
+    "sha256": "760a7e8c01d84f8187c82bb8fe9eec2530acf9d1a46f75aefe199372be91055b",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Coastline already has an active transfer below the results."
+      },
+      {
+        "key": "u",
+        "text": "Check the receiver for the next submission."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Studio."
+      },
+      {
+        "key": "→",
+        "text": "Choose a new destination for the duplicate request."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Media."
+      },
+      {
+        "key": "Enter",
+        "text": "Apply this choice to Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Return to the same result."
+      },
+      {
+        "key": "d",
+        "text": "Review the proposed destination."
+      },
+      {
+        "key": "Enter",
+        "text": "The existing job opens with its destinations unchanged."
+      },
+      {
+        "key": "↓",
+        "text": "Check Studio’s actual destination in the existing job."
+      }
+    ],
+    "still": "d22.png",
+    "title": "Recognize a duplicate download"
+  },
+  "d23": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 161521,
+    "duration_ms": 22300,
+    "frames": 10,
+    "gif": "d23.gif",
+    "id": "D23",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "bd6827828a4ec52b0b9c2e998701cc3a5da123837e48c87ea6fc26a35ca6dfdd",
+    "prerequisite": "Studio shared Media with Atlas. On Atlas press **u** in results and highlight Studio.",
+    "result": "Both titles arrived in Media. The second job needed no additional choices.",
+    "sha256": "35938a2dd1e59c7227e60faf967dc4271f8ee35c91585faa6f437b98b726b33d",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Leave automatic routing on. Only Studio needs a preference."
+      },
+      {
+        "key": "→",
+        "text": "Open the list supplied by Studio."
+      },
+      {
+        "key": "↓",
+        "text": "Choose Media as the usual destination."
+      },
+      {
+        "key": "s",
+        "text": "Save this preference on Atlas for future downloads."
+      },
+      {
+        "key": "Enter",
+        "text": "Use it for the first job as well."
+      },
+      {
+        "key": "Enter",
+        "text": "Return to results."
+      },
+      {
+        "key": "d",
+        "text": "Start the first title."
+      },
+      {
+        "key": "↓",
+        "text": "Choose a second title. Leave Receivers closed."
+      },
+      {
+        "key": "d",
+        "text": "Start it directly. The saved location applies automatically."
+      },
+      {
+        "key": "Studio",
+        "text": "Check the published path for the second title."
+      }
+    ],
+    "still": "d23.png",
+    "title": "Remember where Studio should save downloads"
+  },
+  "d24": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 147474,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d24.gif",
+    "id": "D24",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "9bcb8c7ede7df6baba2b1d63123a47e43179401458a54f7e23451c928f04c2f5",
+    "prerequisite": "Atlas already remembers Media. Open **u**, highlight Studio and press **→**.",
+    "result": "This file arrived in the inbox. The next one will use Media again.",
+    "sha256": "d26b0de8ea9f5e3b52a46a370b8da51fcafffdf67f60c9de458bb79a8fac350e",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Look for Remembered near the bottom of the menu."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Default inbox."
+      },
+      {
+        "key": "Enter",
+        "text": "Use the default inbox for this title."
+      },
+      {
+        "key": "Enter",
+        "text": "Return to the results."
+      },
+      {
+        "key": "d",
+        "text": "Review the one-time location before starting."
+      },
+      {
+        "key": "Enter",
+        "text": "Start this job with Studio’s own inbox."
+      },
+      {
+        "key": "u",
+        "text": "Open Receivers for your next download."
+      },
+      {
+        "key": "↓",
+        "text": "Check Studio’s destination for the next file."
+      }
+    ],
+    "still": "d24.png",
+    "title": "Use Studio’s inbox for one download"
+  },
+  "d25": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 124614,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d25.gif",
+    "id": "D25",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "617935f0be4e54e0c6c3284697be8ea62d4ab75ec959b21a51ebb8fdcaf3fd43",
+    "prerequisite": "Atlas already remembers Media. Open **u**, highlight Studio and press **→**.",
+    "result": "The saved preference is gone. Studio’s own inbox applies to future downloads.",
+    "sha256": "89c162e71c082a98f09205e8f858c5505c76f7a28c8ff575d525fdaa94318d0c",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Look for Remembered near the bottom of the menu."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Default inbox."
+      },
+      {
+        "key": "s",
+        "text": "Clear the saved choice for Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Use the default inbox for this title."
+      },
+      {
+        "key": "Enter",
+        "text": "Return to the results."
+      },
+      {
+        "key": "d",
+        "text": "Start this title using the receiver’s own default."
+      },
+      {
+        "key": "u",
+        "text": "Open Receivers for your next download."
+      },
+      {
+        "key": "↓",
+        "text": "Check Studio’s destination for the next file."
+      }
+    ],
+    "still": "d25.png",
+    "title": "Clear a remembered destination"
+  },
+  "d26": {
+    "build": "GoSync dev-a180c0 (commit a180c07c0cfbd0756cef8cec3ba812e5778d90ca)",
+    "bytes": 165117,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "d26.gif",
+    "id": "D26",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "807a402d266440a8b534ed55f554eff5890c4a31850aa464ce4e50e2c21f19de",
+    "prerequisite": "Atlas asked Studio to save this download in Media. On Studio, select the local row in Transfers.",
+    "result": "The receiver kept its local override. Atlas did not learn the private path.",
+    "sha256": "c51ba532906b471fbf56482deac03e811520fc017b88cdc1f8a1b34bfd55eb0c",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "The pending destination is Media."
+      },
+      {
+        "key": "m",
+        "text": "Choose another local location while receiving."
+      },
+      {
+        "key": "Enter",
+        "text": "Use Archive instead. Studio controls this copy."
+      },
+      {
+        "key": "Check",
+        "text": "The pending local path now ends in Archive."
+      },
+      {
+        "key": "Atlas",
+        "text": "On the source, Studio is still receiving the same job."
+      },
+      {
+        "key": "m",
+        "text": "Inspect the options for another request."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Default inbox."
+      },
+      {
+        "key": "Enter",
+        "text": "GoSync protects Studio’s local choice."
+      },
+      {
+        "key": "Studio",
+        "text": "The verified file appears in Archive."
+      }
+    ],
+    "still": "d26.png",
+    "title": "Keep a local choice on the receiver"
+  },
+  "d27": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 128973,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d27.gif",
+    "id": "D27",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "fd0d30e7d558d472f19ddd344bafd125ae009c4a5bc5145785761311aac46c3b",
+    "prerequisite": "Open **F2 → 4 Settings** on the receiver. This example already has a shared location called Media.",
+    "result": "The location disappeared from the available choices. Notes.txt is unchanged.",
+    "sha256": "e3798b478df56f82b400cd04c27e7c840c5f308f1bc7e516c7eebb8741ef89e2",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Make sure Studio is the selected device."
+      },
+      {
+        "key": "d",
+        "text": "Open the receiving controls."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Media and check the folder path below."
+      },
+      {
+        "key": "x",
+        "text": "Read the removal warning for Media."
+      },
+      {
+        "key": "Esc",
+        "text": "Keep the entry for now."
+      },
+      {
+        "key": "x",
+        "text": "Check the name again before removing it."
+      },
+      {
+        "key": "y",
+        "text": "Remove the location from the list. Keep its files."
+      },
+      {
+        "command": "ls ~/Cinema",
+        "key": "Run",
+        "text": "The file in the old folder is still available."
+      }
+    ],
+    "still": "d27.png",
+    "title": "Remove a destination without deleting files"
+  },
+  "d28": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 192413,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "d28.gif",
+    "id": "D28",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "be9ce25a2477c19d9092f4b0fe3c1f9e41cf73844c3681e25e1de1d57a121df5",
+    "prerequisite": "The receiver revoked a previous selection before a download started.",
+    "result": "GoSync verified the new destination before making a single upstream request.",
+    "sha256": "49c466a3a741c58bbadbfd4cac4a68f891ad0ce6181ef82c07f82271d0c9e1cc",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Look for Check destination beside the blocked download."
+      },
+      {
+        "key": "3",
+        "text": "Focus the affected job in Transfers."
+      },
+      {
+        "key": "u",
+        "text": "Edit the blocked job’s receiver choices."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the receiver that needs a new choice."
+      },
+      {
+        "key": "→",
+        "text": "Read the warning and the current available choices."
+      },
+      {
+        "key": "Enter",
+        "text": "Select Default inbox for this receiver."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the replacement before any data is fetched."
+      },
+      {
+        "key": "Enter",
+        "text": "Submit once with the corrected destination."
+      },
+      {
+        "key": "Ready",
+        "text": "Both devices verified the corrected download."
+      }
+    ],
+    "still": "d28.png",
+    "title": "Correct a blocked download destination"
+  },
+  "d29": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 157940,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d29.gif",
+    "id": "D29",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "2b6ed71e570e59dd464d515f64bcf65496e8b39a7f4298ef42369606caf13b13",
+    "prerequisite": "Open **F2 → 4 Settings** on the receiver.",
+    "result": "The new download waited at zero bytes for a decision on Studio.",
+    "sha256": "33696f2b57c6c67937053b11ce2585e131c64f601aafd9fbf7be43608b9f7f41",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Make sure Studio is the selected device."
+      },
+      {
+        "key": "d",
+        "text": "Open the receiving controls."
+      },
+      {
+        "key": "m",
+        "text": "Open the policy for new download offers."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Manual."
+      },
+      {
+        "key": "Enter",
+        "text": "Use this policy for future incoming downloads."
+      },
+      {
+        "key": "Esc",
+        "text": "Go back to Settings and check the Receiving row."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Downloads before another device starts a job."
+      },
+      {
+        "key": "Watch",
+        "text": "Studio now waits for approval before receiving any data."
+      }
+    ],
+    "still": "d29.png",
+    "title": "Review new downloads before receiving"
+  },
+  "d30": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 165835,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "d30.gif",
+    "id": "D30",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "681ab64202ce871ada75b7ebac0a0255d0aa3cd77ba1fa601c91e4f0057c92d2",
+    "prerequisite": "Open **F2 → 4 Settings** on the receiver.",
+    "result": "Studio accepted a new download automatically with its existing inbox.",
+    "sha256": "42808328f51730be15efa36575c6d8653442133b1292b6d197de655a7c36e50c",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Make sure Studio is the selected device."
+      },
+      {
+        "key": "d",
+        "text": "Open the receiving controls."
+      },
+      {
+        "key": "m",
+        "text": "Open the policy for new download offers."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Automatic."
+      },
+      {
+        "key": "Enter",
+        "text": "Use this policy for future incoming downloads."
+      },
+      {
+        "key": "Esc",
+        "text": "Go back to Settings and check the Receiving row."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Downloads before another device starts a job."
+      },
+      {
+        "key": "Watch",
+        "text": "New chunks arrive without an approval prompt."
+      },
+      {
+        "key": "Ready",
+        "text": "Both devices completed the download."
+      }
+    ],
+    "still": "d30.png",
+    "title": "Go back to unattended receiving"
+  },
+  "d31": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 122089,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "d31.gif",
+    "id": "D31",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "f50b0f928daa85771fc524b70314f82593f928e0c71d158e24f2239340ccfc70",
+    "prerequisite": "Studio has set Receiving to Manual. Atlas starts a download.",
+    "result": "Studio accepted a verified copy in GoSync. Its general policy remains Manual.",
+    "sha256": "9ce39aef551caba280075017c4be44e57d9638123fd4817cbe84d36ee1daf214",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "The source sees Studio waiting for approval at zero percent."
+      },
+      {
+        "key": "Studio",
+        "text": "Open Transfers on the receiver. Check the pending filename."
+      },
+      {
+        "key": "a",
+        "text": "Accept the offer using Studio’s default inbox."
+      },
+      {
+        "key": "Studio",
+        "text": "Studio is receiving verified chunks."
+      },
+      {
+        "key": "f",
+        "text": "Read the finished path below the file list."
+      },
+      {
+        "key": "Atlas",
+        "text": "The source sees both copies ready."
+      }
+    ],
+    "still": "d31.png",
+    "title": "Accept an offer into the default inbox"
+  },
+  "d32": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 104574,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "d32.gif",
+    "id": "D32",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "31ee8a5f2ef224e21c93d98e1bb4a61d1a85af8c05c98d3b4f1f888d719c5b24",
+    "prerequisite": "Open **F2 → 4 Settings** on the receiver. This example already has a shared location called Media.",
+    "result": "A fresh request from Atlas returned Media without a folder path.",
+    "sha256": "7c9291469d0501e9913a93f5eee1abf7c9150c372e6d7e1ba927a0ba4fd7f752",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Make sure Studio is the selected device."
+      },
+      {
+        "key": "d",
+        "text": "Open the receiving controls."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Media and check the folder path below."
+      },
+      {
+        "key": "Check",
+        "text": "A folder hint is currently shared with one sender."
+      },
+      {
+        "key": "p",
+        "text": "Hide the path while keeping the grant for Atlas."
+      },
+      {
+        "key": "Enter",
+        "text": "Verify that Atlas is still checked."
+      },
+      {
+        "key": "Esc",
+        "text": "The authorized sender now sees the label alone."
+      }
+    ],
+    "still": "d32.png",
+    "title": "Hide a folder hint from a trusted sender"
+  },
+  "d33": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 73615,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "d33.gif",
+    "id": "D33",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3c1b4478cd20c2cf49e9206dc3affa6cc9d31a3435d1b79db2402b832776ac42",
+    "prerequisite": "Open **F2 → 4 Settings** on the receiver. This example already has a shared location called Media.",
+    "result": "GoSync recognized the original folder with its existing permissions.",
+    "sha256": "e4cf03f5a5e8880100c9d9e2fcd407dfcdb06a886e319de9e46809871f44ace0",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Make sure Studio is the selected device."
+      },
+      {
+        "key": "d",
+        "text": "Open the receiving controls."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Media and check the folder path below."
+      },
+      {
+        "key": "r",
+        "text": "Refresh after the folder disconnects. Read its status."
+      },
+      {
+        "key": "r",
+        "text": "After reconnecting the same folder, refresh again."
+      }
+    ],
+    "still": "d33.png",
+    "title": "Refresh a reconnected destination"
+  },
+  "d34": {
+    "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
+    "bytes": 127872,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "d34.gif",
+    "id": "D34",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "2e51806cc3d270e6cef72c460f678d89394ec305ab7b0026e919f7c5f0ed7647",
+    "prerequisite": "Use the terminal on Studio, where this download is already complete. Create Archive in the home directory first.",
+    "result": "Studio moved only Coastline after confirmation. Its contents still match the source.",
+    "sha256": "75ef623d9c2255d3839496673dadc42362c52e69515efc292fd753f899c390f1",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "A more recent download is currently selected."
+      },
+      {
+        "key": "j",
+        "text": "Open Jobs to find an older copy."
+      },
+      {
+        "key": "↓",
+        "text": "Select Coastline. Its current path is shown below."
+      },
+      {
+        "key": "m",
+        "text": "Choose a different local folder."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the filename and the new location."
+      },
+      {
+        "key": "y",
+        "text": "Allow this local move."
+      },
+      {
+        "key": "Ready",
+        "text": "Read the updated local path in Transfers."
+      }
+    ],
+    "still": "d34.png",
+    "title": "Move an older download from Jobs"
+  },
+  "d35": {
+    "build": "GoSync dev-a180c0 (commit a180c07c0cfbd0756cef8cec3ba812e5778d90ca)",
+    "bytes": 111684,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "d35.gif",
+    "id": "D35",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d11b8391a330dd81c96d10451e1ef118a4dbd2ad405c688b0d25bd100edcb088",
+    "prerequisite": "Atlas requested Media for this job, which is still in progress. No saved preference is changed.",
+    "result": "The source changed this active job back to the default. Media stayed empty.",
+    "sha256": "d891942184dd2bad60d3c1beb380c87b3d9c2fd7a27177e6c320167aaaea3fd4",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "The selected peer is currently scheduled to use Media."
+      },
+      {
+        "key": "m",
+        "text": "Open the available locations for this active job."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Default inbox."
+      },
+      {
+        "key": "Enter",
+        "text": "Withdraw the request for Media."
+      },
+      {
+        "key": "Studio",
+        "text": "Check that the receiver is using its original inbox."
+      },
+      {
+        "key": "Ready",
+        "text": "The verified file stays in Studio’s inbox."
+      }
+    ],
+    "still": "d35.png",
+    "title": "Send an active copy back to the inbox"
   },
   "e01-ubuntu": {
     "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",

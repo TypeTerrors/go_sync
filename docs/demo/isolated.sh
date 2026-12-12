@@ -2,7 +2,9 @@
 # Give the disposable test peers their own LAN and a harmless fixture hostname.
 # Run only on Linux with unprivileged user namespaces and iproute2 available.
 set -eu
-exec unshare --user --map-root-user --net --uts bash -ec '
+GOSYNC_PARENT_MOUNT_NS=$(readlink /proc/self/ns/mnt)
+export GOSYNC_PARENT_MOUNT_NS
+exec unshare --user --map-root-user --mount --net --uts bash -ec '
   hostname Atlas
   ip link set lo up
   ip link add mirror0 type dummy

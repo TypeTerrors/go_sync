@@ -107,6 +107,9 @@ def record(binary, topic):
     elif topic in ("D04", "D07", "D08", "D11", "D12"):
         from receiving import inbox
         inbox(binary, topic, ready, screen)
+    elif topic.startswith("D"):
+        from routing_clips import routing
+        routing(binary, topic, ready, screen)
     elif topic in ("C16", "C18"):
         navigation(binary, topic)
     elif topic.startswith("C"):
