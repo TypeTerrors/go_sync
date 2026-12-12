@@ -1895,6 +1895,235 @@
     "still": "b21.png",
     "title": "Retry when metadata becomes available"
   },
+  "c01": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 94300,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "c01.gif",
+    "id": "C01",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "52eb472ba8f20f326984344b03d20c559523276f3f86202d652ebaff1c6732fb",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "Search has more room and the selected transfer remains visible.",
+    "sha256": "477cc87667931d2357ca8e2a542fad1a18934b3cd8b868945279dc7d30c6aa99",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Look for Coastline above the download of Spring Tide."
+      },
+      {
+        "key": "↓",
+        "text": "Select Coastline After Dark without starting a new job."
+      },
+      {
+        "key": "1",
+        "text": "Give the search results more rows. Keep progress below."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the result details without hiding the progress bar."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the results with the same row selected."
+      }
+    ],
+    "still": "c01.png",
+    "title": "Expand search and keep a progress bar"
+  },
+  "c02": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 81760,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "c02.gif",
+    "id": "C02",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "644dbb5b504b58ffb9055e03575d86a2e60cc1aa7e346548220c3346a98ee808",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "The selected search result and the current transfer are visible together.",
+    "sha256": "bcaf819053087fc00c7484eaa13bc0f61ca821d027b6cee475c7e8a74b64f81f",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Look for Coastline above the download of Spring Tide."
+      },
+      {
+        "key": "↓",
+        "text": "Select Coastline After Dark without starting a new job."
+      },
+      {
+        "key": "2",
+        "text": "Restore Split. The source and receiver appear below."
+      },
+      {
+        "key": "Tab",
+        "text": "Switch focus to the tree without hiding the results."
+      },
+      {
+        "key": "Watch",
+        "text": "Both devices have more verified chunks."
+      },
+      {
+        "key": "Tab",
+        "text": "Return to your selected search result."
+      }
+    ],
+    "still": "c02.png",
+    "title": "Bring back the split view"
+  },
+  "c03": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 127288,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "c03.gif",
+    "id": "C03",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "6dbe80a796122cbbb4adb4829c44f65a06a37fbaa1989839b4bf9f572a120e4b",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "The tree expanded without clearing the search or changing its selection.",
+    "sha256": "f6da87ca34196e582a2f0f96bf988047597a06d87338bba4aa5a15ddde0bf0e1",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Look for Coastline above the download of Spring Tide."
+      },
+      {
+        "key": "↓",
+        "text": "Select Coastline After Dark without starting a new job."
+      },
+      {
+        "key": "3",
+        "text": "Expand Transfers. The query stays on the top line."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Studio to see its supplier."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect the receiver’s chunk map."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the expanded tree."
+      },
+      {
+        "key": "2",
+        "text": "Restore the results and find the same selected title."
+      }
+    ],
+    "still": "c03.png",
+    "title": "Expand the transfer tree"
+  },
+  "c04": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 90192,
+    "duration_ms": 16300,
+    "frames": 11,
+    "gif": "c04.gif",
+    "id": "C04",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "9b827f8befec741ddc868f7051d616ba19f67b783dc70ae6c576b7457deeb488",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "Esc canceled text entry. Switching between panes sent no request to the provider.",
+    "sha256": "1504726f21db8f206b047aafb3c230b2b1079dfe4cf5d0b9f284590492fbb825",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "The search field is active. A transfer is running below."
+      },
+      {
+        "key": "Type",
+        "text": "Leave the draft in the field."
+      },
+      {
+        "key": "Esc",
+        "text": "Discard the draft without sending a search."
+      },
+      {
+        "key": "Tab",
+        "text": "Focus the transfer tree. Read its shortcuts at the bottom."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the copy on Studio."
+      },
+      {
+        "key": "Tab",
+        "text": "Return focus to the upper pane."
+      },
+      {
+        "key": "/",
+        "text": "Return to the search field to type a new query."
+      }
+    ],
+    "still": "c04.png",
+    "title": "Switch focus without submitting a search"
+  },
+  "c05": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 124657,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "c05.gif",
+    "id": "C05",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "e6d94cd34d86b2a297925f1edfe065f03a66c2d18dec7dccceb7660a4f9320ff",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "The panel distinguished a direct connection, a relay and an offline receiver.",
+    "sha256": "9285746743ecb135c3d8287310cac736574d002cfd88218d34b56253e7d0de58",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Atlas reaches Mini through Studio."
+      },
+      {
+        "key": "b",
+        "text": "Open the sidebar. LAN marks a direct connection."
+      },
+      {
+        "key": "3",
+        "text": "Read the same route in the expanded transfer tree."
+      },
+      {
+        "key": "Offline",
+        "text": "Mini disconnects. Its last known progress stays visible."
+      },
+      {
+        "key": "Online",
+        "text": "Mini reconnects through Studio."
+      },
+      {
+        "key": "b",
+        "text": "Collapse the sidebar to give the tree more space."
+      }
+    ],
+    "still": "c05.png",
+    "title": "Read the peer sidebar"
+  },
   "c06": {
     "build": "GoSync dev-f1d622 (commit f1d622c248913cf3080ce26997958bba19cc3ee6)",
     "bytes": 148512,
@@ -2001,6 +2230,355 @@
     "still": "c07.png",
     "title": "Read file sizes and per-file verification"
   },
+  "c08": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 139928,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "c08.gif",
+    "id": "C08",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "40ad1e682a898644d31cad05f8a8d647968d2e3de84595fbfcd4bd3291b72708",
+    "prerequisite": "",
+    "result": "The selection stayed on Spring Tide across both visits to Jobs.",
+    "sha256": "e76fa48596214fcf7d646ae5a76f741a940c738bb96f86a3d892d0e0c14c8ed6",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "The newest download is selected. Two jobs are active."
+      },
+      {
+        "key": "j",
+        "text": "Open Jobs to compare size and local state."
+      },
+      {
+        "key": "↓",
+        "text": "Choose Spring Tide. Its details appear below."
+      },
+      {
+        "key": "Enter",
+        "text": "Open its tree. The counter now reads 2 of 2."
+      },
+      {
+        "key": "j",
+        "text": "Reopen history. Your previous row stays selected."
+      },
+      {
+        "key": "Esc",
+        "text": "Close history without switching to another download."
+      }
+    ],
+    "still": "c08.png",
+    "title": "Open a job from transfer history"
+  },
+  "c09": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 91306,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "c09.gif",
+    "id": "C09",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a2fcf5cae646ef8bfe59b849d312c74352dc8db163051fb58dfc9bdc1ed39c32",
+    "prerequisite": "",
+    "result": "Both trees were available without issuing a second search.",
+    "sha256": "dd07904e379356b1df87a961f84b38ce617683899b150d5f3b386f6f7999de72",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Look for the query at the top and the job number below it."
+      },
+      {
+        "key": "]",
+        "text": "Advance one job. Spring Tide is second."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight its receiving device."
+      },
+      {
+        "key": "[",
+        "text": "Return to the previous download."
+      },
+      {
+        "key": "2",
+        "text": "Restore the original matches above the selected transfer."
+      }
+    ],
+    "still": "c09.png",
+    "title": "Switch jobs without leaving the tree"
+  },
+  "c10": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 118036,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "c10.gif",
+    "id": "C10",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "ab0f7d04672626c04ce6ae58e410e47fc509a3802540c9933b5c8ab4f098bbb5",
+    "prerequisite": "",
+    "result": "Spring Tide advanced on both devices while Northern Lights kept its partial copy.",
+    "sha256": "99a64404a254217464c96d030d271e79d391a4e3fe8cc504e3add842ba93537b",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Select Northern Lights on the source device."
+      },
+      {
+        "key": "p",
+        "text": "Pause only this job. Verified chunks remain in place."
+      },
+      {
+        "key": "]",
+        "text": "Switch to Spring Tide and check its increasing total."
+      },
+      {
+        "key": "j",
+        "text": "Compare the running and paused rows in Jobs."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Spring Tide."
+      },
+      {
+        "key": "[",
+        "text": "Northern Lights is still paused at its earlier position."
+      }
+    ],
+    "still": "c10.png",
+    "title": "Pause one job while another keeps going"
+  },
+  "c11": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 133339,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "c11.gif",
+    "id": "C11",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "80a85152ae4766f18ed271f0b9ecb8e6c96606f10fd3bf7a7431d9e3d0cb4093",
+    "prerequisite": "",
+    "result": "The same process resumed the same job. Both devices verified the file.",
+    "sha256": "9e1f66dd8cfab7b5b01a43cc8b83074de33243bc7d3861258de76d231773a4b4",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin with the job selected in Transfers."
+      },
+      {
+        "key": "p",
+        "text": "Pause before leaving. The host stores your progress."
+      },
+      {
+        "key": "Reopen",
+        "text": "After q, open GoSync again with gosync --mode=terminal."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the search field."
+      },
+      {
+        "key": "3",
+        "text": "Open Transfers and check the same file and byte count."
+      },
+      {
+        "key": "p",
+        "text": "Resume this paused download."
+      },
+      {
+        "key": "Ready",
+        "text": "Check the completed copy on Studio too."
+      }
+    ],
+    "still": "c11.png",
+    "title": "Resume after closing the terminal"
+  },
+  "c12": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 119849,
+    "duration_ms": 14900,
+    "frames": 6,
+    "gif": "c12.gif",
+    "id": "C12",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "ae18dd3607e40c03490a19fb1da20a60a82ce3bdceb93c4f1b23e5d823677331",
+    "prerequisite": "This example temporarily disconnects the local Archive directory during a download.",
+    "result": "Restoring the original folder allowed the same job to finish with matching hashes.",
+    "sha256": "8d6d2941f22e6c238d11b380c69679e69c7572eaa58a3f54492135238e6b3271",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "The selected job is saving its data in Archive."
+      },
+      {
+        "key": "Wait",
+        "text": "If the folder disappears, look for Needs folder."
+      },
+      {
+        "key": "j",
+        "text": "Open Jobs to read the storage error."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Transfers after reconnecting the same folder."
+      },
+      {
+        "key": "r",
+        "text": "Retry the same job. Leave the existing data in place."
+      },
+      {
+        "key": "Ready",
+        "text": "Archive is available again. Both copies are ready."
+      }
+    ],
+    "still": "c12.png",
+    "title": "Retry after restoring a missing folder"
+  },
+  "c13": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 125993,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "c13.gif",
+    "id": "C13",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "9b29a1a8ea69e9be4db1d83ebd4a526386ae4b398e9fe6276b8f3dfcdd8a2d6b",
+    "prerequisite": "On Studio select a partial, disposable download supplied by Atlas.",
+    "result": "Studio canceled the local copy. Atlas retained its verified download.",
+    "sha256": "896220c89125c76fb6313a91ce46486683e719c870f1ec792172f4beb77063c0",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "Select the local receiving row in Transfers."
+      },
+      {
+        "key": "c",
+        "text": "Check the filename and the warning about partial data."
+      },
+      {
+        "key": "Esc",
+        "text": "Back out. The job is still present."
+      },
+      {
+        "key": "c",
+        "text": "Reopen the confirmation for this copy."
+      },
+      {
+        "key": "y",
+        "text": "Remove only this partial copy on Studio."
+      },
+      {
+        "key": "Atlas",
+        "text": "The source finished. Studio did not publish a file."
+      }
+    ],
+    "still": "c13.png",
+    "title": "Cancel only the incoming copy"
+  },
+  "c14": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 91596,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "c14.gif",
+    "id": "C14",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "29a7eec4304af41d1ef8a8db57ddae9dcd853209636de750b28e38fe7af08ecf",
+    "prerequisite": "",
+    "result": "The job disappeared from local history and both published files still match.",
+    "sha256": "33caa3642b733562bd9fdc67cc726683e347470bb065c4427ae3d58158be3818",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Choose a completed job in Transfers."
+      },
+      {
+        "key": "j",
+        "text": "Inspect the path in Jobs before removing the entry."
+      },
+      {
+        "key": "x",
+        "text": "Check the name. Forget also stops sharing on this device."
+      },
+      {
+        "key": "y",
+        "text": "Remove this local entry from the list."
+      },
+      {
+        "command": "ls -lh ~/Downloads/GoSync/Spring-Tide.bin",
+        "key": "Run",
+        "text": "Check that the finished file is still on disk."
+      }
+    ],
+    "still": "c14.png",
+    "title": "Forget a job and keep the finished file"
+  },
+  "c15": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 99348,
+    "duration_ms": 12600,
+    "frames": 4,
+    "gif": "c15.gif",
+    "id": "C15",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d7c762d047f6f2b5242866a8a1ca3305a645e497932a2ecc7d21a71306898a0e",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "Help closed without changing the selected transfer.",
+    "sha256": "07d06a035deb210b3ff6af9a58dd7147d237084e496112b1aea1709b249dce71",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Read the search shortcuts along the bottom."
+      },
+      {
+        "key": "Tab",
+        "text": "Switch to Transfers for a different set of shortcuts."
+      },
+      {
+        "key": "?",
+        "text": "Check keys for results, jobs, moves and destinations."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the same focused pane."
+      }
+    ],
+    "still": "c15.png",
+    "title": "Check the keyboard shortcuts"
+  },
   "c16": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
     "bytes": 122368,
@@ -2050,6 +2628,55 @@
     "still": "c16.png",
     "title": "Switch tools without losing your place"
   },
+  "c17": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 181172,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "c17.gif",
+    "id": "C17",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b3afe8a4f6d8334de312d5d7be9082a7a7f359f29ab52c40688cafd949fc6444",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "A real terminal resize kept the selection and restored the sidebar.",
+    "sha256": "a080bd824686ba5bff3b316317d403c1f2ba4ecb58fa00d0167a3d6d62f475e0",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin in Transfers at 96 columns and 28 rows."
+      },
+      {
+        "key": "b",
+        "text": "Open the sidebar in the wider terminal."
+      },
+      {
+        "key": "↓",
+        "text": "Select the receiving peer."
+      },
+      {
+        "key": "80 × 24",
+        "text": "The sidebar folds. The selected copy stays visible."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect the same peer at the compact width."
+      },
+      {
+        "key": "Esc",
+        "text": "Close the detail view."
+      },
+      {
+        "key": "96 × 28",
+        "text": "The sidebar returns with Studio still selected."
+      }
+    ],
+    "still": "c17.png",
+    "title": "Keep your selection in a smaller terminal"
+  },
   "c18": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
     "bytes": 76663,
@@ -2094,6 +2721,284 @@
     ],
     "still": "c18.png",
     "title": "Keep typing during an incoming transfer"
+  },
+  "c19": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 112843,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "c19.gif",
+    "id": "C19",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "f72b2315208db711eafb3197458024e998f03cc9f453a287191e735907476448",
+    "prerequisite": "Mini can initially reach only Studio. A direct route to Atlas becomes available later. Here it is added by address.",
+    "result": "Mini switched suppliers without restarting the source download. All three SHA-256 hashes match.",
+    "sha256": "67529c8bd963566869474db649e685287ba22110b34e82a8b311d408d9c82f25",
+    "steps": [
+      {
+        "key": "Mini",
+        "text": "Read Mini’s supplier under the tree. It is Studio."
+      },
+      {
+        "key": "b",
+        "text": "Check the direct and relayed peers in the sidebar."
+      },
+      {
+        "key": "Offline",
+        "text": "Studio disconnects. Mini waits with six verified chunks."
+      },
+      {
+        "key": "Atlas",
+        "text": "A direct connection lets Mini continue from Atlas."
+      },
+      {
+        "key": "Studio",
+        "text": "The relay comes back and catches up on its own."
+      },
+      {
+        "key": "Ready",
+        "text": "All three devices have verified the same file."
+      }
+    ],
+    "still": "c19.png",
+    "title": "Recover when a relay disconnects"
+  },
+  "c20": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 133340,
+    "duration_ms": 18400,
+    "frames": 12,
+    "gif": "c20.gif",
+    "id": "C20",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "c0a43c65364be5a4270a36228fb99012cc24235ce9d688399651afca5575616f",
+    "prerequisite": "Atlas is sending Spring Tide to Studio. Both devices receive automatically.",
+    "result": "Each device fetched its own download once and mirrored the other one.",
+    "sha256": "c53dfcf2828c10c79c836b385528f4380dc59f2fc2097b1897084ac2ad14f27b",
+    "steps": [
+      {
+        "key": "Studio",
+        "text": "This device already has an incoming copy of Spring Tide."
+      },
+      {
+        "key": "Type",
+        "text": "Search for a second item on Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose the first matching result."
+      },
+      {
+        "key": "d",
+        "text": "Start Coastline here. Studio now supplies Atlas."
+      },
+      {
+        "key": "3",
+        "text": "In the new tree Studio is at the top."
+      },
+      {
+        "key": "]",
+        "text": "Spring Tide is still coming from Atlas."
+      },
+      {
+        "key": "[",
+        "text": "Switch back to the download started on Studio."
+      },
+      {
+        "key": "Ready",
+        "text": "Both jobs are verified on both computers."
+      }
+    ],
+    "still": "c20.png",
+    "title": "Start a second download from the receiver"
+  },
+  "c21": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 66295,
+    "duration_ms": 12000,
+    "frames": 4,
+    "gif": "c21.gif",
+    "id": "C21",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "77cb5a4df13381d06244d1ca20b39aa55292f91a46f3dc75597ef95286345503",
+    "prerequisite": "Studio pauses its own copy while Atlas continues to download.",
+    "result": "The source finished first. Both files matched once the receiver resumed.",
+    "sha256": "100528af1e3eab07ef20a956ef49dd5f6446015ac367ff44b8609cf7ec8ba5af",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check the two rows for this download."
+      },
+      {
+        "key": "↓",
+        "text": "Studio has paused. Its progress can fall behind Atlas."
+      },
+      {
+        "key": "Atlas",
+        "text": "Local complete means Atlas is done. Studio still needs data."
+      },
+      {
+        "key": "Studio",
+        "text": "After Studio resumes, check for All copies ready."
+      }
+    ],
+    "still": "c21.png",
+    "title": "Tell local completion from mirror completion"
+  },
+  "c22": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 131572,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "c22.gif",
+    "id": "C22",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "2fbce2eef507f2023b8cdcf278f468a0012f7811040151af2e9199a073af991c",
+    "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
+    "result": "The selected relay recipient opened directly on the right download.",
+    "sha256": "e382edcfc5b06cad58a96d193427ae24c3c08db09290f02335002288df3d9ced",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Mini is receiving this download through Studio."
+      },
+      {
+        "key": "F2",
+        "text": "Open Go to."
+      },
+      {
+        "key": "3",
+        "text": "Open Peers. Check Direct and Relayed beside each name."
+      },
+      {
+        "key": "↓",
+        "text": "Choose Mini and check which file it is receiving."
+      },
+      {
+        "key": "Enter",
+        "text": "Jump to Mini in the transfer tree."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect its supplier and verified chunks."
+      },
+      {
+        "key": "Esc",
+        "text": "Close the detail view and keep Mini selected."
+      }
+    ],
+    "still": "c22.png",
+    "title": "Find a receiver from the Peers menu"
+  },
+  "c23": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 91894,
+    "duration_ms": 13200,
+    "frames": 5,
+    "gif": "c23.gif",
+    "id": "C23",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "0b5c0c122b03d4103b49ed18a6621657ba71a3a223f2484d0761ed841c7b83b3",
+    "prerequisite": "",
+    "result": "Settings matched the running peer’s PID, storage policy and trust group.",
+    "sha256": "a291824c74fd4a2a226dfc530b69a8b7b612518e31627d59792331b21ce7ecff",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin on the paired device you want to inspect."
+      },
+      {
+        "key": "F2",
+        "text": "Open Go to from the search field."
+      },
+      {
+        "key": "4",
+        "text": "Open Settings and check This device."
+      },
+      {
+        "key": "r",
+        "text": "Refresh the host information. Compare the PID and trust group."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the original search field."
+      }
+    ],
+    "still": "c23.png",
+    "title": "Check which peer you are using"
+  },
+  "c24": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 158746,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "c24.gif",
+    "id": "C24",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "11c127d1dde11e2acda7d266b2908d83b9a0201be7d6ca3d179d16c289eceefb",
+    "prerequisite": "",
+    "result": "All seven built-in sources and the example feed are enabled.",
+    "sha256": "ccef490316ab289449687b16c8e5ef6c2e0747328c0e0c91b9dec984c4d7d14a",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin on the paired device you want to inspect."
+      },
+      {
+        "key": "F2",
+        "text": "Open Go to from the search field."
+      },
+      {
+        "key": "4",
+        "text": "Open Settings and check This device."
+      },
+      {
+        "key": "s",
+        "text": "Open the provider list. The example has a custom feed."
+      },
+      {
+        "key": "a",
+        "text": "Check every provider, including Studio Archive."
+      },
+      {
+        "key": "Enter",
+        "text": "Save this list and return to Downloads."
+      },
+      {
+        "key": "F2",
+        "text": "Go back to the shared menu."
+      },
+      {
+        "key": "4",
+        "text": "Check the updated number beside Search sources."
+      }
+    ],
+    "still": "c24.png",
+    "title": "Open Sources from Settings"
   },
   "d04": {
     "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
@@ -3573,8 +4478,8 @@
     "title": "Identify an externally supervised peer"
   },
   "e27-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 202090,
+    "build": "GoSync dev-026041 (commit 02604179325f87a1692e5b4ada713d48d83b00ba)",
+    "bytes": 202854,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e27-ubuntu.gif",
@@ -3584,10 +4489,10 @@
       772
     ],
     "platform": "ubuntu",
-    "poster_sha256": "bfa078d307f64ed8372b4da114797885f1866d16ce95e9c57be47ba5e7d01ae8",
+    "poster_sha256": "b77007d56419031a6cecd79346be4c3a56f27c624ec3aa6b1b93dcf0759d0f79",
     "prerequisite": "",
     "result": "Pausing the permanent folder left the peer and its download running.",
-    "sha256": "31163ae6b90d34e8030eae833908d09074c3c3b7027e82fcff1cffee925612d1",
+    "sha256": "59fca57c50b9c4a5a4a2be313767127bc3a78f29842801fc2c029ad7f4841d64",
     "steps": [
       {
         "key": "Tray",
@@ -3618,8 +4523,8 @@
     "title": "Pause only the permanent sync folder"
   },
   "e28-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 141622,
+    "build": "GoSync dev-026041 (commit 02604179325f87a1692e5b4ada713d48d83b00ba)",
+    "bytes": 139587,
     "duration_ms": 12700,
     "frames": 5,
     "gif": "e28-ubuntu.gif",
@@ -3632,7 +4537,7 @@
     "poster_sha256": "ab031d8f3edcf53661b0c84c0da12c72e2b442c87f292d3bdf14f0a48abd7247",
     "prerequisite": "",
     "result": "The folder resumed on the same host. The completed download stayed in place.",
-    "sha256": "d17a2e8c824adfbc5757697ce4e4950f9636fbf3c4fda7fbf94f63feae0f2f9f",
+    "sha256": "d745ae22dccfc9aa8a66c5c0f5564922d72d2693ce842d00621f93a74d233222",
     "steps": [
       {
         "key": "Tray",
@@ -3659,8 +4564,8 @@
     "title": "Resume permanent sync from the tray"
   },
   "e29-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 159132,
+    "build": "GoSync dev-026041 (commit 02604179325f87a1692e5b4ada713d48d83b00ba)",
+    "bytes": 162669,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e29-ubuntu.gif",
@@ -3670,10 +4575,10 @@
       948
     ],
     "platform": "ubuntu",
-    "poster_sha256": "8682cdd3a0275733cdf15d65acdadb2a7d55724af04e616e3b4a9e54ac4f418c",
+    "poster_sha256": "01d916439c0a919f0a820338ff660e6da2b16cf9d4089d87fc4bfd44b4693439",
     "prerequisite": "",
     "result": "Activity opened the selected session by ID. The manifest digests and both files match.",
-    "sha256": "3d67ce5cd7fab8c4bce8e76845dda0f8910a6f5644bafcb5be253c9aebbf3db7",
+    "sha256": "892fa2e6e645592d6bcbb57a218a5bc9fec66e3841c500605fc8e2b1e04b4ee7",
     "steps": [
       {
         "key": "Transfers",

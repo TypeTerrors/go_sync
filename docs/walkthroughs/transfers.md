@@ -4,10 +4,126 @@
 
 Select a title to jump to the steps. Each still opens its own animation.
 
+- [Expand search and keep a progress bar](#c01)
+- [Bring back the split view](#c02)
+- [Expand the transfer tree](#c03)
+- [Switch focus without submitting a search](#c04)
+- [Read the peer sidebar](#c05)
 - [Follow a relay and inspect its chunks](#c06)
 - [Read file sizes and per-file verification](#c07)
+- [Open a job from transfer history](#c08)
+- [Switch jobs without leaving the tree](#c09)
+- [Pause one job while another keeps going](#c10)
+- [Resume after closing the terminal](#c11)
+- [Retry after restoring a missing folder](#c12)
+- [Cancel only the incoming copy](#c13)
+- [Forget a job and keep the finished file](#c14)
+- [Check the keyboard shortcuts](#c15)
 - [Switch tools without losing your place](#c16)
+- [Keep your selection in a smaller terminal](#c17)
 - [Keep typing during an incoming transfer](#c18)
+- [Recover when a relay disconnects](#c19)
+- [Start a second download from the receiver](#c20)
+- [Tell local completion from mirror completion](#c21)
+- [Find a receiver from the Peers menu](#c22)
+- [Check which peer you are using](#c23)
+- [Open Sources from Settings](#c24)
+
+<a id="c01"></a>
+
+## Expand search and keep a progress bar
+
+[Play 12 s GIF](../media/walkthroughs/c01.gif) · [Full-size still](../media/walkthroughs/c01.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Expand search and keep a progress bar](../media/walkthroughs/c01.png)](../media/walkthroughs/c01.gif)
+
+1. **Start** · Look for Coastline above the download of Spring Tide.
+2. **↓** · Select Coastline After Dark without starting a new job.
+3. **1** · Give the search results more rows. Keep progress below.
+4. **Enter** · Read the result details without hiding the progress bar.
+5. **Esc** · Return to the results with the same row selected.
+
+Search has more room and the selected transfer remains visible.
+
+<a id="c02"></a>
+
+## Bring back the split view
+
+[Play 14 s GIF](../media/walkthroughs/c02.gif) · [Full-size still](../media/walkthroughs/c02.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Bring back the split view](../media/walkthroughs/c02.png)](../media/walkthroughs/c02.gif)
+
+1. **Start** · Look for Coastline above the download of Spring Tide.
+2. **↓** · Select Coastline After Dark without starting a new job.
+3. **2** · Restore Split. The source and receiver appear below.
+4. **Tab** · Switch focus to the tree without hiding the results.
+5. **Watch** · Both devices have more verified chunks.
+6. **Tab** · Return to your selected search result.
+
+The selected search result and the current transfer are visible together.
+
+<a id="c03"></a>
+
+## Expand the transfer tree
+
+[Play 16 s GIF](../media/walkthroughs/c03.gif) · [Full-size still](../media/walkthroughs/c03.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Expand the transfer tree](../media/walkthroughs/c03.png)](../media/walkthroughs/c03.gif)
+
+1. **Start** · Look for Coastline above the download of Spring Tide.
+2. **↓** · Select Coastline After Dark without starting a new job.
+3. **3** · Expand Transfers. The query stays on the top line.
+4. **↓** · Highlight Studio to see its supplier.
+5. **Enter** · Inspect the receiver’s chunk map.
+6. **Esc** · Return to the expanded tree.
+7. **2** · Restore the results and find the same selected title.
+
+The tree expanded without clearing the search or changing its selection.
+
+<a id="c04"></a>
+
+## Switch focus without submitting a search
+
+[Play 16 s GIF](../media/walkthroughs/c04.gif) · [Full-size still](../media/walkthroughs/c04.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Switch focus without submitting a search](../media/walkthroughs/c04.png)](../media/walkthroughs/c04.gif)
+
+1. **Start** · The search field is active. A transfer is running below.
+2. **Type** · Leave the draft in the field.
+3. **Esc** · Discard the draft without sending a search.
+4. **Tab** · Focus the transfer tree. Read its shortcuts at the bottom.
+5. **↓** · Highlight the copy on Studio.
+6. **Tab** · Return focus to the upper pane.
+7. **/** · Return to the search field to type a new query.
+
+Esc canceled text entry. Switching between panes sent no request to the provider.
+
+<a id="c05"></a>
+
+## Read the peer sidebar
+
+[Play 14 s GIF](../media/walkthroughs/c05.gif) · [Full-size still](../media/walkthroughs/c05.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Read the peer sidebar](../media/walkthroughs/c05.png)](../media/walkthroughs/c05.gif)
+
+1. **Start** · Atlas reaches Mini through Studio.
+2. **b** · Open the sidebar. LAN marks a direct connection.
+3. **3** · Read the same route in the expanded transfer tree.
+4. **Offline** · Mini disconnects. Its last known progress stays visible.
+5. **Online** · Mini reconnects through Studio.
+6. **b** · Collapse the sidebar to give the tree more space.
+
+The panel distinguished a direct connection, a relay and an offline receiver.
 
 <a id="c06"></a>
 
@@ -51,6 +167,150 @@ This demonstration uses a private swarm and original test files. A live hash nee
 
 Both devices verified all 30 files. The list spans multiple pages.
 
+<a id="c08"></a>
+
+## Open a job from transfer history
+
+[Play 14 s GIF](../media/walkthroughs/c08.gif) · [Full-size still](../media/walkthroughs/c08.png)
+
+[![Open a job from transfer history](../media/walkthroughs/c08.png)](../media/walkthroughs/c08.gif)
+
+1. **Start** · The newest download is selected. Two jobs are active.
+2. **j** · Open Jobs to compare size and local state.
+3. **↓** · Choose Spring Tide. Its details appear below.
+4. **Enter** · Open its tree. The counter now reads 2 of 2.
+5. **j** · Reopen history. Your previous row stays selected.
+6. **Esc** · Close history without switching to another download.
+
+The selection stayed on Spring Tide across both visits to Jobs.
+
+<a id="c09"></a>
+
+## Switch jobs without leaving the tree
+
+[Play 12 s GIF](../media/walkthroughs/c09.gif) · [Full-size still](../media/walkthroughs/c09.png)
+
+[![Switch jobs without leaving the tree](../media/walkthroughs/c09.png)](../media/walkthroughs/c09.gif)
+
+1. **Start** · Look for the query at the top and the job number below it.
+2. **]** · Advance one job. Spring Tide is second.
+3. **↓** · Highlight its receiving device.
+4. **[** · Return to the previous download.
+5. **2** · Restore the original matches above the selected transfer.
+
+Both trees were available without issuing a second search.
+
+<a id="c10"></a>
+
+## Pause one job while another keeps going
+
+[Play 14 s GIF](../media/walkthroughs/c10.gif) · [Full-size still](../media/walkthroughs/c10.png)
+
+[![Pause one job while another keeps going](../media/walkthroughs/c10.png)](../media/walkthroughs/c10.gif)
+
+1. **Start** · Select Northern Lights on the source device.
+2. **p** · Pause only this job. Verified chunks remain in place.
+3. **]** · Switch to Spring Tide and check its increasing total.
+4. **j** · Compare the running and paused rows in Jobs.
+5. **Esc** · Return to Spring Tide.
+6. **[** · Northern Lights is still paused at its earlier position.
+
+Spring Tide advanced on both devices while Northern Lights kept its partial copy.
+
+<a id="c11"></a>
+
+## Resume after closing the terminal
+
+[Play 16 s GIF](../media/walkthroughs/c11.gif) · [Full-size still](../media/walkthroughs/c11.png)
+
+[![Resume after closing the terminal](../media/walkthroughs/c11.png)](../media/walkthroughs/c11.gif)
+
+1. **Start** · Begin with the job selected in Transfers.
+2. **p** · Pause before leaving. The host stores your progress.
+3. **Reopen** · After q, open GoSync again with gosync --mode=terminal.
+4. **Esc** · Leave the search field.
+5. **3** · Open Transfers and check the same file and byte count.
+6. **p** · Resume this paused download.
+7. **Ready** · Check the completed copy on Studio too.
+
+The same process resumed the same job. Both devices verified the file.
+
+<a id="c12"></a>
+
+## Retry after restoring a missing folder
+
+[Play 15 s GIF](../media/walkthroughs/c12.gif) · [Full-size still](../media/walkthroughs/c12.png)
+
+This example temporarily disconnects the local Archive directory during a download.
+
+[![Retry after restoring a missing folder](../media/walkthroughs/c12.png)](../media/walkthroughs/c12.gif)
+
+1. **Start** · The selected job is saving its data in Archive.
+2. **Wait** · If the folder disappears, look for Needs folder.
+3. **j** · Open Jobs to read the storage error.
+4. **Esc** · Return to Transfers after reconnecting the same folder.
+5. **r** · Retry the same job. Leave the existing data in place.
+6. **Ready** · Archive is available again. Both copies are ready.
+
+Restoring the original folder allowed the same job to finish with matching hashes.
+
+<a id="c13"></a>
+
+## Cancel only the incoming copy
+
+[Play 14 s GIF](../media/walkthroughs/c13.gif) · [Full-size still](../media/walkthroughs/c13.png)
+
+On Studio select a partial, disposable download supplied by Atlas.
+
+[![Cancel only the incoming copy](../media/walkthroughs/c13.png)](../media/walkthroughs/c13.gif)
+
+1. **Studio** · Select the local receiving row in Transfers.
+2. **c** · Check the filename and the warning about partial data.
+3. **Esc** · Back out. The job is still present.
+4. **c** · Reopen the confirmation for this copy.
+5. **y** · Remove only this partial copy on Studio.
+6. **Atlas** · The source finished. Studio did not publish a file.
+
+Studio canceled the local copy. Atlas retained its verified download.
+
+<a id="c14"></a>
+
+## Forget a job and keep the finished file
+
+[Play 12 s GIF](../media/walkthroughs/c14.gif) · [Full-size still](../media/walkthroughs/c14.png)
+
+[![Forget a job and keep the finished file](../media/walkthroughs/c14.png)](../media/walkthroughs/c14.gif)
+
+1. **Start** · Choose a completed job in Transfers.
+2. **j** · Inspect the path in Jobs before removing the entry.
+3. **x** · Check the name. Forget also stops sharing on this device.
+4. **y** · Remove this local entry from the list.
+5. **Run** · Check that the finished file is still on disk.
+
+   ```sh
+   ls -lh ~/Downloads/GoSync/Spring-Tide.bin
+   ```
+
+
+The job disappeared from local history and both published files still match.
+
+<a id="c15"></a>
+
+## Check the keyboard shortcuts
+
+[Play 13 s GIF](../media/walkthroughs/c15.gif) · [Full-size still](../media/walkthroughs/c15.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Check the keyboard shortcuts](../media/walkthroughs/c15.png)](../media/walkthroughs/c15.gif)
+
+1. **Start** · Read the search shortcuts along the bottom.
+2. **Tab** · Switch to Transfers for a different set of shortcuts.
+3. **?** · Check keys for results, jobs, moves and destinations.
+4. **Esc** · Return to the same focused pane.
+
+Help closed without changing the selected transfer.
+
 <a id="c16"></a>
 
 ## Switch tools without losing your place
@@ -69,6 +329,26 @@ Both devices verified all 30 files. The list spans multiple pages.
 
 The draft survived the switch and returned two results.
 
+<a id="c17"></a>
+
+## Keep your selection in a smaller terminal
+
+[Play 16 s GIF](../media/walkthroughs/c17.gif) · [Full-size still](../media/walkthroughs/c17.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Keep your selection in a smaller terminal](../media/walkthroughs/c17.png)](../media/walkthroughs/c17.gif)
+
+1. **Start** · Begin in Transfers at 96 columns and 28 rows.
+2. **b** · Open the sidebar in the wider terminal.
+3. **↓** · Select the receiving peer.
+4. **80 × 24** · The sidebar folds. The selected copy stays visible.
+5. **Enter** · Inspect the same peer at the compact width.
+6. **Esc** · Close the detail view.
+7. **96 × 28** · The sidebar returns with Studio still selected.
+
+A real terminal resize kept the selection and restored the sidebar.
+
 <a id="c18"></a>
 
 ## Keep typing during an incoming transfer
@@ -85,3 +365,115 @@ The draft survived the switch and returned two results.
 6. **Ready** · Check both devices in the progress tree.
 
 Both hashes match and the completed query has two results.
+
+<a id="c19"></a>
+
+## Recover when a relay disconnects
+
+[Play 14 s GIF](../media/walkthroughs/c19.gif) · [Full-size still](../media/walkthroughs/c19.png)
+
+Mini can initially reach only Studio. A direct route to Atlas becomes available later. Here it is added by address.
+
+[![Recover when a relay disconnects](../media/walkthroughs/c19.png)](../media/walkthroughs/c19.gif)
+
+1. **Mini** · Read Mini’s supplier under the tree. It is Studio.
+2. **b** · Check the direct and relayed peers in the sidebar.
+3. **Offline** · Studio disconnects. Mini waits with six verified chunks.
+4. **Atlas** · A direct connection lets Mini continue from Atlas.
+5. **Studio** · The relay comes back and catches up on its own.
+6. **Ready** · All three devices have verified the same file.
+
+Mini switched suppliers without restarting the source download. All three SHA-256 hashes match.
+
+<a id="c20"></a>
+
+## Start a second download from the receiver
+
+[Play 18 s GIF](../media/walkthroughs/c20.gif) · [Full-size still](../media/walkthroughs/c20.png)
+
+Atlas is sending Spring Tide to Studio. Both devices receive automatically.
+
+[![Start a second download from the receiver](../media/walkthroughs/c20.png)](../media/walkthroughs/c20.gif)
+
+1. **Studio** · This device already has an incoming copy of Spring Tide.
+2. **Type** · Search for a second item on Studio.
+3. **Enter** · Choose the first matching result.
+4. **d** · Start Coastline here. Studio now supplies Atlas.
+5. **3** · In the new tree Studio is at the top.
+6. **]** · Spring Tide is still coming from Atlas.
+7. **[** · Switch back to the download started on Studio.
+8. **Ready** · Both jobs are verified on both computers.
+
+Each device fetched its own download once and mirrored the other one.
+
+<a id="c21"></a>
+
+## Tell local completion from mirror completion
+
+[Play 12 s GIF](../media/walkthroughs/c21.gif) · [Full-size still](../media/walkthroughs/c21.png)
+
+Studio pauses its own copy while Atlas continues to download.
+
+[![Tell local completion from mirror completion](../media/walkthroughs/c21.png)](../media/walkthroughs/c21.gif)
+
+1. **Start** · Check the two rows for this download.
+2. **↓** · Studio has paused. Its progress can fall behind Atlas.
+3. **Atlas** · Local complete means Atlas is done. Studio still needs data.
+4. **Studio** · After Studio resumes, check for All copies ready.
+
+The source finished first. Both files matched once the receiver resumed.
+
+<a id="c22"></a>
+
+## Find a receiver from the Peers menu
+
+[Play 16 s GIF](../media/walkthroughs/c22.gif) · [Full-size still](../media/walkthroughs/c22.png)
+
+Start with Spring Tide downloading and at least one paired receiver.
+
+[![Find a receiver from the Peers menu](../media/walkthroughs/c22.png)](../media/walkthroughs/c22.gif)
+
+1. **Start** · Mini is receiving this download through Studio.
+2. **F2** · Open Go to.
+3. **3** · Open Peers. Check Direct and Relayed beside each name.
+4. **↓** · Choose Mini and check which file it is receiving.
+5. **Enter** · Jump to Mini in the transfer tree.
+6. **Enter** · Inspect its supplier and verified chunks.
+7. **Esc** · Close the detail view and keep Mini selected.
+
+The selected relay recipient opened directly on the right download.
+
+<a id="c23"></a>
+
+## Check which peer you are using
+
+[Play 13 s GIF](../media/walkthroughs/c23.gif) · [Full-size still](../media/walkthroughs/c23.png)
+
+[![Check which peer you are using](../media/walkthroughs/c23.png)](../media/walkthroughs/c23.gif)
+
+1. **Start** · Begin on the paired device you want to inspect.
+2. **F2** · Open Go to from the search field.
+3. **4** · Open Settings and check This device.
+4. **r** · Refresh the host information. Compare the PID and trust group.
+5. **Esc** · Return to the original search field.
+
+Settings matched the running peer’s PID, storage policy and trust group.
+
+<a id="c24"></a>
+
+## Open Sources from Settings
+
+[Play 18 s GIF](../media/walkthroughs/c24.gif) · [Full-size still](../media/walkthroughs/c24.png)
+
+[![Open Sources from Settings](../media/walkthroughs/c24.png)](../media/walkthroughs/c24.gif)
+
+1. **Start** · Begin on the paired device you want to inspect.
+2. **F2** · Open Go to from the search field.
+3. **4** · Open Settings and check This device.
+4. **s** · Open the provider list. The example has a custom feed.
+5. **a** · Check every provider, including Studio Archive.
+6. **Enter** · Save this list and return to Downloads.
+7. **F2** · Go back to the shared menu.
+8. **4** · Check the updated number beside Search sources.
+
+All seven built-in sources and the example feed are enabled.

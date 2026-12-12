@@ -3,6 +3,7 @@ import fcntl
 import os
 import pty
 import select
+import signal
 import struct
 import subprocess
 import termios
@@ -53,6 +54,14 @@ class Screen:
                 os.write(self.master, b"\x1b]11;rgb:1010/1a1a/2b2b\x1b\\")
             if b"\x1b[6n" in data:
                 os.write(self.master, b"\x1b[1;1R")
+
+    def resize(self, cols, rows):
+        with self.lock:
+            self.screen.resize(lines=rows, columns=cols)
+            self.cols, self.rows = cols, rows
+            fcntl.ioctl(self.master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
+        # The child runs in a separate session without a controlling TTY.
+        self.process.send_signal(signal.SIGWINCH)
 
     def cells(self):
         with self.lock:

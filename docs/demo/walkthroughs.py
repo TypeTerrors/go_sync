@@ -109,6 +109,9 @@ def record(binary, topic):
         inbox(binary, topic, ready, screen)
     elif topic in ("C16", "C18"):
         navigation(binary, topic)
+    elif topic.startswith("C"):
+        from transfer_clips import transfers
+        transfers(binary, topic, ready, screen)
     elif topic in ("B09", "B10", "B11"):
         sources(binary, topic)
     elif topic.startswith("B"):

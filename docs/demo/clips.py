@@ -81,6 +81,12 @@ def terminal(cells):
             if c.data == " " and c.bg in ("default", "10192a") and not c.reverse:
                 continue
             image.paste(glyph(c), (20 + 9*x, 12 + 19*y))
+    if (cols, rows) == (80, 24):
+        # The compact terminal keeps the same cell dimensions inside a
+        # fixed-size movie. Its border distinguishes window from backdrop.
+        canvas = Image.new("RGB", (904, 556), BAND)
+        canvas.paste(image, ((canvas.width-image.width)//2, (canvas.height-image.height)//2))
+        return canvas
     return image
 
 
