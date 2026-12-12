@@ -501,6 +501,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 	}
+	if ok && !m.downloadOverlay() && (key.String() == "f1" || key.String() == "ctrl+p") {
+		cmd := m.startKey(key.String())
+		return m, cmd
+	}
 	if m.picker != nil {
 		cmd := m.updatePicker(msg)
 		return m, cmd

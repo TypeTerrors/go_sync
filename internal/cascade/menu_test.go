@@ -34,10 +34,10 @@ func TestMenuWithOnlyArrows(t *testing.T) {
 		m.snap.LAN = "open"
 		m.host.Downloads.Device = m.snap.Device
 		pressMenuKey(t, &m, tea.KeyF2, tea.KeyDown, tea.KeyEnter)
-		if m.showFolders || !strings.Contains(m.View(), "Watched folders need") {
-			t.Fatal("advertised an unsupported folder session")
+		if m.showFolders || m.page != pageTour || !strings.Contains(m.View(), "One computer is enough") {
+			t.Fatal("downloads-only menu should offer the quick tour")
 		}
-		pressMenuKey(t, &m, tea.KeyDown, tea.KeyDown, tea.KeyEnter)
+		pressMenuKey(t, &m, tea.KeyEsc, tea.KeyF2, tea.KeyDown, tea.KeyDown, tea.KeyDown, tea.KeyEnter)
 		view := ansi.Strip(m.View())
 		for _, label := range []string{"› Receiving", "Destinations", "Search sources", "Connection details", "Open LAN", "Enter Open"} {
 			if !strings.Contains(view, label) {

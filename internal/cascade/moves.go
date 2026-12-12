@@ -59,7 +59,7 @@ func (m *model) remember(o *peerOptions, d dm.Destination) tea.Cmd {
 	if d.ID == "" {
 		req.Action = "reset"
 	}
-	o.loading = true
+	o.loading, o.saving = true, true
 	ctx, c, seq := m.ctx, m.client, m.optionSeq
 	return func() tea.Msg {
 		book, err := destinations(ctx, c, req)
@@ -68,16 +68,23 @@ func (m *model) remember(o *peerOptions, d dm.Destination) tea.Cmd {
 }
 
 func (m *model) savedPreference(msg preferenceResult) {
+	if msg.seq != m.optionSeq {
+		return
+	}
 	if msg.err == nil {
 		m.snap.Preferences = msg.book.Preferences
 	}
 	o := m.options
-	if o == nil || msg.seq != m.optionSeq || msg.peer != o.peer.ID {
+	if o == nil || msg.peer != o.peer.ID {
 		return
 	}
-	o.loading = false
+	o.loading, o.saving = false, false
 	if msg.err != nil {
 		o.issue = msg.err.Error()
+		return
+	}
+	if o.preference {
+		m.savedPeer, m.options = msg.peer, nil
 		return
 	}
 	if _, set := msg.book.Preferences[msg.peer]; set {

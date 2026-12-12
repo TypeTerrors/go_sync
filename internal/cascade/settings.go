@@ -80,6 +80,13 @@ func (m model) connectionLabel() string {
 	}
 }
 
+func homeFolder(path string) string {
+	if home, err := os.UserHomeDir(); err == nil && strings.HasPrefix(path, home+string(filepath.Separator)) {
+		return "~" + path[len(home):]
+	}
+	return path
+}
+
 func (m model) settingsView(body []string) string {
 	w := m.width
 	body[0] = hot("  Settings   /   This device")
@@ -94,10 +101,7 @@ func (m model) settingsView(body []string) string {
 	if m.catalogError != nil {
 		sources = "Unavailable"
 	}
-	inbox := m.snap.Folder
-	if home, err := os.UserHomeDir(); err == nil && strings.HasPrefix(inbox, home+string(filepath.Separator)) {
-		inbox = "~" + inbox[len(home):]
-	}
+	inbox := homeFolder(m.snap.Folder)
 	rows := [settingCount]struct{ title, value, hint string }{
 		settingReceiving:    {"Receiving", policy, "Receive new downloads automatically, ask first or turn them off."},
 		settingDestinations: {"Destinations", inbox, "Change your inbox or choose which folders a sender can request."},

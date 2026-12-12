@@ -126,7 +126,16 @@ func (m model) browse(l []string, w int) {
 	} else if len(m.failures) > 0 {
 		count = fmt.Sprintf("%d unavailable · %s", len(m.failures), count)
 	}
-	l[3] = ends(m.tabs(), dim(count), w)
+	if m.atStart() {
+		l[3] = ends(m.tabs(), hints("F1", "Quick tour")+"  ", w)
+		m.startView(l[5:], w)
+		return
+	}
+	if !m.submitted && m.input.Focused() && m.input.Value() == "" && len(m.snap.Jobs) > 0 {
+		l[3] = ends(m.tabs(), hints("Ctrl+P", "Peers", "F1", "Quick tour")+"  ", w)
+	} else {
+		l[3] = ends(m.tabs(), dim(count), w)
+	}
 	j := m.job()
 	if j.ID == "" {
 		m.list(l[5:], w)

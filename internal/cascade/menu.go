@@ -26,8 +26,11 @@ func (m model) downloadActions() []menuAction {
 	var rows []menuAction
 	add := func(title, shortcut, target string) {
 		hint := shortcut
-		if shortcut == "ctrl+o" {
+		switch shortcut {
+		case "ctrl+o":
 			hint = "Ctrl+O"
+		case "f1":
+			hint = "F1"
 		}
 		rows = append(rows, menuAction{title, shortcut, hint, target})
 	}
@@ -62,10 +65,15 @@ func (m model) downloadActions() []menuAction {
 		} else {
 			add("Open a local file…", "ctrl+o", "")
 		}
-		add("Choose receivers", "u", "")
+		if len(m.snap.Peers) > 0 || len(m.targets) > 0 || len(m.snap.Preferences) > 0 {
+			add("Choose receivers", "u", "")
+		}
 	}
 	if len(m.snap.Jobs) > 0 {
 		add("All downloads", "j", "")
+	}
+	if !m.downloadsOnly() {
+		add("Quick tour", "f1", "")
 	}
 	add("Keyboard shortcuts", "?", "")
 	return rows

@@ -22,6 +22,7 @@ const (
 	pageReceiving
 	pageSources
 	pageConnection
+	pageTour
 )
 
 type navigation struct {
@@ -29,10 +30,10 @@ type navigation struct {
 	folders                 tea.Model
 	showFolders             bool
 	page, menuRow           int
-	settingsRow             int
+	settingsRow, tourStep   int
 	actions                 []menuAction
 	returnToInput           bool
-	inspectID               string
+	inspectID, savedPeer    string
 	host                    control.Activity
 	hostError, catalogError error
 	arrival                 string
@@ -121,6 +122,13 @@ func (m model) peerIndex(peers []dm.Peer) int {
 
 func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 	key := k.String()
+	m.savedPeer = ""
+	if m.page == pagePeers && m.options != nil && m.options.preference {
+		if key != "f2" {
+			return m.optionKey(key)
+		}
+		m.options = nil
+	}
 	if key == "f2" {
 		if m.page == pageMenu {
 			m.page = pageMain
@@ -155,8 +163,12 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 		return m.requestExit()
 	}
 	switch m.page {
+	case pageTour:
+		m.tourKey(key)
 	case pageMenu:
 		switch key {
+		case "f1":
+			return m.startKey(key)
 		case "up", "down":
 			n := 4 + len(m.actions)
 			m.menuRow = (m.menuRow + step(key) + n) % n
@@ -172,7 +184,7 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 				m.page, m.showFolders = pageMain, false
 			case 1:
 				if m.downloadsOnly() {
-					return nil
+					return m.startKey("f1")
 				}
 				if m.folders == nil {
 					c, ok := m.client.(tui.Client)
@@ -203,22 +215,7 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 			}
 		}
 	case pagePeers:
-		peers := m.visiblePeers()
-		if len(peers) == 0 {
-			return nil
-		}
-		i := m.peerIndex(peers)
-		switch key {
-		case "up", "down":
-			m.inspectID = peers[(i+step(key)+len(peers))%len(peers)].ID
-		case "enter":
-			if m.canInspect(peers[i]) {
-				m.page, m.showFolders = pageMain, false
-				m.input.Blur()
-				m.detail = false
-				m.deviceID, m.layout, m.transfer = peers[i].ID, transferView, true
-			}
-		}
+		return m.peersKey(key)
 	case pageSettings:
 		switch key {
 		case "up", "down":
@@ -265,12 +262,13 @@ func (m model) navigationView() string {
 	case pageMenu:
 		body[0] = hot("  Menu")
 		titles := []string{"Downloads", "Folder Transfers", "Peers", "Settings"}
-		descriptions := []string{"Search, paste a link or view progress", "Send a folder or manage sync", "See connected devices and their copies", "Receiving, folders and search sources"}
+		descriptions := []string{"Search, paste a link or view progress", "Send a folder or manage sync", "See devices and choose their folders", "Receiving, folders and search sources"}
 		if m.interactive() {
 			descriptions[3] = "Search sources and connection details"
 		}
 		if m.downloadsOnly() {
-			descriptions[1] = "Unavailable on this downloads profile"
+			titles[1] = "Quick tour"
+			descriptions[1] = "See how downloads and copies work"
 		}
 		stride := 1
 		if len(body) >= 21 {
@@ -299,49 +297,16 @@ func (m model) navigationView() string {
 		if m.catalogError != nil {
 			body[note] = hot(clean(m.catalogError.Error(), w))
 		}
-		if m.menuRow == 1 && m.downloadsOnly() {
-			body[note] = dim("  Watched folders need an invitation group or a sync workspace.")
-			footer = hints("↑↓", "Choose", "Esc", "Back")
-		}
+
 		if m.host.PID > 0 {
 			body[len(body)-2] = dim(fmt.Sprintf("  %d downloading   ·   %d mirroring   ·   %d need attention", m.host.Downloads.Active, m.host.Downloads.Mirroring, m.host.Downloads.Attention+m.host.PendingTransfers))
 		}
 	case pagePeers:
-		body[0] = hot("  Peers")
-		peers := m.visiblePeers()
-		if len(peers) == 0 {
-			body[3] = dim("  No peers yet. Downloads will stay on this device.")
-			break
-		}
-		selected := m.peerIndex(peers)
-		limit := len(body) - 7
-		start := max(0, selected-limit+1)
-		body[1] = dim(pad("  Device", 28) + pad("Connection", 16) + "Role / Receiving")
-		for i := start; i < min(len(peers), start+limit); i++ {
-			p := peers[i]
-			status := "Direct"
-			if p.Mode == "" {
-				status = "Relayed"
-			}
-			if !p.Online {
-				status = "Offline"
-			}
-			row := pad("  "+clean(p.Name, 23), 28) + pad(status, 16) + peerRole(p)
-			if i == selected {
-				row = label(highlight, mint, pad(row, w))
-			}
-			body[i-start+2] = row
-		}
-		body[len(body)-4] = rule(w)
-		p := peers[selected]
-		body[len(body)-3] = dim("  Device   ") + clean(p.ID, w-14)
-		footer = hints("↑↓", "Peer", "F2", "Menu", "Esc", "Back")
-		if m.canInspect(p) {
-			body[len(body)-2] = dim("  Copy     ") + clean(m.job().Name, w-14)
-			footer = hints("↑↓", "Peer", "Enter", "Inspect copy", "F2", "Menu", "Esc", "Back")
-		}
+		footer = m.peersView(body)
 	case pageReceiving:
 		footer = m.receivingView(body)
+	case pageTour:
+		footer = m.tourView(body)
 	case pageSettings:
 		footer = m.settingsView(body)
 	case pageConnection:

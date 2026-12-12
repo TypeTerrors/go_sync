@@ -70,6 +70,8 @@ func (m *model) key(key string) tea.Cmd {
 	switch key {
 	case "q":
 		return m.requestExit()
+	case "f1":
+		return m.startKey(key)
 	case "?":
 		m.help = true
 	case "1", "2", "3":

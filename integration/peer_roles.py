@@ -265,6 +265,70 @@ def quit_terminal(ui, warn=False):
     assert ui.process.wait(timeout=6) == 0, ui.text()
 
 
+def idle_discovery(binary):
+    """See the first receiver arrive without refreshing or leaving Search."""
+    with Lab(binary) as lab:
+        for name in ("Mac", "Plex"):
+            lab.setup([name])
+        with lab.terminal("Mac", cols=72, rows=20) as ui:
+            ui.wait("No receivers yet")
+            ui.send("\x10")  # Ctrl+P in the focused, empty search box
+            ui.wait("No peers yet")
+            ui.wait("gosync --service")
+            ui.send("\x1b")
+            ui.wait("Search or paste")
+            lab.command("Plex", "--service", "--name", "Plex")
+            ui.wait(lambda screen: "Automatic copies" in screen and "Plex" in screen, 35)
+            ui.send("coast")
+            ui.wait("coast")
+            quit_terminal(ui)
+        stopped(lab, "Mac")
+        assert not lab.downloads("Plex", "list")["jobs"] and not lab.feed.hits
+        print("PASS · Ctrl+P from Search, Esc restores typing, idle origin shows incoming receiver")
+
+
+def live_discovery(binary):
+    """Start the first service while a previously solo terminal is downloading."""
+    import time
+
+    from peer_automatic import connected
+
+    with Lab(binary, size=6*MIB, delay=.001) as lab:
+        origin, receiver = "Mac", "NAS"
+        for name in (origin, receiver):
+            lab.setup([name])  # Independent homes with no invitations.
+        with lab.terminal(origin) as ui:
+            ui.wait("Search or paste")
+            old = lab.downloads(origin, "add", lab.feed.url("Earlier"))["id"]
+            lab.verify(old, origin)
+            lab.feed.limit = 3*MIB
+            ui.send(lab.feed.url("Now") + "\r")
+            job = until("TUI job", lambda: next((j["id"] for j in lab.downloads(origin, "list")["jobs"]
+                                                if j["id"] != old), None))
+            until("verified on origin", lambda: lab.job(origin, job, minimum=3*MIB))
+            # Both jobs predate the Open LAN grace window. Only one is still running.
+            time.sleep(16)
+            service = lab.command(receiver, "--service")
+            ids = connected(lab, origin, receiver)
+            early = until("joined before EOF", lambda: lab.job(receiver, job, minimum=3*MIB))
+            assert early["state"] != "complete" and early["origin"] == ids[origin]
+            with lab.terminal(receiver) as attached:
+                attached.wait("Connected to service")
+                attached.wait("Now.bin")
+                assert status(lab, receiver)["pid"] == service["pid"]
+                quit_terminal(attached)
+            assert status(lab, receiver)["pid"] == service["pid"]
+            lab.feed.limit = lab.feed.size
+            lab.verify(job, origin, receiver)
+            confirmed(lab, origin, job, ids[receiver])
+            ui.wait("Safe to disconnect")
+            quit_terminal(ui)
+        stopped(lab, origin)
+        assert {j["id"] for j in lab.downloads(receiver, "list")["jobs"]} == {job}
+        assert lab.feed.hits == {"/Earlier.bin": 1, "/Now.bin": 1}
+        print("PASS · new service discovered mid-download, no old files, bare terminal attached and detached")
+
+
 def exit_prompt(binary):
     from peer_automatic import connected
     with Lab(binary, size=6*MIB, delay=.001) as lab:
@@ -469,7 +533,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if os.environ.get("GOSYNC_PRIVATE_LAN") != "1":
         raise RuntimeError("Use docs/demo/isolated.sh")
-    for check in (launch, simultaneous_exit, promotion, foreground, outbound, restore_policy, resume_origin, exit_prompt, retry_delivery):
+    for check in (launch, simultaneous_exit, promotion, foreground, outbound, restore_policy,
+                  resume_origin, idle_discovery, live_discovery, exit_prompt, retry_delivery):
         check(args.binary)
     two_days(args.binary)
     two_days(args.binary, named=True)

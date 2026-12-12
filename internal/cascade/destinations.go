@@ -9,6 +9,7 @@ import (
 
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -21,12 +22,14 @@ type routing struct {
 }
 
 type peerOptions struct {
-	peer    dm.Peer
-	job     string
-	loading bool
-	items   []dm.Destination
-	row     int
-	issue   string
+	peer       dm.Peer
+	job        string
+	preference bool // Peers edits a default, never a job or the next-download draft.
+	saving     bool
+	loading    bool
+	items      []dm.Destination
+	row        int
+	issue      string
 }
 
 type optionsResult struct {
@@ -44,11 +47,7 @@ type review struct {
 }
 
 func (m *model) editTargets() {
-	m.selectPeers = true
-	m.correct = ""
-	m.targetDraft = maps.Clone(m.targets)
-	m.draft = maps.Clone(m.choices)
-	m.targetRow = 0
+	m.editNextTargets()
 	if j := m.job(); m.transfer && j.State == dm.NeedsDestination {
 		m.correct = j.ID
 		m.targetDraft = map[string]bool{}
@@ -57,9 +56,16 @@ func (m *model) editTargets() {
 		}
 		m.draft = maps.Clone(j.Destinations)
 	}
-	if m.draft == nil {
-		m.draft = map[string]dm.Choice{}
-	}
+}
+
+// Peers always configures the next download, even if the transfer behind
+// the menu happens to be waiting for a destination correction.
+func (m *model) editNextTargets() {
+	m.selectPeers = true
+	m.correct = ""
+	m.targetDraft = maps.Clone(m.targets)
+	m.draft = maps.Clone(m.choices)
+	m.targetRow = 0
 }
 
 func (m model) routePeers() []dm.Peer {
@@ -140,6 +146,8 @@ func whyDefault(p dm.Peer) string {
 	switch {
 	case !p.Online:
 		return "Offline · reconnect to request a location"
+	case p.Role == peerprofile.Interactive:
+		return "Send only · run gosync --service on that computer to receive"
 	case p.Mode == "":
 		return "Relayed peer · connect directly to request a location"
 	case p.Mode == "off":
@@ -209,7 +217,7 @@ func (m *model) optionKey(key string) tea.Cmd {
 			o.issue = "Location unavailable · ask the receiver to check it"
 			return nil
 		}
-		if key == "s" {
+		if key == "s" || o.preference {
 			return m.remember(o, d)
 		}
 		return m.choose(o, d)
@@ -225,19 +233,31 @@ func (m model) optionsView(body []string) {
 	if o.job != "" {
 		body[2] = dim("  Request a move after verification. The receiver has the final say.")
 	}
-	if saved, ok := m.snap.Preferences[o.peer.ID]; ok {
+	if o.preference {
+		body[2] = dim("  Choose where this peer saves new downloads from this computer.")
+		body[n-1] = dim("  Choose Default inbox to reset. Existing files stay put.")
+	} else if saved, ok := m.snap.Preferences[o.peer.ID]; ok {
 		body[n-1] = dim("  Remembered   " + clean(saved.Label, 30) + "   ·   s on Default inbox resets it")
 	} else {
 		body[n-1] = dim("  Press s to remember a location for future downloads on this device.")
 	}
 	if o.loading {
 		body[5] = dim("  Reading approved locations…")
+		if o.saving {
+			body[5] = dim("  Saving your choice…")
+		}
 		return
 	}
 	start := max(0, o.row-(n-9))
 	for i := start; i < min(len(o.items), start+n-8); i++ {
 		item := o.items[i]
 		info := item.Path
+		if o.preference {
+			info = ""
+			if saved := m.snap.Preferences[o.peer.ID]; item.ID == saved.ID && item.Revision == saved.Revision {
+				info = "Current"
+			}
+		}
 		if !item.Available {
 			info = item.Issue
 		}

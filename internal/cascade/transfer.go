@@ -266,6 +266,11 @@ func (m model) transferScreen(l []string, w int) {
 	if j.Kind == "Magnet" {
 		l[5] = dim(m.magnetSummary(j))
 	}
+	if j.Origin != "" {
+		if name := j.Device(j.Origin).Name; name != "" {
+			l[5] = ends(l[5], dim("Origin   ")+strong(accent, clean(name, 18)), w)
+		}
+	}
 	l[6] = routeHeader(w)
 	divider := len(l) - 5
 	if len(l) >= 23 {
@@ -314,7 +319,7 @@ func (m model) transferScreen(l []string, w int) {
 		destination = "Receiver inbox"
 	}
 	if n.ID == j.Origin && n.ID != m.snap.Device.ID {
-		destination = "Source"
+		destination = "Origin"
 	}
 	if destination != "" {
 		state := n.State

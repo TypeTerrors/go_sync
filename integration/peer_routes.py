@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the sender's Cascade chooser, batch and correction on real peers."""
 import argparse
+import os
 from pathlib import Path
 
 from peer_lab import Lab, MIB, until
@@ -16,6 +17,63 @@ def destinations(lab, peers):
     until("direct peers", lambda: len([p for p in lab.downloads("Atlas", "list")["peers"]
                                       if p.get("destinations") and p["online"]]) == len(peers))
     return aid
+
+
+def peer_defaults(binary):
+    """Choose a service's folder from a fresh sender before starting any jobs."""
+    from peer_automatic import connected
+
+    with Lab(binary) as lab:
+        for name in ("Atlas", "Plex"):
+            lab.setup([name])
+        with lab.terminal("Atlas", cols=72, rows=20) as ui:
+            ui.wait("Send only")
+            ui.send("\x10")  # Ctrl+P from Search
+            ui.wait("gosync --service")
+            lab.command("Plex", "--service", "--name", "Plex")
+            ids = connected(lab, "Atlas", "Plex")
+            media = lab.home("Plex") / "private-library"
+            sender = ["--sender", ids["Atlas"]]
+            lab.command("Plex", "destinations", "add", "Movies", media, *sender)
+            dest = lab.command("Plex", "destinations", "list")["entries"][0]
+            ui.wait("Enter Folder")
+            ui.send("\r")
+            ui.wait("Movies")
+            assert "private-library" not in ui.text() and "/tmp" not in ui.text()
+            ui.send(DOWN)
+            lab.command("Plex", "destinations", "revoke", dest["id"], *sender)
+            ui.send("\r")
+            ui.wait("currently available")
+            assert not lab.command("Atlas", "destinations", "list").get("preferences")
+            ui.send(ESC)
+            lab.command("Plex", "destinations", "allow", dest["id"], *sender)
+            ui.send(RIGHT)
+            ui.wait("Movies")
+            ui.send(DOWN)
+            ui.send("\r")
+            ui.wait(lambda s: "Saved" in s and "Movies" in s)
+            saved = lab.command("Atlas", "destinations", "list")["preferences"]
+            assert saved[ids["Plex"]]["id"] == dest["id"] and not lab.feed.hits
+            ui.send("u")
+            ui.wait("All eligible devices")
+            assert "[✓]  All eligible devices" in ui.text() and "Movies" in ui.text()
+            ui.send(ESC)
+            ui.send(lab.feed.url("Feature") + "\r")
+            job = until("first job", lambda: next(iter(lab.downloads("Atlas", "list")["jobs"]), None))
+            lab.verify(job["id"], "Atlas", "Plex")
+            path = Path(lab.job("Plex", job["id"])["path"])
+            assert path.parent == media and sum(lab.feed.hits.values()) == 1
+            ui.wait("Safe to disconnect")
+            ui.send("\x10")
+            ui.wait("Inspect copy")
+            ui.send(RIGHT)
+            ui.wait("Current")
+            ui.send("\x1b[A")
+            ui.send("\r")
+            ui.wait(lambda s: "Saved" in s and "Default inbox" in s)
+            assert not lab.command("Atlas", "destinations", "list").get("preferences")
+            assert path.exists()
+        print("PASS · discover service in Peers, revoke, save before first download, verify and reset")
 
 
 def exercise(binary):
@@ -99,4 +157,7 @@ def exercise(binary):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("binary")
-    exercise(parser.parse_args().binary)
+    binary = parser.parse_args().binary
+    if os.getenv("GOSYNC_PRIVATE_LAN") == "1":
+        peer_defaults(binary)
+    exercise(binary)
