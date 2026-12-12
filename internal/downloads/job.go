@@ -27,6 +27,8 @@ import (
 // Only Header and Signature cross the network. The original URL, validators,
 // device-local paths and signing key stay in the private state directory.
 type record struct {
+	CatchUp                   map[string]string    `json:",omitempty"`
+	Archive                   bool                 `json:",omitempty"`
 	Move                      *moveIntent          `json:",omitempty"`
 	Previous                  *previousCopy        `json:",omitempty"`
 	OwnerChoice               bool                 `json:",omitempty"`

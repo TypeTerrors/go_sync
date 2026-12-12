@@ -216,6 +216,89 @@ def resume_origin(binary):
         print("PASS · solo job checkpoint after terminal crash, explicit resume from verified offset")
 
 
+def two_days(binary, named=False):
+    """Run in real time past the Open LAN discovery window, with actual host restarts."""
+    from peer_automatic import connected
+    import secrets
+    import time
+    extra = ["--network", secrets.token_hex(20)] if named else []
+    with Lab(binary, size=8*MIB, delay=.002) as lab:
+        mac, desk, new = "MacBook", "Desktop", "Newcomer"
+        active = ["Storage", "Media"]
+        for n in [mac, desk, new, *active]:
+            lab.setup([n])
+        for n in [desk, *active]:
+            lab.command(n, "--service", "--name", n, "--fanout", "1", *extra)
+        ids = connected(lab, desk, *active)
+        # Fanout one orders children by fingerprint. Assign storage labels
+        # after discovery so no particular random certificate is required.
+        nas, plex = sorted(active, key=ids.get)
+        lab.command(desk, "peer", "stop")
+        connected(lab, nas, plex)
+        def terminal():
+            return lab.terminal(mac, *(["--mode=terminal", *extra] if extra else []))
+
+        def send(label):
+            ui.send(lab.feed.url(label) + "\r")
+            return until("job on MacBook", lambda: next((j["id"] for j in status(lab, mac)["downloads"].get("jobs", [])
+                                                         if j["name"] == label+".bin"), None))
+
+        with terminal() as ui:
+            ui.wait("Search or paste")
+            members = connected(lab, mac, nas, plex)
+            assert status(lab, mac)["role"] == "interactive"
+            lab.feed.limit = 4*MIB
+            a = send("Coast")
+            until("holder verified early bytes", lambda: lab.job(nas, a, minimum=3*MIB))
+            early = until("downstream verified early bytes", lambda: lab.job(plex, a, minimum=3*MIB))
+            assert early["state"] != "complete"
+            assert any(p["id"] == ids[plex] and p.get("parent") == ids[nas] for p in early["progress"]), early["progress"]
+            lab.downloads(plex, "pause", a)
+            lab.feed.limit = lab.feed.size
+            lab.verify(a, mac, nas)
+            local = Path(lab.job(mac, a)["path"])
+            assert local.resolve().is_relative_to(lab.home(mac))
+            assert lab.job(plex, a, "paused")
+        stopped(lab, mac)
+        local.rename(lab.home(mac)/"Trash")
+        lab.command(nas, "peer", "stop", "--force")
+        assert lab.command(nas, "--service")["downloads"]["device"]["id"] == ids[nas]
+        connected(lab, nas, plex)
+        lab.downloads(plex, "resume", a)
+        lab.verify(a, nas, plex)
+        assert not local.exists()
+        b = lab.downloads(nas, "add", lab.feed.url("Sunset"))["id"]
+        lab.verify(b, nas, plex)
+        time.sleep(16)
+        lab.command(desk, "--service")
+        if not named:
+            lab.command(new, "--service", "--name", new)
+        present = [desk, nas, plex] + ([] if named else [new])
+        connected(lab, *present)
+        for job in (a, b):
+            lab.verify(job, desk)
+        with terminal() as ui:
+            ui.wait("Search or paste")
+            assert connected(lab, mac, *present)[mac] == members[mac]
+            d = lab.downloads(desk, "add", lab.feed.url("Online"))["id"]
+            lab.verify(d, *present)
+            if not named:
+                assert {r["id"] for r in lab.downloads(new, "list")["jobs"]} == {d}
+            previous = lab.downloads(mac, "list")
+            assert previous["down_bytes_per_second"] == 0
+            assert {r["id"] for r in previous["jobs"]} == {a} and not local.exists()
+            assert not list(local.parent.iterdir()), "foreign or restored data"
+            assert not (lab.profile(mac)/"state/downloads/reservations.json").exists()
+            c = send("Tomorrow")
+            lab.verify(c, mac, *present)
+            assert {r["id"] for r in lab.downloads(mac, "list")["jobs"]} == {a, c}
+            assert not local.exists()
+        stopped(lab, mac)
+        assert sum(lab.feed.hits.values()) == 4
+        print("PASS ·", "named" if named else "open",
+              "· live relay, origin exit, holder restart, offline service catch-up, clean next day and second cascade")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
@@ -224,3 +307,5 @@ if __name__ == "__main__":
         raise RuntimeError("Use docs/demo/isolated.sh")
     for check in (launch, promotion, foreground, outbound, restore_policy, resume_origin):
         check(args.binary)
+    two_days(args.binary)
+    two_days(args.binary, named=True)

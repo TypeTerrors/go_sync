@@ -54,6 +54,7 @@ type Config struct {
 // Registry and endpoint changes use mu. Each job owns its writer, progress
 // and cancellation independently, even when two jobs come from the same peer.
 type Manager struct {
+	roster       membership
 	cfg          Config
 	policyMu     sync.RWMutex
 	policy       receiving
@@ -83,6 +84,10 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 	}
 	ctx, cancel := context.WithCancel(parent)
 	m := &Manager{cfg: cfg, ctx: ctx, cancel: cancel, jobs: map[string]*job{}, dormant: map[string]*job{}, links: map[string]*link{}}
+	if err := m.loadRoster(); err != nil {
+		cancel()
+		return nil, fmt.Errorf("read service membership: %w", err)
+	}
 	if err := m.loadReservations(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("read reservations: %w", err)
@@ -462,7 +467,7 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 	if req.Folder == "" {
 		assignment = m.current().Inbox
 	}
-	rec := record{Routes: routes, Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
+	rec := record{CatchUp: m.catchUpSet(h), Routes: routes, Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
 	j := m.newJob(rec)
 	m.mu.Lock()
 	defer m.mu.Unlock()

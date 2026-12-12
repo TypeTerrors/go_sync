@@ -167,8 +167,11 @@ func (m *Manager) poll(parent context.Context, l *link) error {
 	if id == m.cfg.Device.ID || !validHello(h) {
 		return errInvalidReport
 	}
+	if err := m.observeService(id, h); err != nil {
+		return err
+	}
 	m.mu.Lock()
-	l.device = dm.Peer{ID: id, Name: h.Name, Destinations: h.DestinationsVersion >= 1, Online: true, Mode: h.ReceiveMode, LastSeen: time.Now(), Latency: time.Since(start)}
+	l.device = dm.Peer{Role: h.Role, Handoff: h.HandoffVersion >= 1, ID: id, Name: h.Name, Destinations: h.DestinationsVersion >= 1, Online: true, Mode: h.ReceiveMode, LastSeen: time.Now(), Latency: time.Since(start)}
 	m.mu.Unlock()
 	for n := 0; n <= maxJobs; n++ {
 		offer, err := stream.Recv()
@@ -222,7 +225,7 @@ func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListin
 			return errInvalidReport
 		}
 		if j == nil {
-			j, err = m.admit(h, desc.Signature)
+			j, err = m.admit(h, desc.Signature, offer)
 			if err != nil {
 				return err
 			}
@@ -233,7 +236,7 @@ func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListin
 	return nil
 }
 
-func (m *Manager) admit(h manifest, sig []byte) (*job, error) {
+func (m *Manager) admit(h manifest, sig []byte, offer *pb.DownloadListing) (*job, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if existing := m.jobs[fingerprint(h.Key)]; existing != nil {
@@ -251,6 +254,15 @@ func (m *Manager) admit(h manifest, sig []byte) (*job, error) {
 		state = dm.Offered
 	}
 	rec := record{Assigned: p.Inbox, Header: h, Signature: sig, Folder: p.Inbox.Folder, State: state, Created: time.Now()}
+	if m.openLAN() && offer.GetArchive() {
+		rec.Archive = true
+		// Retain the authenticated supplier so progress can return.
+		if len(offer.Progress) > 0 {
+			rec.OpenPeers = []string{offer.Progress[0].Id}
+		}
+	} else {
+		rec.CatchUp = m.catchUpSet(h)
+	}
 	if err := m.resolveReservation(&rec); err != nil {
 		return nil, err
 	}

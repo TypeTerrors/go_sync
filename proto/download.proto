@@ -19,6 +19,9 @@ message DownloadHello {
   // Reports already received directly need not be repeated through a relay.
   repeated string direct = 4;
   uint32 destinations_version = 5; // 0 for pre-destination peers.
+  // Describes this authenticated connection. Missing on older peers.
+  string role = 6; // interactive or service
+  uint32 handoff_version = 7;
 }
 
 message DownloadListing {
@@ -27,6 +30,8 @@ message DownloadListing {
   uint64 generation = 3;
   bytes revision = 4;
   repeated DownloadProgress progress = 5;
+  // An Open LAN catch-up copy must not start a new public discovery window.
+  bool archive = 6;
 }
 
 message DownloadProgress {

@@ -75,6 +75,8 @@ func (m Map) Clear(index int) {
 }
 
 type Peer struct {
+	Role         string        `json:"role,omitempty"`
+	Handoff      bool          `json:"handoff,omitempty"`
 	ID           string        `json:"id"`
 	Name         string        `json:"name"`
 	Online       bool          `json:"online"`

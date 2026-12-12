@@ -29,3 +29,14 @@ Passed `go test ./cmd/server ./internal/{peerprofile,control,configfile}` and ra
 ## Outgoing terminal traffic
 
 The isolated roles suite now covers two services sending and receiving concurrently, a restricted upload, a saved half-received job and switching the same profile between roles. The temporary terminal admitted no foreign jobs or destinations, reported the receiver's progress, left saved partial records and proofs unchanged and retained its manual or disabled policy when promoted. Killing the only window preserved the solo download's verified offset for an explicit HTTP range resume. Tests passed under the race detector for the server, downloads and sessions packages. The temporary folder-session test also passed three successive race runs for new offers, saved sessions and promotion.
+
+## Service catch-up
+
+Ran the two-day scenario in `integration/peer_roles.py` on separate private Open LAN and named networks. The test uses the actual 15-second discovery window and restarts with saved state. Fanout one selects the first service by key. The test checks parent identity and verified bytes before EOF, pauses the downstream copy, removes the source and its file, restarts the holder and verifies that both an unfinished relay and a service offline for the entire job recover. A first-time Open LAN peer saw only the new job. Reopening the original terminal fetched no old files. Four jobs used four HTTP requests.
+
+Roster expiry, opt-out, identity rotation, bounded membership and archive relay tests passed three times under the race detector. The full downloads race suite, automatic discovery checks, real older relay in both directions and isolated ten-host tests for invitation, Open LAN and named LAN passed.
+
+```sh
+docs/demo/isolated.sh python3 integration/peer_roles.py /path/to/gosync
+docs/demo/isolated.sh env GOSYNC_TEST_MDNS=1 go test ./cmd/server -run '^TestDownloads(Automatic)?LAN$' -count=1 -timeout=6m
+```

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -41,7 +42,7 @@ func remoteID(ctx context.Context) (string, error) {
 }
 
 func (m *Manager) hello() *pb.DownloadHello {
-	return &pb.DownloadHello{Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), DestinationsVersion: 1, ReceiveMode: m.current().Mode}
+	return &pb.DownloadHello{Role: m.cfg.Lifetime.Role(), Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), DestinationsVersion: 1, ReceiveMode: m.current().Mode}
 }
 
 func (m *Manager) subscriptions() *pb.DownloadHello {
@@ -63,6 +64,9 @@ func (s *service) List(hello *pb.DownloadHello, stream pb.DownloadService_ListSe
 	if id == s.host.cfg.Device.ID || !validHello(hello) {
 		return status.Error(codes.InvalidArgument, "invalid device")
 	}
+	if err := s.host.observeService(id, hello); err != nil {
+		return status.Error(codes.Unavailable, "unable to save service membership")
+	}
 	// Dial back only the authenticated caller's network address. This lets
 	// progress travel upstream even if only one side discovered the other.
 	p, _ := peer.FromContext(ctx)
@@ -77,7 +81,7 @@ func (s *service) List(hello *pb.DownloadHello, stream pb.DownloadService_ListSe
 		direct[peerID] = true
 	}
 	for _, j := range s.host.list() {
-		offer := j.listing(id, direct)
+		offer := j.listing(id, direct, hello)
 		if offer != nil {
 			if err := stream.Send(offer); err != nil {
 				return err
@@ -92,10 +96,13 @@ func progressMessage(p dm.Progress) *pb.DownloadProgress {
 		Verified: p.Verified, Receiving: p.Receiving, Rate: p.Rate, UpdatedMs: p.LastSeen.UnixMilli()}
 }
 
-func (j *job) listing(id string, direct map[string]bool) *pb.DownloadListing {
+func (j *job) listing(id string, direct map[string]bool, hello *pb.DownloadHello) *pb.DownloadListing {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	h := j.rec.Header
+	if hello.GetRole() == peerprofile.Interactive && h.Origin != id {
+		return nil
+	}
 	if j.history || j.rec.Private || !j.host.sameNetwork(h) || !h.eligible(id) || len(j.rec.Signature) == 0 {
 		return nil
 	}
@@ -106,11 +113,12 @@ func (j *job) listing(id string, direct map[string]bool) *pb.DownloadListing {
 			return nil
 		}
 	}
-	if !j.allowListing(id) {
+	archived := j.host.openLAN() && !j.rec.live()
+	if !j.allowListing(id, hello, archived) {
 		return nil
 	}
 	rev := sha256.Sum256(j.rec.Signature)
-	result := &pb.DownloadListing{Job: j.id, Generation: h.Generation, Revision: rev[:], Progress: []*pb.DownloadProgress{progressMessage(j.localLocked())}}
+	result := &pb.DownloadListing{Archive: archived, Job: j.id, Generation: h.Generation, Revision: rev[:], Progress: []*pb.DownloadProgress{progressMessage(j.localLocked())}}
 	if id == h.Origin {
 		result.Progress[0].DestinationLabel = j.publicLabel()
 	}
@@ -149,12 +157,16 @@ func (r record) participant(id string) bool {
 // archive from a different LAN. Allow brief discovery time for small files.
 // Remember actual subscribers so a returning device can finish after restart.
 // Caller holds j.mu. Describe and ReadChunk require the same admission.
-func (j *job) allowListing(id string) bool {
+func (r record) live() bool {
+	return !r.Archive && (r.State == dm.Running || r.State == dm.Verifying || r.State == dm.Waiting || time.Since(r.Created) <= 15*time.Second)
+}
+
+func (j *job) allowListing(id string, hello *pb.DownloadHello, archived bool) bool {
 	r := &j.rec
 	if r.participant(id) {
 		return true
 	}
-	if len(r.OpenPeers) >= maxMembers || (r.State != dm.Running && r.State != dm.Verifying && r.State != dm.Waiting && time.Since(r.Created) > 15*time.Second) {
+	if len(r.OpenPeers) >= maxMembers || hello.GetReceiveMode() == "off" || archived && (hello.GetRole() != peerprofile.Service || !j.canCatchUp(id)) {
 		return false
 	}
 	r.OpenPeers = append(r.OpenPeers, id)
@@ -222,7 +234,10 @@ func (s *service) ReadChunk(ctx context.Context, ref *pb.DownloadRef) (*pb.Downl
 }
 
 func validHello(h *pb.DownloadHello) bool {
-	return h != nil && len(h.Direct) <= maxMembers && h.Port > 0 && h.Port <= 65535 && len(h.Name) > 0 && len(h.Name) <= 512 && (h.ReceiveMode == "automatic" || h.ReceiveMode == "off" || h.ReceiveMode == "manual")
+	if h == nil || h.Role != "" && h.Role != peerprofile.Service && h.Role != peerprofile.Interactive || h.Role == peerprofile.Interactive && h.ReceiveMode != "off" {
+		return false
+	}
+	return len(h.Direct) <= maxMembers && h.Port > 0 && h.Port <= 65535 && len(h.Name) > 0 && len(h.Name) <= 512 && (h.ReceiveMode == "automatic" || h.ReceiveMode == "off" || h.ReceiveMode == "manual")
 }
 
 var errInvalidReport = errors.New("invalid device report")

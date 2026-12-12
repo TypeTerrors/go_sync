@@ -71,7 +71,7 @@ func TestReservationOwnershipRetryAndExpiry(t *testing.T) {
 				t.Fatal("lost idempotent response", again, err)
 			}
 			h := manifest{Origin: impostor, Key: pub, Generation: 1, Name: "demo.bin", Kind: "HTTP", Total: 456}
-			if _, err := m.admit(h, nil); err == nil {
+			if _, err := m.admit(h, nil, nil); err == nil {
 				t.Fatal("accepted substituted origin")
 			}
 			switch scenario {
@@ -92,7 +92,7 @@ func TestReservationOwnershipRetryAndExpiry(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			j, err := m.admit(h, ed25519.Sign(key, data))
+			j, err := m.admit(h, ed25519.Sign(key, data), nil)
 			if err != nil {
 				t.Fatal(err)
 			}
