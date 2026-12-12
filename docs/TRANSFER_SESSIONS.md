@@ -1,5 +1,9 @@
 # Temporary folder transfer sessions
 
+[Start a folder transfer](walkthroughs/folders.md) · [Shell commands](walkthroughs/sessions-cli.md) · [Background behavior](INSTALLING.md#what-stays-running)
+
+**For a browser, camera or another downloader writing into a directory**, start a session to follow its output. If GoSync itself starts the download, [automatic mirroring](DOWNLOADS.md) already handles it. You can skip these steps.
+
 Transfer sessions copy a watched folder to selected computers without creating
 another daemon or changing a permanent synchronization profile. The source folder
 can be empty when the session starts. Files already present and later creations,
@@ -11,18 +15,13 @@ place. This mode is a one-way copy, not a move or a bidirectional shared folder.
 
 ## Desktop and terminal workflow
 
-The existing tray and native Settings remain available. **Open Transfer Manager**
-opens the Bubble Tea interface connected to the existing daemon. **New Transfer**
-opens its folder-selection workflow. The terminal window is another controller,
-not another synchronization engine.
+Use **F2 → 2** inside Downloads, **Transfer Manager…** in the tray or `gosync tui` on a running peer. **Send a Folder…** opens the source picker directly. Return with **F2 → 1**. The terminal and tray use the same running peer.
 
 1. Select the source **directory**, including an empty directory where a download
    will arrive. The session includes its existing contents and future changes.
-2. Select the receiving devices. Session-capable peers are discovered separately
-   from permanent-folder groups; no IP address or pairing code is required for
-   normal discovery.
+2. [Select the receiving devices](walkthroughs/folders.md#f03) with **Space**. Discovery uses mDNS and existing authentication settings. Secure direct peers can also appear in the folder picker with their own folder identity and policy.
 3. Review and start from the sender. By default, each receiver creates a separate
-   session folder inside **`~/GoSync Incoming`**. No receiving window or acceptance
+   session folder inside its **incoming folder**. No receiving window or acceptance
    click is needed. The sender cannot name an unrestricted absolute path on
    another computer.
 4. Download or write normally into the source folder. The receiver publishes
@@ -48,10 +47,9 @@ logout remains governed by systemd/launchd and the user's existing preferences.
 
 ## Receiving policies
 
-Every daemon has an incoming-session policy. The default is **automatic**, with
-**`~/GoSync Incoming`** as its inbox. A custom inbox changes only where new
-automatic sessions are placed; it does not move earlier destinations or erase
-their history. The receiving computer controls this policy.
+The default policy is **automatic**. A permanent workspace uses `~/GoSync Incoming` unless configured otherwise. For a standalone downloads profile, new sessions use the startup download directory (normally `~/Downloads/GoSync`) unless you provide `--incoming-folder`. [Set separate inboxes](walkthroughs/peers-cli.md#f91) at startup or stop the peer and use **Settings → Choose Incoming Folder…**. Existing destinations and history stay in place.
+
+Changing **Download Destinations…** or `gosync destinations mode` affects download mirrors separately. Check a folder peer’s current policy in the receiver picker before sending a directory.
 
 | Mode | New incoming sessions |
 |:---|:---|
@@ -67,8 +65,7 @@ receive-mode: automatic
 receive-folder: /path/to/GoSync-Incoming
 ```
 
-The equivalent startup flags are `--receive-mode automatic|manual|off` and
-`--receive-folder PATH`. Omit the folder setting to use `~/GoSync Incoming`.
+The equivalent workspace startup flags are `--receive-mode automatic|manual|off` and `--receive-folder PATH`.
 Choose a location outside permanent synchronization folders and private state.
 Do not point another daemon at the same inbox or state directory.
 
@@ -91,6 +88,8 @@ session stays canceled until explicitly resumed; automatic receiving does not
 silently reactivate it. Completed sessions likewise retain their result.
 
 ## Command-line control
+
+On a running peer, press **n** to start, **Tab** to type a path, **Ctrl+N** to create it or **Ctrl+S** to choose the current directory while browsing. Use **/** to filter peers or sessions, **Esc** to back out and **r** to refresh a list. In session details use **f** to finish, **c** to cancel or decline and **r** to resume interrupted work. The home screen's **p** toggles permanent sync independently.
 
 Open the interactive manager:
 

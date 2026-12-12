@@ -1,6 +1,8 @@
 # GoSync operating guide
 
-[← Back to GoSync](../readme.md)
+[GoSync](../readme.md) · [Launch modes](INSTALLING.md#start-a-peer) · [Permanent sync and recovery examples](walkthroughs/maintenance-cli.md)
+
+**This guide covers permanent folders.** For an ordinary download, open [Downloads](DOWNLOADS.md) with `gosync --mode=terminal`. The other devices can receive and relay while the source downloads. A [temporary folder transfer](TRANSFER_SESSIONS.md) follows changes made by a different program. All three can share one running peer.
 
 GoSync is a Go service that mirrors a directory between peers. Automatic LAN
 setup needs only a folder selection; mutual TLS is available for authenticated,
@@ -14,7 +16,7 @@ native macOS/Windows and a three-host physical LAN remain unvalidated.
 
 ## Build and test
 
-For a prebuilt app, use the [one-command installer](INSTALLING.md).
+For a prebuilt app, use the [matching package](INSTALLING.md).
 For graphical operation, see [GoSync Desktop](DESKTOP.md):
 macOS menu-bar and Ubuntu tray controls, folder selection, service management,
 and existing CLI configuration adoption. Quitting the tray keeps syncing.
@@ -47,10 +49,7 @@ interruption/restart, and independent permanent synchronization.
 
 ## Temporary download transfers
 
-For a one-time copy to selected computers, use **Transfer Manager…** from the
-tray or `gosync tui`. Select a source folder, select receivers, then accept the
-offer locally on each receiver with an empty destination folder. The folder can
-be empty before a download begins; existing contents are also included.
+To follow an external writer, use **Send a Folder…** in the tray or **F2 → 2** in the terminal. Choose the source folder and receivers. Each Automatic receiver creates a separate directory in its incoming folder. Manual receivers choose an empty destination for the offer. The source may be empty before a download begins. Existing contents are included too.
 Temporary sessions share the running daemon and its transfer limits. Use
 **Finish and Verify** after writing ends to require verified receipts from every
 selected receiver. Closing the menu keeps transfers running.
@@ -595,7 +594,9 @@ paths/expiry, folder ID and reachability for persistent errors; inspect
 
 ## Run in the background
 
-On Linux with a user systemd session:
+For a [downloads receiver](walkthroughs/startup.md#a06), pair the device once and use `gosync --mode=background`. Enable **Start peer at login** if you want it to return automatically. For another supervisor, use `gosync downloads host --profile /absolute/path/to/profile` in the foreground. See [what stays running](INSTALLING.md#what-stays-running).
+
+The following commands install a **permanent workspace** service. Skip them if GoSync Desktop already manages your unit. For a Linux user systemd session, an example Open LAN setup follows. Use the [secure setup](#trusted-lan-setup) for authenticated access.
 
 ```sh
 make install install-service

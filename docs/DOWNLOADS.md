@@ -1,102 +1,90 @@
-# GoSync Downloads
+# Download and mirror with GoSync
 
-Start a download on any enrolled computer. That computer gets the original.
-The other computers can receive and relay verified chunks before the original
-finishes. With no peers, the download continues locally.
+[Install and start](INSTALLING.md) · [Receiving](#receiving-and-final-locations) · [Shortcuts](#keyboard-guide) · [Shell examples](#background-operation-and-scripting) · [Troubleshooting](#troubleshooting)
 
-![Search results above the live transfer tree](media/downloads/split.png)
+Any paired computer can start the next download. The others can relay verified data as soon as they receive it. Leave the peers running and use the defaults for unattended downloads. There is no folder to select before each transfer.
+
+[![A source and receiver making progress at different speeds](media/walkthroughs/a01.png)](walkthroughs/startup.md#a01)
 
 ## Start here
 
-On macOS or Linux, build from this checkout with Go 1.25.1 or newer.
+Open **Search & Download…** from GoSync Desktop or run `gosync --mode=terminal`. For a local build, use `./gosync` instead of `gosync`. If the input has focus, press **Esc** before using a letter shortcut. Use **/** to type again.
 
-```sh
-go build -o gosync ./cmd/server
-./gosync downloads
-```
+| Input | How to start |
+| --- | --- |
+| [Search](walkthroughs/search.md#b02) or [browse](walkthroughs/search.md#b01) | Enter a title or leave the input empty and press **Enter**. Highlight a result, press **Enter** to inspect it, then **d** to start. **D** lets you pick a local folder. |
+| [Magnet](walkthroughs/search.md#b15) or [bare info hash](walkthroughs/search.md#b16) | Paste it and press **Enter**. Press **f** to see names, sizes and progress once a swarm peer supplies the metadata. No external client or torrent file is required. |
+| [HTTP(S) file URL](walkthroughs/search.md#b17) | Paste and press **Enter**. For any pasted direct input, **Ctrl+D** lets you [choose the local folder first](walkthroughs/search.md#b18). |
+| [Local file](walkthroughs/search.md#b19) | **Ctrl+O** opens the picker. You can also enter an absolute path, `~/…` or a local `file:///` URL. GoSync copies the regular file. |
+| [Batch](walkthroughs/search.md#b07) | Mark results with **Space**, then press **d**. Review the batch and press **Enter** to start or **Esc** to back out. |
+| [Folder being written by another app](TRANSFER_SESSIONS.md) | Open **F2 → 2** for Folder Transfers. This lets GoSync follow changes in a directory until you finish the session. |
 
-For development, `go run ./cmd/server downloads` opens the same interface.
-The program includes the search clients, terminal UI, magnet client and peer
-service. It needs no Node.js process or separately installed torrent client.
-
-1. Paste a **magnet link**, a **bare info hash**, an HTTP(S) URL or a local
-   path into the search box and press **Enter**. Absolute paths, `~/` and
-   local `file:///` URLs work. The download starts
-   immediately. Use **Ctrl+D** in place of Enter to choose a destination.
-2. For a magnet, wait for metadata. Press **f** to see the name, sizes, local
-   progress for each file, destination and info hash. A bare hash needs a
-   reachable swarm that can provide metadata. A full magnet may also include
-   trackers or specific peers.
-3. Close the file list with **Esc** and press **3** for the full tree.
-   Select a device with **↑/↓** and press
-   **Enter** to inspect its chunks. Press **2** to return to Split.
-4. Use **q** in navigation mode or **Ctrl+C** to detach. Reopen the same
-   command to check progress. The host continues running until stopped or
-   the system ends the process.
-
-For search, type a phrase instead, or press **Enter** with an empty box to
-browse. Select a result with **↑/↓**, press **Enter** for details, then **d**
-to download. Use **Space** to mark multiple results and **D** to pick a folder.
-
-![Metadata, destination and per-file progress for a pasted magnet](media/downloads/files.png)
-
-The standalone destination is `~/Downloads/GoSync`. Completed files appear
-there after final verification. A name collision creates a numbered sibling.
-A local file input copies a regular file into the destination. For a separate
-application writing to an entire folder over time, see
-[transfer sessions](TRANSFER_SESSIONS.md).
+The seven built-in search sources start enabled. [Change sources](#search-sources) with **s**. Pasting a recognized direct input bypasses search. Only use files you have permission to download and share.
 
 ## Connect your computers
 
-**For a new standalone group**, start on one computer and invite each of
-your other devices once. Do this before opening Downloads for the first
-time on the joining devices. On the first computer, create a new private
-directory for the second device.
+1. On the first computer, choose **[Create a group](walkthroughs/startup.md#a08)** at first launch. Use **Ctrl+C** to close the terminal if you want to use the same shell. The peer stays up.
+2. On that computer, [make one invitation](walkthroughs/startup.md#a09) for the next device. Use a new output directory.
+
+   ```sh
+   gosync downloads invite --name Studio --out "$HOME/Studio-invite"
+   ```
+
+3. Transfer **only** this directory to Studio through a private channel. It contains Studio’s private key, its certificate and the public CA certificate. Keep the authority on the issuing machine. Make a separate invitation for every device.
+4. Start GoSync on Studio, choose **[Join a group](walkthroughs/startup.md#a10)** and select or paste the invitation directory. Remove the temporary transport copies after enrollment. For a receiver with no display, use the shell instead.
+
+   ```sh
+   gosync downloads join --identity "$HOME/Studio-invite"
+   gosync --mode=background
+   ```
+
+5. On either computer press **F2 → 3** to inspect peers. mDNS finds devices and mutual TLS checks their identities. In **F2 → 4**, compare the group and security mode on both devices. The next download can start at either end.
+
+**Already have different groups?** Keep both identities. Join the intended group in a fresh profile and [select it](walkthroughs/peers-cli.md#f61). Stop any old peer you no longer want running. Copying a profile between live peers would duplicate its identity.
 
 ```sh
-./gosync downloads invite --name Studio --out "$HOME/Studio-invite"
+gosync downloads join --identity "$HOME/Studio-invite" --profile "$HOME/.gosync-studio"
+gosync peer select --profile "$HOME/.gosync-studio"
+gosync --mode=background
 ```
 
-Transfer that directory privately to Studio. It contains Studio’s individual
-private key, its certificate and the group’s public CA certificate. Keep the
-issuing key on the first computer. Use a separate invitation for each device.
+**Already using permanent sync?** Select the [existing configuration](walkthroughs/peers-cli.md#f62). Start the owning service first. Its downloads use its trust group and transfer budget. Existing Open LAN workspaces allow local downloads only. [Move to an authenticated workspace](walkthroughs/startup.md#a13) with a separate identity on each device. See [provisioning](GUIDE.md#provision-trusted-peers) for permanent sync. The standalone invitation commands apply to downloads profiles.
 
-On Studio, point `join` at the received directory and start the background
-receiver. Remove the temporary invitation copies securely after enrollment.
+## Receiving and final locations
 
-```sh
-./gosync downloads join --identity "$HOME/Studio-invite"
-./gosync downloads start
-```
+**Leave everything on Automatic** to download once and mirror to all eligible peers. A new downloads profile uses `~/Downloads/GoSync`. A managed folder workspace starts with a `Downloads` directory inside its incoming folder. Open **Open Downloads Folder** in the tray or **F2 → 4 → d** in the terminal to check this computer’s actual inbox.
 
-Open `./gosync downloads` on either device. **Esc** then **b** shows discovered
-peers. Both hosts must be running. mDNS finds peers on the LAN, and mutual TLS
-checks group membership. Only enroll devices you trust to send files. Each
-device may originate a download. Automatic reception includes eligible
-downloads still being shared when a computer joins or reconnects.
+| When | What to do |
+| --- | --- |
+| Every download should stay in the inbox | Do nothing. Change the local inbox with **d** on the Destinations screen. [Set a default](walkthroughs/receiving.md#d04). |
+| Only some peers should receive this job | On the source, **u** opens Receivers. Use **Space** to choose specific devices, **Enter** to apply or **Esc** to discard. Clear the selection on **All** to [restore automatic distribution](walkthroughs/receiving.md#d03). |
+| One receiver should save to a different drive | Approve a location once on that receiver, then [choose it on the source](walkthroughs/receiving.md#d14). Selecting a location alone leaves the other receivers eligible. |
+| The transfer already started | On the source press **3**, highlight the receiving device and press **m**. Select a location and press **Enter**. Choose **Default inbox** to [undo a move request](walkthroughs/receiving.md#d35). |
+| A file has already been published | On the computer holding that copy, choose it under **j**, press **m**, pick a directory and confirm with **y**. [Move a finished file](walkthroughs/receiving.md#d34). |
 
-**Already opened Downloads separately on both computers?** Each may have
-created its own group. Keep the original profile and specify a fresh
-`--profile` directory on the joining device for `join` and every subsequent
-command. This also explicitly selects standalone mode if another GoSync
-daemon is running.
+### Approve a location once
 
-```sh
-./gosync downloads join --identity "$HOME/Studio-invite" --profile "$HOME/.gosync-studio"
-./gosync downloads --profile "$HOME/.gosync-studio"
-```
+On the **receiver**, open **F2 → 4 → d** or **Settings → Download Destinations…**. Use **a** to [add an existing folder](walkthroughs/receiving.md#d08), give it a name such as Media, then select that entry and press **Enter**. Highlight the trusted sender and press **Space** to grant access. A new entry is private until you grant access. Connect the sender directly for this step.
 
-**Already have a secure GoSync daemon?** A compatible running daemon found
-through the saved configuration takes precedence when opening Downloads.
-It uses its existing trust group, receive policy, transfer budget and
-`Downloads` under its receive directory. Update all participating devices to
-a build that includes Downloads. Use `--state-dir PATH` or `--config PATH`
-to attach explicitly. An explicitly selected insecure daemon supports local
-downloads only. The standalone invitation commands manage standalone
-profiles. See [trusted LAN setup](GUIDE.md#trusted-lan-setup) for managed
-daemon identities.
+The sender sees a label, availability and an opaque ID with a revision. It cannot browse your filesystem. **p** toggles an optional folder hint for approved senders. **n** renames an entry, **r** refreshes the list, and **x** removes the entry after confirmation. [Revoking a sender](walkthroughs/receiving.md#d13) or deleting a location leaves published files intact.
 
-![Optional sidebar with devices, latency and receive policy](media/downloads/peers.png)
+### Pick or remember the final location
+
+On the **source**, press **Esc → u**, select the receiver and press **→**. Pick an approved location.
+
+- **Enter** applies it to this job. Return to Receivers and confirm with **Enter**. Review the destination when prompted.
+- **s** [remembers the location](walkthroughs/receiving.md#d23) on this source for future eligible downloads. Press **Enter** to use it now as well. The preference saves immediately.
+- Choose **Default inbox** with **Enter** for [just this job](walkthroughs/receiving.md#d24). Press **s** there to [clear the preference](walkthroughs/receiving.md#d25).
+
+Destination requests need a direct connection to an updated receiver. A late, offline or relay-only device uses its own inbox when it joins a job without an explicit reservation. A choice already attached to a job is checked before downloading. If the location changed or the sender lost access, **Needs destination** lets you [correct it with **u**](walkthroughs/receiving.md#d28). A duplicate submission keeps the existing job and its location.
+
+The receiver stages data privately in its inbox for an incoming mirror. After verification it publishes the copy at the agreed location. No second approval is needed in Automatic mode. A local [override on the receiver](walkthroughs/receiving.md#d26) takes priority. Cross-volume moves keep the original until the destination has been checked and published. A collision gets a numbered sibling.
+
+### Require approval or skip new offers
+
+Use **m** on the receiver’s Destinations screen. **Manual** shows an offer before copying. Select it in Transfers, then press **a** for the inbox, **m** to pick a local folder or **c** to decline. Follow the on-screen confirmation. **Off** skips new offers. Switch back to **Automatic** when ready. These changes apply to download mirrors. [Temporary folder sessions](TRANSFER_SESSIONS.md#receiving-policies) have a separate policy.
+
+[All receiving walkthroughs](walkthroughs/receiving.md) · [Shell commands](walkthroughs/destinations-cli.md) · [Ubuntu controls](walkthroughs/desktop.md#e30-ubuntu)
 
 ## Keyboard guide
 
@@ -105,6 +93,7 @@ navigation, **/** resumes editing and **?** shows help.
 
 | In navigation mode | Action |
 | --- | --- |
+| **F2** then **1**, **2**, **3** or **4** | Switch to Downloads, Folder Transfers, Peers or Settings. Without F2 the numbers change the download layout. |
 | **1** · **2** · **3** | Expand Search, split the screen, expand Transfers |
 | **Tab** · **b** | Move between search and transfers, toggle the peer sidebar |
 | **←/→** · **↑/↓** | Change category, select a result or device |
@@ -112,6 +101,7 @@ navigation, **/** resumes editing and **?** shows help.
 | **Enter** · **d** · **D** | View result details, download, choose folder and download |
 | **Ctrl+O** | Choose a local file |
 | **s** · **u** | Configure search sources, choose receivers for the next download or batch |
+| **m** | Move the selected copy in Transfers. In history, act on the local copy. |
 | **[** · **]** · **j** | Previous job, next job, open job history |
 | **f** · **PgUp/PgDn** | Open or close file details, page through long lists |
 | **p** · **r** · **a** | Pause or resume, retry or resume, accept a manual offer in Transfers |
@@ -121,8 +111,10 @@ navigation, **/** resumes editing and **?** shows help.
 
 The file picker opens directories with **→** and returns with **←**.
 **Ctrl+D** selects the current destination directory. The sidebar folds
-automatically on narrow screens. Try a 92 × 27 terminal with true color for
-the layout shown here. Set `NO_COLOR=1` to use a monochrome terminal.
+automatically below 92 columns or 24 rows. Try a 96 × 28 terminal with true color.
+Set `NO_COLOR=1` to use a monochrome terminal.
+
+[Search shortcuts](walkthroughs/search.md) · [Transfer tree and history](walkthroughs/transfers.md) · [Compact view](walkthroughs/transfers.md#c17)
 
 ![Search expanded with compact transfer progress](media/downloads/search.png)
 
@@ -148,13 +140,13 @@ range for the selected computer.
   device has yet to finish. Disconnected peers retain their last progress
   while the host is running.
 - **Offered** waits for manual approval. With the job selected in Transfers,
-  press **a** to accept it. A canceled copy stops on that computer. Cancellation
-  does not delete files or cancel jobs on other computers.
+  press **a** to accept it. Canceling a local download discards its partial data.
+  Use **p** to pause and keep progress. Other devices keep their own jobs.
 - **Forget** removes local history and stops serving that copy. It keeps the
   published files and remembers the job ID to prevent automatic re-import.
   Forget the job on every device that should stop sharing it.
 
-The preferred fanout is two. If a relay stops responding or its data fails
+The preferred fanout is two. If a [relay stops responding](walkthroughs/transfers.md#c19) or its data fails
 verification, a receiver can fetch missing chunks from another reachable
 holder. With **u** you can restrict the next job to specific known peers.
 Select **All** for the default behavior. A restricted job can use only the
@@ -210,31 +202,40 @@ on macOS and `$XDG_CONFIG_HOME/gosync/cascade` on Linux, falling back to
 directories. The originating device retains its input locally for resumption.
 
 ```sh
-./gosync downloads --help
-./gosync downloads search "field recordings"
-./gosync downloads add "$HOME/recordings.zip"
-./gosync downloads list
-./gosync downloads pause "$JOB_ID"
-./gosync downloads resume "$JOB_ID"
-./gosync downloads stop
+gosync downloads --help
+gosync downloads search "field recordings"
+gosync downloads add "$HOME/recordings.zip"
+gosync downloads list --json
+gosync peer status
 ```
 
-Search and list print JSON. Put options after the command and its input.
+Search and list print a summary in a terminal and JSON when piped or requested with `--json`. Put options after the command and its input.
 Quote URLs and magnets so the shell preserves `&` and other special
 characters. `add` accepts `--folder PATH` and repeatable `--peer ID` options.
-Get job and device IDs from `list`. The commands `retry`, `accept`, `cancel`
-and `forget` also take a job ID. The CLI can start the host on demand.
+Get job and device IDs from `list`. The commands `pause`, `resume`, `retry`, `accept`, `cancel`
+and `forget` take a job ID. The CLI can start a standalone host on demand.
 
-For a continuously supervised receiver, run `./gosync downloads host` in the
-foreground under your service manager. For a detached receiver, use `start`.
-Stop a running standalone host before changing startup flags. Supply those
-flags each time the host starts. `stop` leaves managed daemons alone.
+For example, set `peer` to the full receiver ID and `ref` to the approved location's `ID@REVISION` from `gosync destinations list --peer "$peer"`. Set `job` to the full download ID. Each line below is an independent option.
 
 ```sh
-./gosync downloads start --name Studio --folder "$HOME/Downloads/GoSync" --receive-mode automatic
+gosync downloads add "$HOME/recordings.zip" --destination "$peer=$ref"
+gosync downloads move "$job" --destination "$peer=$ref"
+gosync destinations remember "$peer" "$ref"
+gosync destinations reset "$peer"
+gosync downloads move "$job" --folder "$HOME/Archive" --confirm
 ```
 
-- `--receive-mode automatic|manual|off` controls new incoming downloads.
+`--destination` specifies a location. To limit distribution, also name each allowed `--peer`. Use `DEVICE=default` to override a remembered choice once. Use `--confirm` only for a verified local copy you intend to move. The source cannot relocate a finished copy on someone else's computer.
+
+For a supervised receiver, run `gosync downloads host --profile DIR` in the
+foreground. For a detached receiver, use `--mode=background`.
+Stop a running standalone host before changing startup flags. Successful startup saves these choices in `host-options.json`. Use `gosync peer stop` for a normal stop. Review active work before using `--force`. See [what stays running](INSTALLING.md#what-stays-running).
+
+```sh
+gosync --mode=background --name Studio --folder "$HOME/Downloads/GoSync" --receive-mode automatic
+```
+
+- `--receive-mode automatic|manual|off` sets the standalone host's incoming policy. Use `gosync destinations mode` to change only download mirroring while running. `--incoming-folder` can keep [temporary transfers separate](walkthroughs/peers-cli.md#f91).
 - `--fanout 2` sets preferred relay fanout. Zero uses a full mesh, allowing
   any reachable holder to supply the next chunk without a preferred parent.
 - `--port 0` uses an available port. A fixed port and
@@ -242,6 +243,20 @@ flags each time the host starts. `stop` leaves managed daemons alone.
   Allow the chosen TCP port between the devices. `--no-mdns` disables discovery.
 - `--no-dht` turns off DHT lookup for magnets. Bare hashes normally require
   DHT. A magnet with explicit peers or trackers can work without it.
+
+[Download commands](walkthroughs/downloads-cli.md) · [Destinations](walkthroughs/destinations-cli.md) · [Profiles and host settings](walkthroughs/peers-cli.md)
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| No paired devices appear | Run `gosync peer status` on both devices. Compare the group, check local network permission and check that receiving is on. With multicast blocked, [add a direct address](walkthroughs/startup.md#a14). A device in local-only mode cannot mirror. |
+| Search is empty | Try **s** and enable the desired sources. [A provider can be unavailable](walkthroughs/search.md#b14) even if direct links still work. |
+| Magnet is waiting for metadata | Check for reachable swarm peers. A bare hash has no tracker list. [Retry](walkthroughs/search.md#b21) once connectivity returns. |
+| **Needs destination** before the download starts | Review the location on the source with **u**. A renamed, revoked or unavailable choice may need a new reservation. Check remembered choices for later jobs too. |
+| **Needs folder** on one copy | [Reconnect the same drive](walkthroughs/receiving.md#d19), check write access and free space, then press **r**. A different drive at the same path can be rejected. The receiver can use **m** to choose another local folder. Leave private staging data intact. |
+| Transfer is finished but a file seems missing | Press **f** on the device holding the copy. Check the chosen folder and look for a [numbered sibling](walkthroughs/receiving.md#d20). A remote move request may have been overridden locally. |
+| Tray or terminal reports a stopped profile | Use **Start GoSync** or its owning supervisor. Check `gosync peer status` for the selected state directory. |
 
 ## Data path and limits
 
@@ -257,7 +272,7 @@ Each job has its own signing key. After the source verifies and flushes a
 Receivers independently check those proofs before advertising the data.
 For a multi-file magnet, a chunk can span file boundaries. Each computer
 checks the final lengths and digest before publishing. Partial data stays in
-a private staging path under the destination. Restarts recheck staged bytes.
+private staging. Restarts recheck staged bytes.
 An HTTP restart uses a validated range where possible and starts a fresh
 generation if the resource has changed.
 
