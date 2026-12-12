@@ -117,7 +117,7 @@ func (j *job) listing(id string, direct map[string]bool, hello *pb.DownloadHello
 			return nil
 		}
 	}
-	archived := j.host.openLAN() && !j.rec.live()
+	archived := j.host.openLAN() && !j.rec.live() && time.Now().After(j.offerUntil)
 	if !j.allowListing(id, hello, archived) {
 		return nil
 	}

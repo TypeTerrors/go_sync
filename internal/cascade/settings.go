@@ -19,6 +19,13 @@ const (
 	settingCount
 )
 
+func (m model) firstSetting() int {
+	if m.interactive() {
+		return settingSources
+	}
+	return settingReceiving
+}
+
 func (m model) downloadsOnly() bool {
 	return m.snap.LAN != "" || m.host.LAN != "" || m.host.LocalOnly && !m.host.Insecure
 }
@@ -30,6 +37,9 @@ func (m model) canInspect(peer dm.Peer) bool {
 }
 
 func (m *model) openSetting() tea.Cmd {
+	if m.settingsRow < m.firstSetting() {
+		return nil
+	}
 	switch m.settingsRow {
 	case settingReceiving:
 		return m.openReceiving(true)
@@ -94,13 +104,21 @@ func (m model) settingsView(body []string) string {
 		settingSources:      {"Search sources", sources, "Choose which sites GoSync searches."},
 		settingConnection:   {"Connection details", m.connectionLabel(), "Check who can connect and view device information."},
 	}
+	start := m.firstSetting()
+	if m.interactive() {
+		body[7] = dim("  This terminal sends your downloads to services.")
+		body[8] = dim("  Files started on other devices stay there.")
+	}
 	for i, row := range rows {
+		if i < start {
+			continue
+		}
 		prefix := "    "
 		if i == m.settingsRow {
 			prefix = "  › "
 		}
 		line := pad(prefix+row.title, 28) + pad(clean(row.value, w-33), w-33) + "  →  "
-		body[3+2*i] = selectLine(line, i == m.settingsRow, w)
+		body[3+2*(i-start)] = selectLine(line, i == m.settingsRow, w)
 	}
 	body[11] = rule(w)
 	body[12] = dim("  " + rows[m.settingsRow].hint)
@@ -110,6 +128,8 @@ func (m model) settingsView(body []string) string {
 		body[12] = dim("  This profile keeps downloads on this computer.")
 	}
 	switch {
+	case m.interactive() && m.snap.LAN == "open":
+		body[14] = hot("  Open LAN · nearby services can receive your downloads.")
 	case m.host.Insecure:
 		body[14] = hot("  Folder sync on this workspace is unauthenticated.")
 	case m.host.LAN == "open" || m.snap.LAN == "open":
@@ -149,6 +169,9 @@ func (m model) connectionView(body []string) string {
 	if !p.LocalOnly && p.LAN == "" && p.Group != "" {
 		body[8] = dim(pad("  Trust group", 18)) + clean(p.Group, w-20)
 	}
+	if m.snap.Role != "" {
+		body[9] = dim(pad("  Role", 18)) + m.roleLabel()
+	}
 	body[10] = rule(w)
 	switch {
 	case p.Insecure:
@@ -156,6 +179,9 @@ func (m model) connectionView(body []string) string {
 		body[13] = dim("  Downloads stay on this computer.")
 	case p.LocalOnly:
 		body[12] = dim("  This computer can download files. Sharing is off.")
+	case p.LAN == "open" && m.interactive():
+		body[12] = hot("  Nearby services can receive files you start here.")
+		body[13] = dim("  Set a shared phrase at startup to limit who can join.")
 	case p.LAN == "open":
 		body[12] = hot("  Anyone running GoSync on this LAN can send and receive downloads.")
 		body[13] = dim("  Set a shared phrase at startup to limit who can join.")

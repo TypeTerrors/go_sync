@@ -36,6 +36,10 @@ func (m model) downloadActions() []menuAction {
 		if j.ID != "" {
 			add("View files", "f", j.ID)
 			switch j.State {
+			case dm.Complete:
+				if j.CanResend {
+					add("Retry delivery", "r", j.ID)
+				}
 			case dm.Offered:
 				add("Accept in inbox", "a", j.ID)
 				add("Choose a folder", "m", j.ID)

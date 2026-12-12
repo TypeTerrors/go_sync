@@ -32,6 +32,7 @@ type Client interface {
 type Search func(context.Context, catalog.Settings, string) <-chan catalog.Batch
 
 type model struct {
+	exit *exitPrompt
 	navigation
 	routing
 	ctx                                          context.Context
@@ -68,6 +69,7 @@ type model struct {
 	jobID, deviceID                              string
 	tree                                         []node
 	notice, connectionError                      string
+	queuedUntil                                  time.Time
 	busy                                         bool
 }
 
@@ -168,6 +170,9 @@ func (m *model) refresh(snapshot dm.Snapshot) {
 		}
 	}
 	m.snap = snapshot
+	if m.interactive() && m.settingsRow < settingSources {
+		m.settingsRow = settingSources
+	}
 	if len(snapshot.Jobs) == 0 {
 		m.files = false
 		m.jobID = ""
@@ -356,6 +361,20 @@ func (m *model) useFolder(path string) tea.Cmd {
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
+	case folderExit:
+		cmd := m.requestExit()
+		return m, cmd
+	case exitResult:
+		if m.exit == nil || m.exit != v.prompt {
+			return m, nil
+		}
+		if v.err == nil && v.report.CanExit() {
+			return m, tea.Quit
+		}
+		m.exit.checking = false
+		m.exit.failed = v.err != nil
+		m.exit.report = v.report
+		return m, nil
 	case preferenceResult:
 		m.savedPreference(v)
 		return m, nil
@@ -383,6 +402,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd := m.updateFolder(v)
 		return m, cmd
 	case snapshotMsg:
+		if !m.queuedUntil.IsZero() && time.Now().After(m.queuedUntil) {
+			m.queuedUntil = time.Time{}
+			if strings.HasPrefix(m.notice, "Queued ") {
+				m.notice = ""
+			}
+		}
 		interval := 250 * time.Millisecond
 		if j := m.job(); j.State == dm.Running || j.State == dm.Verifying {
 			interval = 100 * time.Millisecond
@@ -419,6 +444,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.filter(selected)
 		return m, m.nextBatch
 	case actionMsg:
+		m.queuedUntil = time.Time{}
 		m.busy = false
 		if v.err != nil {
 			m.notice = v.err.Error()
@@ -434,6 +460,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if v.count > 0 {
 				m.notice = fmt.Sprintf("Queued %d · %s", v.count, m.notice)
 			}
+		} else if v.action == "resend" {
+			m.notice = "Sharing this file again · same receiver settings"
 		} else if v.action == "move" {
 			m.notice = "Destination updated · GoSync moves the copy after verification"
 		} else if v.action == "add" || v.action == "reroute" {
@@ -444,6 +472,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.targets = map[string]bool{}
 			m.choices = nil
 			m.detail = false
+			m.queuedUntil = time.Now().Add(4 * time.Second)
 			m.notice = fmt.Sprintf("Queued %d   ·   f Files   ·   3 Transfers", v.count)
 		} else {
 			m.notice = ""
@@ -451,8 +480,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	key, ok := msg.(tea.KeyMsg)
+	if m.exit != nil {
+		if ok {
+			cmd := m.exitKey(key.String())
+			return m, cmd
+		}
+		return m, nil
+	}
 	if ok && key.String() == "ctrl+c" {
-		return m, tea.Quit
+		cmd := m.requestExit()
+		return m, cmd
 	}
 	if m.page == pageReceiving && (!ok || key.String() != "f2") {
 		cmd := m.receiveUpdate(msg)

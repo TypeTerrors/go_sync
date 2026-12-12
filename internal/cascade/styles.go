@@ -105,6 +105,9 @@ func canvas(lines []string, width int) string {
 }
 
 func (m model) View() string {
+	if m.exit != nil {
+		return m.exitView()
+	}
 	if m.showFolders && m.page == pageMain && m.folders != nil {
 		return m.folders.View()
 	}
@@ -158,7 +161,26 @@ func (m model) header(numbered bool) string {
 	if m.width < 80 {
 		logo = "▞▞  "
 	}
-	left := hot(logo) + hints("F2", "Menu") + "  " + strings.Join(items, "")
+	tabs := hints("F2", "Menu") + "  " + strings.Join(items, "")
+	left := hot(logo) + tabs
+	if role := m.roleLabel(); role != "" {
+		space := m.width - lip.Width(left) - 4
+		if lip.Width(role+" · "+online) > space {
+			left = hot("▞▞  ") + tabs
+			space = m.width - lip.Width(left) - 4
+		}
+		if lip.Width(role+" · "+online) > space && !m.interactive() {
+			role = "Service"
+		}
+		if lip.Width(role+" · "+online) > space {
+			if m.snap.LAN != "" {
+				online, _, _ = strings.Cut(online, " · ")
+			} else {
+				online = quantity(count, "peer")
+			}
+		}
+		online = role + " · " + online
+	}
 	status := paint(mint, "● ") + strong(text, online)
 	rates := paint(sky, fmt.Sprintf("↓ %.1f", float64(m.snap.Down)/1e6)) + "  " + hot(fmt.Sprintf("↑ %.1f", float64(m.snap.Up)/1e6)) + dim(" MB/s")
 	if lip.Width(left)+lip.Width(status)+lip.Width(rates)+4 <= m.width {
@@ -243,8 +265,11 @@ func (m model) footer() string {
 			case dm.Offered:
 				return left + "  " + hints("a", "Accept", "m", "Folder", "c", "Decline")
 			case dm.Complete:
+				if j.CanResend {
+					return left + "  " + hints("r", "Retry delivery", "x", "Forget")
+				}
 				return left + "  " + hints("m", "Move", "x", "Forget")
-			case dm.Canceled:
+			case dm.Canceled, dm.Removed, dm.Unavailable:
 				return left + "  " + hints("x", "Forget")
 			case dm.Paused:
 				left += "  " + hints("p", "Resume")
@@ -289,7 +314,7 @@ func (m model) footer() string {
 		if len(m.snap.Jobs) > 0 {
 			keys = append(keys, "Tab", "Transfers")
 		}
-		return hints(append(keys, "Esc", "Navigate", "Ctrl+C", "Detach")...)
+		return hints(append(keys, "Esc", "Navigate", "Ctrl+C", m.exitLabel())...)
 	case m.detail && !m.transfer:
 		return hints("d", "Download", "D", "Choose folder", "u", "Devices", "Esc", "Back")
 	}
@@ -299,6 +324,10 @@ func (m model) footer() string {
 		if j := m.job(); j.ID != "" {
 			var parts []string
 			switch j.State {
+			case dm.Complete:
+				if j.CanResend {
+					parts = append(parts, "r", "Retry delivery")
+				}
 			case dm.Paused:
 				parts = append(parts, "p", "Resume")
 			case dm.NeedsDestination:
@@ -322,9 +351,9 @@ func (m model) footer() string {
 	} else {
 		left = m.searchHints()
 	}
-	controls := hints("b", "Peers", "s", "Sources", "?", "Help", "q", "Detach")
+	controls := hints("b", "Peers", "s", "Sources", "?", "Help", "q", m.exitLabel())
 	if lip.Width(left)+lip.Width(controls)+1 > m.width {
-		controls = hints("?", "Help", "q", "Detach")
+		controls = hints("?", "Help", "q", m.exitLabel())
 	}
 	if lip.Width(left)+lip.Width(controls)+1 > m.width {
 		controls = hints("?", "Help")

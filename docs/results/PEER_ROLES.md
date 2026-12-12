@@ -46,3 +46,14 @@ docs/demo/isolated.sh env GOSYNC_TEST_MDNS=1 go test ./cmd/server -run '^TestDow
 Both two-day trials now require a fresh direct NAS confirmation with Plex paused and another confirmation for the second Mac download. The controller check returned one delivered job, then one unconfirmed job immediately after changing the NAS copy. The fixture for a 12 MiB filesystem also requires zero confirmed holders when a move fails and a positive answer only after publication at the requested destination. Cross-volume interruption and restart passed.
 
 The RPC authenticates the origin and signs a fresh challenge with the holder's device key. Dedicated race tests cover stale and relayed progress, older clients, wrong challenges, jobs, generations, digests and devices, modified contents with restored mtime, replacement, removal, different directory identity, bad proofs, missing state, incomplete jobs and pending moves. Run `go test -race ./internal/downloads -run 'TestConfirmation|TestForwardedLegacy' -count=3`. These checks ran on disposable data. An authenticated peer attests to its local state at the instant of the check. Later loss of a drive or a dishonest peer remains possible.
+
+## Exit and recovery in the terminal
+
+The role suite uses real terminals and private peer processes. On 72 × 20 and 96 × 28 screens it exercised send-only settings, mixed completed and running jobs, a removed NAS copy immediately before quit, the default **Keep running** choice, Escape, deliberate exit and explicit resume. A second run accepted a pending manual offer after the source closed. **Retry delivery** served the original restricted file from disk with exactly one upstream GET across both sessions. A moved local file showed **Removed locally** without changing the NAS copy.
+
+The complete isolated peer suite passed through both two-day tests, bidirectional legacy relay, new IPs, move recovery, rollback and storage faults. UI race tests also covered 80 × 24 and 140 × 40, stale quit responses, failure to contact the host, last-window confirmation, service detach, long names and batch safety. Replacing a move target with a different inode before cleanup now preserves the source even with identical bytes.
+
+```sh
+go test -race ./internal/cascade ./internal/downloads
+make check-peer
+```

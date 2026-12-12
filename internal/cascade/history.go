@@ -7,7 +7,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-func terminal(j dm.Job) bool { return j.State == dm.Complete || j.State == dm.Canceled }
+func terminal(j dm.Job) bool {
+	return j.State == dm.Complete || j.State == dm.Canceled || j.State == dm.Removed || j.State == dm.Unavailable
+}
 
 func (m *model) jobAction(k string, j dm.Job) tea.Cmd {
 	if j.ID == "" {
@@ -15,6 +17,8 @@ func (m *model) jobAction(k string, j dm.Job) tea.Cmd {
 	}
 	r := dm.Request{ID: j.ID}
 	switch {
+	case k == "r" && j.CanResend:
+		r.Action = "resend"
 	case k == "x" && terminal(j):
 		r.Action = "forget"
 	case k == "c" && !terminal(j):
@@ -51,7 +55,7 @@ func (m *model) historyKey(k string) tea.Cmd {
 		return nil
 	}
 	if k == "q" {
-		return tea.Quit
+		return m.requestExit()
 	}
 	i := m.historyRow()
 	if i < 0 {

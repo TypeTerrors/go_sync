@@ -61,8 +61,10 @@ func folderCommand(cmd tea.Cmd) tea.Cmd {
 	return func() tea.Msg {
 		msg := cmd()
 		switch v := msg.(type) {
-		case nil, tea.QuitMsg:
-			return msg
+		case nil:
+			return nil
+		case tea.QuitMsg:
+			return folderExit{}
 		case tea.BatchMsg:
 			batch := make(tea.BatchMsg, 0, len(v))
 			for _, c := range v {
@@ -150,7 +152,7 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 		m.page = pageMain
 		return nil
 	case "q":
-		return tea.Quit
+		return m.requestExit()
 	}
 	switch m.page {
 	case pageMenu:
@@ -188,7 +190,7 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 				m.page = pagePeers
 			case 3:
 				m.page = pageSettings
-				m.settingsRow = settingReceiving
+				m.settingsRow = m.firstSetting()
 				return m.readHost
 			default:
 				return m.runMenuAction(m.actions[m.menuRow-4])
@@ -220,8 +222,13 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 	case pageSettings:
 		switch key {
 		case "up", "down":
-			m.settingsRow = (m.settingsRow + step(key) + settingCount) % settingCount
+			start := m.firstSetting()
+			count := settingCount - start
+			m.settingsRow = start + (m.settingsRow-start+step(key)+count)%count
 		case "d":
+			if m.interactive() {
+				return nil
+			}
 			m.settingsRow = settingDestinations
 			return m.openSetting()
 		case "s":
@@ -253,12 +260,15 @@ func (m model) navigationView() string {
 	lines[0] = ends(hot("▞▞ GOSYNC")+"   "+strong(text, clean(m.snap.Device.Name, 26)), dim(version.Label()), w)
 	lines[1], lines[m.height-2] = rule(w), rule(w)
 	body := lines[2 : m.height-2]
-	footer := hints("F2", "Menu", "Esc", "Back", "q", "Detach")
+	footer := hints("F2", "Menu", "Esc", "Back", "q", m.exitLabel())
 	switch m.page {
 	case pageMenu:
 		body[0] = hot("  Menu")
 		titles := []string{"Downloads", "Folder Transfers", "Peers", "Settings"}
 		descriptions := []string{"Search, paste a link or view progress", "Send a folder or manage sync", "See connected devices and their copies", "Receiving, folders and search sources"}
+		if m.interactive() {
+			descriptions[3] = "Search sources and connection details"
+		}
 		if m.downloadsOnly() {
 			descriptions[1] = "Unavailable on this downloads profile"
 		}
@@ -306,7 +316,7 @@ func (m model) navigationView() string {
 		selected := m.peerIndex(peers)
 		limit := len(body) - 7
 		start := max(0, selected-limit+1)
-		body[1] = dim(pad("  Device", 28) + pad("Connection", 16) + "Receiving")
+		body[1] = dim(pad("  Device", 28) + pad("Connection", 16) + "Role / Receiving")
 		for i := start; i < min(len(peers), start+limit); i++ {
 			p := peers[i]
 			status := "Direct"
@@ -316,7 +326,7 @@ func (m model) navigationView() string {
 			if !p.Online {
 				status = "Offline"
 			}
-			row := pad("  "+clean(p.Name, 23), 28) + pad(status, 16) + p.Mode
+			row := pad("  "+clean(p.Name, 23), 28) + pad(status, 16) + peerRole(p)
 			if i == selected {
 				row = label(highlight, mint, pad(row, w))
 			}

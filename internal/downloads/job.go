@@ -66,6 +66,7 @@ type signedHeader struct {
 }
 
 type job struct {
+	offerUntil    time.Time
 	validationMu  sync.Mutex
 	validation    [sha256.Size]byte    // fingerprint of last verified published bytes and proofs
 	confirmations map[string]time.Time // guarded by mu
@@ -158,6 +159,7 @@ func (m *Manager) load(id string) (*job, error) {
 			j.local.Verified.Set(i)
 		}
 	}
+	j.inspectPublished()
 	return j, nil
 }
 
@@ -200,6 +202,7 @@ func (j *job) view(detail bool) dm.Job {
 	s := dm.Job{History: j.history, ID: j.id, Name: h.Name, Origin: h.Origin, Kind: h.Kind, Total: h.Total, State: r.State, Error: r.Error, Created: r.Created,
 		SwarmPeers: j.swarmPeers, Digest: hex.EncodeToString(h.Digest)}
 	s.Delivery = j.deliveryLocked(time.Now())
+	s.CanResend = j.canResendLocked()
 	s.Folder = r.destination().Folder
 	s.ReceiverChoice = r.OwnerChoice
 	if r.Move != nil {
@@ -209,11 +212,17 @@ func (j *job) view(detail bool) dm.Job {
 	if r.FinalName != "" && (r.State == dm.Complete || r.publishedMove()) {
 		s.Path = filepath.Join(r.Folder, r.FinalName)
 	}
+	if r.State == dm.Complete && j.issue != "" {
+		s.State = j.issue
+	}
 	if !detail {
 		s.Summary = true
 		p := dm.Progress{Peer: j.local.Peer, State: r.State, Bytes: j.local.Bytes}
 		if r.State == dm.Running {
 			p.Rate = j.rate.rate()
+		}
+		if s.State != r.State {
+			p.State, p.Bytes = s.State, 0
 		}
 		s.Progress = []dm.Progress{p}
 		return s
@@ -222,6 +231,9 @@ func (j *job) view(detail bool) dm.Job {
 	s.Destinations = maps.Clone(r.Routes)
 	s.Files = h.Files
 	s.Progress = []dm.Progress{j.localLocked()}
+	if s.State != r.State {
+		s.Progress[0].State, s.Progress[0].Bytes = s.State, 0
+	}
 	if h.Kind == "Magnet" && r.Source != "" {
 		s.InfoHash = catalog.InfoHash(r.Source)
 		s.SwarmBytes = max(j.local.Bytes, j.swarmBytes)

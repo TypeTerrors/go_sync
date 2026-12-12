@@ -290,6 +290,7 @@ func (j *job) adopt(ctx context.Context, mv moveIntent) error {
 	j.rec.Assigned, j.rec.Folder = mv.Target, mv.Target.Folder
 	j.rec.FinalName, j.rec.Move = mv.Candidate, nil
 	j.rec.PublishedID = mv.Token
+	j.issue = ""
 	j.rec.State, j.rec.Error = dm.Complete, ""
 	if err := j.saveLocked(); err != nil {
 		j.rec = old
@@ -311,7 +312,7 @@ func (j *job) adopt(ctx context.Context, mv moveIntent) error {
 
 func (j *job) removePrevious(ctx context.Context) {
 	j.mu.Lock()
-	old, h, p := j.rec.Previous, j.rec.Header, j.payload
+	old, h, p, published := j.rec.Previous, j.rec.Header, j.payload, j.rec.PublishedID
 	j.mu.Unlock()
 	if old == nil {
 		return
@@ -320,6 +321,11 @@ func (j *job) removePrevious(ctx context.Context) {
 	sum, err := p.digest(ctx, h)
 	if err == nil && !bytes.Equal(sum, h.Digest) {
 		err = errors.New("published copy changed before cleanup")
+	}
+	if err == nil && published != (diskID{}) {
+		if actual, e := p.stamp(); e != nil || actual != published {
+			err = errors.New("published copy replaced before cleanup")
+		}
 	}
 	if err == nil {
 		err = before.removeVerified(ctx, old.Token, h)

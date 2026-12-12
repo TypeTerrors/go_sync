@@ -116,7 +116,7 @@ func TestFinishedMovesConfirmPreserveAndServe(t *testing.T) {
 // Recreate the exact durable state of each interruption. No mocks of rename,
 // the destination filesystem, signed proofs or the normal recovery worker.
 func TestMoveJournalRecovery(t *testing.T) {
-	for _, scenario := range []string{"mid-copy", "collision", "after-rename", "before-cleanup", "edited-original", "edited-new"} {
+	for _, scenario := range []string{"mid-copy", "collision", "after-rename", "before-cleanup", "edited-original", "edited-new", "replaced-new"} {
 		t.Run(scenario, func(t *testing.T) {
 			cfg := testConfig(t)
 			m := openTest(t, cfg)
@@ -171,12 +171,21 @@ func TestMoveJournalRecovery(t *testing.T) {
 					j.rec.Previous = &previousCopy{From: r.Assigned, Name: r.FinalName, Token: oldID}
 					j.rec.Move = nil
 					j.rec.Assigned, j.rec.Folder = to, to.Folder
+					j.rec.PublishedID = mv.Token
 					j.rec.State = dm.Complete
 					if err = j.saveLocked(); err != nil {
 						t.Fatal(err)
 					}
 					if scenario == "edited-original" {
 						if err = os.WriteFile(before.Path, []byte("my edit"), 0600); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if scenario == "replaced-new" {
+						if err = os.Rename(final, final+".saved"); err != nil {
+							t.Fatal(err)
+						}
+						if err = os.WriteFile(final, data, 0600); err != nil {
 							t.Fatal(err)
 						}
 					}
@@ -188,6 +197,12 @@ func TestMoveJournalRecovery(t *testing.T) {
 				}
 			}
 			m = openTest(t, cfg)
+			if scenario == "replaced-new" {
+				waitJob(t, m, before.ID, func(j dm.Job) bool { return j.State == dm.Unavailable && j.Error != "" })
+				checkFile(t, before.Path, data)
+				checkFile(t, final, data)
+				return
+			}
 			if scenario == "edited-original" || scenario == "edited-new" {
 				waitJob(t, m, before.ID, func(j dm.Job) bool { return j.Error != "" })
 				if scenario == "edited-original" {

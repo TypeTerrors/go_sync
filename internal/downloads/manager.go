@@ -139,6 +139,7 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 			j.start()
 		}
 	}
+	m.network.Go(m.monitorFiles)
 	if cfg.Addresses != nil {
 		m.network.Go(m.monitorDeliveries)
 		m.network.Add(1)
@@ -223,7 +224,9 @@ func (m *Manager) snapshot(id string, all bool) dm.Snapshot {
 		return s.Jobs[i].Created.After(s.Jobs[k].Created)
 	})
 	if !all && id == "" && len(s.Jobs) > 0 {
-		index := slices.IndexFunc(s.Jobs, func(j dm.Job) bool { return j.State != dm.Complete && j.State != dm.Canceled })
+		index := slices.IndexFunc(s.Jobs, func(j dm.Job) bool {
+			return j.State != dm.Complete && j.State != dm.Removed && j.State != dm.Unavailable && j.State != dm.Canceled
+		})
 		index = max(0, index)
 		if j := m.lookup(s.Jobs[index].ID); j != nil {
 			s.Jobs[index] = j.snapshot()
@@ -242,6 +245,9 @@ func (m *Manager) Action(ctx context.Context, req dm.Request) (string, error) {
 	j := m.lookup(req.ID)
 	if j == nil {
 		return "", errors.New("unknown download")
+	}
+	if req.Action == "resend" {
+		return req.ID, j.resend()
 	}
 	if req.Action == "move" {
 		return req.ID, j.move(ctx, req)

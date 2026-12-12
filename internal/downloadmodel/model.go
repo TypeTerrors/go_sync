@@ -21,6 +21,8 @@ const (
 	Failed           = "failed"
 	Canceled         = "canceled"
 	Complete         = "complete"
+	Removed          = "removed locally"
+	Unavailable      = "unavailable"
 )
 
 type Request struct {
@@ -104,6 +106,7 @@ type File struct {
 }
 
 type Job struct {
+	CanResend       bool              `json:"can_resend,omitempty"`
 	Delivery        Delivery          `json:"delivery,omitzero"`
 	History         bool              `json:"history,omitempty"`
 	StagingFolder   string            `json:"staging_folder,omitempty"`

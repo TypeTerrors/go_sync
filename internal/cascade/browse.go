@@ -141,6 +141,7 @@ func (m model) browse(l []string, w int) {
 	l[split] = rule(w)
 	l[split+1] = m.jobLine(j, w)
 	if showTree {
+		l[split+2] = m.deliveryLine(j, w)
 		l[split+3] = routeHeader(w)
 		m.routes(l[split+4:split+8], w, false)
 		l[split+9] = legend()
@@ -154,6 +155,7 @@ func (m model) browse(l []string, w int) {
 			}
 		}
 		summary := clean(strings.Join(peers, "  "), min(w/2, 42))
+		l[split+3] = m.deliveryLine(j, w)
 		l[split+2] = ends(bar(percent, w-lip.Width(summary)-9)+hot("  "+percentage(percent)), dim(summary), w)
 	}
 }
@@ -247,6 +249,9 @@ func (m model) peerPanel(l []string) {
 	side[0] = hot("THIS DEVICE")
 	side[2] = strong(text, clean(m.snap.Device.Name, 17))
 	side[3] = dim("  Local device")
+	if m.interactive() {
+		side[3] = paint(sky, "  Send only")
+	}
 	side[5] = rule(17)
 	side[6] = hot("PEERS")
 	limit := (len(l) - 10) / 3
@@ -292,6 +297,10 @@ func (m model) peerPanel(l []string) {
 	side[len(l)-2] = hot("RECEIVING")
 	mode := map[string]string{"manual": "Manual", "automatic": "Automatic", "off": "Off"}[m.snap.Device.Mode]
 	side[len(l)-1] = paint(sky, "● ") + strong(text, mode)
+	if m.interactive() {
+		side[len(l)-2] = hot("THIS SESSION")
+		side[len(l)-1] = dim("No incoming files")
+	}
 	for i, line := range l {
 		l[i] = pad(side[i], 19) + paint(lineColor, "│  ") + line
 	}
@@ -299,6 +308,10 @@ func (m model) peerPanel(l []string) {
 
 func (m model) helpScreen(l []string) {
 	l[0] = hot("GoSync downloads")
+	actions := hints("p", "Pause / resume", "r", "Retry", "c", "Cancel", "a", "Accept")
+	if m.interactive() {
+		actions = hints("p", "Pause / resume", "r", "Retry download or delivery", "c", "Cancel")
+	}
 	peerView := "Peer sidebar"
 	if !m.sidebarFits() {
 		peerView = "Peer list"
@@ -313,9 +326,9 @@ func (m model) helpScreen(l []string) {
 		hot("Transfers"),
 		hints("j", "Jobs", "[ ]", "Previous / next", "↑↓", "Peer", "Enter", "Inspect"),
 		hints("←→", "Move chunk range", "f", "Files and metadata"),
-		hints("p", "Pause / resume", "r", "Retry", "c", "Cancel", "a", "Accept"),
+		actions,
 		hints("m", "Move or choose a folder", "x", "Forget a job and keep its files"),
-		hints("Esc", "Back", "q", "Detach", "Ctrl+C", "Detach from any screen"),
+		hints("Esc", "Back", "q", m.exitLabel(), "Ctrl+C", m.exitLabel()+" from any screen"),
 	})
 	if len(m.failures) > 0 {
 		l[len(l)-1] = dim("Unavailable · " + clean(strings.Join(m.failures, ", "), m.width-16))

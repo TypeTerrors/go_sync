@@ -48,7 +48,7 @@ func (m *model) key(key string) tea.Cmd {
 	if m.files {
 		switch key {
 		case "q":
-			return tea.Quit
+			return m.requestExit()
 		case "f", "esc", "enter":
 			m.files = false
 		case "home":
@@ -69,7 +69,7 @@ func (m *model) key(key string) tea.Cmd {
 	}
 	switch key {
 	case "q":
-		return tea.Quit
+		return m.requestExit()
 	case "?":
 		m.help = true
 	case "1", "2", "3":

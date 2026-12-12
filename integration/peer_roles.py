@@ -221,6 +221,118 @@ def confirmed(lab, source, job, holder_id):
                  lab.job(source, job).get("delivery", {}).get("holders", []), 20)
 
 
+def quit_terminal(ui, warn=False):
+    ui.send("\x03")
+    if warn:
+        ui.wait("Quit and resume later", 8)
+        ui.send("\x1b[B\r")
+    assert ui.process.wait(timeout=6) == 0, ui.text()
+
+
+def exit_prompt(binary):
+    from peer_automatic import connected
+    with Lab(binary, size=6*MIB, delay=.001) as lab:
+        a, b = "Mac", "NAS"
+        for name in (a, b):
+            lab.setup([name])
+        lab.command(b, "--service", "--name", b)
+        with lab.terminal(a, cols=96, rows=28) as ui:
+            ui.wait("Send only")
+            ui.send("\x1bOQ")
+            ui.wait("Search sources and connection")
+            ui.send("4")
+            ui.wait("› Search sources")
+            assert "Receiving" not in ui.text() and "Destinations" not in ui.text()
+            ui.send("\x1b")
+            ui.wait("Search or paste")
+            ids = connected(lab, a, b)
+            job = lab.downloads(a, "add", lab.feed.url("Proof"))["id"]
+            lab.verify(job, a, b)
+            ui.wait("Safe to disconnect")
+            ui.wait("Verified on NAS")
+            file = Path(lab.job(b, job)["path"])
+            assert file.resolve().is_relative_to(lab.home(b))
+            moved = file.with_name("Other")
+            file.rename(moved)
+            ui.send("\x03")
+            ui.wait("Waiting for a verified service copy")
+            ui.send("\r")
+            ui.wait("Service copy unconfirmed")
+            until("reported removal", lambda: lab.job(b, job, "removed locally"))
+            moved.rename(file)
+            ui.wait("Safe to disconnect")
+            lab.feed.limit = 2*MIB
+            ui.send(lab.feed.url("Later")+"\r")
+            other = until("second ID", lambda: next((j["id"] for j in status(lab, a)["downloads"]["jobs"]
+                                                   if j["id"] != job), None))
+            until("second file", lambda: lab.job(a, other, minimum=MIB))
+            ui.resize(72, 20)
+            ui.wait("Later.bin")
+            assert "Safe to disconnect" not in ui.text()
+            ui.send("q")
+            ui.wait("Still working on 1 download")
+            ui.send("\x1b")
+            ui.wait("Later.bin")
+            quit_terminal(ui, warn=True)
+        stopped(lab, a)
+        lab.feed.limit = lab.feed.size
+        with lab.terminal(a) as ui:
+            ui.wait("Send only")
+            connected(lab, a, b)
+            ui.wait("Paused")
+            ui.send("\x1b", .15)
+            ui.send("3")
+            ui.send("p")
+            lab.verify(other, a, b)
+            ui.wait("Safe to disconnect")
+            local = Path(lab.job(a, other)["path"])
+            assert local.resolve().is_relative_to(lab.home(a))
+            local.rename(lab.home(a)/"Removed")
+            ui.wait("Removed locally")
+            assert not local.exists()
+            lab.verify(other, b)
+            quit_terminal(ui)
+        stopped(lab, a)
+        print("PASS · temporary settings, missing NAS copy, keep, mixed batch, compact exit, resume, local removal")
+
+
+def retry_delivery(binary):
+    from peer_automatic import connected
+    with Lab(binary, size=6*MIB, delay=.001) as lab:
+        a, b = "Mac", "NAS"
+        for name in (a, b):
+            lab.setup([name])
+        lab.command(b, "--service", "--name", b, "--receive-mode", "manual")
+        with lab.terminal(a) as ui:
+            ui.wait("Send only")
+            ids = connected(lab, a, b)
+            job = lab.downloads(a, "add", lab.feed.url("Offered"), "--peer", ids[b])["id"]
+            lab.verify(job, a)
+            until("manual", lambda: lab.job(b, job, "offered"))
+            ui.wait("Service copy unconfirmed")
+            quit_terminal(ui, warn=True)
+        stopped(lab, a)
+        lab.downloads(b, "accept", job)
+        with lab.terminal(a) as ui:
+            ui.wait("Send only")
+            ui.wait("Offered.bin")
+            connected(lab, a, b)
+            assert lab.job(a, job)["history"]
+            assert not lab.job(b, job, minimum=MIB)
+            ui.send("\x1b", .15)
+            ui.send("3")
+            ui.send("\x1bOQ")
+            ui.wait("Retry delivery")
+            ui.send("r")
+            lab.verify(job, a, b)
+            ui.wait("Safe to disconnect")
+            assert lab.job(a, job)["targets"] == [ids[b]]
+            assert lab.feed.hits["/Offered.bin"] == 1
+            quit_terminal(ui)
+        stopped(lab, a)
+        print("PASS · unconfirmed close, deliberate retry from disk, original target preserved, one source request")
+
+
 def two_days(binary, named=False):
     """Run in real time past the Open LAN discovery window, with actual host restarts."""
     from peer_automatic import connected
@@ -266,6 +378,8 @@ def two_days(binary, named=False):
             local = Path(lab.job(mac, a)["path"])
             assert local.resolve().is_relative_to(lab.home(mac))
             assert lab.job(plex, a, "paused")
+            ui.wait("Safe to disconnect")
+            quit_terminal(ui)
         stopped(lab, mac)
         local.rename(lab.home(mac)/"Trash")
         lab.command(nas, "peer", "stop", "--force")
@@ -301,6 +415,7 @@ def two_days(binary, named=False):
             confirmed(lab, mac, c, ids[nas])
             assert {r["id"] for r in lab.downloads(mac, "list")["jobs"]} == {a, c}
             assert not local.exists()
+            quit_terminal(ui)
         stopped(lab, mac)
         assert sum(lab.feed.hits.values()) == 4
         print("PASS ·", "named" if named else "open",
@@ -313,7 +428,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if os.environ.get("GOSYNC_PRIVATE_LAN") != "1":
         raise RuntimeError("Use docs/demo/isolated.sh")
-    for check in (launch, promotion, foreground, outbound, restore_policy, resume_origin):
+    for check in (launch, promotion, foreground, outbound, restore_policy, resume_origin, exit_prompt, retry_delivery):
         check(args.binary)
     two_days(args.binary)
     two_days(args.binary, named=True)

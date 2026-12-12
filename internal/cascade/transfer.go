@@ -60,6 +60,9 @@ func (m model) peerRow() int {
 	return max(0, slices.IndexFunc(m.tree, func(n node) bool { return n.ID == m.deviceID }))
 }
 func progress(p dm.Progress, total int64) int {
+	if p.State == dm.Removed || p.State == dm.Unavailable {
+		return -1
+	}
 	if p.State == dm.Complete {
 		return 100
 	}
@@ -158,6 +161,9 @@ func (m model) jobLine(j dm.Job, w int) string {
 			}
 		}
 	}
+	if j.State == dm.Complete && j.Delivery.Shared && (len(j.Delivery.Holders) == 0 || j.Delivery.Offline > 0 || j.Delivery.Pending > 0) && title == "All copies ready" {
+		title = "Local complete"
+	}
 	if len(m.snap.Jobs) > 1 {
 		i := slices.IndexFunc(m.snap.Jobs, func(item dm.Job) bool { return item.ID == j.ID })
 		title = fmt.Sprintf("%d/%d %s", i+1, len(m.snap.Jobs), title)
@@ -207,6 +213,9 @@ func (m model) routes(lines []string, w int, spaced bool) {
 		case !n.Online:
 			rate = "Offline"
 			color = muted
+		case slices.Contains(j.Delivery.Holders, n.ID) && n.State == dm.Complete:
+			rate = "✓ Verified"
+			color = mint
 		case n.State == dm.Waiting && n.ID != j.Origin && n.Bytes > 0 && n.Bytes == j.Device(j.Origin).Bytes:
 			rate = "Caught up"
 		case n.State == dm.NeedsDestination:
@@ -244,6 +253,7 @@ func (m model) transferScreen(l []string, w int) {
 		l[3] = dim("No transfers yet. Press / to search or paste a link.")
 		return
 	}
+	l[2] = m.deliveryLine(j, w)
 	l[3] = m.jobLine(j, w)
 	percent := progress(j.Device(m.snap.Device.ID), j.Total)
 	l[4] = bar(percent, w-5) + right(hot(percentage(percent)), 5)
