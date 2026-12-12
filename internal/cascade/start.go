@@ -117,14 +117,18 @@ func (m *model) startKey(key string) tea.Cmd {
 	return m.readHost
 }
 
+var tourTitles = [...]string{"Download a torrent", "Send copies as you download", "Work on a project", "Back up and recover"}
+
 func (m *model) tourKey(key string) {
 	switch key {
+	case "1", "2", "3", "4":
+		m.tourStep = int(key[0] - '1')
 	case "left", "up":
 		m.tourStep = max(0, m.tourStep-1)
 	case "right", "down":
-		m.tourStep = min(2, m.tourStep+1)
+		m.tourStep = min(len(tourTitles)-1, m.tourStep+1)
 	case "enter":
-		if m.tourStep < 2 {
+		if m.tourStep < len(tourTitles)-1 {
 			m.tourStep++
 		} else {
 			m.page = pageMain
@@ -138,9 +142,8 @@ func (m *model) tourKey(key string) {
 
 func (m model) tourView(body []string) string {
 	step := m.tourStep
-	titles := [...]string{"Download on this computer", "Add a second computer", "Choose where copies go"}
 	i := min(3, (len(body)-16)/2)
-	body[i] = ends(hot("  Quick tour   /   ")+strong(text, titles[step]), dim(fmt.Sprintf("%d of 3  ", step+1)), m.width)
+	body[i] = ends(hot("  Quick tour   /   ")+strong(text, tourTitles[step]), dim(fmt.Sprintf("%d of %d  ", step+1, len(tourTitles))), m.width)
 	body = body[i+2:]
 	origin := strong(accent, "Origin")
 	arrow := dim("  ───→  ")
@@ -154,16 +157,18 @@ func (m model) tourView(body []string) string {
 		body[8] = "  If no receiver joins, the file stays here."
 		body[9] = "  Open LAN can share with nearby GoSync services automatically."
 		body[10] = "  Only use Open LAN on a network you trust."
+		body[12] = dim("  Jump to    2  Send a copy     3  Sync a project     4  Backups")
 	case 1:
 		body[0] = "  Run " + hot("gosync --service") + " on the other computer."
 		body[1] = "  Start either one first. Open LAN finds it automatically."
 		body[3] = dim("  Example   ·   One download, three computers")
-		body[5] = "    " + pad(origin, 14) + arrow + pad(strong(mint, "NAS"), 14) + arrow + strong(sky, "Plex")
+		body[5] = "    " + pad(origin, 14) + arrow + pad(strong(mint, "NAS"), 14) + arrow + strong(sky, "Desktop")
 		body[6] = "    " + pad(bar(80, 12), 22) + pad(bar(60, 12), 22) + bar(35, 12)
 		body[7] = dim("    " + pad("Downloads", 22) + pad("Stores and relays", 22) + "Stores a copy")
-		body[9] = "  Each device can forward verified chunks as they arrive."
-		body[10] = "  Plex can finish from the NAS after the origin leaves."
-		body[12] = dim("  Run gosync on the service to check progress. Close it to detach.")
+		body[9] = "  Receivers forward verified chunks while saving to their inbox."
+		body[10] = "  For another folder, press p, select a peer, then → and Enter."
+		body[11] = "  Check the intended copy before deleting the original."
+		body[12] = dim("  On a send-only laptop, wait for Safe to disconnect to exit.")
 		if m.host.LocalOnly {
 			body[0] = "  Your local-only profile does not share downloads."
 			body[1] = "  This example shows how two services work on a shared network."
@@ -175,18 +180,29 @@ func (m model) tourView(body []string) string {
 			body[1] = "  Both computers need compatible profiles."
 		}
 	case 2:
-		body[0] = "  Each receiver starts with an inbox. Picking a folder is optional."
-		body[2] = "    " + pad(origin, 14) + arrow + pad(strong(mint, "Plex inbox"), 14) + arrow + strong(sky, "Movies")
-		body[3] = dim("    " + pad("Downloads", 22) + pad("Receives chunks", 22) + "After verification")
-		body[5] = "  For a different folder, open Peers and highlight the receiver."
-		body[6] = "  Press → to see the folders it allows. Enter saves your choice."
-		body[8] = strong(mint, "  Leaving the origin")
-		body[9] = "  On a send-only laptop, wait for " + strong(mint, "Safe to disconnect") + " to exit."
-		body[10] = "  Then you can delete the laptop copy. The service keeps its copy."
+		body[0] = "  Set up permanent folder sync for a project you edit on both."
+		body[2] = "    " + strong(sky, "Laptop") + dim("   ←───   project files   ───→   ") + strong(mint, "Desktop")
+		body[4] = "  Use separate identities from one project authority."
+		body[5] = "  Seed the reviewed folder on one peer. Join with an empty folder."
+		body[6] = "  Wait for the latest edits to arrive before switching computers."
+		body[8] = hot("  Changes and deletions travel both ways.")
+		body[9] = "  Keep secrets and generated files out with .gosyncignore."
+		body[11] = dim("  Setup    gosync trust --help    ·    gosync init --help")
+		body[12] = dim("  Guide    docs/PROJECTS.md")
+	case 3:
+		body[0] = "  A synchronized copy also receives deletions. Keep a backup apart."
+		body[2] = "    " + strong(sky, "Stopped replica") + arrow + strong(mint, "Archive") + arrow + strong(sky, "New folder")
+		body[4] = "  Back up a verified replica outside the shared folder."
+		body[5] = "  Protect the archive and keep its SHA-256 separately."
+		body[6] = "  Recover into a fresh folder. Test the files before reconnecting."
+		body[8] = hot("  Need one earlier file?")
+		body[9] = "  Check gosync history on a peer that received the change."
+		body[11] = dim("  Tools    gosync backup --help   ·    gosync recover --help")
+		body[12] = dim("  Guide    docs/RECOVERY.md")
 	}
 	footer := "Next"
-	if step == 2 {
+	if step == len(tourTitles)-1 {
 		footer = "Done"
 	}
-	return hints("←→", "Step", "Enter", footer, "p", "Peers", "Esc", "Back")
+	return hints("1–4", "Jump", "←→", "Step", "Enter", footer, "p", "Peers", "Esc", "Back")
 }

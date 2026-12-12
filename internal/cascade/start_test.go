@@ -42,11 +42,16 @@ func TestOptionalTourPreservesSearch(t *testing.T) {
 		}
 		m.input.SetValue("draft 3")
 		pressMenuKey(t, &m, tea.KeyF1, tea.KeyLeft)
-		check("1 of 3", "Origin", "One computer is enough")
+		check("1 of 4", "Origin", "One computer is enough")
 		pressMenuKey(t, &m, tea.KeyRight)
-		check("2 of 3", "gosync --service", "NAS", "Plex", "Stores and relays", "detach.")
+		check("2 of 4", "gosync --service", "NAS", "Desktop", "Stores and relays", "Safe to disconnect")
 		pressMenuKey(t, &m, tea.KeyDown, tea.KeyRight)
-		check("3 of 3", "Movies", "After verification", "Safe to disconnect", "Enter Done")
+		check("4 of 4", "gosync backup", "gosync recover", "Enter Done")
+		m.tourKey("1")
+		check("1 of 4", "Sync a project")
+		m.tourKey("3")
+		check("3 of 4", ".gosyncignore", "deletions travel both ways")
+		m.tourKey("4")
 		pressMenuKey(t, &m, tea.KeyUp, tea.KeyEnter, tea.KeyEnter)
 		if !m.input.Focused() || m.input.Value() != "draft 3" || m.page != pageMain || m.busy || m.submitted {
 			t.Fatal("tour changed the draft or started work")
@@ -56,7 +61,7 @@ func TestOptionalTourPreservesSearch(t *testing.T) {
 			t.Fatal("advertised unavailable actions")
 		}
 		pressMenuKey(t, &m, tea.KeyDown, tea.KeyEnter, tea.KeyEnter)
-		check("2 of 3")
+		check("2 of 4")
 		pressMenuKey(t, &m, tea.KeyCtrlP)
 		check("No peers yet")
 		pressMenuKey(t, &m, tea.KeyEsc)
