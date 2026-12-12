@@ -210,33 +210,6 @@ func (m model) sourceScreen(l []string) {
 	l[len(l)-1] = margin + dim("Enter saves these choices for future searches.")
 }
 
-func (m model) targetScreen(l []string) {
-	l[0] = hot("Mirror new downloads to")
-	limit := len(l) - 4
-	start := max(0, m.targetRow-limit+1)
-	for i := start; i <= len(m.snap.Peers) && i < start+limit; i++ {
-		name, selected := "All eligible devices", len(m.targetDraft) == 0
-		if i > 0 {
-			p := m.snap.Peers[i-1]
-			name = clean(p.Name, 45) + "  ·  " + p.Mode
-			selected = m.targetDraft[p.ID]
-			if !p.Online {
-				name += "  ·  offline"
-			}
-		}
-		box := "[ ]"
-		if selected {
-			box = "[✓]"
-		}
-		row := "  " + box + "  " + name
-		if i == m.targetRow {
-			row = label(highlight, accent, pad(row, m.width))
-		}
-		l[2+i-start] = row
-	}
-	l[len(l)-1] = dim("Selecting a subset limits both receivers and relays.")
-}
-
 // A peer reported through a relay may have no direct connection to us.
 // Display it in the overview, without implying direct reachability or latency.
 func (m model) visiblePeers() []dm.Peer {
@@ -323,7 +296,7 @@ func (m model) helpScreen(l []string) {
 		hints("j", "Jobs", "[ ]", "Previous / next", "↑↓", "Peer", "Enter", "Inspect"),
 		hints("←→", "Move chunk range", "f", "Files and metadata"),
 		hints("p", "Pause / resume", "r", "Retry", "c", "Cancel", "a", "Accept"),
-		hints("x", "Forget a finished job and keep its files"),
+		hints("m", "Choose folder", "x", "Forget a finished job and keep its files"),
 		hints("Esc", "Back", "q", "Detach", "Ctrl+C", "Detach from any screen"),
 	})
 	if len(m.failures) > 0 {

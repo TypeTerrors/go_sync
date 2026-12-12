@@ -178,8 +178,12 @@ func (m model) footer() string {
 		return left
 	case m.disabled != nil:
 		return hints("↑↓", "Select", "Space", "Toggle", "a", "All", "Enter", "Apply", "Esc", "Cancel")
+	case m.options != nil:
+		return hints("↑↓", "Choose", "Enter", "Select", "Esc", "Back")
+	case m.review != nil:
+		return hints("↑↓", "Review", "Enter", "Start", "Esc", "Back")
 	case m.selectPeers:
-		return hints("↑↓", "Select", "Space", "Toggle", "Enter", "Done", "Esc", "Cancel")
+		return hints("↑↓", "Select", "Space", "Include", "→", "Destination", "Enter", "Apply", "Esc", "Cancel")
 	case m.files:
 		return hints("↑↓", "File", "PgUp/PgDn", "Scroll", "Esc", "Back")
 	case m.help:
@@ -211,6 +215,8 @@ func (m model) footer() string {
 			switch j.State {
 			case dm.Paused:
 				parts = append(parts, "p", "Resume")
+			case dm.NeedsDestination:
+				return hints("u", "Correct destinations", "r", "Retry", "c", "Cancel", "j", "Jobs", "?", "Help")
 			case dm.Failed, dm.NeedsFolder:
 				parts = append(parts, "r", "Retry")
 			case dm.Offered:
@@ -264,6 +270,10 @@ func (m model) screen() []string {
 		pickerView(body, m.picker, m.width)
 	case m.disabled != nil:
 		m.sourceScreen(body)
+	case m.options != nil:
+		m.optionsView(body)
+	case m.review != nil:
+		m.reviewScreen(body)
 	case m.selectPeers:
 		m.targetScreen(body)
 	case m.help:

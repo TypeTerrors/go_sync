@@ -161,6 +161,10 @@ func TestBatchMarkingAndReceiverChoice(t *testing.T) {
 	m.key("3")
 	m.key("2")
 	cmd := m.key("d")
+	if cmd != nil || m.review == nil || len(c.requests) != 0 {
+		t.Fatal("expected batch review before queueing")
+	}
+	cmd = m.key("enter")
 	if cmd == nil {
 		t.Fatal("expected queue action")
 	}
@@ -236,6 +240,53 @@ func TestColorAndUnicodeReflow(t *testing.T) {
 					t.Fatal("unexpected ANSI in uncolored output")
 				}
 			}
+		}
+	}
+}
+
+func TestChoiceNeverChangesReceiverScope(t *testing.T) {
+	for _, size := range [][2]int{{72, 20}, {80, 24}, {96, 28}} {
+		m := reference(t)
+		m.width, m.height = size[0], size[1]
+		m.key("u")
+		m.key("down")
+		old := m.snap.Peers[0]
+		m.key("right")
+		if !strings.Contains(ansi.Strip(m.View()), "Older peer") {
+			t.Fatal("missing explanation for incompatible host")
+		}
+		m.key("esc")
+		m.snap.Peers[0].Destinations = true
+		m.key("right")
+		book := dm.DestinationBook{Entries: []dm.Destination{{ID: "d", Label: "Media", Available: true, Revision: 3}}}
+		m.receivedOptions(optionsResult{seq: m.optionSeq - 1, book: book})
+		if !m.options.loading {
+			t.Fatal("stale response used")
+		}
+		m.receivedOptions(optionsResult{seq: m.optionSeq, book: book})
+		m.key("down")
+		m.key("enter")
+		if m.draft[old.ID].ID != "d" || len(m.targetDraft) != 0 {
+			t.Fatal("choice changed recipients")
+		}
+		m.key("enter")
+		req := m.request("https://example.test/new")
+		if len(req.Peers) != 0 || req.Destinations[old.ID].Revision != 3 {
+			t.Fatal(req)
+		}
+		m.submit([]dm.Request{req})
+		if view := m.View(); lip.Width(view) != m.width || lip.Height(view) != m.height || !strings.Contains(ansi.Strip(view), "Media") {
+			t.Fatal("review size or missing location", view)
+		}
+		m.key("esc")
+		m.key("u")
+		m.key("down")
+		m.key("down")
+		m.key(" ")
+		m.key("enter")
+		req = m.request("https://example.test/new")
+		if len(req.Peers) != 1 || len(req.Destinations) > 0 {
+			t.Fatal("included excluded destination", req)
 		}
 	}
 }

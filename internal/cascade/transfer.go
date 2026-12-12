@@ -132,6 +132,8 @@ func (m model) jobLine(j dm.Job, w int) string {
 		title = "Needs approval"
 	case dm.Failed:
 		title = "r Retry"
+	case dm.NeedsDestination:
+		title = "Check destination"
 	case dm.Waiting:
 		title = "Waiting"
 		if j.Kind == "Magnet" && j.Total < 0 && j.Origin == m.snap.Device.ID {
@@ -203,8 +205,12 @@ func (m model) routes(lines []string, w int, spaced bool) {
 			color = muted
 		case n.State == dm.Waiting && n.ID != j.Origin && n.Bytes > 0 && n.Bytes == j.Device(j.Origin).Bytes:
 			rate = "Caught up"
+		case n.State == dm.NeedsDestination:
+			rate = "blocked"
+		case n.State == dm.Offered:
+			rate = "approval"
 		case n.State != dm.Running:
-			rate = n.State
+			rate = clean(n.State, 14)
 		}
 		prefix := n.prefix
 		if len([]rune(prefix)) > 9 {
@@ -280,10 +286,36 @@ func (m model) transferScreen(l []string, w int) {
 	} else {
 		l[divider+2] = chunkMap(n.Progress, 0, total, w, mint)
 	}
-	if divider+4 < len(l)-1 && j.Path != "" {
-		l[divider+4] = dim(clean(j.Path, w))
+	destination := n.Destination
+	if destination == "" && n.ID != m.snap.Device.ID {
+		destination = "Receiver inbox"
 	}
-	if m.detail && total > 0 && divider+3 < len(l)-1 {
+	if n.ID == j.Origin && n.ID != m.snap.Device.ID {
+		destination = "Source"
+	}
+	if destination != "" {
+		state := n.State
+		if state == dm.Complete {
+			state = "Published"
+		}
+		if !n.Online {
+			state = "Offline"
+		}
+		line := ends(dim("Destination   ")+strong(text, clean(destination, w-37)), dim(clean(state, 20)), w)
+		if m.detail && divider+4 < len(l)-1 {
+			l[divider+4] = line
+		} else {
+			l[divider+3] = line
+		}
+	}
+	if divider+4 < len(l)-1 && !m.detail && n.ID == m.snap.Device.ID {
+		path := j.Folder
+		if j.Path != "" {
+			path = j.Path
+		}
+		l[divider+4] = dim(clean(path, w))
+	}
+	if m.detail && total > 0 && divider+4 < len(l)-1 {
 		offset := max(0, min(m.zoomOffset, total-min(total, 32)))
 		end := int64(min(total, offset+32)) * dm.ChunkSize
 		if j.Total >= 0 {

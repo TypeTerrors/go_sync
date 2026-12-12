@@ -1,0 +1,402 @@
+package cascade
+
+import (
+	"cmp"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+
+	"github.com/TypeTerrors/go_sync/internal/catalog"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	tea "github.com/charmbracelet/bubbletea"
+)
+
+type routing struct {
+	choices, draft map[string]dm.Choice
+	correct        string
+	optionSeq      int
+	options        *peerOptions
+	review         *review
+}
+
+type peerOptions struct {
+	peer    dm.Peer
+	job     string
+	loading bool
+	items   []dm.Destination
+	row     int
+	issue   string
+}
+
+type optionsResult struct {
+	seq  int
+	book dm.DestinationBook
+	err  error
+}
+
+// Freeze explicit recipients and the source inputs while reviewing. "All"
+// still admits future devices. Never freeze it to the discovery snapshot.
+type review struct {
+	requests []dm.Request
+	rows     []string
+	scroll   int
+}
+
+func (m *model) editTargets() {
+	m.selectPeers = true
+	m.correct = ""
+	m.targetDraft = maps.Clone(m.targets)
+	m.draft = maps.Clone(m.choices)
+	m.targetRow = 0
+	if j := m.job(); m.transfer && j.State == dm.NeedsDestination {
+		m.correct = j.ID
+		m.targetDraft = map[string]bool{}
+		for _, id := range j.Targets {
+			m.targetDraft[id] = true
+		}
+		m.draft = maps.Clone(j.Destinations)
+	}
+	if m.draft == nil {
+		m.draft = map[string]dm.Choice{}
+	}
+}
+
+func (m model) routePeers() []dm.Peer {
+	all := m.visiblePeers()
+	stale := map[string]bool{}
+	for id := range m.targetDraft {
+		stale[id] = true
+	}
+	for id := range m.draft {
+		stale[id] = true
+	}
+	for _, p := range all {
+		delete(stale, p.ID)
+	}
+	for _, id := range slices.Sorted(maps.Keys(stale)) {
+		all = append(all, dm.Peer{ID: id, Name: clean(id, 10)})
+	}
+	return all
+}
+
+func (m *model) targetKey(key string) tea.Cmd {
+	list := m.routePeers()
+	m.targetRow = min(m.targetRow, len(list))
+	switch key {
+	case "up", "down":
+		m.targetRow = max(0, min(len(list), m.targetRow+step(key)))
+	case " ":
+		if m.targetRow == 0 {
+			clear(m.targetDraft)
+			return nil
+		}
+		id := list[m.targetRow-1].ID
+		if m.targetDraft[id] {
+			delete(m.targetDraft, id)
+		} else {
+			m.targetDraft[id] = true
+		}
+	case "right":
+		if m.targetRow > 0 {
+			return m.openOptions(list[m.targetRow-1], "")
+		}
+	case "enter", "esc", "u":
+		defer func() { m.selectPeers = false; m.correct = ""; m.targetDraft = nil; m.draft = nil }()
+		if key == "enter" {
+			if m.correct != "" {
+				req := dm.Request{Action: "reroute", ID: m.correct}
+				applyRoutes(&req, m.targetDraft, m.draft)
+				return m.submit([]dm.Request{req})
+			}
+			m.targets, m.choices = m.targetDraft, m.draft
+			m.notice = "Receivers saved for the next download"
+		}
+	}
+	return nil
+}
+
+func applyRoutes(req *dm.Request, targets map[string]bool, choices map[string]dm.Choice) {
+	for id, selected := range targets {
+		if selected {
+			req.Peers = append(req.Peers, id)
+		}
+	}
+	slices.Sort(req.Peers)
+	for id, d := range choices {
+		if len(req.Peers) == 0 || targets[id] {
+			if req.Destinations == nil {
+				req.Destinations = map[string]dm.Choice{}
+			}
+			req.Destinations[id] = d
+		}
+	}
+}
+
+func whyDefault(p dm.Peer) string {
+	switch {
+	case !p.Online:
+		return "Offline · reconnect to request a location"
+	case p.Mode == "":
+		return "Relayed peer · connect directly to request a location"
+	case p.Mode == "off":
+		return "Receiving is off on this device"
+	case !p.Destinations:
+		return "Older peer · update GoSync to request a location"
+	}
+	return ""
+}
+
+func (m *model) openOptions(p dm.Peer, job string) tea.Cmd {
+	m.optionSeq++
+	m.options = &peerOptions{peer: p, job: job, issue: whyDefault(p), items: []dm.Destination{{Label: "Default inbox", Available: true}}}
+	if m.options.issue != "" {
+		return nil
+	}
+	m.options.loading = true
+	ctx, c, seq := m.ctx, m.client, m.optionSeq
+	return func() tea.Msg {
+		book, err := destinations(ctx, c, dm.DestinationRequest{Action: "list", Peer: p.ID})
+		return optionsResult{seq, book, err}
+	}
+}
+
+func (m *model) receivedOptions(msg optionsResult) {
+	o := m.options
+	if o == nil || msg.seq != m.optionSeq {
+		return
+	}
+	o.loading = false
+	if msg.err != nil {
+		o.issue = msg.err.Error()
+		return
+	}
+	if len(msg.book.Entries) == 0 {
+		o.issue = "No named locations shared with this device"
+	}
+	o.items = append(o.items, msg.book.Entries...)
+	selected := m.draft[o.peer.ID]
+	if o.job != "" {
+		selected = m.job().Destinations[o.peer.ID]
+	}
+	if selected.ID != "" {
+		i := slices.IndexFunc(o.items, func(d dm.Destination) bool { return d.ID == selected.ID })
+		if i >= 0 {
+			o.row = i
+		}
+		if i < 0 || o.items[i].Revision != selected.Revision {
+			o.issue = "Previous choice changed · select again"
+		}
+	}
+}
+
+func (m *model) optionKey(key string) tea.Cmd {
+	o := m.options
+	switch key {
+	case "esc", "left":
+		m.options = nil
+	case "up", "down":
+		o.row = max(0, min(len(o.items)-1, o.row+step(key)))
+	case "enter":
+		if o.loading {
+			return nil
+		}
+		d := o.items[o.row]
+		if !d.Available {
+			o.issue = "Location unavailable · ask the receiver to check it"
+			return nil
+		}
+		if d.ID == "" {
+			delete(m.draft, o.peer.ID)
+		} else {
+			m.draft[o.peer.ID] = dm.Choice{ID: d.ID, Label: d.Label, Revision: d.Revision}
+		}
+		m.options = nil
+	}
+	return nil
+}
+
+func (m model) optionsView(body []string) {
+	o := m.options
+	w, n := m.width, len(body)
+	body[0] = hot("  " + clean(o.peer.Name, 25) + "   /   Approved destinations")
+	body[2] = dim("  The receiver controls these locations.")
+	if o.loading {
+		body[5] = dim("  Reading approved locations…")
+		return
+	}
+	start := max(0, o.row-(n-9))
+	for i := start; i < min(len(o.items), start+n-8); i++ {
+		item := o.items[i]
+		info := item.Path
+		if !item.Available {
+			info = item.Issue
+		}
+		mark := "○"
+		if i == o.row {
+			mark = "●"
+		}
+		row := "  " + mark + "  " + pad(clean(item.Label, 30), 33) + clean(info, w-40)
+		body[4+i-start] = selectLine(row, i == o.row, w)
+	}
+	body[n-4] = rule(w)
+	if o.issue != "" {
+		body[n-3] = hot("  " + clean(o.issue, w-3))
+	}
+	if o.peer.Mode == "manual" {
+		body[n-2] = dim("  The receiver must approve this copy.")
+	}
+}
+
+func receiverRow(p dm.Peer, d dm.Choice, selected bool, w int) string {
+	name := clean(p.Name, 21)
+	mode := p.Mode
+	if mode == "" {
+		mode = "relayed"
+	}
+	if !p.Online {
+		mode = "offline"
+	}
+	folder := cmp.Or(d.Label, "Default inbox")
+	if d.ID != "" && d.Label == "" {
+		folder = "Check choice"
+	}
+	if p.Mode == "manual" && d.ID == "" {
+		folder = "Ask on receipt"
+	}
+	mark := "[ ]"
+	if selected {
+		mark = "[✓]"
+	}
+	return "  " + mark + "  " + pad(name, 24) + pad(mode, 13) + pad(clean(folder, w-50), w-49) + "  ›"
+}
+
+func (m model) targetScreen(body []string) {
+	w, n := m.width, len(body)
+	body[0] = hot("  Receivers for this download")
+	if m.correct != "" {
+		body[0] = hot("  Correct destinations   /   " + clean(m.job().Name, w-34))
+	}
+	all := len(m.targetDraft) == 0
+	list := m.routePeers()
+	mark := "[ ]"
+	if all {
+		mark = "[✓]"
+	}
+	body[2] = selectLine("  "+mark+"  All eligible devices    ·    Include future peers", m.targetRow == 0, w)
+	body[4] = dim("       " + pad("DEVICE", 24) + pad("RECEIVING", 13) + "DESTINATION")
+	limit := n - 9
+	start := max(0, m.targetRow-limit)
+	for i := start; i < min(start+limit, len(list)); i++ {
+		p := list[i]
+		line := receiverRow(p, m.draft[p.ID], all || m.targetDraft[p.ID], w)
+		body[5+i-start] = selectLine(line, i+1 == m.targetRow, w)
+	}
+	if len(list) == 0 {
+		body[6] = dim("  No paired peers yet. Local downloads still work.")
+	}
+	body[n-4] = rule(w)
+	body[n-3] = dim("  Select a subset to limit both receivers and relays.")
+	if m.targetRow > 0 && m.targetRow <= len(list) {
+		p := list[m.targetRow-1]
+		body[n-3] = dim("  " + clean(p.Name, 22) + "   ·   " + clean(p.ID, w-33))
+		body[n-2] = dim("  " + cmp.Or(whyDefault(p), "→ Choose a location without changing the receiver list"))
+	}
+}
+
+func (m *model) submit(reqs []dm.Request) tea.Cmd {
+	if len(reqs) == 0 || m.busy {
+		return nil
+	}
+	r := reqs[0]
+	if len(reqs) == 1 && len(r.Destinations) == 0 && r.Action != "reroute" {
+		return m.send(reqs)
+	}
+	peers := m.routePeers()
+	for _, id := range append(slices.Clone(r.Peers), slices.Sorted(maps.Keys(r.Destinations))...) {
+		if !slices.ContainsFunc(peers, func(p dm.Peer) bool { return p.ID == id }) {
+			peers = append(peers, dm.Peer{ID: id, Name: clean(id, 12)})
+		}
+	}
+	var rows []string
+	for _, p := range peers {
+		if len(r.Peers) != 0 && !slices.Contains(r.Peers, p.ID) {
+			continue
+		}
+		dest := r.Destinations[p.ID]
+		note := cmp.Or(dest.Label, "Default inbox")
+		if dest.ID != "" && dest.Label == "" {
+			note = "Check choice"
+		}
+		if p.Mode == "manual" {
+			note += " · approval"
+		}
+		if p.Mode == "off" {
+			note = "Receiving off"
+		}
+		if !p.Online {
+			note += " · offline"
+		}
+		rows = append(rows, pad(clean(p.Name, 22), 25)+note)
+	}
+	m.review = &review{requests: reqs, rows: rows}
+	return nil
+}
+
+func (m *model) reviewKey(key string) tea.Cmd {
+	v := m.review
+	switch key {
+	case "enter":
+		m.review = nil
+		return m.send(v.requests)
+	case "esc":
+		m.review = nil
+	case "up", "down":
+		v.scroll = max(0, min(len(v.rows)-1, v.scroll+step(key)))
+	}
+	return nil
+}
+
+func (m model) reviewScreen(body []string) {
+	v := m.review
+	w, n := m.width, len(body)
+	r := v.requests[0]
+	title := fmt.Sprintf("Review %d downloads", len(v.requests))
+	if len(v.requests) == 1 {
+		title = "Review download"
+	}
+	if r.Action == "reroute" {
+		title = "Replace the blocked submission"
+	}
+	body[0] = hot("  " + title)
+	names := []string{}
+	for _, q := range v.requests {
+		name := catalog.Kind(q.Source)
+		if q.Action == "reroute" {
+			name = m.job().Name
+		}
+		for _, item := range m.results {
+			if item.Link == q.Source {
+				name = item.Title
+				break
+			}
+		}
+		names = append(names, name)
+		if len(names) >= 3 {
+			break
+		}
+	}
+	body[2] = strong(text, "  "+clean(strings.Join(names, "   ·   "), w-4))
+	body[4] = dim("  On this device    ") + clean(cmp.Or(r.Folder, m.snap.Folder), w-22)
+	scope := "All eligible devices, including future peers"
+	if len(r.Peers) > 0 {
+		scope = fmt.Sprintf("Selected devices only   ·   %d", len(r.Peers))
+	}
+	body[6] = hot("  " + scope)
+	from := max(0, v.scroll-(n-12))
+	for i := from; i < min(from+n-11, len(v.rows)); i++ {
+		body[8+i-from] = selectLine("  "+v.rows[i], i == v.scroll, w)
+	}
+	body[n-3] = rule(w)
+	body[n-2] = dim("  GoSync confirms each named location before fetching the file.")
+}

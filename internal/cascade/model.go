@@ -33,6 +33,7 @@ type Search func(context.Context, catalog.Settings, string) <-chan catalog.Batch
 
 type model struct {
 	navigation
+	routing
 	ctx                                          context.Context
 	client                                       Client
 	search                                       Search
@@ -151,12 +152,14 @@ func (m *model) refresh(snapshot dm.Snapshot) {
 		m.arrivalUntil = time.Now().Add(5 * time.Second)
 	}
 	target := ""
-	if m.selectPeers && m.targetRow > 0 && m.targetRow <= len(m.snap.Peers) {
-		target = m.snap.Peers[m.targetRow-1].ID
+	if m.selectPeers && m.targetRow > 0 {
+		if peers := m.routePeers(); m.targetRow <= len(peers) {
+			target = peers[m.targetRow-1].ID
+		}
 	}
 	if m.pendingID != "" && slices.ContainsFunc(snapshot.Jobs, func(j dm.Job) bool { return j.ID == m.pendingID }) {
 		m.jobID, m.pendingID = m.pendingID, ""
-	} else if len(snapshot.Jobs) > 0 && m.pendingID == "" && !m.transfer && !m.files && !m.history && !m.input.Focused() && !m.selectPeers && m.picker == nil && m.confirm == nil && terminal(m.job()) {
+	} else if len(snapshot.Jobs) > 0 && m.pendingID == "" && !m.transfer && !m.files && !m.history && !m.input.Focused() && !m.selectPeers && m.review == nil && m.options == nil && m.page == pageMain && m.picker == nil && m.confirm == nil && terminal(m.job()) {
 		// A receiver can sit at a blank search box for hours. Bring a new
 		// arrival into view without interrupting someone inspecting a job.
 		newest := snapshot.Jobs[0]
@@ -182,9 +185,12 @@ func (m *model) refresh(snapshot dm.Snapshot) {
 	if m.job().Device(m.deviceID).ID == "" {
 		m.deviceID = m.snap.Device.ID
 	}
-	m.targetRow = min(m.targetRow, len(m.snap.Peers))
-	if target != "" {
-		m.targetRow = slices.IndexFunc(m.snap.Peers, func(p dm.Peer) bool { return p.ID == target }) + 1
+	if m.selectPeers {
+		peers := m.routePeers()
+		m.targetRow = min(m.targetRow, len(peers))
+		if target != "" {
+			m.targetRow = slices.IndexFunc(peers, func(p dm.Peer) bool { return p.ID == target }) + 1
+		}
 	}
 	m.fileRow = max(0, min(m.fileRow, len(m.job().Files)-1))
 	if m.history && m.historyRow() < 0 {
@@ -265,12 +271,7 @@ func (m *model) send(reqs []dm.Request) tea.Cmd {
 
 func (m model) request(source string) dm.Request {
 	req := dm.Request{Action: "add", Source: source}
-	for id, selected := range m.targets {
-		if selected {
-			req.Peers = append(req.Peers, id)
-		}
-	}
-	slices.Sort(req.Peers)
+	applyRoutes(&req, m.targets, m.choices)
 	return req
 }
 
@@ -291,7 +292,7 @@ func (m *model) queue(chooseFolder bool) tea.Cmd {
 	if chooseFolder {
 		return m.pick(reqs)
 	}
-	return m.send(reqs)
+	return m.submit(reqs)
 }
 
 func newPicker(height int, directory bool) *filepicker.Model {
@@ -334,7 +335,7 @@ func (m *model) updatePicker(msg tea.Msg) tea.Cmd {
 			return m.useFolder(path)
 		}
 		m.picker = nil
-		return m.send([]dm.Request{m.request(path)})
+		return m.submit([]dm.Request{m.request(path)})
 	}
 	return cmd
 }
@@ -350,11 +351,14 @@ func (m *model) useFolder(path string) tea.Cmd {
 		m.confirm = &reqs[0]
 		return nil
 	}
-	return m.send(reqs)
+	return m.submit(reqs)
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
+	case optionsResult:
+		m.receivedOptions(v)
+		return m, nil
 	case receivingResult:
 		m.receiving.result(v)
 		return m, nil
@@ -415,15 +419,25 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.busy = false
 		if v.err != nil {
 			m.notice = v.err.Error()
+			var existing dm.ExistingJob
+			if errors.As(v.err, &existing) {
+				m.jobID = existing.ID
+				m.pendingID = existing.ID
+				m.input.Blur()
+				m.transfer, m.layout, m.detail = true, transferView, false
+				m.deviceID = m.snap.Device.ID
+				m.refresh(m.snap)
+			}
 			if v.count > 0 {
 				m.notice = fmt.Sprintf("Queued %d · %s", v.count, m.notice)
 			}
-		} else if v.action == "add" {
+		} else if v.action == "add" || v.action == "reroute" {
 			m.pendingID = v.id
 			m.refresh(m.snap)
 			m.deviceID = m.snap.Device.ID
 			m.marked = map[string]bool{}
 			m.targets = map[string]bool{}
+			m.choices = nil
 			m.detail = false
 			m.notice = fmt.Sprintf("Queued %d   ·   f Files   ·   3 Transfers", v.count)
 		} else {
@@ -461,7 +475,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						cmd := m.pick([]dm.Request{m.request(q)})
 						return m, cmd
 					}
-					cmd := m.send([]dm.Request{m.request(q)})
+					cmd := m.submit([]dm.Request{m.request(q)})
 					return m, cmd
 				}
 				if key.String() == "ctrl+d" {

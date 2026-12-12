@@ -177,11 +177,14 @@ func (m *Manager) Action(ctx context.Context, req dm.Request) (string, error) {
 		return "", err
 	}
 	if req.Action == "add" {
-		return m.add(req)
+		return m.add(req, nil)
 	}
 	j := m.lookup(req.ID)
 	if j == nil {
 		return "", errors.New("unknown download")
+	}
+	if req.Action == "reroute" {
+		return m.replan(j, req)
 	}
 	if req.Action == "forget" {
 		return req.ID, m.forget(j)
@@ -285,7 +288,24 @@ func overlaps(a, b string) bool {
 	return false
 }
 
-func (m *Manager) add(req dm.Request) (string, error) {
+// A failed preflight has no advertised manifest or stage. A corrected
+// submission uses a fresh job key so even a lost acknowledgement to a former
+// target cannot cause that target to consume an obsolete binding.
+func (m *Manager) replan(j *job, req dm.Request) (string, error) {
+	j.control.Lock()
+	defer j.control.Unlock()
+	j.mu.Lock()
+	if j.rec.State != dm.NeedsDestination || len(j.rec.Signature) != 0 || len(j.rec.Key) == 0 {
+		j.mu.Unlock()
+		return "", errors.New("only an unadvertised submission can be corrected")
+	}
+	req.Source, req.Folder = j.rec.Source, j.rec.Folder
+	j.mu.Unlock()
+	j.halt()
+	return m.add(req, j)
+}
+
+func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 	folder, err := m.destination(req.Folder)
 	if err != nil {
 		return "", err
@@ -387,6 +407,9 @@ func (m *Manager) add(req dm.Request) (string, error) {
 		return "", context.Canceled
 	}
 	for _, other := range m.jobs {
+		if other == replacing {
+			continue
+		}
 		other.mu.Lock()
 		same := other.rec.Source == input
 		if kind == "Magnet" && other.rec.Header.Kind == "Magnet" && other.rec.Source != "" {
@@ -405,8 +428,26 @@ func (m *Manager) add(req dm.Request) (string, error) {
 	if len(m.jobs) >= maxJobs {
 		return "", errors.New("download history full, remove old jobs first")
 	}
+	if replacing != nil {
+		replacing.mu.Lock()
+		defer replacing.mu.Unlock()
+		if replacing.rec.State != dm.NeedsDestination || m.jobs[replacing.id] != replacing {
+			return "", errors.New("submission changed")
+		}
+		j.rec.Assigned = replacing.rec.Assigned
+		j.rec.Folder = replacing.rec.Folder
+	}
 	if err := statefile.Write(j.recordPath(), j.rec); err != nil {
 		return "", err
+	}
+	if replacing != nil {
+		replacing.rec.State = dm.Canceled
+		replacing.rec.Error = "Replaced by corrected submission"
+		if err := replacing.saveLocked(); err != nil {
+			replacing.rec.State = dm.NeedsDestination
+			replacing.rec.Error = err.Error()
+			return "", errors.Join(err, os.Remove(j.recordPath()))
+		}
 	}
 	m.jobs[j.id] = j
 	j.start()

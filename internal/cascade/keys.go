@@ -18,6 +18,12 @@ func step(key string) int {
 
 func (m *model) key(key string) tea.Cmd {
 	m.notice = ""
+	if m.options != nil {
+		return m.optionKey(key)
+	}
+	if m.review != nil {
+		return m.reviewKey(key)
+	}
 	if m.confirm != nil {
 		r := *m.confirm
 		m.confirm = nil
@@ -33,8 +39,7 @@ func (m *model) key(key string) tea.Cmd {
 		return m.sourceKey(key)
 	}
 	if m.selectPeers {
-		m.targetKey(key)
-		return nil
+		return m.targetKey(key)
 	}
 	if m.help {
 		m.help = false
@@ -104,9 +109,7 @@ func (m *model) key(key string) tea.Cmd {
 		}
 		m.detail = false
 	case "u":
-		m.selectPeers = true
-		m.targetDraft = maps.Clone(m.targets)
-		m.targetRow = 0
+		m.editTargets()
 	case "/":
 		m.transfer = false
 		m.detail = false
@@ -204,28 +207,4 @@ func (m *model) sourceKey(key string) tea.Cmd {
 		m.disabled = nil
 	}
 	return nil
-}
-
-func (m *model) targetKey(key string) {
-	switch key {
-	case "up", "down":
-		m.targetRow = max(0, min(len(m.snap.Peers), m.targetRow+step(key)))
-	case " ":
-		if m.targetRow == 0 {
-			clear(m.targetDraft)
-			return
-		}
-		id := m.snap.Peers[m.targetRow-1].ID
-		if m.targetDraft[id] {
-			delete(m.targetDraft, id)
-		} else {
-			m.targetDraft[id] = true
-		}
-	case "enter", "esc", "u":
-		if key == "enter" {
-			m.targets = m.targetDraft
-		}
-		m.targetDraft = nil
-		m.selectPeers = false
-	}
 }

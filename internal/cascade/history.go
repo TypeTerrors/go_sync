@@ -20,7 +20,7 @@ func (m *model) jobAction(k string, j dm.Job) tea.Cmd {
 		r.Action = "forget"
 	case k == "c" && !terminal(j):
 		r.Action = "cancel"
-	case k == "p" && j.State == dm.Paused || k == "r" && (j.State == dm.Failed || j.State == dm.Paused || j.State == dm.NeedsFolder):
+	case k == "p" && j.State == dm.Paused || k == "r" && (j.State == dm.Failed || j.State == dm.Paused || j.State == dm.NeedsFolder || j.State == dm.NeedsDestination):
 		r.Action = "resume"
 	case k == "p" && dm.Active(j.State):
 		r.Action = "pause"
@@ -100,11 +100,15 @@ func (m model) historyScreen(l []string) {
 	start := max(0, i-limit+1)
 	for n := start; n < min(len(jobs), start+limit); n++ {
 		j := jobs[n]
+		state := j.State
+		if state == dm.NeedsDestination {
+			state = "check target"
+		}
 		prefix := "  "
 		if i == n {
 			prefix = "› "
 		}
-		r := row(prefix+clean(j.Name, w-40), size(j.Total), percentage(progress(j.Device(m.snap.Device.ID), j.Total)), j.State)
+		r := row(prefix+clean(j.Name, w-40), size(j.Total), percentage(progress(j.Device(m.snap.Device.ID), j.Total)), state)
 		if n == i {
 			r = label(highlight, accent, r)
 		}
