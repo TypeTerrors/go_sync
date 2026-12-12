@@ -4,3 +4,7 @@ dist
 gosync
 badgerdb*
 sync_folder
+# Recordings, rendered guides and local build caches aren't build inputs.
+docs
+.gocache
+**/__pycache__

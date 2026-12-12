@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 MEDIA = HERE.parent / "media" / "walkthroughs"
 PLATFORMS = {"shared": "Terminal", "macOS": "macOS", "ubuntu": "Ubuntu"}
 MANUALS = ("DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md", "TRANSFER_SESSIONS.md",
-           "DOWNLOADS.md", "GUIDE.md")
+           "DOWNLOADS.md", "GUIDE.md", "DOCKER.md")
 
 
 def prose(value):

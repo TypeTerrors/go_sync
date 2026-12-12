@@ -626,6 +626,11 @@ Linux, macOS and Windows. The separate desktop package supplies a macOS
 LaunchAgent; see [desktop lifecycle and validation](DESKTOP.md). Windows service
 installation is not supplied.
 
+For a persistent download receiver on Linux, including a Plex server, use the
+[downloads Compose guide](DOCKER.md). Downloaded copies are independent.
+The following configuration is for permanent folder synchronization and
+propagates edits and deletions.
+
 `docker build -t gosync:local .` builds the production image. The example
 `deploy/compose.yaml` mounts configuration/identity read-only and data/state
 separately. Set `GOSYNC_CONFIG`, `GOSYNC_IDENTITY`, `GOSYNC_FILES`, `GOSYNC_STATE`,

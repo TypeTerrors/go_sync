@@ -57,3 +57,19 @@ The complete isolated peer suite passed through both two-day tests, bidirectiona
 go test -race ./internal/cascade ./internal/downloads
 make check-peer
 ```
+
+## Linux containers
+
+The real [Dockerfile](../../Dockerfile) built on Linux ARM64 with Docker Engine. The image ran under Ubuntu 24.04 ARM64 KVM with Docker Compose 2.40.3. The test VM used a private link, no LAN bridge and no user profiles. The examples used their actual host networking, UID/GID 1000 and distinct bind mounts. A separate container started with no network. Build with Compose in the repository root. When transferring to a guest, use `docker save "$GOSYNC_IMAGE"` on the builder and `docker load` there. The guest needs the Compose files, the integration scripts, Python 3 with pyte and an unprivileged Docker account.
+
+```sh
+export GOSYNC_IMAGE=gosync-roles-lab:phase6
+work=$(mktemp -d)
+mkdir -m 700 "$work/state" "$work/media"
+GOSYNC_PROFILE="$work/state" GOSYNC_DOWNLOADS="$work/media" \
+  docker compose -f deploy/compose.downloads.yaml build
+# Only inside the disposable guest, with the image tag exported there
+GOSYNC_DISPOSABLE_GUEST=1 GOSYNC_IMAGE=gosync-roles-lab:phase6 python3 -u integration/compose.py
+```
+
+The suite exercised missing bind directories, a read-only profile, offline bootstrap, saved identity, HTTPS roots, real mDNS, PID 1 foreground ownership and a 12 MiB transfer stalled at 4 MiB. After SIGTERM and SIGKILL on different hosts, the HTTP source resumed at a nonzero verified offset. Both copies matched SHA-256, a service proved delivery and a second restart retained the files. A non-writable inbox blocked confirmation until repair and retry. A phrase read from stdin survived a normal service restart. An invitation pair worked over the address override with multicast disabled. The original permanent configuration also synchronized a file and returned a later edit over mutual TLS after a restart. No Plex installation is needed for these checks.
