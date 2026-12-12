@@ -90,6 +90,8 @@ Origin (Mac)   ── verified chunks ──►   GoSync on the Plex server
 
    Only the **host paths** need to match. Preserve the paths Plex uses inside its own container so its existing libraries keep working. If Plex already has those binds, add just the `include` and set `GOSYNC_MOVIES` and `GOSYNC_TV` to the same absolute paths in `.env`.
 
+   Check the **host** directories for nesting, too. For example, never point `/movies` at `/srv/gosync/inbox/Movies` if `/downloads` already points at `/srv/gosync/inbox`. GoSync can detect nested Linux bind mounts when mount IDs and `/proc/self/mountinfo` are available. Older kernels may only expose the container paths and directory identities.
+
    Start from that project directory. These commands leave Plex running.
 
    ```sh

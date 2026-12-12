@@ -124,6 +124,18 @@ def exercise(root, image, reader):
         env["GOSYNC_TV"] = env["GOSYNC_DOWNLOADS"]
         alias = compose(*run, check=False)
         assert alias.returncode and "overlaps the default inbox" in alias.stderr
+        # The container has no common path prefix for these host directories.
+        for base, message in (
+            ("inbox", "overlaps the default inbox"),
+            ("movies", "separate directories"),
+            ("profile/gosync/cascade", "separate from sync and private state"),
+        ):
+            nested = root / base / "nested library"
+            nested.mkdir(mode=0o700)
+            env["GOSYNC_TV"] = str(nested)
+            alias = compose(*run, check=False)
+            assert alias.returncode and message in alias.stderr, alias.stderr
+            nested.rmdir()
         env["GOSYNC_TV"] = str(root / "tv")
         rid = start()
 

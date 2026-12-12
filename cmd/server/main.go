@@ -199,6 +199,14 @@ func runDaemon(arguments []string, describe bool) error {
 		if err != nil {
 			return err
 		}
+		for _, private := range []string{configPath, cfg.StateDir, cfg.TLSKey} {
+			if private == "" {
+				continue
+			}
+			if err := outsideFolder(folder, private); err != nil {
+				return err
+			}
+		}
 	}
 	if describe {
 		if sessionsOnly {

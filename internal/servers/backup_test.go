@@ -142,3 +142,41 @@ func TestRecoverRejectsEscapesLinksAndDuplicates(t *testing.T) {
 		}
 	}
 }
+
+func TestBackupGuardsCaseInsensitiveProject(t *testing.T) {
+	base := t.TempDir()
+	folder, state := filepath.Join(base, "files"), filepath.Join(base, "state")
+	checkBackup(t, os.Mkdir(folder, 0700))
+	if _, err := os.Stat(filepath.Join(base, "FILES")); os.IsNotExist(err) {
+		t.Skip("requires a case-insensitive volume")
+	} else if err != nil {
+		t.Fatal(err)
+	}
+	nested := filepath.Join(base, "FILES", "private")
+	if unsafe, err := NewEngine(folder, nested); err == nil {
+		unsafe.Close()
+		t.Fatal("created a private database inside the project")
+	}
+	if _, err := os.Lstat(nested); !os.IsNotExist(err) {
+		t.Fatal("created directory before validation")
+	}
+	e, err := NewEngine(folder, state)
+	checkBackup(t, err)
+	checkBackup(t, os.Mkdir(filepath.Join(folder, "code"), 0700))
+	checkBackup(t, e.Rescan())
+	e.Close()
+	e, err = OpenStoredEngine(folder, state)
+	checkBackup(t, err)
+	defer e.Close()
+	for _, dir := range []string{"FILES", "FILES/code", "STATE"} {
+		target := filepath.Join(base, dir, "private.tar")
+		if _, err := e.Backup(target); err == nil {
+			t.Fatalf("wrote through alias %s", dir)
+		}
+		if _, err := os.Lstat(target); !os.IsNotExist(err) {
+			t.Fatal("archive created", target)
+		}
+	}
+	_, err = e.Backup(filepath.Join(base, "safe.tar"))
+	checkBackup(t, err)
+}

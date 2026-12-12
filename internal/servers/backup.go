@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/pathguard"
 	pb "github.com/TypeTerrors/go_sync/proto"
 )
 
@@ -30,8 +31,11 @@ func (e *Engine) Backup(output string) (string, error) {
 		return "", err
 	}
 	for _, base := range []string{e.root.Name(), e.stateDir} {
-		rel, err := filepath.Rel(base, dir)
-		if err != nil || filepath.IsLocal(rel) {
+		inside, err := pathguard.Within(base, dir)
+		if err != nil {
+			return "", err
+		}
+		if inside {
 			return "", errors.New("choose a backup location outside the shared folder and private state")
 		}
 	}

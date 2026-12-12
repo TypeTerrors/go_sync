@@ -23,6 +23,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/autolan"
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/pathguard"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
@@ -353,9 +354,12 @@ func (m *Manager) destination(folder string) (string, error) {
 }
 
 func overlaps(a, b string) bool {
+	if a == "" || b == "" {
+		return false
+	}
 	for _, pair := range [][2]string{{a, b}, {b, a}} {
-		rel, err := filepath.Rel(pair[0], pair[1])
-		if err == nil && filepath.IsLocal(rel) {
+		inside, err := pathguard.Within(pair[0], pair[1])
+		if err != nil || inside {
 			return true
 		}
 	}

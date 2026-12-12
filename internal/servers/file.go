@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/pathguard"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"github.com/charmbracelet/log"
 	"github.com/dgraph-io/badger/v3"
@@ -73,6 +74,13 @@ func openEngine(folder, state string, create bool, options ...Option) (*Engine, 
 	if err != nil {
 		return nil, err
 	}
+	inside, err := pathguard.Within(folder, state)
+	if err != nil {
+		return nil, err
+	}
+	if inside {
+		return nil, fmt.Errorf("state directory must be outside sync folder")
+	}
 	if create {
 		if err = os.MkdirAll(state, 0700); err != nil {
 			return nil, err
@@ -85,13 +93,6 @@ func openEngine(folder, state string, create bool, options ...Option) (*Engine, 
 	state, err = filepath.Abs(state)
 	if err != nil {
 		return nil, err
-	}
-	rel, err := filepath.Rel(folder, state)
-	if err != nil {
-		return nil, err
-	}
-	if rel == "." || (rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))) {
-		return nil, fmt.Errorf("state directory must be outside sync folder")
 	}
 	root, err := os.OpenRoot(folder)
 	if err != nil {

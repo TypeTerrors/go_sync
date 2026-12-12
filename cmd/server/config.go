@@ -170,6 +170,9 @@ func initCommand(args []string) error {
 			return err
 		}
 		cfg := conf.Config{TLSCert: filepath.Join(identityPath, "peer.pem"), TLSKey: filepath.Join(identityPath, "peer-key.pem"), TLSCA: filepath.Join(identityPath, "ca.pem")}
+		if err = outsideFolder(root, cfg.TLSKey); err != nil {
+			return err
+		}
 		if _, _, err = transport(cfg); err != nil {
 			return err
 		}
