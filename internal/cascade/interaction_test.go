@@ -290,3 +290,40 @@ func TestChoiceNeverChangesReceiverScope(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyOriginAdvertisesExternalSupplier(t *testing.T) {
+	m := reference(t)
+	m.width, m.height = 80, 24
+	m.key("3")
+	for _, tc := range []struct{ parent, want string }{{"", "No supplier"}, {"not-yet-seen", "GoSync peer"}, {"MacBook Pro", "MacBook Pro"}} {
+		s := m.snap
+		s.Jobs[0].Progress[1].Parent = tc.parent
+		m.refresh(s)
+		m.deviceID = "Studio"
+		view := ansi.Strip(m.View())
+		if !strings.Contains(view, "Studio   ←   "+tc.want) || strings.Contains(view, "←   HTTPS") {
+			t.Fatalf("receiver misreported supplier\n%s", view)
+		}
+	}
+	m.deviceID = m.snap.Device.ID
+	if !strings.Contains(ansi.Strip(m.View()), "MacBook Pro   ←   HTTPS") {
+		t.Fatal("origin lost its external source")
+	}
+}
+
+func TestJobHintsMatchActionAndFit(t *testing.T) {
+	m := reference(t)
+	m.width, m.height = 72, 20
+	m.key("j")
+	for state, want := range map[string]string{
+		dm.Complete: "m Move  x Forget", dm.Running: "p Pause  m Move  c Cancel",
+		dm.Offered: "a Accept  m Folder  c Decline", dm.Canceled: "x Forget",
+		dm.Failed: "r Retry  m Move", dm.NeedsDestination: "r Retry  c Cancel", dm.Paused: "p Resume",
+	} {
+		m.snap.Jobs[0].State = state
+		hints := ansi.Strip(m.footer())
+		if !strings.Contains(hints, want) || ansi.StringWidth(hints) > m.width {
+			t.Fatalf("wrong controls for %s: %s", state, hints)
+		}
+	}
+}

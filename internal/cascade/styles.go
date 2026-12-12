@@ -174,8 +174,25 @@ func (m model) footer() string {
 	case m.history:
 		left := hints("↑↓", "Job", "Enter", "Open", "Esc", "Back")
 		if i := m.historyRow(); i >= 0 {
-			if terminal(m.snap.Jobs[i]) {
+			j := m.snap.Jobs[i]
+			switch j.State {
+			case dm.Offered:
+				return left + "  " + hints("a", "Accept", "m", "Folder", "c", "Decline")
+			case dm.Complete:
+				return left + "  " + hints("m", "Move", "x", "Forget")
+			case dm.Canceled:
 				return left + "  " + hints("x", "Forget")
+			case dm.Paused:
+				left += "  " + hints("p", "Resume")
+			case dm.Failed, dm.NeedsFolder, dm.NeedsDestination:
+				left += "  " + hints("r", "Retry")
+			default:
+				if dm.Active(j.State) {
+					left += "  " + hints("p", "Pause")
+				}
+			}
+			if canMove(j.State, true) {
+				left += "  " + hints("m", "Move")
 			}
 			return left + "  " + hints("c", "Cancel")
 		}

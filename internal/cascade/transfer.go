@@ -266,9 +266,16 @@ func (m model) transferScreen(l []string, w int) {
 		return
 	}
 	n := m.tree[m.peerRow()]
+	// Only the origin uses the external protocol. An incoming offer has
+	// no supplier yet, and reports can arrive before the parent's details.
 	from := j.Kind
-	if n.Parent != "" {
-		from = j.Device(n.Parent).Name
+	if n.ID != j.Origin {
+		from = "GoSync peer"
+		if n.Parent == "" {
+			from = "No supplier"
+		} else if name := j.Device(n.Parent).Name; name != "" {
+			from = name
+		}
 	}
 	if !n.Online && !n.LastSeen.IsZero() {
 		from = "offline · " + elapsed(time.Since(n.LastSeen)) + " ago"
