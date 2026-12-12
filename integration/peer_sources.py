@@ -128,6 +128,51 @@ def swarm(binary, magnet):
           "· private metadata, 30 verified files, no receiver DHT, confirmed service")
 
 
+def interrupted_solo(binary):
+    """Exercise bare startup, a partial magnet, a lost terminal and explicit resume."""
+    with seeder() as (data, command), Lab(binary) as lab:
+        lab.setup([MAC])
+        with lab.terminal(MAC) as ui:
+            ui.wait("No receivers yet")
+            assert "~/Downloads/GoSync" in ui.text()
+            ui.send("field")
+            ui.wait("field")
+            ui.send("\x1bOP")  # F1 from the focused search field
+            ui.wait("One computer is enough")
+            ui.send("\x1b")
+            ui.wait("field")
+            ui.send("\x15")  # clear the draft
+            ui.send("magnet:?xt=urn:btih:" + data["hash"] + "\r", .1)
+            ui.wait("Finding metadata")
+            jid = current_job(lab)
+            command("serve")
+            partial = until("verified torrent prefix", lambda: lab.job(MAC, jid, minimum=MIB), 60)
+            assert partial["state"] != "complete"
+            ui.process.kill()
+            ui.process.wait(timeout=5)
+        stopped(lab, MAC)
+        with lab.terminal(MAC) as ui:
+            ui.wait("Paused")
+            saved = lab.job(MAC, jid, "paused", minimum=MIB)
+            assert saved and saved["history"] and saved["info_hash"] == data["hash"]
+            assert len(lab.downloads(MAC, "list")["jobs"]) == 1
+            ui.send("\x1b")
+            ui.send("3")
+            ui.wait("Field Recordings")
+            ui.send("p")
+            row = until("resumed torrent", lambda: lab.job(MAC, jid, "complete"), 80)
+            assert row["total"] == data["bytes"] and len(row["files"]) == 30
+            assert not row.get("delivery", {}).get("shared")
+            assert command("queries") and not lab.feed.hits and not lab.feed.catalog_hits
+            quit_terminal(ui)
+        stopped(lab, MAC)
+        src, dst = Path(data["path"]), Path(row["path"])
+        assert dst.parent == lab.home(MAC) / "Downloads/GoSync"
+        for path in src.rglob("*.raw"):
+            assert (dst / path.relative_to(src)).read_bytes() == path.read_bytes()
+        print("PASS · search focus and F1, interrupted solo magnet, one paused job, resume, 30 exact files after exit")
+
+
 if __name__ == "__main__":
     if os.getenv("GOSYNC_PRIVATE_LAN") != "1" or not os.getenv("GOSYNC_DEMO_SEED"):
         raise SystemExit("Use docs/demo/swarm.sh")
@@ -136,3 +181,4 @@ if __name__ == "__main__":
         file_or_catalog(binary, use_search)
     for use_magnet in (True, False):
         swarm(binary, use_magnet)
+    interrupted_solo(binary)
