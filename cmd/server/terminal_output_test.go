@@ -42,3 +42,35 @@ func TestJSONControlIsNeverAnInheritedHostFlag(t *testing.T) {
 		}
 	}
 }
+
+func TestRoleAwareStatus(t *testing.T) {
+	s := peerStatus{Running: true, Profile: "test"}
+	s.Role, s.Terminals, s.LAN = "interactive", 2, "open"
+	s.Downloads.Jobs = []dm.ActivityJob{{Name: "a", Delivery: dm.Delivery{Shared: true}}, {Name: "b", Delivery: dm.Delivery{Shared: true, Holders: []string{"NAS"}, Pending: 1}}}
+	out := peerSummary(s)
+	for _, part := range []string{"Send only", "2 terminals", "nearby services", "Service copy unconfirmed", "Verified on 1 service · 1 pending"} {
+		if !strings.Contains(out, part) {
+			t.Fatalf("missing %q in %s", part, out)
+		}
+	}
+	s.Terminals = 1
+	if !strings.Contains(peerSummary(s), "1 terminal  ·") {
+		t.Fatal(peerSummary(s))
+	}
+	s.Running = false
+	if !strings.Contains(peerSummary(s), "--mode=terminal") {
+		t.Fatal(peerSummary(s))
+	}
+	s.ManuallyStopped = true
+	if out := peerSummary(s); !strings.Contains(out, "--service") || strings.Contains(out, "--mode=terminal") {
+		t.Fatal(out)
+	}
+	s.Config = "workspace.yaml"
+	if out := peerSummary(s); !strings.Contains(out, "workspace") || strings.Contains(out, "--service") {
+		t.Fatal(out)
+	}
+	jobs := downloadSummary(dm.Snapshot{Role: "interactive", LAN: "open", Peers: []dm.Peer{{Role: "interactive", Name: "Atlas", Mode: "off", Online: true}}})
+	if strings.Count(jobs, "Send only") != 2 || strings.Contains(jobs, "send and receive") {
+		t.Fatal(jobs)
+	}
+}

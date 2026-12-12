@@ -170,3 +170,16 @@ func TestRoleControls(t *testing.T) {
 		t.Fatal("stale queue notice")
 	}
 }
+
+func TestRemovedTransferRowHasSeparateColumns(t *testing.T) {
+	m := reference(t)
+	m.tree = []node{{Progress: dm.Progress{Peer: dm.Peer{ID: "local", Name: "Laptop", Online: true}, State: dm.Removed}}}
+	for _, w := range []int{72, 80, 96} {
+		lines := make([]string, 1)
+		m.routes(lines, w, false)
+		text := ansi.Strip(lines[0])
+		if !strings.HasSuffix(text, "—       removed") || lip.Width(text) > w {
+			t.Fatalf("columns at %d: %q", w, text)
+		}
+	}
+}

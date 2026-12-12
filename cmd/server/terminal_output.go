@@ -6,6 +6,7 @@ import (
 
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -39,12 +40,21 @@ func peerSummary(s peerStatus) string {
 	}
 	if !s.Running {
 		fmt.Fprintf(&b, "GoSync  ·  Stopped\nProfile      %s\n", location)
-		b.WriteString("Start with gosync --mode=background or use the service that owns this profile.\n")
+		switch {
+		case s.Config != "" || s.Profile == "":
+			b.WriteString("Start the daemon or service that owns this workspace.\n")
+		case s.ManuallyStopped:
+			b.WriteString("Stopped by request. Run gosync --service or choose Start GoSync in the tray.\n")
+		default:
+			b.WriteString("Run gosync --mode=terminal to send or gosync --service to receive.\n")
+		}
 		return b.String()
 	}
 	a := s.Downloads
 	fmt.Fprintf(&b, "GoSync  ·  Running  ·  PID %d  ·  %s\n", s.PID, catalog.Clean(s.Owner))
-	if s.Role != "" {
+	if s.Role == peerprofile.Interactive {
+		fmt.Fprintf(&b, "Role         Send only  ·  %s  ·  ends with the last terminal\n", countLabel(s.Terminals, "terminal"))
+	} else if s.Role != "" {
 		fmt.Fprintf(&b, "Role         %s\n", catalog.Clean(s.Role))
 	}
 	fmt.Fprintf(&b, "Device       %s  ·  %s\n", shortText(a.Device.Name, 23), a.Device.ID)
@@ -55,6 +65,9 @@ func peerSummary(s peerStatus) string {
 	}
 	if s.LAN == "open" {
 		network = "Open LAN · automatic downloads"
+		if s.Role == peerprofile.Interactive {
+			network = "Open LAN · nearby services can receive your files"
+		}
 	} else if s.LAN == "named" {
 		network = "Named LAN · shared phrase"
 	}
@@ -76,7 +89,11 @@ func peerSummary(s peerStatus) string {
 	for _, j := range a.Jobs[:min(4, len(a.Jobs))] {
 		fmt.Fprintf(&b, "  %-30s  %-17s  %s\n", shortText(j.Name, 30), catalog.Clean(j.State), displayBytes(j.Bytes))
 		if j.Delivery.Shared {
-			fmt.Fprintf(&b, "    Verified on %d services · %d pending · %d offline\n", len(j.Delivery.Holders), j.Delivery.Pending, j.Delivery.Offline)
+			copyStatus := "Service copy unconfirmed"
+			if n := len(j.Delivery.Holders); n > 0 {
+				copyStatus = "Verified on " + countLabel(n, "service")
+			}
+			fmt.Fprintf(&b, "    %s · %d pending · %d offline\n", copyStatus, j.Delivery.Pending, j.Delivery.Offline)
 		}
 	}
 	sync := "unconfigured"
@@ -90,11 +107,23 @@ func peerSummary(s peerStatus) string {
 	return b.String()
 }
 
+func countLabel(n int, noun string) string {
+	if n != 1 {
+		noun += "s"
+	}
+	return fmt.Sprintf("%d %s", n, noun)
+}
+
 func downloadSummary(s dm.Snapshot) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "GoSync  ·  %s  ·  %s\n", shortText(s.Device.Name, 25), s.Device.ID)
 	fmt.Fprintf(&b, "Inbox  ·  %s\n", catalog.Clean(s.Folder))
-	if s.LAN == "open" {
+	if s.Role == peerprofile.Interactive {
+		b.WriteString("Send only · downloads started on other devices stay there.\n")
+	}
+	if s.LAN == "open" && s.Role == peerprofile.Interactive {
+		b.WriteString("Open LAN · nearby services can receive your files.\n")
+	} else if s.LAN == "open" {
 		b.WriteString("Open LAN · nearby GoSync devices can send and receive downloads.\n")
 	} else if s.LAN == "named" {
 		b.WriteString("Named LAN · shared phrase required.\n")
@@ -103,6 +132,9 @@ func downloadSummary(s dm.Snapshot) string {
 		state := p.Mode
 		if state == "" {
 			state = "connected"
+		}
+		if p.Role == peerprofile.Interactive {
+			state = "Send only"
 		}
 		if !p.Online {
 			state = "offline"

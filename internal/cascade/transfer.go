@@ -222,8 +222,10 @@ func (m model) routes(lines []string, w int, spaced bool) {
 			rate = "blocked"
 		case n.State == dm.Offered:
 			rate = "approval"
+		case n.State == dm.Removed:
+			rate = "removed"
 		case n.State != dm.Running:
-			rate = clean(n.State, 14)
+			rate = clean(n.State, 12)
 		}
 		prefix := n.prefix
 		if len([]rune(prefix)) > 9 {

@@ -26,7 +26,7 @@ def launch(binary):
     with Lab(binary) as lab:
         lab.setup(["Atlas"])
         p = lab.profile("Atlas")
-        assert not status(lab)["running"]
+        assert not status(lab)["running"] and not status(lab).get("manually_stopped")
         assert not (p / "state").exists()
         assert lab.run("Atlas", "--service", "--tray", check=False).returncode
         assert lab.run("Atlas", "--service", "--foreground", "--state-dir", lab.root, check=False).returncode
@@ -126,8 +126,9 @@ def promotion(binary):
         assert not lab.command("Atlas", "peer", "stop")["running"]
         with lab.terminal("Atlas") as ui:
             assert ui.process.wait(timeout=6) != 0
-        assert not status(lab)["running"]
+        assert not status(lab)["running"] and status(lab)["manually_stopped"]
         assert lab.command("Atlas", "--service")["role"] == "service"
+        assert not status(lab).get("manually_stopped")
         print("PASS · service started mid-download, one GET, service-first attachment and deliberate stop")
 
 

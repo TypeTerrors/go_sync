@@ -19,7 +19,7 @@ import (
 	"github.com/mattn/go-isatty"
 )
 
-const peerUsage = `gosync                       Open a send-only terminal or run a saved sync workspace
+const peerUsage = `gosync                       Send only, attach to a service or run a saved sync workspace
 gosync --service             Start or reuse a persistent download peer
 gosync --service --foreground  Run under Docker or a supervisor
 gosync --tray                Open native controls for a persistent peer
@@ -32,7 +32,7 @@ gosync --mode=desktop        Open the installed native tray
 gosync --mode=background     Start this peer or return its current status
 gosync peer status [--json]  Inspect without starting anything
 gosync peer start            Start in the background (same as --mode=background)
-gosync peer attach           Connect or start and show the current status
+gosync peer attach           Start or reuse a service and display its status
 gosync peer stop [--force]   Stop the selected local background peer
 gosync peer select --profile DIR | --config FILE
                              Remember a previously initialized peer
@@ -254,10 +254,11 @@ func (o *downloadOptions) resolve(ctx context.Context) error {
 
 type peerStatus struct {
 	control.Activity
-	Running bool   `json:"running"`
-	Profile string `json:"profile,omitempty"`
-	Config  string `json:"config,omitempty"`
-	Socket  string `json:"socket"`
+	Running         bool   `json:"running"`
+	ManuallyStopped bool   `json:"manually_stopped,omitempty"`
+	Profile         string `json:"profile,omitempty"`
+	Config          string `json:"config,omitempty"`
+	Socket          string `json:"socket"`
 }
 
 func (o downloadOptions) probe(ctx context.Context, c *control.Client) (peerStatus, error) {
@@ -267,6 +268,10 @@ func (o downloadOptions) probe(ctx context.Context, c *control.Client) (peerStat
 	defer cancel()
 	activity, err := c.Activity(probe)
 	if errors.Is(err, control.ErrUnavailable) {
+		if s.Profile != "" {
+			_, statErr := os.Stat(o.profile.path("state", "stopped.json"))
+			s.ManuallyStopped = statErr == nil
+		}
 		return s, nil
 	}
 	if err != nil {
@@ -380,7 +385,7 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	}
 	if o.state == "" && !explicit {
 		if _, err := os.Stat(o.profile.path("state", "stopped.json")); err == nil {
-			return errors.New("peer was stopped, start it with gosync --mode=background or Start GoSync in the tray")
+			return errors.New("peer was stopped, start it with gosync --service or Start GoSync in the tray")
 		} else if !os.IsNotExist(err) {
 			return err
 		}
