@@ -14,6 +14,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/downloads"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/sessions"
+	"github.com/TypeTerrors/go_sync/internal/statefile"
 	"github.com/charmbracelet/log"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
@@ -21,7 +22,8 @@ import (
 
 type downloadController struct {
 	*downloads.Manager
-	stop context.CancelFunc
+	stop  context.CancelFunc
+	state string
 }
 
 // An offline laptop can still open files and inspect downloads. Start
@@ -59,6 +61,9 @@ func (d downloadController) Action(ctx context.Context, req dm.Request) (string,
 	if d.stop == nil {
 		return "", fmt.Errorf("this is a managed GoSync daemon")
 	}
+	if err := statefile.Write(filepath.Join(d.state, "stopped.json"), true); err != nil {
+		return "", err
+	}
 	context.AfterFunc(ctx, d.stop)
 	return "", nil
 }
@@ -66,6 +71,7 @@ func (d downloadController) Action(ctx context.Context, req dm.Request) (string,
 func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager, reserved []string, port int, creds credentials.TransportCredentials, budget *servers.TransferBudget, mode hostMode) (*downloads.Manager, error) {
 	device := host.Snapshot().Device
 	opts := downloads.Config{
+		Private:  cfg.LocalOnly || cfg.Insecure,
 		StateDir: filepath.Join(cfg.StateDir, "downloads"),
 		Reserved: reserved,
 		Device:   dm.Peer{ID: device.ID, Name: device.Name, Mode: "off", Online: true},
@@ -85,6 +91,9 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 		}
 		sum := sha256.Sum256(cert.Certificate[0])
 		opts.Device.ID = fmt.Sprintf("%x", sum[:16])
+		if cfg.LocalOnly {
+			return downloads.Open(ctx, opts)
+		}
 		opts.Device.Mode = cfg.ReceiveMode
 		opts.Dial = []grpc.DialOption{grpc.WithTransportCredentials(creds)}
 		opts.Addresses = func() []string {

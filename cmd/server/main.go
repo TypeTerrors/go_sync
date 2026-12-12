@@ -39,7 +39,12 @@ func run() error {
 		return runDaemon(os.Args[2:], true)
 	}
 	if len(os.Args) > 1 {
+		if os.Args[1] == "--mode" || strings.HasPrefix(os.Args[1], "--mode=") {
+			return launchMode(os.Args[1:])
+		}
 		switch os.Args[1] {
+		case "peer":
+			return peerArgs(os.Args[2:])
 		case "downloads":
 			return downloadsCommand(os.Args[2:])
 		case "session":
@@ -76,6 +81,7 @@ func runDaemon(arguments []string, describe bool) error {
 	flags := flag.NewFlagSet("gosync", flag.ContinueOnError)
 	flags.Usage = func() {
 		fmt.Fprintln(flags.Output(), "GoSync "+version.Summary())
+		fmt.Fprint(flags.Output(), peerUsage)
 		fmt.Fprintln(flags.Output())
 		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete, session, tui, downloads")
 		fmt.Fprintln(flags.Output(), "Version: gosync --version")
@@ -202,7 +208,7 @@ func runDaemon(arguments []string, describe bool) error {
 	if sessionsOnly {
 		mode = sessionHost
 	}
-	return runHost(cfg, folder, port, serverCreds, clientCreds, mode, deviceName)
+	return runHost(cfg, folder, port, serverCreds, clientCreds, mode, deviceName, nil)
 }
 
 func transport(cfg conf.Config) (credentials.TransportCredentials, credentials.TransportCredentials, error) {

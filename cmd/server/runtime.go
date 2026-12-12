@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"net"
 	"os"
@@ -17,6 +18,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/downloads"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/sessions"
+	"github.com/TypeTerrors/go_sync/internal/version"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"github.com/charmbracelet/log"
 	"google.golang.org/grpc"
@@ -128,6 +130,40 @@ func (j *permanentJob) set(ctx context.Context, enabled bool) error {
 type hostController struct {
 	*sessions.Manager
 	permanent *permanentJob
+	downloads *downloads.Manager
+	host      control.Activity
+}
+
+func (h *hostController) Activity() control.Activity {
+	a := h.host
+	s := h.Snapshot()
+	a.Updated, a.PID, a.Permanent = s.Updated, s.PID, s.Permanent
+	for _, item := range s.Sessions {
+		a.Transfers = append(a.Transfers, control.Transfer{ID: item.ID, Label: item.Label, Role: item.Role, State: item.State})
+		switch item.State {
+		case "complete", "canceled":
+		case "offered", "failed":
+			a.PendingTransfers++
+		default:
+			a.ActiveTransfers++
+		}
+	}
+	if h.downloads != nil {
+		a.Downloads = h.downloads.Activity()
+	}
+	return a
+}
+
+func groupID(path string) (string, error) {
+	if path == "" {
+		return "", nil
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(b)
+	return fmt.Sprintf("%x", sum[:16]), nil
 }
 
 func (h *hostController) Snapshot() sessions.Snapshot {
@@ -144,7 +180,7 @@ const (
 	downloadHost
 )
 
-func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds credentials.TransportCredentials, mode hostMode, deviceName string) error {
+func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds credentials.TransportCredentials, mode hostMode, deviceName string, profile *downloadOptions) error {
 	sessionsOnly := mode != folderHost
 	if sessionsOnly && !control.Supported() {
 		return fmt.Errorf("session-only mode currently requires macOS or Linux")
@@ -154,8 +190,19 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	state, err := filepath.Abs(cfg.StateDir)
+	if err != nil {
+		return err
+	}
+	group, err := groupID(cfg.TLSCA)
+	if err != nil {
+		return err
+	}
+	info := control.Activity{Owner: "daemon", Version: version.Summary(), Group: group, StateDir: state, Insecure: cfg.Insecure, LocalOnly: cfg.Insecure || cfg.LocalOnly, Fanout: cfg.Fanout, Discovery: !cfg.NoMDNS}
+	if profile != nil {
+		info.Owner = profile.owner
+	}
 	var endpoint *control.Endpoint
-	var err error
 	if control.Supported() {
 		endpoint, err = control.Listen(cfg.StateDir)
 		if err != nil {
@@ -176,12 +223,17 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		defer job.engine.Close()
 		job.engine.BlockSize, job.engine.RepairInterval = int(cfg.ChunkSize), cfg.RepairInterval
 	}
-	listener, err := net.Listen("tcp", ":"+cfg.Port)
+	hostAddr := ""
+	if cfg.LocalOnly {
+		hostAddr = "127.0.0.1"
+	}
+	listener, err := net.Listen("tcp", net.JoinHostPort(hostAddr, cfg.Port))
 	if err != nil {
 		return err
 	}
 	defer listener.Close()
 	port = listener.Addr().(*net.TCPAddr).Port
+	info.Port = port
 	folderID := cfg.FolderID
 	if job.engine != nil {
 		folderID = job.engine.FolderID()
@@ -209,7 +261,9 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 			return err
 		}
 		defer manager.Close()
-		manager.Register(grpcServer)
+		if !cfg.LocalOnly {
+			manager.Register(grpcServer)
+		}
 		transfers, err = openDownloads(ctx, cfg, manager, roots, port, clientCreds, budget, mode)
 		if err != nil {
 			if mode == downloadHost {
@@ -220,9 +274,14 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 			log.Errorf("Downloads unavailable: %v", err)
 		} else {
 			defer transfers.Close()
-			if !cfg.Insecure {
+			if !cfg.Insecure && !cfg.LocalOnly {
 				transfers.Register(grpcServer)
 			}
+		}
+	}
+	if profile != nil {
+		if err = profile.saveOptions(); err != nil {
+			return err
 		}
 	}
 	serverDone := make(chan struct{})
@@ -258,14 +317,14 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	var local *control.Server
 	if manager != nil {
 		var stop context.CancelFunc
-		if mode == downloadHost {
+		if mode == downloadHost && info.Owner != "service" {
 			stop = cancel
 		}
 		var hosts []control.DownloadHost
 		if transfers != nil {
-			hosts = append(hosts, downloadController{transfers, stop})
+			hosts = append(hosts, downloadController{transfers, stop, cfg.StateDir})
 		}
-		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job}, job.set, hosts...)
+		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job, downloads: transfers, host: info}, job.set, hosts...)
 	}
 	log.Infof("GoSync listening on port %d; permanent synchronization=%t", port, job.engine != nil)
 	if job.engine != nil {

@@ -106,6 +106,12 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 		var result any
 		var err error
 		switch req.Action {
+		case "activity":
+			if host, ok := controller.(interface{ Activity() Activity }); ok {
+				result = host.Activity()
+			} else {
+				err = errors.New("update the GoSync host to view activity")
+			}
 		case "downloads", "download-view", "download":
 			if len(downloads) == 0 {
 				err = errors.New("downloads unavailable on this daemon")

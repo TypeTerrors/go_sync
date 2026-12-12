@@ -27,7 +27,9 @@ type downloadOptions struct {
 	profile                                      downloadProfile
 	explicit                                     bool
 	folder, name, mode, addresses, identity, out string
-	noMDNS, noDHT                                bool
+	noMDNS, noDHT, localOnly, force              bool
+	owner                                        string
+	prefs                                        map[string]string
 	port, fanout                                 int
 	peers                                        peerFlags
 	hostFlags                                    []string
@@ -60,7 +62,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		}
 	case "help":
 		args = []string{"--help"}
-	case "", "start", "host", "stop", "invite", "join", "list":
+	case "", "start", "host", "stop", "invite", "join", "list", "status", "select", "background", "attach", "shutdown", "desktop":
 	default:
 		return o, fmt.Errorf("unknown downloads command %q, see gosync downloads --help", o.action)
 	}
@@ -73,7 +75,12 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		flags.StringVar(&o.name, "name", "", "Device name")
 	case "join":
 		flags.StringVar(&o.identity, "identity", "", "Invitation directory from the first device")
-	case "host", "start":
+	case "host", "start", "background":
+		if o.action == "background" {
+			flags.StringVar(&o.state, "state-dir", "", "Existing daemon state directory")
+			flags.StringVar(&o.config, "config", "", "Existing configuration")
+		}
+		flags.BoolVar(&o.localOnly, "local-only", false, "Use this computer only, without LAN sharing")
 		flags.StringVar(&o.name, "name", "", "Device name")
 		flags.StringVar(&o.folder, "folder", "", "Download directory (default: ~/Downloads/GoSync)")
 		flags.StringVar(&o.mode, "receive-mode", "automatic", "automatic, manual or off")
@@ -86,6 +93,9 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	default:
 		flags.StringVar(&o.state, "state-dir", "", "Attach to a running daemon by state directory")
 		flags.StringVar(&o.config, "config", "", "Attach to a running daemon by configuration")
+		if o.action == "shutdown" {
+			flags.BoolVar(&o.force, "force", false, "Confirm stopping active jobs")
+		}
 		if o.action == "add" {
 			flags.StringVar(&o.folder, "folder", "", "Destination directory")
 			flags.Var(&o.peers, "peer", "Restrict mirroring to this device ID (repeatable)")
@@ -100,7 +110,25 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	if o.state != "" && o.config != "" || *profile != "" && (o.state != "" || o.config != "") {
 		return o, errors.New("choose one of --state-dir, --config or --profile")
 	}
-	if o.action == "start" || o.action == "host" {
+	o.explicit = *profile != ""
+	if !o.explicit {
+		dir, err := os.UserConfigDir()
+		if err != nil {
+			return o, err
+		}
+		*profile = filepath.Join(dir, "gosync", "cascade")
+	}
+	path, err := filepath.Abs(*profile)
+	o.profile = downloadProfile(path)
+	if err != nil {
+		return o, err
+	}
+	if o.action == "host" {
+		if err = o.loadOptions(flags); err != nil {
+			return o, err
+		}
+	}
+	if o.action == "start" || o.action == "host" || o.action == "background" {
 		if o.port < 0 || o.port > 65535 || o.fanout < 0 || o.fanout > 32 {
 			return o, errors.New("port must be 0–65535 and fanout must be 0–32")
 		}
@@ -126,69 +154,14 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		}
 		o.folder = abs
 	}
-	if o.action == "start" {
+	if o.action == "start" || o.action == "background" {
 		flags.Visit(func(f *flag.Flag) {
-			if f.Name != "profile" {
+			if f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" {
 				o.hostFlags = append(o.hostFlags, "--"+f.Name+"="+f.Value.String())
 			}
 		})
 	}
-	o.explicit = *profile != ""
-	if !o.explicit {
-		dir, err := os.UserConfigDir()
-		if err != nil {
-			return o, err
-		}
-		*profile = filepath.Join(dir, "gosync", "cascade")
-	}
-	path, err := filepath.Abs(*profile)
-	o.profile = downloadProfile(path)
-	return o, err
-}
-
-func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
-	// Explicit daemon selection never falls back to a different host.
-	specified := o.state != "" || o.config != ""
-	if specified || (!o.explicit && o.action != "stop" && o.action != "start") {
-		state, err := controlState(o.state, o.config)
-		if err == nil {
-			c := control.NewClient(control.SocketPath(state))
-			if specified {
-				return c, nil
-			}
-			probe, cancel := context.WithTimeout(ctx, time.Second)
-			s, err := c.Snapshot(probe)
-			if err == nil && !s.Insecure {
-				if _, err = c.DownloadView(probe, ""); err == nil {
-					cancel()
-					return c, nil
-				}
-			}
-			cancel()
-			c.Close()
-		} else if specified {
-			return nil, err
-		}
-	}
-	c := o.profile.client()
-	probe, cancel := context.WithTimeout(ctx, 2*time.Second)
-	defer cancel()
-	_, err := c.DownloadView(probe, "")
-	if err == nil {
-		if len(o.hostFlags) > 0 {
-			c.Close()
-			return nil, errors.New("host is running, stop it before changing startup options")
-		}
-		return c, nil
-	}
-	if errors.Is(err, control.ErrUnavailable) && o.action != "stop" {
-		err = o.profile.launch(ctx, c, o.hostFlags)
-	}
-	if err != nil {
-		c.Close()
-		return nil, err
-	}
-	return c, nil
+	return o, nil
 }
 
 func downloadsCommand(args []string) error {
@@ -201,10 +174,28 @@ func downloadsCommand(args []string) error {
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	if o.action == "desktop" {
+		return openDesktop(o)
+	}
+	if err = o.resolve(ctx); err != nil {
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
+		return err
+	}
 	var settings catalog.Settings
 	switch o.action {
 	case "host":
+		o.owner = "foreground"
+		if os.Getenv("GOSYNC_HOST_OWNER") == "detached" {
+			o.owner = "detached"
+		}
+		if os.Getenv("GOSYNC_HOST_OWNER") == "service" {
+			o.owner = "service"
+		}
 		return o.profile.run(o)
+	case "status", "select", "shutdown", "background", "attach":
+		return o.peerCommand(ctx)
 	case "invite":
 		if o.name == "" || o.out == "" {
 			return errors.New("invite requires --name and --out")
@@ -291,7 +282,7 @@ func downloadsCommand(args []string) error {
 		tick := time.NewTicker(50 * time.Millisecond)
 		defer tick.Stop()
 		for {
-			if _, err := os.Stat(control.SocketPath(o.profile.path("state"))); os.IsNotExist(err) {
+			if _, err := os.Stat(control.SocketPath(o.stateDir())); os.IsNotExist(err) {
 				break
 			}
 			select {

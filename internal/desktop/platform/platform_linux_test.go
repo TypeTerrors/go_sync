@@ -111,3 +111,34 @@ func TestGeneratedUnitPassesSystemdValidation(t *testing.T) {
 		t.Fatal("configuration identity lost")
 	}
 }
+
+func TestPeerServiceRunsForegroundAndPreservesOwnership(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "library 100%")
+	n := Native{Run: &recordingRunner{}, Home: dir, ConfigHome: dir, Binary: "/usr/bin/true"}
+	if err := WritePrivate(filepath.Join(p, "group", "identity", "peer.pem"), []byte("certificate")); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.InstallPeer(t.Context(), p); err != nil {
+		t.Fatal(err)
+	}
+	path, err := n.ManagedPath()
+	if err != nil || path != p {
+		t.Fatal(path, err)
+	}
+	b, err := os.ReadFile(n.unitPath())
+	if err != nil || !strings.Contains(string(b), "downloads host --profile") || !strings.Contains(string(b), "100%%") || !strings.Contains(string(b), "GOSYNC_HOST_OWNER=service") {
+		t.Fatal(string(b), err)
+	}
+	if tool, err := exec.LookPath("systemd-analyze"); err == nil {
+		if output, err := exec.Command(tool, "verify", n.unitPath()).CombinedOutput(); err != nil {
+			t.Fatalf("%s: %v", output, err)
+		}
+	}
+	if err := WritePrivate(n.unitPath(), []byte("custom")); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.InstallPeer(t.Context(), p); err == nil {
+		t.Fatal("replaced a custom service")
+	}
+}

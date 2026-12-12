@@ -26,6 +26,7 @@ import (
 // Only Header and Signature cross the network. The original URL, validators,
 // device-local paths and signing key stay in the private state directory.
 type record struct {
+	Private                   bool `json:",omitempty"`
 	Header                    manifest
 	Signature                 []byte
 	Key                       ed25519.PrivateKey

@@ -182,3 +182,26 @@ func TestLaunchAgentProtectsExistingDefinitions(t *testing.T) {
 		t.Fatal("custom agent removed")
 	}
 }
+
+func TestPeerLaunchAgentUsesSameProfile(t *testing.T) {
+	dir := t.TempDir()
+	n := Native{Run: &recordingRunner{}, Home: dir, Binary: "/Applications/GoSync.app/Contents/MacOS/gosync"}
+	profile := filepath.Join(dir, "Home & Studio")
+	if err := WritePrivate(filepath.Join(profile, "group", "identity", "peer.pem"), []byte("certificate")); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.InstallPeer(t.Context(), profile); err != nil {
+		t.Fatal(err)
+	}
+	path, err := n.ManagedPath()
+	if err != nil || path != profile {
+		t.Fatal(path, err)
+	}
+	data, err := os.ReadFile(n.agentPath(daemonLabel))
+	if err != nil || !strings.Contains(string(data), "Home &amp; Studio") || !strings.Contains(string(data), "GOSYNC_HOST_OWNER") || !strings.Contains(string(data), "<string>--profile</string>") {
+		t.Fatal(string(data), err)
+	}
+	if out, err := exec.Command("plutil", "-lint", n.agentPath(daemonLabel)).CombinedOutput(); err != nil {
+		t.Fatalf("%s: %v", out, err)
+	}
+}

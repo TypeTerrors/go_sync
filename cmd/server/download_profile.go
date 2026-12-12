@@ -119,7 +119,7 @@ func (p downloadProfile) run(o downloadOptions) error {
 		}
 	}
 	cfg := conf.Config{
-		StateDir: p.path("state"), ReceiveFolder: o.folder, ReceiveMode: o.mode, Port: strconv.Itoa(o.port), NoMDNS: o.noMDNS, NoDHT: o.noDHT,
+		StateDir: p.path("state"), ReceiveFolder: o.folder, ReceiveMode: o.mode, Port: strconv.Itoa(o.port), NoMDNS: o.noMDNS, NoDHT: o.noDHT, LocalOnly: o.localOnly,
 		Peers: o.addresses, Fanout: o.fanout, ChunkSize: 64 << 10, Transfers: 2, TransferQuantum: 8 << 20, SyncInterval: time.Second,
 		TLSCert: filepath.Join(peer, "peer.pem"), TLSCA: filepath.Join(peer, "ca.pem"), TLSKey: filepath.Join(peer, "peer-key.pem"),
 	}
@@ -127,7 +127,7 @@ func (p downloadProfile) run(o downloadOptions) error {
 	if err != nil {
 		return err
 	}
-	return runHost(cfg, "", o.port, srv, cli, downloadHost, o.name)
+	return runHost(cfg, "", o.port, srv, cli, downloadHost, o.name, &o)
 }
 
 func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []string) error {
@@ -145,19 +145,23 @@ func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []
 	defer out.Close()
 	cmd := exec.Command(exe, append([]string{"downloads", "host", "--profile", string(p)}, flags...)...)
 	cmd.Env = slices.DeleteFunc(os.Environ(), func(v string) bool { return strings.HasPrefix(v, "GOSYNC_BITTORRENTED_COOKIE=") })
+	cmd.Env = append(cmd.Env, "GOSYNC_HOST_OWNER=detached")
 	cmd.Stdout, cmd.Stderr = out, out
 	detachHost(cmd)
 	if err = cmd.Start(); err != nil {
 		return err
 	}
 	// Reap the child if it exits while the terminal is still open.
-	go func() { _ = cmd.Wait() }()
+	exited := make(chan struct{})
+	go func() { _ = cmd.Wait(); close(exited) }()
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	tick := time.NewTicker(75 * time.Millisecond)
 	defer tick.Stop()
 	for {
 		select {
+		case <-exited:
+			return fmt.Errorf("peer exited during startup, check %s", out.Name())
 		case <-ctx.Done():
 			return fmt.Errorf("unable to reach the downloads host, check %s: %w", out.Name(), ctx.Err())
 		case <-tick.C:

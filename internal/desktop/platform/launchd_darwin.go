@@ -122,7 +122,11 @@ func launchdDisabled(output, label string) bool {
 	return false
 }
 
-func (n *Native) Install(_ context.Context, config string) error {
+func (n *Native) servicePath() string { return n.agentPath(daemonLabel) }
+func (n *Native) Install(ctx context.Context, config string) error {
+	return n.install(ctx, config, false)
+}
+func (n *Native) install(_ context.Context, config string, peer bool) error {
 	if strings.Contains(n.Binary, "/AppTranslocation/") {
 		return fmt.Errorf("move GoSync.app to Applications, then reopen it before installing the service")
 	}
@@ -135,6 +139,10 @@ func (n *Native) Install(_ context.Context, config string) error {
 		return err
 	}
 	data := n.plist(daemonLabel, n.Binary, []string{"--config", config}, true)
+	if peer {
+		data = n.plist(daemonLabel, n.Binary, []string{"downloads", "host", "--profile", config}, true)
+		data = bytes.Replace(data, []byte("<key>ProgramArguments</key>"), []byte("<key>EnvironmentVariables</key><dict><key>GOSYNC_HOST_OWNER</key><string>service</string></dict><key>ProgramArguments</key>"), 1)
+	}
 	data = bytes.Replace(data, []byte(managed), []byte(managed+"\n<!-- "+markConfig(config)+" -->"), 1)
 	return WritePrivate(n.agentPath(daemonLabel), data)
 }

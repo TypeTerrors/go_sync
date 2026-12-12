@@ -28,6 +28,7 @@ import (
 const maxJobs = 256
 
 type Config struct {
+	Private   bool
 	StateDir  string
 	Folder    string
 	Reserved  []string
@@ -358,7 +359,7 @@ func (m *Manager) add(req dm.Request) (string, error) {
 			return "", errors.New("invalid receiver")
 		}
 	}
-	rec := record{Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now()}
+	rec := record{Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
 	j := m.newJob(rec)
 	m.mu.Lock()
 	defer m.mu.Unlock()
