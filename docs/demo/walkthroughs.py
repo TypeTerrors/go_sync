@@ -95,7 +95,10 @@ def sources(binary, topic):
 
 
 def record(binary, topic):
-    if topic in ("C16", "C18"):
+    if topic in ("D04", "D07", "D08", "D11", "D12"):
+        from receiving import inbox
+        inbox(binary, topic, ready, screen)
+    elif topic in ("C16", "C18"):
         navigation(binary, topic)
     elif topic in ("B09", "B10", "B11"):
         sources(binary, topic)

@@ -235,5 +235,258 @@
     ],
     "still": "c18.png",
     "title": "Keep typing during an incoming transfer"
+  },
+  "d04": {
+    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
+    "bytes": 153466,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "d04.gif",
+    "id": "D04",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "c113d2bc60c1f2f047bdeabc359ec8c5589b597c94b7de4e113befc3e0c47b5e",
+    "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
+    "result": "Studio received the file without a prompt. Both SHA-256 checks match.",
+    "sha256": "6df7d6ccecee986f9507cd9c37807ed3e109b413bec4c98256412ca27b34c2d8",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Check the device name and the current receiving policy."
+      },
+      {
+        "key": "d",
+        "text": "Open the settings for incoming downloads."
+      },
+      {
+        "key": "d",
+        "text": "Choose a default inbox for future downloads."
+      },
+      {
+        "key": "Enter",
+        "text": "Use the highlighted Cinema folder."
+      },
+      {
+        "key": "Reopen",
+        "text": "Studio received chunks while its terminal was closed."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for verification on both devices."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the search field to use shortcuts."
+      },
+      {
+        "key": "f",
+        "text": "Read the finished file path under Save to."
+      }
+    ],
+    "still": "d04.png",
+    "title": "Receive automatically in your chosen inbox"
+  },
+  "d07": {
+    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
+    "bytes": 150919,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "d07.gif",
+    "id": "D07",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "93f35eda7c2e351208f2aef256d50ddc8cee615070fcaffa846c83e06170f52e",
+    "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
+    "result": "Studio skipped the incoming job and completed its own. Atlas received Studio’s copy.",
+    "sha256": "9fd28fbf542b04cdc07e073863a8b04e220aa19e2ebd95b991695cd6391021d9",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Check the device name and the current receiving policy."
+      },
+      {
+        "key": "d",
+        "text": "Open the settings for incoming downloads."
+      },
+      {
+        "key": "m",
+        "text": "Open the policy menu."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Off."
+      },
+      {
+        "key": "Enter",
+        "text": "Stop accepting new downloads on this device."
+      },
+      {
+        "key": "Reopen",
+        "text": "Atlas started a job. Studio has no new copy."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste a different URL on Studio."
+      },
+      {
+        "key": "Enter",
+        "text": "Start a local download while receiving is off."
+      },
+      {
+        "key": "Ready",
+        "text": "Studio can still send its own download to Atlas."
+      }
+    ],
+    "still": "d07.png",
+    "title": "Turn off receiving and keep downloading"
+  },
+  "d08": {
+    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
+    "bytes": 101455,
+    "duration_ms": 14200,
+    "frames": 10,
+    "gif": "d08.gif",
+    "id": "D08",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "15d2f2c2ec343bcadc52dc098e1a39b699317e832d21e82ef4236f775b7c3ea8",
+    "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
+    "result": "Studio now has a private Media entry. Select it and press Enter to allow a sender.",
+    "sha256": "26d74f190cdfa975f0992a396281655b031f9acc243124d9ea82779be161cb7f",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Check the device name and the current receiving policy."
+      },
+      {
+        "key": "d",
+        "text": "Open the settings for incoming downloads."
+      },
+      {
+        "key": "a",
+        "text": "Start adding a named location."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose the highlighted directory."
+      },
+      {
+        "key": "Type",
+        "text": "Give it a short name for senders to recognize."
+      },
+      {
+        "key": "Enter",
+        "text": "Save the location. It starts out private."
+      }
+    ],
+    "still": "d08.png",
+    "title": "Add a destination with the folder picker"
+  },
+  "d11": {
+    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
+    "bytes": 100450,
+    "duration_ms": 16300,
+    "frames": 11,
+    "gif": "d11.gif",
+    "id": "D11",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "2745738ba41939593262ea0e1931002765239568abdaf1d50875f675259eea32",
+    "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
+    "result": "The name changed to Films. The folder and its ID are unchanged.",
+    "sha256": "926d00aba2330d385d1dbd94428650815cc4ae466a4677c87eac803627d88751",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Check the device name and the current receiving policy."
+      },
+      {
+        "key": "d",
+        "text": "Open the settings for incoming downloads."
+      },
+      {
+        "key": "↓",
+        "text": "Select Media."
+      },
+      {
+        "key": "n",
+        "text": "Edit the label for the selected location."
+      },
+      {
+        "key": "Ctrl+U",
+        "text": "Clear the old label."
+      },
+      {
+        "key": "Type",
+        "text": "Enter the new label."
+      },
+      {
+        "key": "Enter",
+        "text": "Save the name and check the path below."
+      }
+    ],
+    "still": "d11.png",
+    "title": "Rename a destination"
+  },
+  "d12": {
+    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
+    "bytes": 101874,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "d12.gif",
+    "id": "D12",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "2c442eb9f3fa8878eab51517c986a4d24872db336b82ffbccda2cbc18dc47e65",
+    "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
+    "result": "Only Atlas has permission. Press p again to hide the hint.",
+    "sha256": "59373c6d85c3aa3a0ee06fc6416dc62f4a77aa62ef20a1010d75379efbfe0f87",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Check the device name and the current receiving policy."
+      },
+      {
+        "key": "d",
+        "text": "Open the settings for incoming downloads."
+      },
+      {
+        "key": "↓",
+        "text": "Select Media."
+      },
+      {
+        "key": "Enter",
+        "text": "Review trusted senders by name and device ID."
+      },
+      {
+        "key": "Space",
+        "text": "Allow Atlas to request this destination."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Media. Its path is still private."
+      },
+      {
+        "key": "p",
+        "text": "Optionally share a short folder hint with allowed senders."
+      }
+    ],
+    "still": "d12.png",
+    "title": "Allow a sender and show a folder hint"
   }
 }

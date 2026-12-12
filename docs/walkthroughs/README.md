@@ -6,3 +6,4 @@ Open a guide for short demonstrations and keyboard steps. The images stay still 
 
 - [Find and start downloads](search.md)
 - [Inspect transfers and control jobs](transfers.md)
+- [Receive files and choose destinations](receiving.md)
