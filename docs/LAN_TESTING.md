@@ -142,3 +142,13 @@ Omit `--packages` to build from the current checkout. The drill creates only tes
 The second pair starts with fresh identities and no sync history. The first clean machine gets a temporary test identity for decryption and removes it before starting sync. The timer covers group provisioning on already booted hosts, archive transfer, recovery, validation, joining the second machine and application tests. The controller reports elapsed times and exit codes. Keep the report private until reviewed. Remove the private test folders and credentials after the run.
 
 Read-only permissions in the lab protect against accidental writes by the test account. They do not simulate a provider’s retention lock or an offsite failure. Rehearse those controls and real alert delivery separately with your operators. See the [recovery guide](RECOVERY.md#plan-for-an-outage).
+
+### Extend the drill through the next backup
+
+These are additional manual checks for an isolated test environment. Keep each generation, its receipt and its recovery key until the drill ends.
+
+1. On a separate read-only copy, keep the original UTC time and checksum. Run [`backup check`](RECOVERY.md#check-the-protected-copy) just before and just after the warning threshold. With the example policy the 75-minute check should fail after 75 minutes while the four-hour check still passes. Repeat with `--max-age 2h` and `--max-age 4h` as the copy ages. Independently verify the digest even after the age check fails.
+2. Unmount the primary archive, power down the original project machines and use the secondary copy. For a recovery time that includes provisioning, start the timer before booting the replacement machines. Restore only if the selected recovery point meets your incident policy. Use fresh identities and an empty second replica. Record when each machine passes its file and application checks.
+3. Disconnect the first replacement. On the second, make a known edit and delete one test file. Reconnect the first, verify the exact changes on both machines and run the application tests again.
+4. Use a new test key pair for the next backup. Copy only the new public recipient to the backup replica. Stop that replica after it catches up, make the encrypted backup, verify the protected copy, then restart the replica and check that it rejoins.
+5. With both groups off, restore each generation on a recovery computer. Use a different directory name for each and leave both paths absent before recovery. Compare each tree to its own manifest. The deleted file should exist only in the earlier restore. For two distinct single-recipient archives, try each with the other key and an unused destination. Both attempts should fail without publishing a directory.
