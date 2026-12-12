@@ -28,6 +28,8 @@ func (m *model) jobAction(k string, j dm.Job) tea.Cmd {
 		m.history = false
 		r.Action = "accept"
 		return m.pick([]dm.Request{r})
+	case k == "m":
+		return m.moveCopy(j)
 	case k == "a" && j.State == dm.Offered:
 		r.Action = "accept"
 	default:

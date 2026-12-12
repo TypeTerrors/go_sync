@@ -15,7 +15,8 @@ type ExistingJob struct{ ID string }
 func (e ExistingJob) Error() string { return "Already active · unchanged destinations · " + e.ID }
 
 // DestinationRequest belongs to the same-user control socket. When Peer is
-// set, only "list" is allowed and only receiver-approved labels are returned.
+// set, "list" reads receiver-approved labels. "remember" and "reset"
+// change only the initiating device's preferences.
 type DestinationRequest struct {
 	Action   string   `json:"action"`
 	Peer     string   `json:"peer,omitempty"`
@@ -40,10 +41,11 @@ type Destination struct {
 }
 
 type DestinationBook struct {
-	Device  Peer          `json:"device"`
-	Default Destination   `json:"default"`
-	Entries []Destination `json:"entries"`
-	Private bool          `json:"local_only,omitempty"`
+	Preferences map[string]Choice `json:"preferences,omitempty"`
+	Device      Peer              `json:"device"`
+	Default     Destination       `json:"default"`
+	Entries     []Destination     `json:"entries"`
+	Private     bool              `json:"local_only,omitempty"`
 }
 
 type DestinationHost interface {

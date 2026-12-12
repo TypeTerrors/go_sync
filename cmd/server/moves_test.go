@@ -174,3 +174,81 @@ func TestMoveCLI(t *testing.T) {
 		}
 	}
 }
+
+func TestRememberedChoiceIsLocalAndRechecked(t *testing.T) {
+	ca := authority(t)
+	a := startNode(t, ca, "Atlas", "automatic")
+	b := startNode(t, ca, "Studio", "automatic", a)
+	readyPeers(t, a, b)
+	media := offerFolder(t, b, "Media", a.id)
+	save := dm.DestinationRequest{Action: "remember", Peer: b.id, ID: media.ID, Revision: media.Revision, Label: "forged"}
+	got := a.book(t, save)
+	if got.Preferences[b.id].Label != "Media" {
+		t.Fatal("trusting sender label", got)
+	}
+	delete(got.Preferences, b.id)
+	if len(b.Snapshot().Preferences) != 0 || len(a.Snapshot().Preferences) != 1 {
+		t.Fatal("preference leaked or mutable")
+	}
+	a.close()
+	a.serve(t, "Atlas")
+	readyPeers(t, a, b)
+	for _, override := range []bool{false, true} {
+		g := gatedSource(t)
+		req := dm.Request{Action: "add", Source: g.URL}
+		want := media.Path
+		if override {
+			req.Destinations = map[string]dm.Choice{b.id: {}}
+			want = b.cfg.ReceiveFolder
+		}
+		id, err := a.Action(t.Context(), req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		start := b.wait(t, id, func(j dm.Job) bool { return j.Device(b.id).Bytes >= dm.ChunkSize })
+		if start.Folder != want || !override && start.StagingFolder != b.cfg.ReceiveFolder {
+			t.Fatalf("wrong routing: %+v", start)
+		}
+		g.release()
+		a.check(t, id, g.data)
+		if filepath.Dir(b.check(t, id, g.data).Path) != want || len(a.Snapshot().Preferences) != 1 {
+			t.Fatal("wrong directory after use")
+		}
+	}
+	b.book(t, dm.DestinationRequest{Action: "revoke", ID: media.ID, Senders: []string{a.id}})
+	if _, err := a.Destinations(t.Context(), save); err == nil {
+		t.Fatal("saved a revoked choice")
+	}
+	g := gatedSource(t)
+	id := a.submit(t, g.URL)
+	a.wait(t, id, func(j dm.Job) bool { return j.State == dm.NeedsDestination })
+	if g.requests.Load() != 0 || b.job(id).ID != "" {
+		t.Fatal("revoked choice fell back")
+	}
+	second, err := a.Action(t.Context(), dm.Request{Action: "reroute", ID: id})
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.release()
+	a.check(t, second, g.data)
+	if filepath.Dir(b.check(t, second, g.data).Path) != b.cfg.ReceiveFolder {
+		t.Fatal("correction ignored")
+	}
+	b.close()
+	a.close()
+	a.serve(t, "Atlas")
+	// With a saved but offline peer a solo download still starts.
+	g = gatedSource(t)
+	g.release()
+	last := a.submit(t, g.URL)
+	if len(a.check(t, last, g.data).Destinations) != 0 {
+		t.Fatal("offline device blocked local download")
+	}
+	if p := a.book(t, dm.DestinationRequest{Action: "reset", Peer: b.id}); len(p.Preferences) != 0 {
+		t.Fatal("failed to clear offline")
+	}
+	b.serve(t, "Studio")
+	if filepath.Dir(b.check(t, last, g.data).Path) != b.cfg.ReceiveFolder {
+		t.Fatal("late join wrong folder")
+	}
+}

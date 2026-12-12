@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -147,7 +148,8 @@ func (m *Manager) Snapshot() dm.Snapshot { return m.snapshot("", true) }
 func (m *Manager) DownloadView(id string) dm.Snapshot { return m.snapshot(id, false) }
 
 func (m *Manager) snapshot(id string, all bool) dm.Snapshot {
-	s := dm.Snapshot{Device: m.device(), Folder: m.current().Inbox.Folder, Peers: m.peers(), Up: m.upload.rate()}
+	p := m.current()
+	s := dm.Snapshot{Device: m.device(), Folder: p.Inbox.Folder, Peers: m.peers(), Up: m.upload.rate(), Preferences: maps.Clone(p.Preferences)}
 	s.Device.LastSeen = time.Now()
 	jobs := m.list()
 	s.Jobs = make([]dm.Job, 0, len(jobs))
@@ -394,7 +396,11 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 			return "", errors.New("invalid receiver")
 		}
 	}
-	routes, err := m.validRoutes(h, req.Destinations)
+	choices := req.Destinations
+	if replacing == nil {
+		choices = m.withPreferences(h, choices)
+	}
+	routes, err := m.validRoutes(h, choices)
 	if err != nil {
 		return "", err
 	}

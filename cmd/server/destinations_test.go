@@ -139,11 +139,16 @@ func TestMutualTLSApprovedFoldersAndConcurrentRelay(t *testing.T) {
 		if pre.Device(x.leaf.id).Parent != b.id || pre.Folder != x.dest.Path || b.job(x.id).Folder != media.Path || pre.State == dm.Complete {
 			t.Fatalf("expected relay before EOF: %+v", pre)
 		}
-		source := x.origin.wait(t, x.id, func(j dm.Job) bool { return j.Device(x.leaf.id).Bytes >= dm.ChunkSize })
+		// Heartbeats are independent. The leaf can report first even
+		// when all its verified chunks came from the relay.
+		source := x.origin.wait(t, x.id, func(j dm.Job) bool {
+			return j.Device(x.leaf.id).Bytes >= dm.ChunkSize && j.Device(b.id).Bytes >= dm.ChunkSize
+		})
 		if len(source.Targets) != 0 || source.Destinations[x.leaf.id].Label != x.dest.Label || source.Device(b.id).Destination != "Media" {
 			t.Fatalf("incorrect published assignments: %+v", source)
 		}
-		if b.job(x.id).Device(x.leaf.id).Destination != "" {
+		relay := b.wait(t, x.id, func(j dm.Job) bool { return j.Device(x.leaf.id).Bytes >= dm.ChunkSize })
+		if relay.Device(x.leaf.id).Destination != "" {
 			t.Fatal("label reached a relay")
 		}
 		raw, _ := os.ReadFile(filepath.Join(x.origin.cfg.StateDir, "downloads", x.id+".json"))

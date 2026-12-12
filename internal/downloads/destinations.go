@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -20,10 +21,11 @@ import (
 // Separate from the legacy temporary-folder policy. Peers see only the
 // projection produced by the authenticated destination RPC.
 type receiving struct {
-	Mode     string
-	Inbox    location
-	Entries  []entry
-	Revision uint64
+	Preferences map[string]dm.Choice `json:",omitempty"`
+	Mode        string
+	Inbox       location
+	Entries     []entry
+	Revision    uint64
 }
 
 type entry struct {
@@ -49,8 +51,13 @@ func (m *Manager) loadPolicy() error {
 	if p.Mode != "" && !validMode(p.Mode) {
 		return errors.New("unknown download receive policy")
 	}
-	if len(p.Entries) > maxMembers {
+	if len(p.Entries) > maxMembers || len(p.Preferences) > maxMembers {
 		return errors.New("too many destinations")
+	}
+	for id, choice := range p.Preferences {
+		if !validID(id) || id == m.cfg.Device.ID || !validID(choice.ID) || choice.Revision == 0 || !validLabel(choice.Label) {
+			return errors.New("invalid remembered destination")
+		}
 	}
 	seen := map[string]bool{}
 	for _, e := range p.Entries {
@@ -154,6 +161,7 @@ func (m *Manager) directory() dm.DestinationBook {
 	p := m.current()
 	book := dm.DestinationBook{Default: m.describe(p.Inbox), Private: m.cfg.Private, Device: m.cfg.Device, Entries: []dm.Destination{}}
 	book.Device.Mode = p.Mode
+	book.Preferences = maps.Clone(p.Preferences)
 	for _, e := range p.Entries {
 		d := m.describe(e.location)
 		d.Senders = slices.Clone(e.Senders)
@@ -168,6 +176,12 @@ func (m *Manager) Destinations(ctx context.Context, req dm.DestinationRequest) (
 		return dm.DestinationBook{}, err
 	}
 	if req.Peer != "" {
+		if req.Action == "remember" || req.Action == "reset" {
+			if err := m.setPreference(ctx, req); err != nil {
+				return dm.DestinationBook{}, err
+			}
+			return m.directory(), nil
+		}
 		if req.Action != "list" {
 			return dm.DestinationBook{}, errors.New("only local destinations can be edited")
 		}

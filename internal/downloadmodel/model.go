@@ -138,10 +138,11 @@ func (j Job) Device(id string) Progress {
 }
 
 type Snapshot struct {
-	Device Peer   `json:"device"`
-	Peers  []Peer `json:"peers"`
-	Jobs   []Job  `json:"jobs"`
-	Down   int64  `json:"down_bytes_per_second"`
-	Up     int64  `json:"up_bytes_per_second"`
-	Folder string `json:"folder,omitempty"`
+	Preferences map[string]Choice `json:"preferences,omitempty"`
+	Device      Peer              `json:"device"`
+	Peers       []Peer            `json:"peers"`
+	Jobs        []Job             `json:"jobs"`
+	Down        int64             `json:"down_bytes_per_second"`
+	Up          int64             `json:"up_bytes_per_second"`
+	Folder      string            `json:"folder,omitempty"`
 }

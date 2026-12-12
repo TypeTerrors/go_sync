@@ -134,6 +134,10 @@ func (m model) jobLine(j dm.Job, w int) string {
 		title = "r Retry"
 	case dm.NeedsDestination:
 		title = "Check destination"
+	case dm.Moving:
+		title = "Moving verified copy"
+	case dm.NeedsFolder:
+		title = "Needs folder"
 	case dm.Waiting:
 		title = "Waiting"
 		if j.Kind == "Magnet" && j.Total < 0 && j.Origin == m.snap.Device.ID {
@@ -310,7 +314,9 @@ func (m model) transferScreen(l []string, w int) {
 	}
 	if divider+4 < len(l)-1 && !m.detail && n.ID == m.snap.Device.ID {
 		path := j.Folder
-		if j.Path != "" {
+		if j.StagingFolder != "" {
+			path = "After verification → " + j.Folder
+		} else if j.Path != "" {
 			path = j.Path
 		}
 		l[divider+4] = dim(clean(path, w))

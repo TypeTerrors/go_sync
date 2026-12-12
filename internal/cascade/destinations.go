@@ -68,6 +68,9 @@ func (m model) routePeers() []dm.Peer {
 	for id := range m.targetDraft {
 		stale[id] = true
 	}
+	for id := range m.snap.Preferences {
+		stale[id] = true
+	}
 	for id := range m.draft {
 		stale[id] = true
 	}
@@ -175,7 +178,7 @@ func (m *model) receivedOptions(msg optionsResult) {
 		o.issue = "No named locations shared with this device"
 	}
 	o.items = append(o.items, msg.book.Entries...)
-	selected := m.draft[o.peer.ID]
+	selected := m.effectiveChoice(o.peer, m.draft, m.correct != "")
 	if o.job != "" {
 		selected = m.job().Destinations[o.peer.ID]
 	}
@@ -197,7 +200,7 @@ func (m *model) optionKey(key string) tea.Cmd {
 		m.options = nil
 	case "up", "down":
 		o.row = max(0, min(len(o.items)-1, o.row+step(key)))
-	case "enter":
+	case "enter", "s":
 		if o.loading {
 			return nil
 		}
@@ -206,12 +209,10 @@ func (m *model) optionKey(key string) tea.Cmd {
 			o.issue = "Location unavailable · ask the receiver to check it"
 			return nil
 		}
-		if d.ID == "" {
-			delete(m.draft, o.peer.ID)
-		} else {
-			m.draft[o.peer.ID] = dm.Choice{ID: d.ID, Label: d.Label, Revision: d.Revision}
+		if key == "s" {
+			return m.remember(o, d)
 		}
-		m.options = nil
+		return m.choose(o, d)
 	}
 	return nil
 }
@@ -221,6 +222,14 @@ func (m model) optionsView(body []string) {
 	w, n := m.width, len(body)
 	body[0] = hot("  " + clean(o.peer.Name, 25) + "   /   Approved destinations")
 	body[2] = dim("  The receiver controls these locations.")
+	if o.job != "" {
+		body[2] = dim("  Request a move after verification. The receiver has the final say.")
+	}
+	if saved, ok := m.snap.Preferences[o.peer.ID]; ok {
+		body[n-1] = dim("  Remembered   " + clean(saved.Label, 30) + "   ·   s on Default inbox resets it")
+	} else {
+		body[n-1] = dim("  Press s to remember a location for future downloads on this device.")
+	}
 	if o.loading {
 		body[5] = dim("  Reading approved locations…")
 		return
@@ -289,7 +298,7 @@ func (m model) targetScreen(body []string) {
 	start := max(0, m.targetRow-limit)
 	for i := start; i < min(start+limit, len(list)); i++ {
 		p := list[i]
-		line := receiverRow(p, m.draft[p.ID], all || m.targetDraft[p.ID], w)
+		line := receiverRow(p, m.effectiveChoice(p, m.draft, m.correct != ""), all || m.targetDraft[p.ID], w)
 		body[5+i-start] = selectLine(line, i+1 == m.targetRow, w)
 	}
 	if len(list) == 0 {
@@ -323,7 +332,7 @@ func (m *model) submit(reqs []dm.Request) tea.Cmd {
 		if len(r.Peers) != 0 && !slices.Contains(r.Peers, p.ID) {
 			continue
 		}
-		dest := r.Destinations[p.ID]
+		dest := m.effectiveChoice(p, r.Destinations, r.Action == "reroute")
 		note := cmp.Or(dest.Label, "Default inbox")
 		if dest.ID != "" && dest.Label == "" {
 			note = "Check choice"

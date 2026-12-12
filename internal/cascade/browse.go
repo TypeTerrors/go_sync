@@ -296,7 +296,7 @@ func (m model) helpScreen(l []string) {
 		hints("j", "Jobs", "[ ]", "Previous / next", "↑↓", "Peer", "Enter", "Inspect"),
 		hints("←→", "Move chunk range", "f", "Files and metadata"),
 		hints("p", "Pause / resume", "r", "Retry", "c", "Cancel", "a", "Accept"),
-		hints("m", "Choose folder", "x", "Forget a finished job and keep its files"),
+		hints("m", "Move or choose a folder", "x", "Forget a job and keep its files"),
 		hints("Esc", "Back", "q", "Detach", "Ctrl+C", "Detach from any screen"),
 	})
 	if len(m.failures) > 0 {

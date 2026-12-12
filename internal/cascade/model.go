@@ -347,7 +347,7 @@ func (m *model) useFolder(path string) tea.Cmd {
 	}
 	m.picker = nil
 	m.pending = nil
-	if len(reqs) == 1 && reqs[0].Action == "accept" {
+	if len(reqs) == 1 && (reqs[0].Action == "accept" || reqs[0].Action == "move" && reqs[0].Confirm) {
 		m.confirm = &reqs[0]
 		return nil
 	}
@@ -356,6 +356,9 @@ func (m *model) useFolder(path string) tea.Cmd {
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
+	case preferenceResult:
+		m.savedPreference(v)
+		return m, nil
 	case optionsResult:
 		m.receivedOptions(v)
 		return m, nil
@@ -431,6 +434,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if v.count > 0 {
 				m.notice = fmt.Sprintf("Queued %d · %s", v.count, m.notice)
 			}
+		} else if v.action == "move" {
+			m.notice = "Destination updated · GoSync moves the copy after verification"
 		} else if v.action == "add" || v.action == "reroute" {
 			m.pendingID = v.id
 			m.refresh(m.snap)

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -27,6 +28,8 @@ gosync destinations rename ID LABEL
 gosync destinations allow|revoke ID --sender DEVICE
 gosync destinations display ID --show-path=true|false
 gosync destinations remove ID
+gosync destinations remember DEVICE ID@REVISION
+gosync destinations reset DEVICE
 
 Use full IDs. Repeat --sender for multiple trusted devices. New locations
 are private unless granted. Removing one leaves all files on disk.
@@ -73,6 +76,10 @@ func destinationsCommand(args []string) error {
 	var positionals []*string
 	switch req.Action {
 	case "list":
+	case "remember":
+		positionals = []*string{&req.Peer, &req.ID}
+	case "reset":
+		positionals = []*string{&req.Peer}
 	case "mode":
 		positionals = []*string{&req.Mode}
 	case "default":
@@ -91,6 +98,14 @@ func destinationsCommand(args []string) error {
 			return errors.New(destinationsUsage)
 		}
 		*arg, args = args[0], args[1:]
+	}
+	if req.Action == "remember" {
+		var o downloadOptions
+		if err := o.destination(req.Peer + "=" + req.ID); err != nil {
+			return err
+		}
+		d := o.routes[req.Peer]
+		req.ID, req.Revision = d.ID, d.Revision
 	}
 	fs := flag.NewFlagSet("destinations "+req.Action, flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprint(fs.Output(), destinationsUsage) }
@@ -153,6 +168,13 @@ func destinationsCommand(args []string) error {
 		return json.NewEncoder(os.Stdout).Encode(b)
 	}
 	fmt.Printf("%s  ·  Receiving %s\n", catalog.Clean(b.Device.Name), b.Device.Mode)
+	for _, peer := range slices.Sorted(maps.Keys(b.Preferences)) {
+		d := b.Preferences[peer]
+		fmt.Printf("  Remembered for %s  ·  %s  ·  %s@%d\n", peer, catalog.Clean(d.Label), d.ID, d.Revision)
+	}
+	if req.Action == "reset" {
+		fmt.Println("  Future downloads will use the receiver’s inbox.")
+	}
 	for _, d := range append([]dm.Destination{b.Default}, b.Entries...) {
 		fmt.Printf("  %s  %s", catalog.Clean(d.Label), catalog.Clean(d.Path))
 		if !d.Available {

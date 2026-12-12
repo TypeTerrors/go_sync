@@ -179,7 +179,7 @@ func (m model) footer() string {
 	case m.disabled != nil:
 		return hints("↑↓", "Select", "Space", "Toggle", "a", "All", "Enter", "Apply", "Esc", "Cancel")
 	case m.options != nil:
-		return hints("↑↓", "Choose", "Enter", "Select", "Esc", "Back")
+		return hints("↑↓", "Choose", "Enter", "Select", "s", "Remember / reset", "Esc", "Back")
 	case m.review != nil:
 		return hints("↑↓", "Review", "Enter", "Start", "Esc", "Back")
 	case m.selectPeers:
@@ -224,6 +224,13 @@ func (m model) footer() string {
 			case dm.Running, dm.Queued, dm.Waiting, dm.Verifying:
 				parts = append(parts, "p", "Pause")
 			}
+			if m.deviceID != "" && m.deviceID != m.snap.Device.ID {
+				if j.Origin == m.snap.Device.ID && canMove(j.Device(m.deviceID).State, false) {
+					parts = append(parts, "m", "Request move")
+				}
+			} else if canMove(j.State, true) {
+				parts = append(parts, "m", "Move")
+			}
 			left = hints(append(parts, "f", "Files", "Tab", "Search")...)
 		}
 		if len(m.snap.Jobs) > 1 {
@@ -255,6 +262,11 @@ func (m model) screen() []string {
 		if m.confirm.Action == "forget" {
 			body[2] = hot("Forget this job and stop sharing it on this device?")
 			body[6] = dim("Finished files will stay on disk.")
+		}
+		if m.confirm.Action == "move" {
+			body[2] = hot("Move the finished copy on this device?")
+			body[6] = dim("Destination   ") + clean(m.confirm.Folder, m.width-15)
+			body[8] = dim("GoSync keeps the original until the new copy is verified.")
 		}
 		for _, j := range m.snap.Jobs {
 			if j.ID == m.confirm.ID {

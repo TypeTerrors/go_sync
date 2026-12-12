@@ -3,6 +3,7 @@ package downloads
 import (
 	"context"
 	"errors"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -90,6 +91,9 @@ func (m *Manager) remoteDirectory(ctx context.Context, id string) (dm.Destinatio
 	}
 	p.Mode = menu.Mode
 	book.Device = p
+	if saved, ok := m.current().Preferences[id]; ok {
+		book.Preferences = map[string]dm.Choice{id: saved}
+	}
 	book.Default = dm.Destination{Label: "Default inbox", Available: true}
 	book.Entries = []dm.Destination{}
 	seen := map[string]bool{}
@@ -137,13 +141,84 @@ func (m *Manager) validRoutes(h manifest, choices map[string]dm.Choice) (map[str
 	}
 	routes := make(map[string]dm.Choice, len(choices))
 	for peer, d := range choices {
-		if !validID(peer) || peer == h.Origin || !h.eligible(peer) || !validID(d.ID) || d.Revision == 0 {
+		if !validID(peer) || peer == h.Origin || !h.eligible(peer) {
+			return nil, errors.New("choose an approved destination for an included device")
+		}
+		// A single-use default overrides a saved choice without erasing it.
+		if d.ID == "" && d.Revision == 0 {
+			continue
+		}
+		if !validID(d.ID) || d.Revision == 0 {
 			return nil, errors.New("choose an approved destination for an included device")
 		}
 		// User-supplied labels cannot become proof of acceptance.
 		routes[peer] = dm.Choice{ID: d.ID, Revision: d.Revision}
 	}
 	return routes, nil
+}
+
+// Remember only a currently advertised and available capability. A local
+// preference grants no permission. Each later job needs its own signed,
+// revision-checked reservation, even if no UI is attached.
+func (m *Manager) setPreference(ctx context.Context, req dm.DestinationRequest) error {
+	if !validID(req.Peer) || req.Peer == m.cfg.Device.ID {
+		return errors.New("use the full receiver ID")
+	}
+	var choice dm.Choice
+	if req.Action == "remember" {
+		book, err := m.remoteDirectory(ctx, req.Peer)
+		if err != nil {
+			return err
+		}
+		for _, d := range book.Entries {
+			if d.ID == req.ID && d.Revision == req.Revision && d.Available {
+				choice = dm.Choice{ID: d.ID, Revision: d.Revision, Label: d.Label}
+				break
+			}
+		}
+		if choice.ID == "" {
+			return errors.New("choose a currently available destination")
+		}
+	}
+	m.policyMu.Lock()
+	defer m.policyMu.Unlock()
+	p := m.policy
+	p.Preferences = maps.Clone(p.Preferences)
+	if choice.ID == "" {
+		delete(p.Preferences, req.Peer)
+	} else {
+		if p.Preferences == nil {
+			p.Preferences = map[string]dm.Choice{}
+		}
+		p.Preferences[req.Peer] = choice
+		if len(p.Preferences) > maxMembers {
+			return errors.New("too many remembered receivers")
+		}
+	}
+	return m.storePolicy(p)
+}
+
+// Automatic jobs must still start with no peers. Only apply a preference
+// to a directly connected, eligible receiver. A disconnected device that
+// joins later uses its own inbox, just like a new peer.
+func (m *Manager) withPreferences(h manifest, explicit map[string]dm.Choice) map[string]dm.Choice {
+	saved := m.current().Preferences
+	if len(saved) == 0 || m.cfg.Private {
+		return explicit
+	}
+	choices := maps.Clone(explicit)
+	if choices == nil {
+		choices = map[string]dm.Choice{}
+	}
+	for _, p := range m.peers() {
+		if _, ok := choices[p.ID]; ok || !p.Online || !p.Destinations || p.Mode == "off" || !h.eligible(p.ID) {
+			continue
+		}
+		if d, ok := saved[p.ID]; ok {
+			choices[p.ID] = d
+		}
+	}
+	return choices
 }
 
 func sameRoutes(a, b map[string]dm.Choice) bool {

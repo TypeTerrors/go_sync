@@ -42,7 +42,7 @@ type downloadOptions struct {
 const downloadsUsage = `gosync downloads [options]             Open search and live transfers
 gosync downloads search [QUERY]        Search enabled sources (empty to browse)
 gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info hash
-    [--peer DEVICE] [--destination DEVICE=ID@REVISION]
+    [--peer DEVICE] [--destination DEVICE=ID@REVISION|default]
 gosync downloads list                  Print devices, files, jobs and verified ranges
 gosync downloads pause|resume|retry|cancel|forget ID
 gosync downloads accept ID [--folder DIR]
