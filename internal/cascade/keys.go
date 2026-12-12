@@ -77,7 +77,11 @@ func (m *model) key(key string) tea.Cmd {
 		m.transfer = m.layout == transferView
 		m.detail = false
 	case "b":
-		m.sidebar = !m.sidebar
+		if m.sidebarFits() {
+			m.sidebar = !m.sidebar
+		} else {
+			m.page = pagePeers
+		}
 	case "j":
 		m.history, m.historyID = true, m.jobID
 	case "f":
@@ -103,10 +107,7 @@ func (m *model) key(key string) tea.Cmd {
 			}
 		}
 	case "s":
-		m.disabled = maps.Clone(m.settings.Disabled)
-		if m.disabled == nil {
-			m.disabled = map[string]bool{}
-		}
+		m.openSources()
 		m.detail = false
 	case "u":
 		m.editTargets()
@@ -185,6 +186,13 @@ func (m *model) key(key string) tea.Cmd {
 	return nil
 }
 
+func (m *model) openSources() {
+	m.disabled = maps.Clone(m.settings.Disabled)
+	if m.disabled == nil {
+		m.disabled = map[string]bool{}
+	}
+}
+
 func (m *model) sourceKey(key string) tea.Cmd {
 	switch key {
 	case "up", "down":
@@ -195,6 +203,14 @@ func (m *model) sourceKey(key string) tea.Cmd {
 	case "a":
 		m.disabled = map[string]bool{}
 	case "enter":
+		// An omitted entry and an explicit false both mean enabled.
+		// Keep the current search and marked results if nothing changed.
+		if !slices.ContainsFunc(m.settings.Providers, func(p catalog.Provider) bool {
+			return m.disabled[p.Name] != m.settings.Disabled[p.Name]
+		}) {
+			m.disabled = nil
+			return nil
+		}
 		if err := m.settings.Apply(m.disabled); err != nil {
 			m.notice = err.Error()
 			return nil

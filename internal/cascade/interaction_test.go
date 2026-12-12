@@ -228,7 +228,7 @@ func TestColorAndUnicodeReflow(t *testing.T) {
 		for _, wh := range [][2]int{{72, 20}, {80, 24}, {92, 27}, {140, 40}} {
 			m.width, m.height = wh[0], wh[1]
 			for _, k := range []string{"1", "b", "2", "3", "down", "enter", "right", "f", "end", "esc", "j", "esc", "b"} {
-				m.key(k)
+				referenceKey(t, &m, k)
 				v := m.View()
 				if strings.Contains(v, "\x1b[2J") || lip.Width(v) != m.width || lip.Height(v) != m.height {
 					t.Fatalf("unsafe render at %v after %s", wh, k)

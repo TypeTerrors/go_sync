@@ -70,6 +70,7 @@ func (m *model) historyKey(k string) tea.Cmd {
 	case "pgdown":
 		i += max(1, m.height-11)
 	case "enter":
+		m.input.Blur()
 		m.history, m.transfer, m.detail = false, true, false
 		m.layout = transferView
 		m.jobID, m.pendingID = m.historyID, ""

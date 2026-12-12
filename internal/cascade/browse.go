@@ -67,11 +67,21 @@ func (m model) list(output []string, w int) {
 	output[0] = dim(format("  ", title, bytes, seeds))
 	if len(m.filtered) == 0 {
 		message := "No matching results."
+		draft := strings.TrimSpace(m.input.Value())
 		switch {
+		case m.input.Focused() && catalog.Direct(draft):
+			message = "Press Enter to start the download."
 		case m.settings.EnabledCount() == 0:
-			message = "Press Esc, then s to enable search sources."
-		case !m.submitted:
+			message = "Press s to enable search sources."
+			if m.input.Focused() {
+				message = "Press Esc, then s to enable search sources."
+			}
+		case !m.submitted && !m.input.Focused():
+			message = "Press / to type a search or paste a link."
+		case !m.submitted && draft == "":
 			message = "Type to search, or press Enter to browse."
+		case !m.submitted:
+			message = "Press Enter to search."
 		case m.searching:
 			message = "Searching…"
 		case len(m.failures) > 0:
@@ -228,6 +238,10 @@ func (m model) visiblePeers() []dm.Peer {
 	return peers
 }
 
+func (m model) sidebarFits() bool {
+	return m.width >= 92 && m.height >= 24
+}
+
 func (m model) peerPanel(l []string) {
 	side := make([]string, len(l))
 	side[0] = hot("THIS DEVICE")
@@ -285,12 +299,16 @@ func (m model) peerPanel(l []string) {
 
 func (m model) helpScreen(l []string) {
 	l[0] = hot("GoSync downloads")
+	peerView := "Peer sidebar"
+	if !m.sidebarFits() {
+		peerView = "Peer list"
+	}
 	copy(l[2:], []string{
 		hints("1", "Search", "2", "Split", "3", "Transfers", "Tab", "Switch focus"),
 		hints("/", "Search or paste link", "Ctrl+O", "Open local file"),
 		hints("←→", "Category", "↑↓", "Move", "o", "Sort", "Space", "Mark"),
 		hints("d", "Download", "D", "Choose folder", "Enter", "Details"),
-		hints("s", "Sources", "u", "Choose receivers", "b", "Peer sidebar", "F2", "Go to"),
+		hints("s", "Sources", "u", "Choose receivers", "b", peerView),
 		"",
 		hot("Transfers"),
 		hints("j", "Jobs", "[ ]", "Previous / next", "↑↓", "Peer", "Enter", "Inspect"),

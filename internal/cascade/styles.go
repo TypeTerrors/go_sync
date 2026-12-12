@@ -124,10 +124,13 @@ func quantity(n int, noun string) string {
 	return fmt.Sprintf("%d %s", n, noun)
 }
 
-func (m model) header() string {
+func (m model) header(numbered bool) string {
 	items := []string{}
 	for i, name := range []string{"Search", "Split", "Transfers"} {
-		tab := fmt.Sprintf(" %d %s ", i+1, name)
+		tab := "  " + name + "  "
+		if numbered {
+			tab = fmt.Sprintf(" %d %s ", i+1, name)
+		}
 		if i == m.layout {
 			items = append(items, label(accent, bg, tab))
 		} else {
@@ -151,16 +154,17 @@ func (m model) header() string {
 		}
 		online = mode + " · " + quantity(count, "peer")
 	}
-	logo := "▞▞ GOSYNC   "
+	logo := "▞▞ GOSYNC  "
 	if m.width < 80 {
 		logo = "▞▞  "
 	}
-	left := hot(logo) + strings.Join(items, " ")
+	left := hot(logo) + hints("F2", "Menu") + "  " + strings.Join(items, "")
+	status := paint(mint, "● ") + strong(text, online)
 	rates := paint(sky, fmt.Sprintf("↓ %.1f", float64(m.snap.Down)/1e6)) + "  " + hot(fmt.Sprintf("↑ %.1f", float64(m.snap.Up)/1e6)) + dim(" MB/s")
-	if m.snap.LAN != "" && lip.Width(left)+lip.Width(online)+lip.Width(rates)+6 > m.width {
-		return ends(left, paint(mint, "● ")+strong(text, online), m.width)
+	if lip.Width(left)+lip.Width(status)+lip.Width(rates)+4 <= m.width {
+		status += "   " + rates
 	}
-	return ends(left, paint(mint, "● ")+strong(text, online)+"   "+rates, m.width)
+	return ends(left, status, m.width)
 }
 
 func hints(parts ...string) string {
@@ -181,6 +185,8 @@ func (m model) transferHints(actions []string) string {
 	nav := []string{"↑↓", "Peer", "Enter", "Inspect"}
 	if m.detail {
 		nav = []string{"←→", "Range", "Esc", "Back"}
+	} else if m.layout != transferView {
+		nav[3] = "Expand"
 	}
 	row := func(extras ...string) string {
 		return hints(append(append(nav, actions...), extras...)...)
@@ -201,8 +207,25 @@ func (m model) transferHints(actions []string) string {
 	if compact := row(extras[2:]...); lip.Width(compact) <= room || m.detail {
 		return compact
 	}
-	nav = []string{"↑↓", "Peer", "Enter", "Info"}
+	nav = []string{"↑↓", "Peer", "Enter", "View"}
 	return row(extras[2:]...)
+}
+
+func (m model) searchHints() string {
+	transfers := ""
+	if len(m.snap.Jobs) > 0 {
+		transfers = "  " + hints("Tab", "Transfers")
+	}
+	if len(m.filtered) == 0 {
+		return hints("/", "Search", "Ctrl+O", "File") + transfers
+	}
+	nav := hints("/", "Search", "←→", "Category", "Enter", "Details")
+	actions := "  " + hints("d", "Download") + transfers
+	full := nav + "  " + hints("Space", "Mark") + actions
+	if lip.Width(full)+lip.Width(hints("?", "Help"))+1 <= m.width {
+		return full
+	}
+	return nav + actions
 }
 
 func (m model) footer() string {
@@ -256,17 +279,21 @@ func (m model) footer() string {
 		}
 		return hints("Enter", "Choose", "←", "Back", "Esc", "Cancel")
 	case m.input.Focused():
-		if catalog.Direct(m.input.Value()) {
-			return hints("Enter", "Add", "Ctrl+D", "Choose folder", "Esc", "Navigate", "Ctrl+C", "Quit")
+		query := strings.TrimSpace(m.input.Value())
+		keys := []string{"Enter", "Search", "Ctrl+O", "File"}
+		if query == "" {
+			keys[1] = "Browse"
+		} else if catalog.Direct(query) {
+			keys = []string{"Enter", "Add", "Ctrl+D", "Save to"}
 		}
-		return hints("Enter", "Search / add", "Ctrl+O", "File", "Esc", "Navigate", "F2", "Go to", "Ctrl+C", "Quit")
+		if len(m.snap.Jobs) > 0 {
+			keys = append(keys, "Tab", "Transfers")
+		}
+		return hints(append(keys, "Esc", "Navigate", "Ctrl+C", "Detach")...)
 	case m.detail && !m.transfer:
 		return hints("d", "Download", "D", "Choose folder", "u", "Devices", "Esc", "Back")
 	}
-	left := hints("/", "Search", "←→", "Tabs", "Space", "Mark", "d", "Download", "Tab", "Transfers")
-	if len(m.filtered) == 0 {
-		left = hints("/", "Search", "Ctrl+O", "File", "Tab", "Transfers")
-	}
+	var left string
 	if m.transfer {
 		left = hints("Tab", "Search")
 		if j := m.job(); j.ID != "" {
@@ -275,11 +302,11 @@ func (m model) footer() string {
 			case dm.Paused:
 				parts = append(parts, "p", "Resume")
 			case dm.NeedsDestination:
-				return hints("u", "Correct destinations", "r", "Retry", "c", "Cancel", "j", "Jobs", "?", "Help")
+				return hints("u", "Correct destinations", "r", "Retry", "c", "Cancel", "j", "Jobs", "Tab", "Search", "?", "Help")
 			case dm.Failed, dm.NeedsFolder:
 				parts = append(parts, "r", "Retry")
 			case dm.Offered:
-				return hints("a", "Accept", "m", "Choose folder", "c", "Decline", "j", "Jobs", "?", "Help")
+				return hints("a", "Accept", "m", "Choose folder", "c", "Decline", "j", "Jobs", "Tab", "Search", "?", "Help")
 			case dm.Running, dm.Queued, dm.Waiting, dm.Verifying:
 				parts = append(parts, "p", "Pause")
 			}
@@ -292,10 +319,12 @@ func (m model) footer() string {
 			}
 			left = m.transferHints(parts)
 		}
+	} else {
+		left = m.searchHints()
 	}
-	controls := hints("b", "Peers", "s", "Sources", "F2", "Go to", "?", "Help", "q", "Quit")
+	controls := hints("b", "Peers", "s", "Sources", "?", "Help", "q", "Detach")
 	if lip.Width(left)+lip.Width(controls)+1 > m.width {
-		controls = hints("?", "Help", "q", "Quit")
+		controls = hints("?", "Help", "q", "Detach")
 	}
 	if lip.Width(left)+lip.Width(controls)+1 > m.width {
 		controls = hints("?", "Help")
@@ -305,9 +334,9 @@ func (m model) footer() string {
 
 func (m model) screen() []string {
 	l := make([]string, m.height)
-	l[0] = m.header()
 	l[1] = rule(m.width)
 	body := l[2 : m.height-2]
+	numbered := false
 	switch {
 	case m.confirm != nil:
 		body[2] = hot("Cancel the local download and remove its partial data?")
@@ -349,10 +378,12 @@ func (m model) screen() []string {
 	case m.files:
 		m.filesScreen(body)
 	case m.detail && !m.transfer:
+		numbered = true
 		m.resultDetails(body)
 	default:
+		numbered = !m.input.Focused()
 		w := m.width
-		panel := m.sidebar && w >= 92 && len(body) >= 20
+		panel := m.sidebar && m.sidebarFits()
 		if panel {
 			w -= 22
 		}
@@ -365,6 +396,7 @@ func (m model) screen() []string {
 			m.peerPanel(body)
 		}
 	}
+	l[0] = m.header(numbered)
 	l[m.height-2] = rule(m.width)
 	if time.Now().Before(m.arrivalUntil) {
 		l[m.height-2] = strong(mint, clean(m.arrival, m.width))

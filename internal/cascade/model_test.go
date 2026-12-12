@@ -50,12 +50,36 @@ func reference(t *testing.T) model {
 	return m
 }
 
+// In narrow windows the peer list temporarily replaces the main view. Return
+// from it before continuing the same key sequence as in the wide layout.
+func referenceKey(t *testing.T, m *model, key string) {
+	t.Helper()
+	if key != "b" {
+		m.key(key)
+		return
+	}
+	before := m.View()
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(key)})
+	*m = next.(model)
+	if m.width >= 92 && m.height >= 24 {
+		return
+	}
+	if m.page != pagePeers || !strings.Contains(ansi.Strip(m.View()), "Peers") {
+		t.Fatalf("missing compact peer list at %d×%d", m.width, m.height)
+	}
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	*m = next.(model)
+	if m.View() != before {
+		t.Fatalf("closing peers changed the live view at %d×%d", m.width, m.height)
+	}
+}
+
 func TestReferenceLayouts(t *testing.T) {
 	for _, size := range [][2]int{{92, 27}, {92, 24}, {80, 24}, {72, 20}, {140, 40}} {
 		m := reference(t)
 		m.width, m.height = size[0], size[1]
 		for _, key := range []string{"", "b", "1", "3", "down", "down", "enter", "s", "esc", "?", "esc", "2", "b"} {
-			m.key(key)
+			referenceKey(t, &m, key)
 			view := m.View()
 			if lip.Width(view) != m.width || lip.Height(view) != m.height {
 				t.Fatalf("%v after %q: got %d x %d", size, key, lip.Width(view), lip.Height(view))

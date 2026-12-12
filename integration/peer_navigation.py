@@ -7,6 +7,7 @@ from pathlib import Path
 from peer_lab import Lab, MIB, until
 
 F2 = "\x1bOQ"
+UP, DOWN, ESC = "\x1b[A", "\x1b[B", "\x1b"
 
 
 def manual_pair(lab):
@@ -76,16 +77,60 @@ def navigate(lab, cols, rows):
         if cols >= 92:
             ui.wait("THIS DEVICE")
         else:
-            assert "THIS DEVICE" not in ui.text()
+            ui.wait("Inspect copy")
+            ui.send(ESC)
+            ui.wait("Coastline After Dark")
         lab.feed.limit = lab.feed.size
         lab.verify(job, "Studio", "Atlas")
         print(f"PASS · {cols} × {rows} · typed query, background arrival, folder wizard, settings and sidebar")
+
+
+def menus(binary):
+    with Lab(binary, size=6*MIB, delay=.002) as lab:
+        lab.setup()
+        lab.start("Atlas")
+        with lab.terminal("Atlas", "--mode=terminal", cols=72, rows=20) as ui:
+            def press(key, expected):
+                ui.send(key, .14)
+                ui.wait(expected, 6)
+            ui.wait("F2 Menu")
+            press("coast", "Enter Search")
+            press(F2, "Keyboard shortcuts")
+            press(DOWN*3+"\r", "› Receiving")
+            assert "PID" not in ui.text() and "--network" not in ui.text()
+            press("\r", "Review each offer")
+            press(DOWN+"\r", "› Receiving")
+            assert lab.command("Atlas", "destinations", "list")["device"]["mode"] == "manual"
+            press(DOWN+"\r", "Default inbox")
+            press(ESC, "› Destinations")
+            press(DOWN+"\r", "Studio Archive")
+            press(ESC, "› Search sources")
+            press(DOWN+"\r", "Trust group")
+            assert str(lab.command("Atlas", "peer", "status")["pid"]) in ui.text()
+            press(ESC, "› Connection details")
+            press(ESC, "coast")
+            press("line\r", "Coastline After Dark")
+            press(F2, "Download selection")
+            lab.feed.limit = 3*MIB
+            press(DOWN*4+"\r", "Coastline.bin")
+            job = lab.downloads("Atlas", "list")["jobs"][0]["id"]
+            until("blocked transfer", lambda: lab.job("Atlas", job, minimum=3*MIB))
+            press("\t", "Tab Search")
+            press(F2, "Pause download")
+            press(DOWN*5+"\r", "Resume")
+            assert lab.job("Atlas", job, "paused")
+            press(F2, "Resume download")
+            press(DOWN*5+"\r", "Pause")
+            lab.feed.limit = lab.feed.size
+            lab.verify(job, "Atlas")
+        print("PASS · 72 × 20 · menu-only settings, draft, download, pause and resume")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("binary")
     args = parser.parse_args()
+    menus(args.binary)
     with Lab(args.binary) as lab:
         lab.setup()
         lab.start("Atlas")

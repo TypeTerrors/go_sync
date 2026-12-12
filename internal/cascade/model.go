@@ -363,8 +363,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.receivedOptions(v)
 		return m, nil
 	case receivingResult:
-		m.receiving.result(v)
-		return m, nil
+		cmd := m.receiveResult(v)
+		return m, cmd
 	case folderMessage:
 		cmd := m.updateFolder(v.message)
 		return m, cmd
@@ -468,7 +468,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd := m.updatePicker(msg)
 		return m, cmd
 	}
-	if m.input.Focused() {
+	if m.input.Focused() && !m.downloadOverlay() {
 		if ok {
 			switch key.String() {
 			case "enter", "ctrl+d":
@@ -500,8 +500,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, cmd
 			case "tab":
 				m.input.Blur()
-				m.input.SetValue(m.query)
-				if len(m.snap.Jobs) > 0 {
+				m.returnToInput = len(m.snap.Jobs) > 0
+				if m.returnToInput {
 					m.key("tab")
 				}
 				return m, nil
@@ -514,6 +514,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if !ok {
 		return m, nil
 	}
+	wasTransfer := m.transfer
 	cmd := m.key(key.String())
+	if m.returnToInput && wasTransfer && !m.transfer {
+		m.returnToInput = false
+		if key.String() == "tab" {
+			return m, m.input.Focus()
+		}
+	}
 	return m, cmd
 }

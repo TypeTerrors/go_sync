@@ -20,6 +20,8 @@ const (
 	pagePeers
 	pageSettings
 	pageReceiving
+	pageSources
+	pageConnection
 )
 
 type navigation struct {
@@ -27,6 +29,9 @@ type navigation struct {
 	folders                 tea.Model
 	showFolders             bool
 	page, menuRow           int
+	settingsRow             int
+	actions                 []menuAction
+	returnToInput           bool
 	inspectID               string
 	host                    control.Activity
 	hostError, catalogError error
@@ -119,10 +124,14 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 			m.page = pageMain
 			return nil
 		}
+		if m.page == pageSources {
+			m.disabled = nil
+		}
 		m.menuRow = 0
 		if m.showFolders {
 			m.menuRow = 1
 		}
+		m.actions = m.downloadActions()
 		m.page = pageMenu
 		return m.readHost
 	}
@@ -131,6 +140,13 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 	}
 	switch key {
 	case "esc":
+		if m.page == pageSources {
+			m.disabled = nil
+		}
+		if m.page == pageConnection || m.page == pageSources {
+			m.page = pageSettings
+			return nil
+		}
 		m.page = pageMain
 		return nil
 	case "q":
@@ -140,7 +156,8 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 	case pageMenu:
 		switch key {
 		case "up", "down":
-			m.menuRow = (m.menuRow + step(key) + 4) % 4
+			n := 4 + len(m.actions)
+			m.menuRow = (m.menuRow + step(key) + n) % n
 		case "1", "2", "3", "4":
 			m.menuRow = int(key[0] - '1')
 			fallthrough
@@ -152,6 +169,9 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 				}
 				m.page, m.showFolders = pageMain, false
 			case 1:
+				if m.downloadsOnly() {
+					return nil
+				}
 				if m.folders == nil {
 					c, ok := m.client.(tui.Client)
 					if !ok {
@@ -168,7 +188,16 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 				m.page = pagePeers
 			case 3:
 				m.page = pageSettings
+				m.settingsRow = settingReceiving
 				return m.readHost
+			default:
+				return m.runMenuAction(m.actions[m.menuRow-4])
+			}
+		default:
+			for _, action := range m.actions {
+				if action.key == key {
+					return m.runMenuAction(action)
+				}
 			}
 		}
 	case pagePeers:
@@ -181,27 +210,38 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 		case "up", "down":
 			m.inspectID = peers[(i+step(key)+len(peers))%len(peers)].ID
 		case "enter":
-			if m.job().Device(peers[i].ID).ID != "" {
+			if m.canInspect(peers[i]) {
 				m.page, m.showFolders = pageMain, false
 				m.input.Blur()
+				m.detail = false
 				m.deviceID, m.layout, m.transfer = peers[i].ID, transferView, true
 			}
 		}
 	case pageSettings:
 		switch key {
+		case "up", "down":
+			m.settingsRow = (m.settingsRow + step(key) + settingCount) % settingCount
 		case "d":
-			m.page = pageReceiving
-			m.receiving = receivingPage{sequence: m.receiving.sequence}
-			return m.receiveEdit(dm.DestinationRequest{Action: "list"})
+			m.settingsRow = settingDestinations
+			return m.openSetting()
+		case "s":
+			m.settingsRow = settingSources
+			return m.openSetting()
+		case "enter":
+			return m.openSetting()
 		case "r":
 			return m.readHost
-		case "s":
-			if m.catalogError != nil {
-				return nil
-			}
-			m.page, m.showFolders = pageMain, false
-			m.input.Blur()
-			return m.key("s")
+		}
+	case pageSources:
+		m.notice = ""
+		cmd := m.sourceKey(key)
+		if m.disabled == nil {
+			m.page = pageSettings
+		}
+		return cmd
+	case pageConnection:
+		if key == "r" {
+			return m.readHost
 		}
 	}
 	return nil
@@ -213,27 +253,49 @@ func (m model) navigationView() string {
 	lines[0] = ends(hot("▞▞ GOSYNC")+"   "+strong(text, clean(m.snap.Device.Name, 26)), dim(version.Label()), w)
 	lines[1], lines[m.height-2] = rule(w), rule(w)
 	body := lines[2 : m.height-2]
-	footer := hints("F2", "Go to", "Esc", "Back", "q", "Detach")
+	footer := hints("F2", "Menu", "Esc", "Back", "q", "Detach")
 	switch m.page {
 	case pageMenu:
-		body[1] = hot("  Go to")
+		body[0] = hot("  Menu")
 		titles := []string{"Downloads", "Folder Transfers", "Peers", "Settings"}
-		descriptions := []string{"Search, paste a link or inspect chunks", "Send a folder or manage sync", "See direct and relayed devices", "This device, receiving and search sources"}
-		for i, title := range titles {
-			row := pad(fmt.Sprintf("  %d   %s", i+1, title), 26) + descriptions[i]
+		descriptions := []string{"Search, paste a link or view progress", "Send a folder or manage sync", "See connected devices and their copies", "Receiving, folders and search sources"}
+		if m.downloadsOnly() {
+			descriptions[1] = "Unavailable on this downloads profile"
+		}
+		stride := 1
+		if len(body) >= 21 {
+			stride = 2
+		}
+		note := 2 + 4*stride
+		menuLine := func(row string, i int) string {
+			marker := "  "
 			if m.menuRow == i {
-				body[3+2*i] = label(highlight, mint, pad(row, w))
-			} else {
-				body[3+2*i] = dim(row)
+				marker = "› "
+			}
+			return selectLine(marker+row, m.menuRow == i, w)
+		}
+		for i, title := range titles {
+			row := pad(fmt.Sprintf("%d   %s", i+1, title), 24) + descriptions[i]
+			body[2+i*stride] = menuLine(row, i)
+		}
+		if len(m.actions) > 0 {
+			body[note+1] = hot("  Actions")
+			for i, a := range m.actions {
+				row := pad(a.hint, 7) + a.title
+				body[note+2+i] = menuLine(row, 4+i)
 			}
 		}
+		footer = hints("↑↓", "Choose", "Enter", "Open", "Esc", "Back")
 		if m.catalogError != nil {
-			body[11] = hot(clean(m.catalogError.Error(), w))
+			body[note] = hot(clean(m.catalogError.Error(), w))
+		}
+		if m.menuRow == 1 && m.downloadsOnly() {
+			body[note] = dim("  Watched folders need an invitation group or a sync workspace.")
+			footer = hints("↑↓", "Choose", "Esc", "Back")
 		}
 		if m.host.PID > 0 {
 			body[len(body)-2] = dim(fmt.Sprintf("  %d downloading   ·   %d mirroring   ·   %d need attention", m.host.Downloads.Active, m.host.Downloads.Mirroring, m.host.Downloads.Attention+m.host.PendingTransfers))
 		}
-		footer = hints("↑↓", "Choose", "Enter", "Open", "1–4", "Jump", "Esc", "Back")
 	case pagePeers:
 		body[0] = hot("  Peers")
 		peers := m.visiblePeers()
@@ -244,6 +306,7 @@ func (m model) navigationView() string {
 		selected := m.peerIndex(peers)
 		limit := len(body) - 7
 		start := max(0, selected-limit+1)
+		body[1] = dim(pad("  Device", 28) + pad("Connection", 16) + "Receiving")
 		for i := start; i < min(len(peers), start+limit); i++ {
 			p := peers[i]
 			status := "Direct"
@@ -262,60 +325,23 @@ func (m model) navigationView() string {
 		body[len(body)-4] = rule(w)
 		p := peers[selected]
 		body[len(body)-3] = dim("  Device   ") + clean(p.ID, w-14)
-		if m.job().Device(p.ID).ID != "" {
+		footer = hints("↑↓", "Peer", "F2", "Menu", "Esc", "Back")
+		if m.canInspect(p) {
 			body[len(body)-2] = dim("  Copy     ") + clean(m.job().Name, w-14)
+			footer = hints("↑↓", "Peer", "Enter", "Inspect copy", "F2", "Menu", "Esc", "Back")
 		}
-		footer = hints("↑↓", "Peer", "Enter", "Inspect copy", "F2", "Go to", "Esc", "Back")
 	case pageReceiving:
 		footer = m.receivingView(body)
 	case pageSettings:
-		body[0] = hot("  Settings   /   This device")
-		if m.hostError != nil {
-			body[2] = hot(clean(m.hostError.Error(), w))
-			break
+		footer = m.settingsView(body)
+	case pageConnection:
+		footer = m.connectionView(body)
+	case pageSources:
+		m.sourceScreen(body)
+		if m.notice != "" {
+			body[len(body)-1] = hot(clean(m.notice, w))
 		}
-		if m.host.PID == 0 {
-			body[2] = dim("  Reading peer settings…")
-			break
-		}
-		p := m.host
-		security := "Mutual TLS"
-		if p.LocalOnly {
-			security = "Local downloads only"
-		}
-		discovery := "Manual addresses"
-		if p.Discovery {
-			discovery = "Automatic · mDNS"
-		}
-		for i, r := range [][2]string{
-			{"Device", p.Downloads.Device.Name}, {"Security", security}, {"Discovery", discovery},
-			{"Host", fmt.Sprintf("%s · PID %d", p.Owner, p.PID)}, {"Receiving", m.snap.Device.Mode},
-			{"Downloads", m.snap.Folder}, {"Search sources", fmt.Sprintf("%d of %d enabled", m.settings.EnabledCount(), len(m.settings.Providers))},
-		} {
-			body[i+2] = dim(pad("  "+r[0], 21)) + clean(r[1], w-22)
-		}
-		body[10] = rule(w)
-		body[12] = dim("  Closing the terminal keeps this peer running.")
-		if p.Insecure {
-			body[12] = hot("  This workspace uses unauthenticated LAN sync.")
-			body[13] = dim("  Use gosync trust init and trust issue to set up a secure workspace.")
-			body[14] = dim("  Keep your original configuration until the new peers are verified.")
-		} else if p.LocalOnly {
-			body[12] = dim("  Only this computer receives downloads.")
-			body[13] = dim("  Pair devices in a secure group to enable automatic mirrors.")
-		} else if p.LAN != "" {
-			body[9] = dim(pad("  Device ID", 21)) + clean(p.Downloads.Device.ID, w-22)
-			if p.LAN == "open" {
-				body[12] = hot("  Open LAN · nearby GoSync peers can send and receive downloads.")
-				body[13] = dim("  For a shared phrase, stop the peer and start with --network -")
-			} else {
-				body[12] = dim("  Named LAN · peers prove they know the shared phrase.")
-			}
-			body[14] = dim("  Use an invitation profile for temporary folder transfers.")
-		} else if p.Group != "" {
-			body[9] = dim(pad("  Trust group", 21)) + clean(p.Group, w-22)
-		}
-		footer = hints("d", "Destinations", "s", "Sources", "r", "Refresh", "F2", "Go to", "Esc", "Back")
+		footer = hints("↑↓", "Choose", "Space", "Toggle", "a", "All", "Enter", "Save", "Esc", "Cancel")
 	}
 	if m.connectionError != "" {
 		lines[m.height-2] = hot(m.connectionError)

@@ -13,17 +13,19 @@ import (
 )
 
 type receivingPage struct {
-	book      dm.DestinationBook
-	selected  string
-	form      string
-	feedback  string
-	selection int
-	senders   []dm.Peer
-	field     textinput.Model
-	path      string
-	picker    *filepicker.Model
-	pending   bool
-	sequence  int
+	book       dm.DestinationBook
+	selected   string
+	form       string
+	feedback   string
+	selection  int
+	senders    []dm.Peer
+	field      textinput.Model
+	path       string
+	picker     *filepicker.Model
+	pending    string
+	listError  error
+	policyOnly bool
+	sequence   int
 }
 
 type receivingResult struct {
@@ -43,9 +45,16 @@ func destinations(ctx context.Context, c Client, request dm.DestinationRequest) 
 	return client.Destinations(ctx, request)
 }
 
+func (m *model) openReceiving(policy bool) tea.Cmd {
+	m.page = pageReceiving
+	m.receiving = receivingPage{policyOnly: policy, sequence: m.receiving.sequence}
+	return m.receiveEdit(dm.DestinationRequest{Action: "list"})
+}
+
 func (m *model) receiveEdit(req dm.DestinationRequest) tea.Cmd {
 	r := &m.receiving
-	r.pending = true
+	r.pending = req.Action
+	r.listError = nil
 	r.feedback = ""
 	r.sequence++
 	ctx, c, seq := m.ctx, m.client, r.sequence
@@ -55,18 +64,27 @@ func (m *model) receiveEdit(req dm.DestinationRequest) tea.Cmd {
 	}
 }
 
-func (r *receivingPage) result(msg receivingResult) {
-	if msg.sequence != r.sequence {
-		return
+func (m *model) receiveResult(msg receivingResult) tea.Cmd {
+	r := &m.receiving
+	if msg.sequence != r.sequence || msg.request.Action != r.pending {
+		return nil
 	}
-	r.pending = false
+	r.pending = ""
 	if msg.err != nil {
-		r.feedback = msg.err.Error()
-		return
+		if msg.request.Action == "list" {
+			r.listError = msg.err
+		} else {
+			r.feedback = msg.err.Error()
+		}
+		return nil
 	}
 	r.book = msg.book
 	r.form = ""
 	switch msg.request.Action {
+	case "list":
+		if r.policyOnly {
+			r.choosePolicy()
+		}
 	case "add":
 		r.selected = r.book.Entries[len(r.book.Entries)-1].ID
 		r.feedback = "Destination added · Enter to choose trusted senders"
@@ -74,7 +92,12 @@ func (r *receivingPage) result(msg receivingResult) {
 		r.selected = ""
 		r.feedback = "Destination removed · files kept"
 	case "mode":
+		m.snap.Device.Mode = r.book.Device.Mode
 		r.feedback = "New downloads use the updated policy"
+		if r.policyOnly && m.page == pageReceiving {
+			m.page = pageSettings
+			return m.readHost
+		}
 	case "default":
 		r.selected = ""
 		r.feedback = "Default inbox saved for future jobs"
@@ -86,10 +109,26 @@ func (r *receivingPage) result(msg receivingResult) {
 	case "rename":
 		r.feedback = "Name saved · existing jobs keep their folders"
 	}
+	return nil
 }
 
 var policies = []string{"automatic", "manual", "off"}
 var policyNames = []string{"Automatic", "Manual", "Off"}
+
+const privateReceiving = "Receiving is off for local-only downloads."
+
+func (r *receivingPage) choosePolicy() {
+	if r.book.Private {
+		r.feedback = "You can still change where this device saves its own downloads."
+		return
+	}
+	i := slices.Index(policies, r.book.Device.Mode)
+	if i < 0 {
+		r.listError = errors.New("unknown receiving policy")
+		return
+	}
+	r.form, r.selection = "mode", i
+}
 
 func (r receivingPage) row() int {
 	return 1 + slices.IndexFunc(r.book.Entries, func(d dm.Destination) bool { return d.ID == r.selected })
@@ -118,7 +157,20 @@ func (m *model) receiveUpdate(msg tea.Msg) tea.Cmd {
 	k, isKey := msg.(tea.KeyMsg)
 	key := k.String()
 	r := &m.receiving
-	if r.pending {
+	if r.pending == "list" || r.listError != nil || r.policyOnly && r.book.Private {
+		switch key {
+		case "esc":
+			r.sequence++ // Ignore a late response after leaving the page.
+			m.page = pageSettings
+			return m.readHost
+		case "r":
+			if r.listError != nil {
+				return m.receiveEdit(dm.DestinationRequest{Action: "list"})
+			}
+		}
+		return nil
+	}
+	if r.pending != "" {
 		return nil
 	}
 	if isKey {
@@ -150,7 +202,7 @@ func (m *model) receiveUpdate(msg tea.Msg) tea.Cmd {
 	d := r.selectedLocation()
 	req := dm.DestinationRequest{ID: d.ID, Revision: d.Revision}
 	if key == "esc" {
-		if r.form == "" {
+		if r.form == "" || r.policyOnly {
 			m.page = pageSettings
 			return m.readHost
 		}
@@ -214,12 +266,7 @@ func (m *model) receiveUpdate(msg tea.Msg) tea.Cmd {
 			r.selected = r.book.Entries[i-1].ID
 		}
 	case "m":
-		if r.book.Private {
-			r.feedback = "Join a secure group to receive downloads"
-			return nil
-		}
-		r.form = "mode"
-		r.selection = max(0, slices.Index(policies, r.book.Device.Mode))
+		r.choosePolicy()
 	case "a", "d", "enter":
 		if key == "enter" && d.ID != "" {
 			r.form = "senders"
@@ -269,9 +316,25 @@ func (m model) receivingView(body []string) string {
 	w, n := m.width, len(body)
 	r := m.receiving
 	d := r.selectedLocation()
-	body[0] = ends(hot("  Settings   /   Receiving"), dim(clean(r.book.Device.Name, w/3)+"  "), w)
-	if r.pending {
-		body[n-1] = dim("  Reading peer settings…")
+	body[0] = hot("  Settings   /   Destinations")
+	if r.policyOnly || r.form == "mode" {
+		body[0] = hot("  Settings   /   Receiving")
+	}
+	if r.pending == "list" {
+		body[2] = dim("  Reading peer settings…")
+		return hints("Esc", "Back")
+	}
+	if r.listError != nil {
+		body[2] = hot("  Could not load receiving settings")
+		body[4] = dim("  " + clean(r.listError.Error(), w-3))
+		return hints("r", "Retry", "Esc", "Back")
+	}
+	if r.policyOnly && r.book.Private {
+		body[2] = dim("  " + privateReceiving)
+		return hints("Esc", "Back")
+	}
+	if r.pending != "" {
+		body[n-1] = dim("  Saving…")
 	} else if r.feedback != "" {
 		body[n-1] = hot("  " + clean(r.feedback, w-3))
 	}
@@ -301,7 +364,7 @@ func (m model) receivingView(body []string) string {
 		for i, title := range policyNames {
 			body[4+i*2] = selectLine(pad("  "+title, 16)+descriptions[i], i == r.selection, w)
 		}
-		body[11] = dim("  Your local downloads and permanent folder stay active.")
+		body[11] = dim("  Current transfers keep running. You can still download here.")
 		return hints("↑↓", "Policy", "Enter", "Apply", "Esc", "Cancel")
 	case "remove":
 		body[3] = hot("  Remove " + clean(d.Label, w-14) + "?")
@@ -312,7 +375,11 @@ func (m model) receivingView(body []string) string {
 		body[3] = dim("  Only checked devices can request this location.")
 		from := max(0, r.selection-(n-9))
 		if len(r.senders) == 0 {
-			body[6] = dim("  No direct peers yet. Connect another member of your group.")
+			body[6] = dim("  No direct peers available. Open GoSync on another device.")
+			if r.book.Private {
+				body[6] = dim("  " + privateReceiving)
+			}
+			return hints("Esc", "Back")
 		}
 		for i := from; i < min(len(r.senders), from+n-8); i++ {
 			p := r.senders[i]
@@ -325,7 +392,13 @@ func (m model) receivingView(body []string) string {
 		}
 		return hints("↑↓", "Sender", "Space", "Grant or revoke", "Esc", "Back")
 	}
-	body[2] = dim("  New downloads    ") + strong(text, policyNames[max(0, slices.Index(policies, r.book.Device.Mode))]) + dim("   ·   m Change")
+	if r.book.Private {
+		body[2] = dim("  " + privateReceiving)
+	} else if i := slices.Index(policies, r.book.Device.Mode); i >= 0 {
+		body[2] = dim("  New downloads    ") + strong(text, policyNames[i]) + dim("   ·   m Change")
+	} else {
+		body[2] = dim("  Receiving policy unavailable")
+	}
 	body[4] = hot("  Destinations")
 	items := append([]dm.Destination{r.book.Default}, r.book.Entries...)
 	start := max(0, r.row()-(n-13))
