@@ -85,6 +85,9 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 	}
 	if mode == downloadHost {
 		opts.Folder = cfg.ReceiveFolder
+		if profile != nil {
+			opts.Folder = profile.folder
+		}
 		opts.Reserved = append(opts.Reserved, filepath.Dir(cfg.StateDir))
 	}
 	if !cfg.Insecure {

@@ -198,7 +198,7 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	if err != nil {
 		return err
 	}
-	info := control.Activity{Owner: "daemon", Version: version.Summary(), Group: group, StateDir: state, Insecure: cfg.Insecure, LocalOnly: cfg.Insecure || cfg.LocalOnly, Fanout: cfg.Fanout, Discovery: !cfg.NoMDNS}
+	info := control.Activity{TransferFolder: cfg.ReceiveFolder, TransferMode: cfg.ReceiveMode, Owner: "daemon", Version: version.Summary(), Group: group, StateDir: state, Insecure: cfg.Insecure, LocalOnly: cfg.Insecure || cfg.LocalOnly, Fanout: cfg.Fanout, Discovery: !cfg.NoMDNS}
 	if profile != nil {
 		info.Owner = profile.owner
 	}

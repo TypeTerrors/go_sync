@@ -294,20 +294,24 @@ func (m *model) queue(chooseFolder bool) tea.Cmd {
 	return m.send(reqs)
 }
 
-func (m *model) pick(requests []dm.Request) tea.Cmd {
+func newPicker(height int, directory bool) *filepicker.Model {
 	fp := filepicker.New()
 	fp.Cursor = "›"
 	fp.CurrentDirectory, _ = os.UserHomeDir()
 	if fp.CurrentDirectory == "" {
 		fp.CurrentDirectory = "."
 	}
-	fp.SetHeight(max(4, m.height-10))
+	fp.SetHeight(max(4, height-10))
 	fp.ShowPermissions = false
-	fp.DirAllowed = len(requests) > 0
+	fp.DirAllowed = directory
 	fp.FileAllowed = !fp.DirAllowed
+	return &fp
+}
+
+func (m *model) pick(requests []dm.Request) tea.Cmd {
 	m.pending = requests
-	m.picker = &fp
-	return fp.Init()
+	m.picker = newPicker(m.height, len(requests) > 0)
+	return m.picker.Init()
 }
 
 func (m *model) updatePicker(msg tea.Msg) tea.Cmd {
@@ -342,11 +346,18 @@ func (m *model) useFolder(path string) tea.Cmd {
 	}
 	m.picker = nil
 	m.pending = nil
+	if len(reqs) == 1 && reqs[0].Action == "accept" {
+		m.confirm = &reqs[0]
+		return nil
+	}
 	return m.send(reqs)
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
+	case receivingResult:
+		m.receiving.result(v)
+		return m, nil
 	case folderMessage:
 		cmd := m.updateFolder(v.message)
 		return m, cmd
@@ -358,6 +369,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.input.Width = max(10, min(m.width-39, 88))
 		if m.picker != nil {
 			m.picker.SetHeight(max(4, m.height-10))
+		}
+		if m.receiving.picker != nil {
+			m.receiving.picker.SetHeight(max(4, m.height-10))
 		}
 		cmd := m.updateFolder(v)
 		return m, cmd
@@ -420,6 +434,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	key, ok := msg.(tea.KeyMsg)
 	if ok && key.String() == "ctrl+c" {
 		return m, tea.Quit
+	}
+	if m.page == pageReceiving && (!ok || key.String() != "f2") {
+		cmd := m.receiveUpdate(msg)
+		return m, cmd
 	}
 	if ok {
 		if key.String() == "f2" || m.page != pageMain || m.showFolders {

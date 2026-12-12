@@ -19,9 +19,11 @@ const (
 	pageMenu
 	pagePeers
 	pageSettings
+	pageReceiving
 )
 
 type navigation struct {
+	receiving               receivingPage
 	folders                 tea.Model
 	showFolders             bool
 	page, menuRow           int
@@ -187,6 +189,10 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 		}
 	case pageSettings:
 		switch key {
+		case "d":
+			m.page = pageReceiving
+			m.receiving = receivingPage{sequence: m.receiving.sequence}
+			return m.receiveEdit(dm.DestinationRequest{Action: "list"})
 		case "r":
 			return m.readHost
 		case "s":
@@ -260,6 +266,8 @@ func (m model) navigationView() string {
 			body[len(body)-2] = dim("  Copy     ") + clean(m.job().Name, w-14)
 		}
 		footer = hints("↑↓", "Peer", "Enter", "Inspect copy", "F2", "Go to", "Esc", "Back")
+	case pageReceiving:
+		footer = m.receivingView(body)
 	case pageSettings:
 		body[0] = hot("  Settings   /   This device")
 		if m.hostError != nil {
@@ -288,7 +296,7 @@ func (m model) navigationView() string {
 		}
 		body[10] = rule(w)
 		body[12] = dim("  Closing the terminal keeps this peer running.")
-		footer = hints("s", "Sources", "r", "Refresh", "F2", "Go to", "Esc", "Back")
+		footer = hints("d", "Destinations", "s", "Sources", "r", "Refresh", "F2", "Go to", "Esc", "Back")
 	}
 	if m.connectionError != "" {
 		lines[m.height-2] = hot(m.connectionError)

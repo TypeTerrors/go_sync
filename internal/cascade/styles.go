@@ -7,6 +7,7 @@ import (
 
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/charmbracelet/bubbles/filepicker"
 	lip "github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
@@ -155,9 +156,16 @@ func hints(parts ...string) string {
 	}
 	return strings.Join(output, "  ")
 }
+func folderHints() string {
+	return hints("Enter", "Choose", "→", "Open", "←", "Back", "Ctrl+D", "Use current folder", "Esc", "Cancel")
+}
+
 func (m model) footer() string {
 	switch {
 	case m.confirm != nil:
+		if m.confirm.Action == "accept" {
+			return hints("a", "Accept", "Esc", "Back")
+		}
 		return hints("y", "Confirm", "Esc", "Keep")
 	case m.history:
 		left := hints("↑↓", "Job", "Enter", "Open", "Esc", "Back")
@@ -178,7 +186,7 @@ func (m model) footer() string {
 		return hints("Esc", "Back")
 	case m.picker != nil:
 		if m.picker.DirAllowed {
-			return hints("→", "Open", "←", "Back", "Ctrl+D", "Use current folder", "Esc", "Cancel")
+			return folderHints()
 		}
 		return hints("Enter", "Choose", "←", "Back", "Esc", "Cancel")
 	case m.input.Focused():
@@ -203,10 +211,10 @@ func (m model) footer() string {
 			switch j.State {
 			case dm.Paused:
 				parts = append(parts, "p", "Resume")
-			case dm.Failed:
+			case dm.Failed, dm.NeedsFolder:
 				parts = append(parts, "r", "Retry")
 			case dm.Offered:
-				parts = append(parts, "a", "Accept")
+				return hints("a", "Accept", "m", "Choose folder", "c", "Decline", "j", "Jobs", "?", "Help")
 			case dm.Running, dm.Queued, dm.Waiting, dm.Verifying:
 				parts = append(parts, "p", "Pause")
 			}
@@ -234,31 +242,26 @@ func (m model) screen() []string {
 	switch {
 	case m.confirm != nil:
 		body[2] = hot("Cancel the local download and remove its partial data?")
+		if m.confirm.Action == "accept" {
+			body[2] = hot("Accept this download here?")
+			body[6] = dim(clean(m.confirm.Folder, m.width))
+		}
 		if m.confirm.Action == "forget" {
 			body[2] = hot("Forget this job and stop sharing it on this device?")
 			body[6] = dim("Finished files will stay on disk.")
 		}
 		for _, j := range m.snap.Jobs {
 			if j.ID == m.confirm.ID {
+				if m.confirm.Action == "cancel" && j.State == dm.Offered {
+					body[2] = hot("Decline this incoming offer?")
+				}
 				body[4] = strong(text, clean(j.Name, m.width))
 			}
 		}
 	case m.history:
 		m.historyScreen(body)
 	case m.picker != nil:
-		body[0] = hot(clean(m.picker.CurrentDirectory, m.width))
-		// Filenames and symlink targets may contain terminal controls.
-		// Apply our own selection styling after stripping those sequences.
-		for i, line := range strings.Split(ansi.Strip(m.picker.View()), "\n") {
-			if i+2 >= len(body) {
-				break
-			}
-			if strings.HasPrefix(line, m.picker.Cursor) {
-				body[i+2] = label(highlight, accent, pad(clean(line, m.width), m.width))
-			} else {
-				body[i+2] = "  " + clean(line, m.width-2)
-			}
-		}
+		pickerView(body, m.picker, m.width)
 	case m.disabled != nil:
 		m.sourceScreen(body)
 	case m.selectPeers:
@@ -296,4 +299,20 @@ func (m model) screen() []string {
 	}
 	l[m.height-1] = m.footer()
 	return l
+}
+
+func pickerView(body []string, picker *filepicker.Model, w int) {
+	body[0] = hot(clean(picker.CurrentDirectory, w))
+	// Filenames and symlink targets may contain terminal controls.
+	// Apply our own selection styling after stripping those sequences.
+	for i, line := range strings.Split(ansi.Strip(picker.View()), "\n") {
+		if i+2 >= len(body) {
+			break
+		}
+		if strings.HasPrefix(line, picker.Cursor) {
+			body[i+2] = label(highlight, accent, pad(clean(line, w), w))
+		} else {
+			body[i+2] = "  " + clean(line, w-2)
+		}
+	}
 }

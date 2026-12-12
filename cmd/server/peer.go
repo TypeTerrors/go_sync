@@ -146,6 +146,9 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 // Save only after obtaining exclusive state ownership and opening the host.
 // A second launcher or failed command must not overwrite the running settings.
 func (o downloadOptions) saveOptions() error {
+	if _, ok := o.prefs["incoming-folder"]; ok {
+		o.prefs["incoming-folder"] = o.incoming
+	}
 	if _, ok := o.prefs["folder"]; ok {
 		o.prefs["folder"] = o.folder
 	}
@@ -315,6 +318,9 @@ func (o downloadOptions) sameOptions() bool {
 	}
 	for _, arg := range o.hostFlags {
 		key, val, _ := strings.Cut(strings.TrimPrefix(arg, "--"), "=")
+		if key == "incoming-folder" {
+			val = o.incoming
+		}
 		if key == "folder" {
 			val = o.folder
 		}

@@ -49,3 +49,32 @@ func TestNavigationFitsAndKeepsSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestReceivingFitsAndKeepsFrozenSenderIdentity(t *testing.T) {
+	m := reference(t)
+	m.page = pageReceiving
+	m.receiving.book = dm.DestinationBook{Device: m.snap.Device, Default: dm.Destination{Label: "Default inbox", Available: true}}
+	for i := 0; i < 30; i++ {
+		id := strings.Repeat(string(rune('a'+i)), 32)
+		m.receiving.book.Entries = append(m.receiving.book.Entries, dm.Destination{ID: id, Label: strings.Repeat("長", 36), Path: strings.Repeat("/例", 45), Available: true})
+		m.receiving.selected = id
+	}
+	m.snap.Peers = []dm.Peer{{ID: "real", Name: "Atlas", Online: true}}
+	m.receiveUpdate(tea.KeyMsg{Type: tea.KeyEnter})
+	m.snap.Peers[0].ID = "other"
+	if m.receiving.form != "senders" || m.receiving.senders[0].ID != "real" {
+		t.Fatal("peer row shifted during permission edit")
+	}
+	for _, size := range [][2]int{{72, 20}, {80, 24}, {96, 28}} {
+		m.width, m.height = size[0], size[1]
+		for _, form := range []string{"senders", "mode", "remove", "add", "rename", ""} {
+			m.receiving.form = form
+			if form == "rename" || form == "add" {
+				m.receiving.labelInput(form, "Media")
+			}
+			if s := m.View(); lip.Width(s) != m.width || lip.Height(s) != m.height {
+				t.Fatalf("wrong size %v %s\n%s", size, form, s)
+			}
+		}
+	}
+}

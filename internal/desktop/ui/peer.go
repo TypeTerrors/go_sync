@@ -145,8 +145,8 @@ func (a *App) attachPeer(ctx context.Context, path string, explicit bool, extra 
 		return errors.New("the host returned a different profile")
 	}
 	cfg.FolderID = peer.Group
-	cfg.ReceiveMode = peer.Downloads.Device.Mode
-	cfg.ReceiveFolder = peer.Downloads.Folder
+	cfg.ReceiveMode = peer.TransferMode
+	cfg.ReceiveFolder = peer.TransferFolder
 	a.selectHost(path, cfg)
 	return nil
 }

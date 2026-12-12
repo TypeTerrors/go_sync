@@ -23,6 +23,7 @@ import (
 )
 
 type downloadOptions struct {
+	incoming                                     string
 	resetMode, resetFolder                       bool
 	jobID, deviceID                              string
 	action, arg, state, config                   string
@@ -87,6 +88,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		flags.BoolVar(&o.localOnly, "local-only", false, "Use this computer only, without LAN sharing")
 		flags.StringVar(&o.name, "name", "", "Device name")
 		flags.StringVar(&o.folder, "folder", "", "Download directory (default: ~/Downloads/GoSync)")
+		flags.StringVar(&o.incoming, "incoming-folder", "", "Separate inbox for temporary folder transfers")
 		flags.StringVar(&o.mode, "receive-mode", "automatic", "automatic, manual or off")
 		flags.IntVar(&o.port, "port", 0, "Listen port (0 for an available port)")
 		flags.IntVar(&o.fanout, "fanout", 2, "Preferred relay fanout, 0 for full mesh")
@@ -155,6 +157,12 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 					return o, fmt.Errorf("invalid peer %q, use host:port", addr)
 				}
 			}
+		}
+	}
+	if o.incoming != "" {
+		o.incoming, err = filepath.Abs(o.incoming)
+		if err != nil {
+			return o, err
 		}
 	}
 	if o.folder != "" {

@@ -112,6 +112,9 @@ func (p downloadProfile) run(o downloadOptions) error {
 		}
 		o.folder = filepath.Join(home, "Downloads", "GoSync")
 	}
+	if o.incoming == "" {
+		o.incoming = o.folder
+	}
 	peer := p.path("group", "identity")
 	if o.name == "" {
 		if label, err := os.ReadFile(filepath.Join(peer, "name")); err == nil {
@@ -119,7 +122,7 @@ func (p downloadProfile) run(o downloadOptions) error {
 		}
 	}
 	cfg := conf.Config{
-		StateDir: p.path("state"), ReceiveFolder: o.folder, ReceiveMode: o.mode, Port: strconv.Itoa(o.port), NoMDNS: o.noMDNS, NoDHT: o.noDHT, LocalOnly: o.localOnly,
+		StateDir: p.path("state"), ReceiveFolder: o.incoming, ReceiveMode: o.mode, Port: strconv.Itoa(o.port), NoMDNS: o.noMDNS, NoDHT: o.noDHT, LocalOnly: o.localOnly,
 		Peers: o.addresses, Fanout: o.fanout, ChunkSize: 64 << 10, Transfers: 2, TransferQuantum: 8 << 20, SyncInterval: time.Second,
 		TLSCert: filepath.Join(peer, "peer.pem"), TLSCA: filepath.Join(peer, "ca.pem"), TLSKey: filepath.Join(peer, "peer-key.pem"),
 	}

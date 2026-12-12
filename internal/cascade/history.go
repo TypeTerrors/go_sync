@@ -20,10 +20,14 @@ func (m *model) jobAction(k string, j dm.Job) tea.Cmd {
 		r.Action = "forget"
 	case k == "c" && !terminal(j):
 		r.Action = "cancel"
-	case k == "p" && j.State == dm.Paused || k == "r" && (j.State == dm.Failed || j.State == dm.Paused):
+	case k == "p" && j.State == dm.Paused || k == "r" && (j.State == dm.Failed || j.State == dm.Paused || j.State == dm.NeedsFolder):
 		r.Action = "resume"
-	case k == "p" && !terminal(j) && j.State != dm.Failed && j.State != dm.Offered:
+	case k == "p" && dm.Active(j.State):
 		r.Action = "pause"
+	case k == "m" && j.State == dm.Offered:
+		m.history = false
+		r.Action = "accept"
+		return m.pick([]dm.Request{r})
 	case k == "a" && j.State == dm.Offered:
 		r.Action = "accept"
 	default:

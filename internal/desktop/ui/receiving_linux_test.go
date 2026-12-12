@@ -70,3 +70,29 @@ func TestIncomingFolderChangeRequiresStoppedServiceAndUnownedState(t *testing.T)
 		}
 	}
 }
+
+func TestStandaloneChooserKeepsDownloadSettings(t *testing.T) {
+	a, dir := receivingApp(t)
+	profile := filepath.Join(dir, "standalone")
+	incoming := filepath.Join(dir, "incoming")
+	for _, d := range []string{profile, incoming, filepath.Join(profile, "state")} {
+		if err := os.Mkdir(d, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a.cfg.Profile = profile
+	a.cfg.StateDir = filepath.Join(profile, "state")
+	a.path = profile
+	a.native = &platform.Native{Home: dir, ConfigHome: dir}
+	prefs := filepath.Join(profile, "host-options.json")
+	if err := os.WriteFile(prefs, []byte(`{"folder":"/original","receive-mode":"manual"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.changeReceiveFolder(t.Context(), incoming); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(prefs)
+	if err != nil || !strings.Contains(string(b), incoming) || !strings.Contains(string(b), "/original") || !strings.Contains(string(b), "manual") || a.cfg.ReceiveFolder != incoming {
+		t.Fatalf("options %s: %v", b, err)
+	}
+}

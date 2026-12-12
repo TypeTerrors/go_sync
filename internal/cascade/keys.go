@@ -21,7 +21,7 @@ func (m *model) key(key string) tea.Cmd {
 	if m.confirm != nil {
 		r := *m.confirm
 		m.confirm = nil
-		if key == "y" {
+		if key == "y" || key == "a" && r.Action == "accept" {
 			return m.send([]dm.Request{r})
 		}
 		return nil
@@ -174,7 +174,7 @@ func (m *model) key(key string) tea.Cmd {
 		if !m.transfer {
 			return m.queue(key == "D")
 		}
-	case "p", "r", "c", "a", "x":
+	case "p", "r", "c", "a", "x", "m":
 		if m.transfer {
 			return m.jobAction(key, m.job())
 		}

@@ -35,6 +35,9 @@ func (a *App) handleWindowAction(action string) bool {
 		return true
 	}
 	switch action {
+	case "destinations":
+		a.action(a.destinations)
+		return true
 	case "incoming-folder":
 		a.action(a.openReceiveFolder)
 		return true
@@ -263,7 +266,9 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 	for p, why := range m.Snapshot.Unsupported {
 		issues = append(issues, map[string]string{"name": p, "detail": why})
 	}
+	downloadStatus := "Choose what syncs and when GoSync runs."
 	if p := m.Peer; p != nil {
+		downloadStatus = fmt.Sprintf("%s   ·   Downloads %s   ·   %s", p.Downloads.Device.Name, p.Downloads.Device.Mode, p.Owner)
 		for _, device := range p.Downloads.Peers {
 			state := "Offline"
 			if device.Online {
@@ -293,6 +298,7 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 	}
 	sort.Slice(issues, func(i, j int) bool { return issues[i]["name"] < issues[j]["name"] })
 	return map[string]any{
+		"downloadStatus": downloadStatus, "canDestinations": m.Peer != nil && m.Peer.Downloads.Device.ID != "",
 		"standalone": cfg.Profile != "", "configPath": path, "statePath": cfg.StateDir, "group": cfg.FolderID,
 		"receiveFolder": cfg.ReceiveFolder, "receiveMode": cfg.ReceiveMode,
 		"peerRows": peers, "transferRows": transfers, "issueRows": issues,

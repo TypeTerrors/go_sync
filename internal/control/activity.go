@@ -12,6 +12,8 @@ import (
 // Activity describes one host, including independent jobs and their owner.
 // It is available only over the local same-user control socket.
 type Activity struct {
+	TransferFolder   string                    `json:"transfer_folder,omitempty"`
+	TransferMode     string                    `json:"transfer_mode,omitempty"`
 	PID              int                       `json:"pid"`
 	Owner            string                    `json:"owner"`
 	Version          string                    `json:"version"`

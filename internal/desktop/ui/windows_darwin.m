@@ -126,9 +126,9 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
 
 @interface GSSettingsController : NSWindowController
 @property NSDictionary *data;
-@property NSTextField *folderName, *folderHint, *health, *security, *feedback, *receiveMode, *receiveHint;
+@property NSTextField *downloadStatus, *folderName, *folderHint, *health, *security, *feedback, *receiveMode, *receiveHint;
 @property NSPathControl *folderPath, *configPath, *receivePath;
-@property NSButton *chooseFolder, *chooseConfig, *startStop, *login, *trayLogin, *reveal, *remove, *chooseIncoming, *openIncoming;
+@property NSButton *chooseFolder, *chooseConfig, *startStop, *login, *trayLogin, *reveal, *remove, *chooseIncoming, *openIncoming, *destinations;
 - (void)update:(NSDictionary *)data;
 @end
 
@@ -146,7 +146,8 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     scroll.documentView = root;
     self.window.contentView = scroll;
     GSText(root, NSMakeRect(24,18,480,32), @"Settings", 25, NSFontWeightBold, NO);
-    GSText(root, NSMakeRect(24,53,580,18), @"Choose what syncs and when GoSync runs.", 12, NSFontWeightRegular, YES);
+    _downloadStatus = GSText(root, NSMakeRect(24,53,580,18), @"Choose what syncs and when GoSync runs.", 12, NSFontWeightRegular, YES);
+    _destinations = GSButton(root,NSMakeRect(254,21,226,30),@"Download Destinations…",@"destinations",self,@selector(sendAction:));
     GSButton(root,NSMakeRect(486,21,130,30),@"View Activity",@"details",self,@selector(sendAction:));
 
     NSView *folder = GSAddCard(root,NSMakeRect(24,88,592,126));
@@ -161,7 +162,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     _folderHint = GSText(folder,NSMakeRect(20,94,552,17),@"Use a new folder, or import an existing configuration below.",11,NSFontWeightRegular,YES);
 
     NSView *incoming = GSAddCard(root,NSMakeRect(24,230,592,130));
-    GSText(incoming,NSMakeRect(20,16,330,22),@"Incoming transfers",14,NSFontWeightSemibold,NO);
+    GSText(incoming,NSMakeRect(20,16,330,22),@"Incoming folder transfers",14,NSFontWeightSemibold,NO);
     _chooseIncoming = GSButton(incoming,NSMakeRect(370,12,204,30),@"Choose Incoming Folder…",@"choose-incoming",self,@selector(pickIncoming:));
     _receivePath = GSPath(incoming,NSMakeRect(18,46,556,24),@"Select a configuration to see its incoming folder");
     _receivePath.accessibilityLabel = @"Incoming transfers folder";
@@ -170,7 +171,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     _receiveHint = GSText(incoming,NSMakeRect(20,109,554,17),@"Each new transfer uses its own subfolder.",11,NSFontWeightRegular,YES);
 
     NSView *service = GSAddCard(root,NSMakeRect(24,376,592,172));
-    GSText(service,NSMakeRect(20,16,330,22),@"Synchronization",14,NSFontWeightSemibold,NO);
+    GSText(service,NSMakeRect(20,16,330,22),@"Background peer",14,NSFontWeightSemibold,NO);
     _health = GSText(service,NSMakeRect(20,42,410,19),@"Not configured",12,NSFontWeightRegular,YES);
     _startStop = GSButton(service,NSMakeRect(456,16,116,30),@"Start",@"start-stop",self,@selector(startStop:));
     _login = [NSButton checkboxWithTitle:@"Start peer at login" target:self action:@selector(sendAction:)];
@@ -216,13 +217,16 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     }
     GSSetText(_receiveMode, mode);
     GSSetText(_receiveHint, !canChange && selected ? @"Stop GoSync before changing this folder; previous transfers stay intact." : hint);
+    GSSetText(_downloadStatus,GSString(data,@"downloadStatus"));
+    _destinations.enabled = [data[@"canDestinations"] boolValue] && !busy;
     _chooseIncoming.enabled = selected && canChange && GSString(data,@"receiveFolder").length > 0;
     _openIncoming.enabled = selected && !busy && GSString(data,@"receiveFolder").length > 0;
-    GSSetText(_folderHint, !canChange && selected ? @"Stop synchronization before switching folders." : @"Previous folders, configurations, and sync history stay intact.");
+    GSSetText(_folderHint, !canChange && selected ? @"Stop this peer before choosing a sync folder." : @"Previous folders, configurations, and sync history stay intact.");
     GSSetText(_health,GSString(data,@"title"));
     GSSetText(_security, !selected ? @"Connection mode appears after selecting a folder." : [GSString(data,@"security") isEqualToString:@"Mutual TLS"] ? @"Mutual TLS · authenticated and encrypted" : [GSString(data,@"security") isEqualToString:@"Open LAN"] ? @"Open LAN · unauthenticated and unencrypted" : @"Configuration needs attention before starting.");
     _chooseFolder.enabled = _chooseConfig.enabled = canChange;
-    _chooseFolder.title = selected ? @"Choose New Folder…" : @"Choose Folder…";
+    if ([GSString(data,@"security") isEqualToString:@"Local downloads"]) GSSetText(_security,@"Local downloads only · pair securely for mirroring");
+    _chooseFolder.title = GSString(data,@"fullPath").length ? @"Choose New Folder…" : @"Choose Folder…";
     BOOL stop = [data[@"canStop"] boolValue];
     _startStop.title = stop ? @"Stop" : @"Start";
     _startStop.enabled = stop || [data[@"canStart"] boolValue];

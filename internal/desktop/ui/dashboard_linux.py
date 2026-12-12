@@ -507,8 +507,10 @@ class SettingsWindow(DesktopWindow):
         header = Gtk.Box(spacing=16)
         header.pack_start(label("Settings", "window-title"), True, True, 0)
         header.pack_end(self.button("View Activity", "details"), False, False, 0)
+        header.pack_end(self.button("Download Destinations…", "destinations"), False, False, 0)
         self.root.pack_start(header, False, False, 0)
-        self.root.pack_start(paragraph("Choose what syncs and when GoSync runs.", "muted"), False, False, 0)
+        self.download_status = paragraph("Choose what syncs and when GoSync runs.", "muted")
+        self.root.pack_start(self.download_status, False, False, 0)
         folder = self.card()
         row = Gtk.Box(spacing=12)
         row.pack_start(Gtk.Image.new_from_icon_name("folder-symbolic", Gtk.IconSize.LARGE_TOOLBAR), False, False, 0)
@@ -522,7 +524,7 @@ class SettingsWindow(DesktopWindow):
         folder.pack_start(self.folder_note, False, False, 0)
         incoming = self.card()
         row = Gtk.Box(spacing=12)
-        row.pack_start(label("Incoming transfers", "section-title"), True, True, 0)
+        row.pack_start(label("Incoming folder transfers", "section-title"), True, True, 0)
         row.pack_end(self.button("Choose Incoming Folder…", "choose-incoming", lambda *_: self.pick("incoming")), False, False, 0)
         incoming.pack_start(row, False, False, 0)
         self.incoming = paragraph("Incoming folder appears after selecting a configuration.", "path")
@@ -537,12 +539,12 @@ class SettingsWindow(DesktopWindow):
         incoming.pack_start(self.incoming_note, False, False, 0)
         service = self.card()
         row = Gtk.Box(spacing=12)
-        row.pack_start(label("Synchronization", "section-title"), True, True, 0)
+        row.pack_start(label("Background peer", "section-title"), True, True, 0)
         row.pack_end(self.button("Start", "start-stop", lambda *_: self.activate("stop" if self.data.get("canStop") else "start")), False, False, 0)
         service.pack_start(row, False, False, 0)
         self.health = paragraph("Not configured", "health")
         service.pack_start(self.health, False, False, 0)
-        for key, title in [("login", "Start synchronization at login"), ("tray-login", "Show GoSync in the tray at login")]:
+        for key, title in [("login", "Start peer at login"), ("tray-login", "Show GoSync in the tray at login")]:
             check = Gtk.CheckButton(label=title)
             check.connect("toggled", lambda _, action=key: self.activate(action))
             self.controls[key] = check
@@ -608,12 +610,15 @@ class SettingsWindow(DesktopWindow):
         busy = bool(data.get("busy"))
         selected = bool(text(data, "configPath"))
         can_change = bool(data.get("canChangeFolder")) and not busy
+        self.download_status.set_text(text(data, "downloadStatus"))
         self.folder.set_text(text(data, "fullPath", "No folder selected") or "No folder selected")
-        self.folder_note.set_text("Stop synchronization before choosing another folder." if not can_change and selected else "Previous folders, configurations, and sync history stay intact.")
+        self.folder_note.set_text("Stop this peer before choosing a sync folder." if not can_change and selected else "Previous folders, configurations, and sync history stay intact.")
         self.health.set_text(text(data, "title", "Not configured"))
         health_style(self.health, data.get("health"))
         security = text(data, "security")
         mode = "Mutual TLS · authenticated and encrypted" if security == "Mutual TLS" else "Open LAN · unauthenticated and unencrypted" if security == "Open LAN" else "Configuration needs attention before starting."
+        if security == "Local downloads":
+            mode = "Local downloads only · pair securely for mirroring"
         self.security.set_text(mode if selected else "Connection mode appears after selecting a folder.")
         self.security.set_tooltip_text("Folder group: " + text(data, "group"))
         self.config.set_text(text(data, "configPath") or "Import a GoSync YAML or JSON file")
@@ -629,11 +634,12 @@ class SettingsWindow(DesktopWindow):
         if selected and not can_change:
             note += " Stop GoSync before changing the incoming folder."
         self.incoming_note.set_text(note)
+        self.controls["destinations"].set_sensitive(bool(data.get("canDestinations")) and not busy)
         self.controls["choose-incoming"].set_sensitive(selected and can_change and bool(text(data, "receiveFolder")))
         self.controls["incoming-folder"].set_sensitive(selected and not busy and bool(text(data, "receiveFolder")))
         for key in ("choose-folder", "choose-config"):
             self.controls[key].set_sensitive(can_change)
-        self.controls["choose-folder"].set_label("Choose New Folder…" if selected else "Choose Folder…")
+        self.controls["choose-folder"].set_label("Choose New Folder…" if text(data, "fullPath") else "Choose Folder…")
         self.controls["choose-folder"].get_accessible().set_name(self.controls["choose-folder"].get_label())
         stop = bool(data.get("canStop"))
         self.controls["start-stop"].set_label("Stop" if stop else "Start")

@@ -29,7 +29,12 @@ def exercise(binary):
         assert dest("mode", "manual")["device"]["mode"] == "manual"
         lab.downloads("Studio", "stop")
         until("peer shutdown", lambda: not lab.command("Studio", "peer", "status")["running"])
-        lab.downloads("Studio", "start")
+        transfers = home / "Folder transfers"
+        lab.downloads("Studio", "start", "--incoming-folder", transfers)
+        status = lab.command("Studio", "peer", "status")
+        assert status["transfer_folder"] == str(transfers)
+        assert status["transfer_mode"] == "automatic"
+        assert status["downloads"]["folder"] == str(inbox)
         cfg = dest("list")
         assert cfg["device"]["mode"] == "manual" and cfg["default"]["path"] == str(inbox)
         lab.feed.limit = 3*MIB

@@ -174,7 +174,7 @@ func dashboardAction(s string) bool {
 		return true
 	}
 	switch s {
-	case "search", "downloads-folder", "toggle-sync", "incoming-folder", "open", "rescan", "details", "transfer-manager", "new-transfer", "start", "stop", "settings", "logs", "login", "tray-login", "quit", "config-folder", "remove-service":
+	case "search", "downloads-folder", "toggle-sync", "destinations", "incoming-folder", "open", "rescan", "details", "transfer-manager", "new-transfer", "start", "stop", "settings", "logs", "login", "tray-login", "quit", "config-folder", "remove-service":
 		return true
 	}
 	for _, prefix := range []string{"choose-folder:", "choose-config:", "choose-incoming:"} {
