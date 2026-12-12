@@ -158,6 +158,8 @@ E49,Paste a folder path,macOS
 E50,Select the Activity text,macOS
 E51,Close a window,macOS
 E52,Minimize a window,macOS
+E53,Show only the tray at login,macOS + Ubuntu
+E54,Start the peer without a tray,macOS + Ubuntu
 F01,Choose a source folder,shared
 F02,Enter a path,shared
 F03,Select folder receivers,shared

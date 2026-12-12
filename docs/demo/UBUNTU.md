@@ -54,6 +54,16 @@ record_group welcome
 
 The welcome group uses four clean XDG directories. It verifies group creation, the two folder setup choices and profile selection with a legacy configuration present. The live secure workspace retains its previous history. Importing it leaves login and synchronization disabled.
 
+Use the following additional logins as `tester` after the welcome group to verify independent startup. Keep the selected standalone profile, no service installed and both login switches off at the start. The fixture uses a temporary foreground host that exits before logout, leaving no stop marker. Close all sessions between rows. From `studio` confirm `systemctl is-active user@1000.service` is `inactive` and there are no remaining tester processes before the next login.
+
+| Login | Run as tester |
+| --- | --- |
+| First | `record_group tray-before` then `touch ~/.quitdisplay` and log out |
+| Second | `record_group tray-after` then `record_group peer-before`, `touch ~/.quitdisplay` and log out |
+| Third | `record_group peer-after` to verify the peer alone is running |
+
+The last check leaves a user service running in the test account. Use **Settings → Remove Service…** in this guest or revert the guest snapshot after collecting evidence.
+
 Run the login groups as `studio`. After each indicated logout, close every remaining login to this account. From `tester`, check that `systemctl is-active user@1001.service` becomes `inactive` and no processes owned by `studio` remain. Account inspection from a new SSH connection as `studio` would itself log that account back in. Wait for user-manager shutdown before starting the next login. The suite checks the old and new service PIDs, device and group identity and build version.
 
 | Login | Run as studio |

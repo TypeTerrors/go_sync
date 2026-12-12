@@ -936,6 +936,95 @@ def login(tray, enable):
     c.finish(result)
 
 
+def login_choice(tray, after):
+    """Record the two independent login preferences across a real session boundary."""
+    must_be_guest()
+    assert Path.home().name == "tester"
+    topic = "E53" if tray else "E54"
+    c = Native(
+        topic,
+        "Show only the tray at login" if tray else "Start the peer without a tray",
+        size=(912, 800),
+        prerequisite="Use an initialized downloads profile. This Ubuntu guest has one login and no lingering.",
+    )
+    store = Path.home() / topic
+    tray_box = "Show GoSync in the tray at login"
+    peer_box = "Start peer at login"
+    epoch = subprocess.check_output(["systemctl", "--user", "show", "-p", "UserspaceTimestamp", "--value"])
+    if not after:
+        assert not status()["running"] and service("is-enabled") == "not-found"
+        host = None
+        if tray:
+            assert not autostart() and not exported_menu()
+            host = subprocess.Popen(["gosync", "downloads", "host"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            if tray:
+                until("foreground peer", lambda: status()["pid"] == host.pid)
+                open_indicator()
+            else:
+                assert exported_menu() and autostart()
+            show_menu("Settings…", "Settings")
+            locate(tray_box)
+            until("peer login off", lambda: not checked(peer_box))
+            assert checked(tray_box) != tray
+            c.add("Settings", "Open Settings and find the two login checkboxes.")
+            point(tray_box, "check box")
+            c.add("Point", "Enable the tray icon only." if tray else "Clear the tray checkbox first.")
+            select()
+            until("tray preference", lambda: checked(tray_box) == tray and autostart() == tray)
+            if not tray:
+                c.add("Click", "The tray is off for the next login. The current icon stays.")
+                point(peer_box, "check box")
+                c.add("Point", "Turn on Start peer at login.")
+                select()
+                until("enabled", lambda: checked(peer_box) and service("is-enabled") == "enabled")
+            time.sleep(0.5)
+            assert checked(peer_box) != tray and checked(tray_box) == tray
+            c.add("Check", "Leave Start peer at login off." if tray else "The peer alone will start next time.")
+            dismiss("GoSync Settings")
+            store.mkdir(exist_ok=True)
+            for i, (img, _, _) in enumerate(c.frames):
+                img.save(store / f"{i}.png")
+            (store / "before.json").write_text(json.dumps([epoch.decode(), c.steps]))
+        finally:
+            if host:
+                host.terminate()
+                host.wait(timeout=15)
+        until("peer stopped", lambda: not status()["running"])
+        assert not (Path.home() / ".config/gosync/cascade/state/stopped.json").exists()
+        if tray:
+            entry = (Path.home() / ".config/autostart/gosync-desktop.desktop").read_text()
+            assert " --login\n" in entry and service("is-enabled") == "not-found"
+        print("Ready to end the last session", topic)
+        return
+    old, steps = json.loads((store / "before.json").read_text())
+    assert old != epoch.decode(), "the same user manager is still running"
+    for i, step in enumerate(steps):
+        c.stage(step["key"], step["text"], [Image.open(store / f"{i}.png").convert("RGB")])
+    if tray:
+        until("autostart tray", exported_menu)
+        until("indicator on panel", panel_button)
+        until("offline", lambda: "This device · offline" in (exported_menu() or []))
+        assert autostart() and service("is-enabled") == "not-found"
+        panel()
+        c.add("Sign in", "Sign out and back in. The tray opens with Start GoSync available.", "menu", ms=2700)
+        key("Escape")
+        new_shell()
+        command(c, "gosync peer status", "Read status without waking the stopped peer.", "Stopped")
+        key("ctrl+d")
+        assert not status()["running"]
+        c.finish("The tray started by itself. Use Start GoSync when you want to receive files.", poster=-2)
+    else:
+        before = until("running", lambda: s if (s := status())["running"] else None)
+        assert not exported_menu() and not autostart() and before["owner"] == "service"
+        new_shell()
+        command(c, "systemctl --user is-active gosync", "Sign out and back in. Check the service from a terminal.", "active")
+        command(c, "gosync peer status", "Confirm the background owner and note its process ID.", str(before["pid"]))
+        key("ctrl+d")
+        assert status()["pid"] == before["pid"] and not exported_menu()
+        c.finish("The user service started on its own. You can open the terminal or tray later.", poster=-1)
+
+
 def session_boundary(after=False):
     """Save the first half across a real user-manager shutdown and new login."""
     must_be_guest()
@@ -2112,7 +2201,8 @@ def welcome_profiles():
 
 def main():
     groups = {
-        "tester": ("install", "intro", "activity", "destinations", "join", "errors", "welcome"),
+        "tester": ("install", "intro", "activity", "destinations", "join", "errors", "welcome",
+                   "tray-before", "tray-after", "peer-before", "peer-after"),
         "studio": ("login", "before-logout", "after-login", "service", "permanent", "folder-session"),
     }
     parser = argparse.ArgumentParser(description=__doc__)
@@ -2155,6 +2245,8 @@ def main():
     elif args.group == "errors":
         terminal_unavailable()
         foreground()
+    elif args.group in ("tray-before", "tray-after", "peer-before", "peer-after"):
+        login_choice(args.group.startswith("tray"), args.group.endswith("after"))
     elif args.group == "login":
         local_only()
         login(False, True)

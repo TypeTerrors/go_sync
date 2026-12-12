@@ -7152,6 +7152,99 @@
     "still": "e47-ubuntu.png",
     "title": "Choose among existing desktop profiles"
   },
+  "e53-ubuntu": {
+    "build": "GoSync dev-0a8783 (commit 0a87830b560b864e459ec1eacd1744373a3081ac)",
+    "bytes": 100278,
+    "duration_ms": 12400,
+    "frames": 5,
+    "gif": "e53-ubuntu.gif",
+    "id": "E53",
+    "pixels": [
+      912,
+      908
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "6d207f73fef3d32d33b131ccc52fc39665734d4b7438f303b31eec25ef9de8f8",
+    "prerequisite": "Use an initialized downloads profile. This Ubuntu guest has one login and no lingering.",
+    "result": "The tray started by itself. Use Start GoSync when you want to receive files.",
+    "sha256": "a7b1c5fbe65a67d8753d2e032194f0fc3413b0e1e8011eb8d08dc7384b79c4fe",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings and find the two login checkboxes."
+      },
+      {
+        "key": "Point",
+        "text": "Enable the tray icon only."
+      },
+      {
+        "key": "Check",
+        "text": "Leave Start peer at login off."
+      },
+      {
+        "key": "Sign in",
+        "text": "Sign out and back in. The tray opens with Start GoSync available."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Read status without waking the stopped peer."
+      }
+    ],
+    "still": "e53-ubuntu.png",
+    "title": "Show only the tray at login"
+  },
+  "e54-ubuntu": {
+    "build": "GoSync dev-0a8783 (commit 0a87830b560b864e459ec1eacd1744373a3081ac)",
+    "bytes": 103864,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "e54-ubuntu.gif",
+    "id": "E54",
+    "pixels": [
+      912,
+      908
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "c6bb1bb9cdbe64022e737b161481e8ad94fe9be6c0a8c44e66a1b8908d500a37",
+    "prerequisite": "Use an initialized downloads profile. This Ubuntu guest has one login and no lingering.",
+    "result": "The user service started on its own. You can open the terminal or tray later.",
+    "sha256": "431a4486559a0c7ffe1ecf9d27161ad48f71eb11961a9ec6526eda10aa64fff6",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings and find the two login checkboxes."
+      },
+      {
+        "key": "Point",
+        "text": "Clear the tray checkbox first."
+      },
+      {
+        "key": "Click",
+        "text": "The tray is off for the next login. The current icon stays."
+      },
+      {
+        "key": "Point",
+        "text": "Turn on Start peer at login."
+      },
+      {
+        "key": "Check",
+        "text": "The peer alone will start next time."
+      },
+      {
+        "command": "systemctl --user is-active gosync",
+        "key": "Run",
+        "text": "Sign out and back in. Check the service from a terminal."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Confirm the background owner and note its process ID."
+      }
+    ],
+    "still": "e54-ubuntu.png",
+    "title": "Start the peer without a tray"
+  },
   "f01": {
     "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
     "bytes": 78616,

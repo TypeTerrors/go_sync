@@ -53,6 +53,8 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Open folder setup at first launch](#e45-ubuntu) · Ubuntu
 - [Import a workspace at first launch](#e46-ubuntu) · Ubuntu
 - [Choose among existing desktop profiles](#e47-ubuntu) · Ubuntu
+- [Show only the tray at login](#e53-ubuntu) · Ubuntu
+- [Start the peer without a tray](#e54-ubuntu) · Ubuntu
 
 <a id="e01-ubuntu"></a>
 
@@ -886,3 +888,56 @@ This upgrade has two existing profiles and no saved preference. Check each path 
 5. **Settings** · Scroll to the profile path and check the directory name.
 
 The tray and CLI use the selected downloads profile. The other workspace stayed stopped.
+
+<a id="e53-ubuntu"></a>
+
+## Show only the tray at login
+
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e53-ubuntu.gif) · [Full-size still](../media/walkthroughs/e53-ubuntu.png)
+
+Use an initialized downloads profile. This Ubuntu guest has one login and no lingering.
+
+[![Show only the tray at login](../media/walkthroughs/e53-ubuntu.png)](../media/walkthroughs/e53-ubuntu.gif)
+
+1. **Settings** · Open Settings and find the two login checkboxes.
+2. **Point** · Enable the tray icon only.
+3. **Check** · Leave Start peer at login off.
+4. **Sign in** · Sign out and back in. The tray opens with Start GoSync available.
+5. **Run** · Read status without waking the stopped peer.
+
+   ```sh
+   gosync peer status
+   ```
+
+
+The tray started by itself. Use Start GoSync when you want to receive files.
+
+<a id="e54-ubuntu"></a>
+
+## Start the peer without a tray
+
+Ubuntu · [Play 16 s GIF](../media/walkthroughs/e54-ubuntu.gif) · [Full-size still](../media/walkthroughs/e54-ubuntu.png)
+
+Use an initialized downloads profile. This Ubuntu guest has one login and no lingering.
+
+[![Start the peer without a tray](../media/walkthroughs/e54-ubuntu.png)](../media/walkthroughs/e54-ubuntu.gif)
+
+1. **Settings** · Open Settings and find the two login checkboxes.
+2. **Point** · Clear the tray checkbox first.
+3. **Click** · The tray is off for the next login. The current icon stays.
+4. **Point** · Turn on Start peer at login.
+5. **Check** · The peer alone will start next time.
+6. **Run** · Sign out and back in. Check the service from a terminal.
+
+   ```sh
+   systemctl --user is-active gosync
+   ```
+
+7. **Run** · Confirm the background owner and note its process ID.
+
+   ```sh
+   gosync peer status
+   ```
+
+
+The user service started on its own. You can open the terminal or tray later.
