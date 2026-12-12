@@ -47,10 +47,12 @@ class Screen:
             with self.lock:
                 self.raw.extend(data)
                 self.stream.feed(decoder.decode(data))
-            if b"\x1b[6n" in data:
-                os.write(self.master, b"\x1b[1;1R")
+            # Termenv requests the background first and uses the later cursor
+            # response to end the probe. Reversing them leaks OSC into a shell.
             if b"\x1b]11;?" in data:
                 os.write(self.master, b"\x1b]11;rgb:1010/1a1a/2b2b\x1b\\")
+            if b"\x1b[6n" in data:
+                os.write(self.master, b"\x1b[1;1R")
 
     def cells(self):
         with self.lock:

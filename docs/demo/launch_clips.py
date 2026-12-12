@@ -1,0 +1,272 @@
+"""Record launch, identity, startup and detach behavior on the selected profile."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+from clips import Clip
+from commands import shell, line, prompt
+from peer_lab import Lab, MIB, until
+
+
+def stopped_pair(lab):
+    lab.setup()
+    lab.reservations.pop("Atlas").close()
+    (lab.profile("Atlas")/"host-options.json").write_text(json.dumps({
+        "name":"Atlas", "no-mdns":"true", "no-dht":"true", "port":str(lab.ports["Atlas"])}))
+    lab.start("Studio", "Atlas")
+    assert not lab.command("Atlas","peer","status")["running"]
+
+
+def startup(binary, topic, ready, screen):
+    title = {"A05": "Start a peer from the terminal",
+             "A06": "Run in the background and attach to it",
+             "A07": "Run under a foreground supervisor",
+             "A08": "Create a trusted group",
+             "A09": "Invite a device to your group",
+             "A10": "Join a group and discover its peers",
+             "A11": "Download on this computer only",
+             "A12": "Choose an existing peer and keep its history",
+             "A13": "Upgrade a legacy workspace deliberately",
+             "A14": "Connect by address without multicast",
+             "A17": "Close the terminal and leave a job running",
+             "A18": "Check a stopped peer without starting it",
+             "A19": "Stop the peer that owns a running job"}[topic]
+    with Lab(binary, size=30*MIB, delay=.001) as lab:
+        def status():
+            return lab.command("Atlas", "peer", "status")
+        if topic in ("A08","A09","A10","A11","A12","A13","A14","A07"):
+            return identity(lab, topic, title, ready, screen)
+        stopped_pair(lab)
+        with shell(lab) as term:
+            c = Clip(binary, topic, title, term, prerequisite="Atlas and Studio have already been paired.")
+            if topic == "A18":
+                prompt(c,"gosync peer status","Check the selected profile. This command is read-only.")
+                c.press("Enter","Stopped means there is no host for this profile.","Stopped")
+                assert not status()["running"]
+                line(c, "gosync peer status","Check again. The status check has left it stopped.",
+                     lambda s: s.count("GoSync  ·  Stopped") == 2)
+                assert not status()["running"] and not (lab.profile("Atlas")/"state"/"control.sock").exists()
+                c.finish("No process or socket was created by the two status checks.")
+                return
+            if topic == "A05":
+                line(c, "gosync peer status", "Start from an idle profile with no process.", "Stopped")
+                prompt(c,"gosync --mode=terminal","Open Downloads. The shorter alias is gosync downloads.")
+                c.press("Enter","GoSync starts the peer and focuses search.", "Search or paste")
+                ready(lab)
+                c.show("Online","Studio appears without opening a second window.", "1 peer online")
+                c.type("coast","Type immediately. Search already has focus.")
+                c.press("Enter","Read the matching results while the peer stays online.", "Coastline After Dark")
+                assert status()["running"]
+                c.finish("One background host is running and its terminal is ready to download.",poster=3)
+                return
+            if topic == "A06":
+                prompt(c,"gosync --mode=background","Run a peer without opening either interface.")
+                c.press("Enter","Read the process ID and owner on the first line.", "Running  ·  PID")
+                ready(lab)
+                first=status()["pid"]
+                line(c,"gosync peer status","The same process is online. Check the matching PID.",
+                     lambda s: s.count(f"PID {first}") == 2)
+                prompt(c,"gosync --mode=terminal","Attach to this peer from your shell.")
+                c.press("Enter","Search is ready on the connected peer.", "1 peer online")
+                assert status()["pid"]==first
+                c.finish("Both commands used a single peer. The detached host stays up when you close the interface.",poster=2)
+                return
+            line(c, "gosync --mode=background", "Start a background peer and check its PID.", "Running  ·  PID")
+            ready(lab)
+            first=status()["pid"]
+            lab.feed.limit=6*MIB
+            job=lab.downloads("Atlas","add",lab.feed.url("Coastline"))["id"]
+            until("receiver",lambda:lab.job("Studio",job,minimum=5*MIB))
+            if topic=="A17":
+                line(c,"gosync --mode=terminal","Attach while the original download is still running.","Coastline.bin")
+                c.press("Esc","Leave the search field to use navigation keys.")
+                c.press("3","Check the progress on both devices before closing.", "Studio")
+                c.press("Ctrl+C","Detach the interface. The background peer keeps running.","Atlas $")
+                lab.feed.limit=20*MIB
+                until("detached progress",lambda:lab.job("Studio",job,minimum=18*MIB))
+                line(c,"gosync peer status","The PID is unchanged and the file has grown.","20 MiB")
+                line(c,"gosync --mode=terminal","Reopen the same job. Both devices have more data.","Coastline.bin")
+                assert first==status()["pid"]
+                lab.feed.limit=lab.feed.size
+                lab.verify(job,"Atlas","Studio")
+                c.show("Ready","Wait until both copies have been checked.","All copies ready")
+                c.finish("Both devices progressed during the detach. The job ID and process ID stayed the same.",poster=-2)
+                return
+            line(c,"gosync peer status","Review the active job before stopping this profile.","Coastline.bin")
+            line(c,"gosync peer stop","Read the warning. The active peer is still running.","--force")
+            assert status()["pid"]==first
+            line(c,"gosync peer stop --force","Confirm only when it is safe to interrupt this device.","Stopped")
+            assert not status()["running"]
+            term.send("\x0c")
+            line(c,"gosync peer status","The selected peer is stopped. The tray alone cannot receive.","Stopped")
+            line(c,"gosync --mode=background","Start it again explicitly and check its new PID.","Running  ·  PID")
+            assert status()["pid"]!=first
+            lab.feed.limit=lab.feed.size
+            lab.verify(job,"Atlas","Studio")
+            line(c,"gosync peer status","The saved job has finished on the restarted peer.","complete")
+            c.finish("The stopped profile restarted under a new PID and finished the original job.", poster=3)
+
+def identity(lab, topic, title, ready, screen):
+    # Limit discovery to the disposable LAN. The fixture hostname is Atlas.
+    if os.environ.get("GOSYNC_PRIVATE_LAN") != "1" or os.uname().nodename != "Atlas":
+        raise RuntimeError("Use docs/demo/isolated.sh for this recording")
+    if topic in ("A07","A12","A13","A14"):
+        return profiles(lab, topic, title, ready, screen)
+    lab.setup(["Atlas"])
+    if topic == "A09":
+        lab.command("Atlas", "--mode=background", "--name", "Atlas")
+        with shell(lab) as term:
+            c = Clip(lab.binary, topic, title, term, prerequisite="Use the computer that created the group. Each new device needs its own invitation.")
+            line(c,"gosync peer status","Check the issuing device and profile.", "Running  ·  PID")
+            prompt(c,"gosync downloads invite --name Studio --out ./Invitation","Give the new device a name and use a new private directory.")
+            c.press("Enter","Create a unique identity for Studio.", "Created peer Studio")
+            invitation = lab.home("Atlas")/"Invitation"
+            assert sorted(p.name for p in invitation.iterdir()) == ["ca.pem","peer-key.pem","peer.pem"]
+            line(c,"ls -d ./Invitation","Transfer just this directory through a private channel.","./Invitation")
+            c.finish("The invitation contains a private device key. Never share it with another device or send the group authority. Remove transport copies after enrolling Studio.",poster=2)
+        return
+    if topic=="A10":
+        lab.home("Studio").mkdir()
+        lab.ports["Studio"]=0
+        invitation = lab.home("Studio")/"Invitation"
+        lab.run("Atlas","downloads","invite","--name","Studio","--out",invitation)
+        source = lab.command("Atlas","--mode=background","--name","Atlas")
+        with lab.terminal("Studio","--mode=terminal") as term:
+            c=Clip(lab.binary,topic,title,term,prerequisite="Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.")
+            c.show("Start","Run gosync --mode=terminal on a fresh device.","Join a group")
+            c.press("↓","Pass Create a group. The group already exists.")
+            c.press("↓","Highlight Join a group.")
+            c.press("Enter","Open the private invitation prompt.","Paste the directory")
+            c.paste("~/Invitation","Paste the directory path. Never paste the key itself.")
+            c.press("Enter","Import Studio’s identity and start the peer.","Search or paste")
+            ready(lab, "Studio")
+            c.show("Online","Studio discovers Atlas automatically using mDNS.","1 peer online")
+            c.press("Esc","Leave the search field.")
+            c.press("b","Check the paired device by name in the sidebar.","Atlas")
+            peer=lab.command("Studio","peer","status")
+            assert source["group"]==peer["group"] and source["pid"]!=peer["pid"] and peer["discovery"]
+            assert source["downloads"]["device"]["id"]!=peer["downloads"]["device"]["id"]
+            c.finish("Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.")
+        return
+    with lab.terminal("Atlas","--mode=terminal") as term:
+        c=Clip(lab.binary,topic,title,term, prerequisite="Run `gosync --mode=terminal` on a new profile.")
+        c.show("Start","Review the three choices for this device.","Use this computer only")
+        if topic=="A08":
+            c.press("↓","Highlight Create a group.")
+            c.press("Enter","Create the group on this device and open Downloads.", "Search or paste")
+            c.press("F2","Open the Go to menu.","Folder Transfers")
+            c.press("4","Check the device name, mutual TLS and trust group.","Trust group")
+            status=lab.command("Atlas","peer","status")
+            assert status["group"] and status["discovery"] and not status["local_only"]
+            c.finish("Atlas now owns this group. Issue a separate invitation for each additional device.")
+        elif topic=="A11":
+            c.press("Enter","Leave Use this computer only selected.","Search or paste")
+            c.type("coast","Type a short search on this computer.")
+            c.press("Enter","Browse the matching results.","Coastline After Dark")
+            c.press("d","Start a local download. No receiver is required.", "Coastline.bin")
+            job=lab.downloads("Atlas","list")["jobs"][0]["id"]
+            lab.verify(job,"Atlas")
+            c.press("3","Only the source appears in the transfer tree.","On this device")
+            status=lab.command("Atlas","peer","status")
+            assert status["local_only"] and not status["discovery"]
+            c.finish("The verified file is in the local inbox. This profile does not advertise or mirror downloads.")
+
+def profiles(lab, topic, title, ready, screen):
+    from contextlib import contextmanager
+    name="Atlas"
+    home=lab.home(name)
+    lab.setup([name] if topic in ("A07","A13") else ["Atlas","Studio"])
+    @contextmanager
+    def supervise(*args,config=None):
+        child=subprocess.Popen([lab.binary,*args],env=lab.env(name),cwd=home,
+                               stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        def probe():
+            if child.poll() is not None:
+                raise RuntimeError("fixture host exited")
+            return lab.command(name,"peer","status",*(["--config",config] if config else []))["running"]
+        try:
+            until("owned process",probe)
+            yield child
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                child.wait(timeout=15)
+    if topic=="A07":
+        with shell(lab) as term:
+            c=Clip(lab.binary,topic,title,term,prerequisite="Use two shells. A supervisor such as a service manager can own the first command.")
+            prompt(c,"gosync downloads host --name Atlas --no-mdns","Run the standalone peer in the foreground on this shell.")
+            c.press("Enter","Leave this process running. Open a second shell.","listening")
+            with shell(lab) as other:
+                c.ui=other
+                line(c,"gosync peer status","Check that the owner is foreground.","foreground")
+                line(c,"gosync peer stop","The controller directs you to the process owner.","externally supervised")
+                assert lab.command(name,"peer","status")["owner"]=="foreground"
+            c.ui=term
+            c.press("Ctrl+C","Return to the first shell. Stop the process you started.",lambda s:s.count("Atlas $")>=2)
+            line(c,"gosync peer status","Confirm that the foreground peer stopped.","Stopped")
+            assert not lab.command(name,"peer","status")["running"]
+            c.finish("GoSync respected the external owner. The first shell controlled this host.",poster=3)
+    if topic=="A12":
+        lab.start("Atlas")
+        job=lab.downloads(name,"add",lab.feed.url("Coastline"))["id"]
+        lab.verify(job,name)
+        host=lab.command(name,"peer","status")
+        cfg=lab.profile(name).parent/"work.json"
+        cfg.write_text(json.dumps({"state-dir":"previous","sync-folder":"work","insecure":True}))
+        (cfg.parent/"desktop.json").write_text(json.dumps({"config":str(cfg)}))
+        with lab.terminal(name,"--mode=terminal") as term:
+            c=Clip(lab.binary,topic,title,term,prerequisite="GoSync found both a folder configuration and a previously used downloads profile. This menu appears only until you choose.")
+            c.show("Start","Check both paths. Each profile keeps its own state.","Choose a profile")
+            c.press("↓","Highlight the downloads profile that has the existing job.")
+            c.press("Enter","Remember this selection and return to its history.","Coastline.bin")
+            c.press("Esc","Leave search so you can open Jobs.")
+            c.press("j","Check the existing file in Downloads.","Coastline.bin")
+            assert lab.command(name,"peer","status")["pid"]==host["pid"]
+            assert lab.job(name,job,"complete")
+            c.finish("The existing job and PID survived selection. Use gosync peer select to choose another initialized profile.")
+    if topic=="A13":
+        (home/"Legacy").mkdir()
+        (home/"Trusted").mkdir()
+        lab.run(name,"init","--sync-folder","Legacy")
+        old=lab.profile(name).parent/"default.yaml"
+        raw=old.read_bytes()
+        with supervise("--config",old,config=old):
+            with lab.terminal(name,"--mode=terminal","--config",old) as term:
+                term.wait("Search or paste")
+                c=Clip(lab.binary,topic,title,term,prerequisite="Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.")
+                c.show("Check","Open the legacy profile in a terminal.")
+                c.press("F2","Open Go to from Downloads.","Folder Transfers")
+                c.press("4","Check the security warning. Download mirrors require trust.","Local downloads only")
+                assert lab.command(name,"peer","status","--config",old)["insecure"]
+        with shell(lab) as term:
+            c.ui=term
+            line(c,"gosync trust init --out ./authority","After stopping the old host, create a private authority.","Created authority")
+            line(c,"gosync trust issue --authority ./authority --name Atlas --out ./Atlas-ID","Issue an identity to this device only.","Created peer")
+            line(c,"gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID",
+                 "Create a separate config with an empty folder and this identity.","secure.json")
+            with supervise("--config","secure.json",config="secure.json"):
+                line(c,"gosync peer status --config secure.json","Inspect the new host after starting gosync --config secure.json.","Running  ·  PID")
+                with lab.terminal(name,"--mode=terminal","--config","secure.json") as check:
+                    check.wait("Search or paste")
+                    check.send("\x1bOQ")
+                    check.wait("Folder Transfers")
+                    c.ui=check
+                    c.press("4","Verify mutual TLS on the replacement workspace.","Mutual TLS")
+                assert not lab.command(name,"peer","status","--config","secure.json")["insecure"]
+            assert old.read_bytes()==raw
+            c.finish("The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.")
+    if topic=="A14":
+        lab.start("Atlas")
+        with shell(lab,"Studio") as term:
+            c=Clip(lab.binary,topic,title,term,prerequisite="Pair both devices first. The local example uses loopback. Substitute the other device’s LAN address and listening port.")
+            prompt(c,"gosync --mode=background --no-mdns --peers 127.0.0.1:"+str(lab.ports[name]),
+                   "Enter the known address of the other peer.")
+            c.press("Enter","Start Studio with direct connections only.","Direct addresses")
+            ready(lab,"Studio")
+            line(c,"gosync peer status","Check the connected count without opening the tray.","1 online")
+            line(c,"gosync --mode=terminal","Open Downloads on the same peer.","1 peer online")
+            c.press("Esc","Leave the text field.")
+            c.press("b","Find Atlas in the connected devices panel.","Atlas")
+            assert not lab.command("Studio","peer","status")["discovery"]
+            c.finish("Studio connected to the paired device by address with multicast disabled.")

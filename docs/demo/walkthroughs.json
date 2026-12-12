@@ -48,6 +48,623 @@
     "still": "a01.png",
     "title": "Download once and watch both copies grow"
   },
+  "a05": {
+    "build": "GoSync dev-670320 (commit 6703207f0bb48cb76376faa54d509cae8007d808)",
+    "bytes": 70767,
+    "duration_ms": 14200,
+    "frames": 10,
+    "gif": "a05.gif",
+    "id": "A05",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d3daf2a9d9da3be962ea8e1e2c4ffe5eda7bdc06c53a688504aa594efdc8c4d0",
+    "prerequisite": "Atlas and Studio have already been paired.",
+    "result": "One background host is running and its terminal is ready to download.",
+    "sha256": "ff1bb1daa615f8aa116a2a6d8e4cc043ad73ac05acd71ec423af19cea4bf50be",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Start from an idle profile with no process."
+      },
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Type",
+        "text": "Open Downloads. The shorter alias is gosync downloads."
+      },
+      {
+        "key": "Enter",
+        "text": "GoSync starts the peer and focuses search."
+      },
+      {
+        "key": "Online",
+        "text": "Studio appears without opening a second window."
+      },
+      {
+        "key": "Type",
+        "text": "Type immediately. Search already has focus."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the matching results while the peer stays online."
+      }
+    ],
+    "still": "a05.png",
+    "title": "Start a peer from the terminal"
+  },
+  "a06": {
+    "build": "GoSync dev-670320 (commit 6703207f0bb48cb76376faa54d509cae8007d808)",
+    "bytes": 82168,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "a06.gif",
+    "id": "A06",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b9836936f83537787c23defcfb77a015d9a9092e1fdf0d425dcdd134f0364b03",
+    "prerequisite": "Atlas and Studio have already been paired.",
+    "result": "Both commands used a single peer. The detached host stays up when you close the interface.",
+    "sha256": "7b53d5ce861596fd2619f10f182fe87c2d3d19ba5e55c8df9f4cc61b5fae30bd",
+    "steps": [
+      {
+        "command": "gosync --mode=background",
+        "key": "Type",
+        "text": "Run a peer without opening either interface."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the process ID and owner on the first line."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "The same process is online. Check the matching PID."
+      },
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Type",
+        "text": "Attach to this peer from your shell."
+      },
+      {
+        "key": "Enter",
+        "text": "Search is ready on the connected peer."
+      }
+    ],
+    "still": "a06.png",
+    "title": "Run in the background and attach to it"
+  },
+  "a07": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 80243,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "a07.gif",
+    "id": "A07",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3b75d598b11467e8853ab0e27aba08d37b56ac599c4a20f6608520b0704bf024",
+    "prerequisite": "Use two shells. A supervisor such as a service manager can own the first command.",
+    "result": "GoSync respected the external owner. The first shell controlled this host.",
+    "sha256": "ed4a18448069796d14fdde47aa80f48b1216aa713c353eeaf289e12900b4c8c1",
+    "steps": [
+      {
+        "command": "gosync downloads host --name Atlas --no-mdns",
+        "key": "Type",
+        "text": "Run the standalone peer in the foreground on this shell."
+      },
+      {
+        "key": "Enter",
+        "text": "Leave this process running. Open a second shell."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Check that the owner is foreground."
+      },
+      {
+        "command": "gosync peer stop",
+        "key": "Run",
+        "text": "The controller directs you to the process owner."
+      },
+      {
+        "key": "Ctrl+C",
+        "text": "Return to the first shell. Stop the process you started."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Confirm that the foreground peer stopped."
+      }
+    ],
+    "still": "a07.png",
+    "title": "Run under a foreground supervisor"
+  },
+  "a08": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 84744,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "a08.gif",
+    "id": "A08",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "58bccdd4aa910cea4369077bea246aec01bbe3dcb2239dc0b40723308fed646f",
+    "prerequisite": "Run `gosync --mode=terminal` on a new profile.",
+    "result": "Atlas now owns this group. Issue a separate invitation for each additional device.",
+    "sha256": "78dd3294a16e28d0acad4aad87420fa83cdb004a0cef5b04610686272cafa37b",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Review the three choices for this device."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Create a group."
+      },
+      {
+        "key": "Enter",
+        "text": "Create the group on this device and open Downloads."
+      },
+      {
+        "key": "F2",
+        "text": "Open the Go to menu."
+      },
+      {
+        "key": "4",
+        "text": "Check the device name, mutual TLS and trust group."
+      }
+    ],
+    "still": "a08.png",
+    "title": "Create a trusted group"
+  },
+  "a09": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 47216,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "a09.gif",
+    "id": "A09",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a4dd99d950bf77c191852dcf315ba4c08d2b3d598370af4e4310cd66d2641187",
+    "prerequisite": "Use the computer that created the group. Each new device needs its own invitation.",
+    "result": "The invitation contains a private device key. Never share it with another device or send the group authority. Remove transport copies after enrolling Studio.",
+    "sha256": "a7b2709d831ac35bd7fefda1177dd99ec82abd88d09705a2844b391fa3f36793",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Check the issuing device and profile."
+      },
+      {
+        "command": "gosync downloads invite --name Studio --out ./Invitation",
+        "key": "Type",
+        "text": "Give the new device a name and use a new private directory."
+      },
+      {
+        "key": "Enter",
+        "text": "Create a unique identity for Studio."
+      },
+      {
+        "command": "ls -d ./Invitation",
+        "key": "Run",
+        "text": "Transfer just this directory through a private channel."
+      }
+    ],
+    "still": "a09.png",
+    "title": "Invite a device to your group"
+  },
+  "a10": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 96216,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "a10.gif",
+    "id": "A10",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "ad96f7fe05eee634f22e8873b3b25be00635ba583586823838e89dee94b89783",
+    "prerequisite": "Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.",
+    "result": "Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.",
+    "sha256": "5e2754688abdef398805f2d632469bdf3f4bc8af3735ea42994703c0a7383244",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Run gosync --mode=terminal on a fresh device."
+      },
+      {
+        "key": "↓",
+        "text": "Pass Create a group. The group already exists."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Join a group."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the private invitation prompt."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste the directory path. Never paste the key itself."
+      },
+      {
+        "key": "Enter",
+        "text": "Import Studio’s identity and start the peer."
+      },
+      {
+        "key": "Online",
+        "text": "Studio discovers Atlas automatically using mDNS."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the search field."
+      },
+      {
+        "key": "b",
+        "text": "Check the paired device by name in the sidebar."
+      }
+    ],
+    "still": "a10.png",
+    "title": "Join a group and discover its peers"
+  },
+  "a11": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 97845,
+    "duration_ms": 14200,
+    "frames": 10,
+    "gif": "a11.gif",
+    "id": "A11",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "35c1a71c715e463390eec96d42a935bee81d4d8c13c0455fe39a47df7a2b78e1",
+    "prerequisite": "Run `gosync --mode=terminal` on a new profile.",
+    "result": "The verified file is in the local inbox. This profile does not advertise or mirror downloads.",
+    "sha256": "0204abffc030e16a2ed6f6d3bd4b7cddc73f0d56f1b9700e657219ce8e64bc7d",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Review the three choices for this device."
+      },
+      {
+        "key": "Enter",
+        "text": "Leave Use this computer only selected."
+      },
+      {
+        "key": "Type",
+        "text": "Type a short search on this computer."
+      },
+      {
+        "key": "Enter",
+        "text": "Browse the matching results."
+      },
+      {
+        "key": "d",
+        "text": "Start a local download. No receiver is required."
+      },
+      {
+        "key": "3",
+        "text": "Only the source appears in the transfer tree."
+      }
+    ],
+    "still": "a11.png",
+    "title": "Download on this computer only"
+  },
+  "a12": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 89326,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "a12.gif",
+    "id": "A12",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "fdf2110a1d68457efc9f921e67256e0f1fac75abe0cd624395a254c78d95d81b",
+    "prerequisite": "GoSync found both a folder configuration and a previously used downloads profile. This menu appears only until you choose.",
+    "result": "The existing job and PID survived selection. Use gosync peer select to choose another initialized profile.",
+    "sha256": "32f5bd7b8eddb2e79ab206a1965333befa6dc633ed61bc55cf30c9b65ea57dd6",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Check both paths. Each profile keeps its own state."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the downloads profile that has the existing job."
+      },
+      {
+        "key": "Enter",
+        "text": "Remember this selection and return to its history."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave search so you can open Jobs."
+      },
+      {
+        "key": "j",
+        "text": "Check the existing file in Downloads."
+      }
+    ],
+    "still": "a12.png",
+    "title": "Choose an existing peer and keep its history"
+  },
+  "a13": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 181097,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "a13.gif",
+    "id": "A13",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "04551bc2f054304a3200e01ba88b132fba0face33e3b9245e3b1f123f9b9031b",
+    "prerequisite": "Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.",
+    "result": "The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.",
+    "sha256": "9b01f847cac824655165ac1bd6f84af44155d346011cda6eb44b801394f316d3",
+    "steps": [
+      {
+        "key": "Check",
+        "text": "Open the legacy profile in a terminal."
+      },
+      {
+        "key": "F2",
+        "text": "Open Go to from Downloads."
+      },
+      {
+        "key": "4",
+        "text": "Check the security warning. Download mirrors require trust."
+      },
+      {
+        "command": "gosync trust init --out ./authority",
+        "key": "Run",
+        "text": "After stopping the old host, create a private authority."
+      },
+      {
+        "command": "gosync trust issue --authority ./authority --name Atlas --out ./Atlas-ID",
+        "key": "Run",
+        "text": "Issue an identity to this device only."
+      },
+      {
+        "command": "gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID",
+        "key": "Run",
+        "text": "Create a separate config with an empty folder and this identity."
+      },
+      {
+        "command": "gosync peer status --config secure.json",
+        "key": "Run",
+        "text": "Inspect the new host after starting gosync --config secure.json."
+      },
+      {
+        "key": "4",
+        "text": "Verify mutual TLS on the replacement workspace."
+      }
+    ],
+    "still": "a13.png",
+    "title": "Upgrade a legacy workspace deliberately"
+  },
+  "a14": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 102703,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "a14.gif",
+    "id": "A14",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "0d3268043485168e5aa9255257c34a676697479db692d17bb7fab031679d99a3",
+    "prerequisite": "Pair both devices first. The local example uses loopback. Substitute the other device’s LAN address and listening port.",
+    "result": "Studio connected to the paired device by address with multicast disabled.",
+    "sha256": "4d384d1b3f7d21e424fa605df5bf78654f829e2f796c9a785ab1b2082d7b8918",
+    "steps": [
+      {
+        "command": "gosync --mode=background --no-mdns --peers 127.0.0.1:48337",
+        "key": "Type",
+        "text": "Enter the known address of the other peer."
+      },
+      {
+        "key": "Enter",
+        "text": "Start Studio with direct connections only."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Check the connected count without opening the tray."
+      },
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Run",
+        "text": "Open Downloads on the same peer."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the text field."
+      },
+      {
+        "key": "b",
+        "text": "Find Atlas in the connected devices panel."
+      }
+    ],
+    "still": "a14.png",
+    "title": "Connect by address without multicast"
+  },
+  "a17": {
+    "build": "GoSync dev-670320 (commit 6703207f0bb48cb76376faa54d509cae8007d808)",
+    "bytes": 188396,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "a17.gif",
+    "id": "A17",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b4638e9ea9b825bb52142417310aacc1b2b56f005d4984b6b33bb37fa9a7cd34",
+    "prerequisite": "Atlas and Studio have already been paired.",
+    "result": "Both devices progressed during the detach. The job ID and process ID stayed the same.",
+    "sha256": "0134046378b128b5c1136fbe0f789a07bcde7d0e1f0d9ad683067880d9c4f28f",
+    "steps": [
+      {
+        "command": "gosync --mode=background",
+        "key": "Run",
+        "text": "Start a background peer and check its PID."
+      },
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Run",
+        "text": "Attach while the original download is still running."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the search field to use navigation keys."
+      },
+      {
+        "key": "3",
+        "text": "Check the progress on both devices before closing."
+      },
+      {
+        "key": "Ctrl+C",
+        "text": "Detach the interface. The background peer keeps running."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "The PID is unchanged and the file has grown."
+      },
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Run",
+        "text": "Reopen the same job. Both devices have more data."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait until both copies have been checked."
+      }
+    ],
+    "still": "a17.png",
+    "title": "Close the terminal and leave a job running"
+  },
+  "a18": {
+    "build": "GoSync dev-670320 (commit 6703207f0bb48cb76376faa54d509cae8007d808)",
+    "bytes": 34411,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "a18.gif",
+    "id": "A18",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "7563af241c23773a2ac2f68bb9227c301e309d2e1d6f86fc26f9447c81dac820",
+    "prerequisite": "Atlas and Studio have already been paired.",
+    "result": "No process or socket was created by the two status checks.",
+    "sha256": "caeb49d09336ac3083584e630f8a115d01164767426d0e19b403d4a4aafe73c4",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "key": "Type",
+        "text": "Check the selected profile. This command is read-only."
+      },
+      {
+        "key": "Enter",
+        "text": "Stopped means there is no host for this profile."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Check again. The status check has left it stopped."
+      }
+    ],
+    "still": "a18.png",
+    "title": "Check a stopped peer without starting it"
+  },
+  "a19": {
+    "build": "GoSync dev-670320 (commit 6703207f0bb48cb76376faa54d509cae8007d808)",
+    "bytes": 139726,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "a19.gif",
+    "id": "A19",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "48200d30b5a2ebb31da5818e1182da8f74885d95c42c51a908dc2e251e952281",
+    "prerequisite": "Atlas and Studio have already been paired.",
+    "result": "The stopped profile restarted under a new PID and finished the original job.",
+    "sha256": "2aef05bde0cb626ffccc4f3e163022563c6ec7bf1acd8a95c0c01f2befb2aa7b",
+    "steps": [
+      {
+        "command": "gosync --mode=background",
+        "key": "Run",
+        "text": "Start a background peer and check its PID."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Review the active job before stopping this profile."
+      },
+      {
+        "command": "gosync peer stop",
+        "key": "Run",
+        "text": "Read the warning. The active peer is still running."
+      },
+      {
+        "command": "gosync peer stop --force",
+        "key": "Run",
+        "text": "Confirm only when it is safe to interrupt this device."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "The selected peer is stopped. The tray alone cannot receive."
+      },
+      {
+        "command": "gosync --mode=background",
+        "key": "Run",
+        "text": "Start it again explicitly and check its new PID."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "The saved job has finished on the restarted peer."
+      }
+    ],
+    "still": "a19.png",
+    "title": "Stop the peer that owns a running job"
+  },
   "b09": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
     "bytes": 98182,
@@ -343,8 +960,8 @@
     "title": "Keep typing during an incoming transfer"
   },
   "d04": {
-    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
-    "bytes": 153466,
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 156762,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d04.gif",
@@ -357,7 +974,7 @@
     "poster_sha256": "c113d2bc60c1f2f047bdeabc359ec8c5589b597c94b7de4e113befc3e0c47b5e",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Studio received the file without a prompt. Both SHA-256 checks match.",
-    "sha256": "6df7d6ccecee986f9507cd9c37807ed3e109b413bec4c98256412ca27b34c2d8",
+    "sha256": "d3d16294699492142d7cbe17f1bd56d22e1c67429f3b56c969e169d4ffaa8fd9",
     "steps": [
       {
         "key": "Settings",
@@ -396,8 +1013,8 @@
     "title": "Receive automatically in your chosen inbox"
   },
   "d07": {
-    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
-    "bytes": 150919,
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 154787,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d07.gif",
@@ -407,10 +1024,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "93f35eda7c2e351208f2aef256d50ddc8cee615070fcaffa846c83e06170f52e",
+    "poster_sha256": "39509796c5c705aa7d2735ef06b77a17960aa2d4827183709306c1e1198639bc",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Studio skipped the incoming job and completed its own. Atlas received Studio’s copy.",
-    "sha256": "9fd28fbf542b04cdc07e073863a8b04e220aa19e2ebd95b991695cd6391021d9",
+    "sha256": "6a1d599a8923a0e25d4a976fff01379aecc0f4e43f74ffec83a342a152130c16",
     "steps": [
       {
         "key": "Settings",
@@ -453,8 +1070,8 @@
     "title": "Turn off receiving and keep downloading"
   },
   "d08": {
-    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
-    "bytes": 101455,
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 104307,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "d08.gif",
@@ -464,10 +1081,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "15d2f2c2ec343bcadc52dc098e1a39b699317e832d21e82ef4236f775b7c3ea8",
+    "poster_sha256": "89a8fa418a145c4cd23b46361c8009de7cca02b12d0a5e2c48babd72f03d2d2f",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Studio now has a private Media entry. Select it and press Enter to allow a sender.",
-    "sha256": "26d74f190cdfa975f0992a396281655b031f9acc243124d9ea82779be161cb7f",
+    "sha256": "70d4c3013296f39aa3cd366db3788cadf01c6301cc6227127a37bb18628ca568",
     "steps": [
       {
         "key": "Settings",
@@ -498,8 +1115,8 @@
     "title": "Add a destination with the folder picker"
   },
   "d11": {
-    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
-    "bytes": 100450,
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 102508,
     "duration_ms": 16300,
     "frames": 11,
     "gif": "d11.gif",
@@ -509,10 +1126,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2745738ba41939593262ea0e1931002765239568abdaf1d50875f675259eea32",
+    "poster_sha256": "a756fcfc577aeeae75ea7ec00e4b2ef7726b7ca7e0ec928225eb03439be504f6",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "The name changed to Films. The folder and its ID are unchanged.",
-    "sha256": "926d00aba2330d385d1dbd94428650815cc4ae466a4677c87eac803627d88751",
+    "sha256": "06fca1dc4ce496364389f83d3f592141e55e2caea1d2b936a1509b19c4e5cfea",
     "steps": [
       {
         "key": "Settings",
@@ -547,8 +1164,8 @@
     "title": "Rename a destination"
   },
   "d12": {
-    "build": "GoSync dev-a3288d (commit a3288d4dcf1d2302b4a89c6de14245398ec58b5c)",
-    "bytes": 101874,
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 104082,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "d12.gif",
@@ -558,10 +1175,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2c442eb9f3fa8878eab51517c986a4d24872db336b82ffbccda2cbc18dc47e65",
+    "poster_sha256": "2ec4918ce67502a8cab153b77eec9bfe3a102ad921c8d08defd9331ef4cc59c5",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Only Atlas has permission. Press p again to hide the hint.",
-    "sha256": "59373c6d85c3aa3a0ee06fc6416dc62f4a77aa62ef20a1010d75379efbfe0f87",
+    "sha256": "14b53576a42c59c2447eb922f3000e5b71d7f3fbd1fe74110e6b034aa50b741e",
     "steps": [
       {
         "key": "Settings",

@@ -8,7 +8,7 @@ import time
 
 from clips import Clip, REPO
 
-sys.path.insert(0, str(REPO / "integration"))
+sys.path.insert(1, str(REPO / "integration"))
 from peer_lab import Lab, MIB, until
 
 
@@ -98,6 +98,9 @@ def record(binary, topic):
     if topic in ("A01", "C06", "D14"):
         from first import first
         first(binary, topic, ready, screen)
+    elif topic.startswith("A"):
+        from launch_clips import startup
+        startup(binary, topic, ready, screen)
     elif topic in ("D04", "D07", "D08", "D11", "D12"):
         from receiving import inbox
         inbox(binary, topic, ready, screen)
