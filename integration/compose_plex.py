@@ -39,7 +39,8 @@ def exercise(root, image, reader):
         GOSYNC_PORT="50052",
     )
     env.pop("GOSYNC_FANOUT", None)
-    args = ["docker", "compose", "-p", root.name, "-f", str(ROOT / "deploy/compose.plex.yaml")]
+    args = ["docker", "compose", "--env-file", "/dev/null", "-p", root.name,
+            "-f", str(ROOT / "deploy/compose.plex.yaml")]
 
     def compose(*cmd, check=True):
         p = subprocess.run(
@@ -90,7 +91,7 @@ def exercise(root, image, reader):
         return json.loads(compose(*exec_cmd, *cmd, "--json").stdout)
 
     def start():
-        compose("up", "--no-build", "--pull", "never", "-d")
+        compose("up", "--no-build", "--pull", "never", "--force-recreate", "-d")
         state = wait(lambda: receiver("--status").get("downloads"))
         assert state["folder"] == "/downloads"
         compose(
@@ -127,7 +128,7 @@ def exercise(root, image, reader):
         rid = start()
 
         def labels():
-            return source("destinations", "list", "--peer", rid)["entries"]
+            return source("destinations", "list", "--peer", rid).get("entries") or []
 
         choices = labels()
         assert [c["label"] for c in choices] == ["Movies", "TV Shows"]
@@ -138,7 +139,7 @@ def exercise(root, image, reader):
         tv = choices[1]
         source("destinations", "remember", rid, tv["id"] + "@" + str(tv["revision"]))
 
-        def send(name, folder, *route):
+        def send(name, folder, *route, saved_as=None):
             data = os.urandom(2 * 1024 * 1024 + 123)
             (root / "origin" / name).write_bytes(data)
             job = source("downloads", "add", "/origin/" + name, *route)["id"]
@@ -148,7 +149,7 @@ def exercise(root, image, reader):
                     for j in source("downloads", "list")["jobs"]
                 )
             )
-            copied = root / folder / name
+            copied = root / folder / (saved_as or name)
             expected = hashlib.sha256(data).hexdigest()
             assert hashlib.sha256(copied.read_bytes()).hexdigest() == expected
             if reader and folder != "inbox":
@@ -175,7 +176,7 @@ def exercise(root, image, reader):
                         'test ! -e /downloads; test ! -e /config; if touch "$1/probe"; then exit 1; fi; sha256sum "$1/$2"',
                         "reader",
                         target,
-                        name,
+                        copied.name,
                     ],
                     capture_output=True,
                     text=True,
@@ -196,6 +197,54 @@ def exercise(root, image, reader):
         if reader:
             print("PASS · separate read-only media reader verified both host paths with the service UID")
         print("PASS · confirmed automatic placement, saved choice after restart, reset to the inbox")
+
+        # A missing drive must neither be created by Docker nor silently
+        # replaced by a different directory mounted at the same location.
+        compose("stop")
+        drive = root / "tv"
+        detached = root / "detached"
+        drive.rename(detached)
+        assert compose(*run, "--version", check=False).returncode and not drive.exists()
+        drive.mkdir(mode=0o700)
+        assert start() == rid
+        current = labels()
+        assert current[0] == choices[0]
+        assert current[1]["id"] == tv["id"] and not current[1].get("available")
+        tv_route = f"{rid}={tv['id']}@{tv['revision']}"
+
+        def refused(name, reason):
+            (root / "origin" / name).write_bytes(os.urandom(1234))
+            job = source("downloads", "add", "/origin/" + name, "--destination", tv_route)["id"]
+            blocked = wait(lambda: next((j for j in source("downloads", "list")["jobs"]
+                                         if j["id"] == job and j["state"] == "needs destination"), None))
+            assert reason in blocked["error"], blocked["error"]
+            assert all(j["id"] != job for j in receiver("--status")["downloads"]["jobs"] or [])
+            for d in ("tv", "movies", "inbox"):
+                assert not (root / d / name).exists()
+            return job
+
+        pending = refused("Wrong-drive.bin", "location unavailable")
+        assert not list(drive.iterdir())
+        compose("stop")
+        drive.rmdir()
+        detached.rename(drive)
+        assert start() == rid and labels() == choices
+        source("downloads", "resume", pending)
+        wait(lambda: (drive / "Wrong-drive.bin").is_file())
+        assert (drive / "Wrong-drive.bin").read_bytes() == (root / "origin/Wrong-drive.bin").read_bytes()
+        existing = drive / "Collision.bin"
+        existing.write_bytes(b"keep this original")
+        send("Collision.bin", "tv", "--destination", tv_route, saved_as="Collision (1).bin")
+        assert existing.read_bytes() == b"keep this original"
+        print("PASS · missing and replaced drive refused, original reconnected, name collision preserved both files")
+
+        compose("stop")
+        env["GOSYNC_ORIGINS"] = os.urandom(16).hex()
+        assert start() == rid and not labels()
+        refused("Denied.bin", "permission changed")
+        send("Inbox-only.bin", "inbox")
+        assert existing.read_bytes() == b"keep this original"
+        print("PASS · restricted origin saw no library, stale choice rejected, explicit inbox still worked")
     finally:
         compose("down", "--remove-orphans")
 

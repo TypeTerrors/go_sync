@@ -101,7 +101,11 @@ Origin (Mac)   ── verified chunks ──►   GoSync on the Plex server
 
 3. On your Mac, run `gosync` and press **Ctrl+P**. Select **Plex**, press **→**, choose **Movies** or **TV Shows**, then press **Enter**. This origin remembers that choice for future downloads when Plex is connected. Select **Default inbox** to clear the preference. You can change the destination of a running download in Transfers. Finished files stay where they were saved.
 
+   **Ctrl+P does nothing?** Open **F2 → Peers**. Docker reserves Ctrl+P as the start of its detach sequence in an interactive `docker exec` session. If you want to inspect the running service from inside Docker, use `docker compose exec -T downloads /gosync --status`. Run the interactive origin on your laptop.
+
 Only the labels cross the network. To add another library, bind a separate host directory and add a line such as `Music=/music` to `GOSYNC_DESTINATIONS` in the service configuration. Keep the folder names unique and use absolute **container** paths. Apply changes with `docker compose up -d downloads`. Separate bind mounts can require a verified copy even on the same disk, so leave room for the inbox and library copy during the move. A replaced drive stays unavailable until the original returns or you intentionally remove the mapping, restart once, then configure the replacement. Re-select any changed destination on the origin.
+
+**If the destination disappears**, check Transfers on the origin. A queued job can still be waiting for the receiver’s approval. Restore the missing drive and resume the job, or correct the destination in Transfers. GoSync preserves a file with the same name and adds a number to the incoming copy. Wait for **Safe to disconnect** before removing a local copy. [Reproduce the Plex delivery checks](LAN_TESTING.md#plex-delivery) with generated files and empty test libraries.
 
 ### The same folders without Docker
 

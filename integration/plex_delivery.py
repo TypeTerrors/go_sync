@@ -1,0 +1,526 @@
+#!/usr/bin/env python3
+"""Observe actual Plex indexing across a private torrent and isolated Docker LAN.
+
+The unclaimed Plex container has loopback only. It shares read-only test library
+binds with GoSync. No account, real media, host network or published port is used.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import select
+import subprocess
+import tempfile
+import time
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+from urllib.parse import urlencode
+
+from peer_lab import MIB, until
+from pty_screen import Screen
+
+ROOT = Path(__file__).resolve().parents[1]
+USER = f"{os.getuid()}:{os.getgid()}"
+MOVIE = "Copper Hill (2026).mp4"
+EPISODE = "Beacon - S02E03.mp4"
+
+
+def run(*args, check=True, **opts):
+    result = subprocess.run(args, check=False, text=True, capture_output=True, timeout=90, **opts)
+    if check and result.returncode:
+        raise AssertionError((args[:3], result.stderr[-1000:]))
+    return result.stdout.strip()
+
+
+def bind(path, target, ro=False):
+    return ["--mount", f"type=bind,src={path},dst={target}" + (",readonly" if ro else "")]
+
+
+def container(stack, network, *args):
+    cid = run(
+        "docker",
+        "run",
+        "-d",
+        "--pull=never",
+        "--network",
+        network,
+        "--user",
+        USER,
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--tmpfs",
+        "/tmp:rw,size=256m,mode=1777",
+        *args,
+    )
+    stack.callback(run, "docker", "rm", "-fv", cid, check=False)
+    return cid
+
+
+class Scanner:
+    def __init__(self, stack, root, image):
+        self.cid = container(
+            stack,
+            "none",
+            *bind(root / "plex", "/config"),
+            *bind(root / "movies", "/films", True),
+            *bind(root / "tv", "/series", True),
+            "--tmpfs",
+            "/transcode:rw,size=256m,mode=1777",
+            "-e",
+            "HOME=/config",
+            "-e",
+            "PLEX_MEDIA_SERVER_APPLICATION_SUPPORT_DIR=/config",
+            "-e",
+            "PLEX_MEDIA_SERVER_HOME=/usr/lib/plexmediaserver",
+            "--entrypoint",
+            "/usr/lib/plexmediaserver/Plex Media Server",
+            image,
+        )
+        until("Plex startup", lambda: self.api("library/sections", pending=True), 90)
+        identity = self.api("identity")
+        assert not identity.get("claimed")
+        print("Plex", identity["version"], "· unclaimed · loopback only")
+        # Enable the Linux filesystem watcher in this disposable profile.
+        # The completed item must appear without requesting a refresh.
+        run(
+            "docker",
+            "exec",
+            self.cid,
+            "curl",
+            "-fsS",
+            "--max-time",
+            "8",
+            "-X",
+            "PUT",
+            "http://127.0.0.1:32400/:/prefs?FSEventLibraryUpdatesEnabled=1",
+        )
+        self.sections = {}
+        for label, kind, agent, scanner, path in (
+            ("Movies", "movie", "movie", "Plex Movie", "/films"),
+            ("TV Shows", "show", "series", "Plex TV Series", "/series"),
+        ):
+            query = urlencode(
+                {
+                    "name": label,
+                    "type": kind,
+                    "agent": "tv.plex.agents." + agent,
+                    "scanner": scanner,
+                    "language": "en-US",
+                    "location": path,
+                }
+            )
+            result = self.api("library/sections?" + query, "POST")
+            self.sections[label] = result["Directory"][0]["key"]
+
+    def api(self, resource, method="GET", pending=False):
+        data = run(
+            "docker",
+            "exec",
+            self.cid,
+            "curl",
+            "-fsS",
+            "--max-time",
+            "8",
+            "-H",
+            "Accept: application/json",
+            "-X",
+            method,
+            "http://127.0.0.1:32400/" + resource,
+            check=not pending,
+        )
+        if pending and not data:
+            return None
+        return json.loads(data)["MediaContainer"] if data else {}
+
+    def scan(self, label):
+        key = self.sections[label]
+
+        def section():
+            return next(s for s in self.api("library/sections")["Directory"] if s["key"] == key)
+
+        def idle():
+            details = section()
+            if not details.get("refreshing"):
+                return details
+
+        before = until("idle library", idle, 90).get("scannedAt", 0)
+        # scannedAt has one-second resolution. Wait for a distinct completed
+        # scan, even when the directory was empty or the scan was very fast.
+        until("next Plex timestamp", lambda: int(time.time()) > before, 10)
+        self.api(f"library/sections/{key}/refresh")
+
+        def scanned():
+            s = section()
+            return not s.get("refreshing") and s.get("scannedAt", 0) > before
+
+        until("completed Plex scan", scanned, 100)
+        return self.files(label)
+
+    def files(self, label):
+        key = self.sections[label]
+        suffix = "?type=4" if label == "TV Shows" else ""
+        items = self.api(f"library/sections/{key}/all{suffix}")
+        return sorted(
+            part["file"]
+            for title in items.get("Metadata", [])
+            for media in title["Media"]
+            for part in media["Part"]
+        )
+
+
+class Pair:
+    def __init__(self, root, stack, args):
+        self.root = root
+        self.name = root.name
+        for d in ("plex", "origin", "movies", "tv", "profile", "inbox", "fixture"):
+            (root / d).mkdir(mode=0o700)
+        run("docker", "network", "create", "--internal", self.name)
+        stack.callback(run, "docker", "network", "rm", self.name, check=False)
+        assert run("docker", "network", "inspect", "-f", "{{.Internal}}", self.name) == "true"
+        run(
+            "go",
+            "build",
+            "-o",
+            root / "seed",
+            "./docs/demo/swarm.go",
+            cwd=ROOT,
+            env=dict(os.environ, CGO_ENABLED="0"),
+        )
+        # Share the same loopback-only bootstrap allowlist as swarm.sh.
+        hosts = next(
+            line
+            for line in (ROOT / "docs/demo/swarm.sh").read_text().splitlines()
+            if line.startswith("127.0.0.1 localhost Atlas ")
+        ).split()[3:]
+        self.origin = container(
+            stack,
+            self.name,
+            "--hostname",
+            "Laptop",
+            "-e",
+            "HOME=/origin",
+            "-e",
+            "GODEBUG=netdns=go",
+            "-e",
+            "GOSYNC_PRIVATE_LAN=1",
+            *bind(args.binary, "/gosync", True),
+            *bind(root / "seed", "/seed", True),
+            *bind(root / "fixture", "/fixture", True),
+            *bind(root / "origin", "/origin"),
+            *["--add-host=" + h + ":127.0.0.1" for h in hosts],
+            args.base,
+            "sleep",
+            "infinity",
+        )
+        self.plex = Scanner(stack, root, args.plex_image)
+        # Use the production command, user, binds and policies from Compose,
+        # replacing only the network and restart policy for the isolated trial.
+        env = dict(
+            os.environ,
+            GOSYNC_IMAGE=args.image,
+            GOSYNC_NAME="Vault",
+            GOSYNC_PORT="50052",
+            GOSYNC_UID=str(os.getuid()),
+            GOSYNC_GID=str(os.getgid()),
+            GOSYNC_FANOUT="2",
+            GOSYNC_PROFILE=str(root / "profile"),
+            GOSYNC_DOWNLOADS=str(root / "inbox"),
+            GOSYNC_TV=str(root / "tv"),
+            GOSYNC_MOVIES=str(root / "movies"),
+            GOSYNC_ORIGINS="*",
+        )
+        config = json.loads(
+            run(
+                "docker",
+                "compose",
+                "--env-file",
+                "/dev/null",
+                "-p",
+                self.name,
+                "-f",
+                ROOT / "deploy/compose.plex.yaml",
+                "config",
+                "--format",
+                "json",
+                env=env,
+            )
+        )
+        service = config["services"]["downloads"]
+        service.update(network_mode=self.name, restart="no")
+        service.pop("build")
+        self.file = root / "lab.json"
+        self.file.write_text(json.dumps(config))
+        self.compose = ["docker", "compose", "--env-file", "/dev/null", "-p", self.name, "-f", self.file]
+        stack.callback(run, *self.compose, "down", "-t", "3", check=False)
+
+    def start(self):
+        run(*self.compose, "up", "-d", "--no-build", "--pull", "never", "downloads")
+        self.receiver = run(*self.compose, "ps", "-q", "downloads")
+        assert self.receiver
+        state = until("service start", lambda: self.status(self.receiver).get("downloads"))
+        assert state["folder"] == "/downloads"
+        self.rid = state["device"]["id"]
+        origin, receiver = [
+            run("docker", "exec", cid, "/gosync", "--version") for cid in (self.origin, self.receiver)
+        ]
+        assert origin == receiver
+        print("Receiver started", receiver)
+
+    def terminal(self):
+        # Docker's default detach prefix buffers Ctrl+P instead of passing it to Peers.
+        return Screen(
+            [
+                "docker",
+                "exec",
+                "-it",
+                "--detach-keys=ctrl-z",
+                "-e",
+                "TERM=xterm-256color",
+                self.origin,
+                "/gosync",
+            ],
+            self.root,
+        )
+
+    @staticmethod
+    def cli(cid, *args):
+        return json.loads(run("docker", "exec", cid, "/gosync", *args))
+
+    def status(self, cid):
+        return self.cli(cid, "--status", "--json")
+
+    def progress(self, cid, jid, minimum=0, state=None):
+        status = self.cli(cid, "downloads", "list")
+        for job in status["jobs"] or []:
+            if job["id"] != jid:
+                continue
+            if job["state"] == "failed":
+                raise AssertionError(job.get("error"))
+            row = next(p for p in job["progress"] if p["id"] == status["device"]["id"])
+            if row["verified_bytes"] >= minimum and (state is None or state == job["state"]):
+                return job, row["verified_bytes"]
+        return None
+
+    def discover(self, ui):
+        def peers():
+            state = self.status(self.origin)
+            assert state["role"] == "interactive" and state["discovery"] and state["lan"] == "open"
+            return next(
+                (
+                    p
+                    for p in state["downloads"].get("peers", []) or []
+                    if p["id"] == self.rid and p["online"]
+                ),
+                None,
+            )
+
+        until("automatic multicast discovery of receiver", peers, 45)
+        self.oid = self.status(self.origin)["downloads"]["device"]["id"]
+        ui.send("\x10")
+        ui.wait("Future downloads")
+        ui.wait("Vault")
+        ui.send("\x1b[C")
+        ui.wait("TV Shows")
+
+    @contextmanager
+    def seed(self, name):
+        proc = subprocess.Popen(
+            ["docker", "exec", "-i", "-e", "GOSYNC_TEST_NAME=" + name, self.origin, "/seed", "--test-video"],
+            text=True,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+        )
+
+        def read():
+            if not select.select([proc.stdout], [], [], 15)[0]:
+                raise AssertionError("fixture timeout")
+            return json.loads(proc.stdout.readline())
+
+        def command(action):
+            proc.stdin.write(action + "\n")
+            proc.stdin.flush()
+            return read()
+
+        try:
+            yield read(), command
+        finally:
+            proc.stdin.close()
+            assert proc.wait(timeout=15) == 0
+
+    def deliver(self, ui, label, name, interrupt=False):
+        movies = label == "Movies"
+        repo = self.root / ("movies" if movies else "tv")
+        source = self.root / "fixture" / name
+        run(
+            "ffmpeg",
+            "-nostdin",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=480x270:rate=24",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc",
+            "-t",
+            "96" if movies else "100",
+            "-vcodec",
+            "mpeg4",
+            "-q:v",
+            "7",
+            "-acodec",
+            "aac",
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            "-threads",
+            "2",
+            source,
+        )
+        expected = hashlib.sha256(source.read_bytes()).digest()
+        assert source.stat().st_size > 6 * MIB
+        # The TV trial changes the remembered movie preference from the first run.
+        ui.send("\x1b[B")
+        ui.send("\r")
+        ui.wait(lambda s: "Saved" in s and label in s)
+        pref = self.cli(self.origin, "destinations", "list")["preferences"]
+        assert pref[self.rid]["label"] == label
+        ui.send("\x1b")
+        ui.wait("Search or paste")
+        with self.seed(name) as (data, command):
+            ui.send("magnet:?xt=urn:btih:" + data["hash"] + "\r")
+            ui.wait("Finding metadata")
+            jid = until(
+                "local job",
+                lambda: next(
+                    (
+                        j["id"]
+                        for j in self.cli(self.origin, "downloads", "list")["jobs"]
+                        if j.get("info_hash") == data["hash"]
+                    ),
+                    None,
+                ),
+            )
+            command("serve")
+            ui.wait(name, 70)
+            ui.send("3")
+            remote, rbytes = until(
+                "early verified chunks at receiver", lambda: self.progress(self.receiver, jid, MIB), 55
+            )
+            origin, obytes = self.progress(self.origin, jid)
+            assert remote["origin"] == self.oid and not remote.get("info_hash")
+            assert rbytes < data["bytes"] and 0 < obytes < data["bytes"]
+            assert origin["state"] != "complete"
+            # Hold this real download at its checkpoint for a full, explicit
+            # Plex scan. No content under an unfinished name should be visible.
+            self.cli(self.origin, "downloads", "pause", jid)
+            until("paused on laptop", lambda: self.progress(self.origin, jid, state="paused"))
+            assert any((self.root / "inbox").iterdir()) and not list(repo.iterdir())
+            assert self.plex.scan(label) == []
+            print(
+                f"PASS · {label} · verified bytes {obytes} on origin, {rbytes} on receiver, "
+                f"{data['bytes']} total · Plex found zero partial items"
+            )
+            if interrupt:
+                previous = self.rid
+                run("docker", "kill", self.receiver)
+                self.start()
+                assert self.rid == previous
+                until("receiver checkpoint", lambda: self.progress(self.receiver, jid, rbytes), 30)
+            command("finish")
+            self.cli(self.origin, "downloads", "resume", jid)
+            local, _ = until(
+                "local completion", lambda: self.progress(self.origin, jid, state="complete"), 90
+            )
+            finished, _ = until(
+                "receiver completion", lambda: self.progress(self.receiver, jid, state="complete"), 90
+            )
+            until(
+                "signed receipt",
+                lambda: (
+                    self.rid in self.progress(self.origin, jid)[0].get("delivery", {}).get("holders", [])
+                ),
+                45,
+            )
+            ui.wait("Safe to disconnect", 30)
+            assert command("queries") > 0
+        received = repo / name
+        assert finished["path"] == ("/movies/" if movies else "/tv/") + name
+        assert not list((self.root / "inbox").iterdir())
+        laptop = self.root / "origin/Downloads/GoSync" / name
+        assert local["path"] == "/origin/Downloads/GoSync/" + name
+        for p in (laptop, received):
+            assert hashlib.sha256(p.read_bytes()).digest() == expected
+        path = ("/films/" if movies else "/series/") + name
+        until("Plex automatically indexed the completed file", lambda: self.plex.files(label) == [path], 90)
+        assert self.plex.scan(label) == [path]
+        print(f"PASS · {label} · Plex automatically indexed one completed file · SHA-256 {expected.hex()}")
+        ui.send("\x03")
+        assert ui.process.wait(timeout=9) == 0
+        until("temporary process stopped", lambda: not self.status(self.origin)["running"])
+        assert laptop.is_file() and not laptop.is_symlink() and laptop.stat().st_nlink == 1
+        laptop.unlink()
+        assert hashlib.sha256(received.read_bytes()).digest() == expected
+        return laptop, received, expected
+
+    def exercise(self, downtime):
+        with self.terminal() as ui:
+            ui.wait("No receivers yet")
+            self.start()
+            self.discover(ui)
+            print("PASS · origin first · independent profiles, discovered by mDNS")
+            first, remote, digest = self.deliver(ui, "Movies", MOVIE, True)
+        if downtime:
+            # Only the receiver and its media reader should still be live.
+            print(time.strftime("%Y-%m-%d %H:%M:%S %Z"), "· origin closed, receiver stays up", flush=True)
+            started = time.monotonic()
+            time.sleep(downtime)
+            assert not self.status(self.origin)["running"] and not first.exists()
+            assert self.status(self.receiver)["downloads"]["device"]["id"] == self.rid
+            assert hashlib.sha256(remote.read_bytes()).digest() == digest
+            assert self.plex.scan("Movies") == ["/films/" + MOVIE]
+            print(
+                time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+                "· reopening after",
+                round(time.monotonic() - started),
+                "seconds",
+                flush=True,
+            )
+        with self.terminal() as ui:
+            ui.wait("Send only")
+            self.discover(ui)
+            assert not first.exists()
+            print("PASS · receiver first · returning laptop discovered the same receiver")
+            self.deliver(ui, "TV Shows", EPISODE)
+            assert not first.exists() and hashlib.sha256(remote.read_bytes()).digest() == digest
+            print("PASS · removed laptop file stayed absent and server copy remained intact")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=lambda p: Path(p).resolve(strict=True))
+    parser.add_argument("image", help="Matching local GoSync service image")
+    parser.add_argument("plex_image", help="Local official Plex image. Prefer a pinned image digest")
+    parser.add_argument("--base", default="ubuntu:24.04")
+    parser.add_argument(
+        "--off-seconds",
+        type=int,
+        default=0,
+        help="leave the origin closed for this long before the return test (up to 48 hours)",
+    )
+    args = parser.parse_args()
+    if not os.getuid() or not __debug__:
+        raise SystemExit("Run unprivileged with assertions enabled")
+    if not 0 <= args.off_seconds <= 172800:
+        parser.error("expected 0 to 172800 seconds")
+    with tempfile.TemporaryDirectory(prefix="gs-media-") as tmp, ExitStack() as stack:
+        Pair(Path(tmp), stack, args).exercise(args.off_seconds)
+
+
+if __name__ == "__main__":
+    main()

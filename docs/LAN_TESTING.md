@@ -53,3 +53,23 @@ mDNS behavior. To add a Mac, add an inventory entry with its
 LAN address and SSH target, or run this controller locally on the Mac and make
 the two Linux entries remote. Use Python 3 and working SSH access on each
 host. The runner builds the appropriate Darwin ARM64/amd64 binary automatically.
+
+## Plex delivery
+
+Use an unprivileged test account with Docker Engine and Compose on Linux, FFmpeg, Go and the [terminal test dependencies](demo/session-requirements.txt). Use a static Linux CLI and matching local receiver image. Load the Ubuntu and official Plex base images ahead of time and choose a trusted digest for Plex. The tests never pull images. Run from a checkout of the same revision.
+
+```sh
+cli=/path/to/GoSync/gosync
+image=gosync-downloads:local
+plex=plexinc/pms-docker@sha256:REPLACE_WITH_DIGEST
+python3 integration/compose_plex.py "$image" --reader ubuntu:24.04
+python3 integration/plex_delivery.py "$cli" "$image" "$plex"
+```
+
+The first check uses container loopback. It exercises an absent bind source, a different directory under the same name, grants, collision handling, recovery and a read-only library reader. The second uses an internal Docker network for a laptop and receiver. It runs an unclaimed Plex server on loopback alone, with read-only binds to empty test libraries. It creates a private torrent with generated video and checks the following.
+
+- Start the laptop first and discover the new service by mDNS. Select Movies and interrupt the receiver after both ends verify chunks.
+- Force a full Plex scan during each partial transfer. Require zero items, then wait for the Plex filesystem watcher to index the finished file automatically. Rescan and compare the exact paths and SHA-256 hashes.
+- Remove only the laptop’s copy. Leave the receiver online. Reopen the laptop, select TV Shows and repeat. The old movie must remain on the server and absent on the laptop.
+
+For a longer return test, append `--off-seconds 28800` to the second command. The foreground test keeps the disposable containers and private test folders until it finishes. It does not change the system clock. Run the [physical LAN checks](#native-lan-validation) separately. Docker multicast and local Plex indexing do not prove that your router passes mDNS, that external metadata is available or that a TV client can play a file.

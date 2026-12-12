@@ -59,11 +59,26 @@ func main() {
 	check(err)
 	defer os.RemoveAll(root)
 	album := filepath.Join(root, "Field Recordings")
-	for i := 1; i <= 30; i++ {
-		dir := filepath.Join(album, fmt.Sprintf("Day %02d", (i-1)/6+1))
-		check(os.MkdirAll(dir, 0700))
-		name := fmt.Sprintf("Track %02d.raw", i)
-		check(os.WriteFile(filepath.Join(dir, name), bytes.Repeat([]byte{byte(i)}, (216+i)*1024), 0600))
+	limit := rate.Limit(2 << 20)
+	if len(os.Args) == 2 && os.Args[1] == "--test-video" {
+		// The private Plex fixture supplies a generated pattern, never a
+		// user library. Leave enough time to scan both sides of publication.
+		name := os.Getenv("GOSYNC_TEST_NAME")
+		if filepath.Base(name) != name || filepath.Ext(name) != ".mp4" {
+			panic("expected a generated file under /fixture")
+		}
+		video, err := os.ReadFile(filepath.Join("/fixture", name))
+		check(err)
+		album = filepath.Join(root, name)
+		check(os.WriteFile(album, video, 0600))
+		limit = 256 << 10
+	} else {
+		for i := 1; i <= 30; i++ {
+			dir := filepath.Join(album, fmt.Sprintf("Day %02d", (i-1)/6+1))
+			check(os.MkdirAll(dir, 0700))
+			name := fmt.Sprintf("Track %02d.raw", i)
+			check(os.WriteFile(filepath.Join(dir, name), bytes.Repeat([]byte{byte(i)}, (216+i)*1024), 0600))
+		}
 	}
 	info := metainfo.Info{PieceLength: 256 << 10}
 	check(info.BuildFromFilePath(album))
@@ -80,7 +95,7 @@ func main() {
 	cfg.DisableUTP = true
 	cfg.NoDefaultPortForwarding = true
 	cfg.Seed = true
-	cfg.UploadRateLimiter = rate.NewLimiter(2<<20, 256<<10)
+	cfg.UploadRateLimiter = rate.NewLimiter(limit, 256<<10)
 	client, err := torrent.NewClient(cfg)
 	check(err)
 	defer client.Close()
@@ -127,6 +142,8 @@ func main() {
 		case "serve":
 			close(store.enabled)
 		case "queries":
+		case "finish":
+			cfg.UploadRateLimiter.SetLimit(2 << 20)
 		default:
 			return
 		}
