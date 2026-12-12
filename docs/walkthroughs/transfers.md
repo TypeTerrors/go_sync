@@ -5,6 +5,7 @@
 Select a title to jump to the steps. Each still opens its own animation.
 
 - [Follow a relay and inspect its chunks](#c06)
+- [Read file sizes and per-file verification](#c07)
 - [Switch tools without losing your place](#c16)
 - [Keep typing during an incoming transfer](#c18)
 
@@ -29,6 +30,26 @@ In this example Atlas can reach Studio. Mini is connected through Studio.
 9. **Ready** · All three copies have finished verification.
 
 Mini received data from Studio while Atlas was still downloading. All three files match.
+
+<a id="c07"></a>
+
+## Read file sizes and per-file verification
+
+[Play 16 s GIF](../media/walkthroughs/c07.gif) · [Full-size still](../media/walkthroughs/c07.png)
+
+This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.
+
+[![Read file sizes and per-file verification](../media/walkthroughs/c07.png)](../media/walkthroughs/c07.gif)
+
+1. **Select** · Select a multi-file download in Transfers.
+2. **f** · See the file list, sizes, save location and verified shares.
+3. **↓** · Select the next file. The path appears below the table.
+4. **PgDn** · Move down one page of files.
+5. **End** · Jump to the final entry.
+6. **Verified** · Read the final SHA-256 after all 30 files are complete.
+7. **Esc** · Return to the tree of verified copies.
+
+Both devices verified all 30 files. The list spans multiple pages.
 
 <a id="c16"></a>
 

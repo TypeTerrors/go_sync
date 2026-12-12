@@ -98,6 +98,9 @@ def record(binary, topic):
     if topic in ("A01", "C06", "D14"):
         from first import first
         first(binary, topic, ready, screen)
+    elif topic in ("B15","B16","B21","C07"):
+        from metadata import metadata
+        metadata(binary, topic, ready, screen)
     elif topic.startswith("A"):
         from launch_clips import startup
         startup(binary, topic, ready, screen)

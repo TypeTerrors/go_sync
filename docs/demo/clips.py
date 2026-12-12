@@ -6,6 +6,7 @@ time for the reader. The title and key strip sit outside the terminal grid.
 """
 from functools import lru_cache
 from hashlib import sha256
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -204,9 +205,15 @@ class Clip:
         build = subprocess.check_output([self.binary, "--version"], text=True).strip()
         if "commit unknown" in build:
             raise ValueError("Stamp the CLI with its local Git revision before recording")
-        entries = json.loads(TRACE.read_text()) if TRACE.exists() else {}
-        entries[stem] = dict(id=self.topic, title=self.title, platform=self.variant,
-                             build=build, prerequisite=self.prerequisite, steps=self.steps,
-                             result=result, gif=path.name, still=still.name, **stats)
-        TRACE.write_text(json.dumps(entries, sort_keys=True, ensure_ascii=False, indent=2)+"\n")
+        # Multiple isolated fixtures can finish at once. Serialize the trace
+        # update using the stable script inode and publish the JSON atomically.
+        with open(__file__, "rb") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            entries = json.loads(TRACE.read_text()) if TRACE.exists() else {}
+            entries[stem] = dict(id=self.topic, title=self.title, platform=self.variant,
+                                 build=build, prerequisite=self.prerequisite, steps=self.steps,
+                                 result=result, gif=path.name, still=still.name, **stats)
+            temp = TRACE.with_suffix(".json.new")
+            temp.write_text(json.dumps(entries, sort_keys=True, ensure_ascii=False, indent=2)+"\n")
+            temp.replace(TRACE)
         print(f"{self.topic} · {self.title} · {stats['duration_ms']/1000:.1f} s · {stats['bytes']/1024:.0f} KiB", flush=True)

@@ -808,6 +808,149 @@
     "still": "b11.png",
     "title": "Discard changes to search sources"
   },
+  "b15": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 115276,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "b15.gif",
+    "id": "B15",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "5b82fb77074ecc0efd44f9cdda52989be917cc81e4ee9b31eb9731ada5dffe71",
+    "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
+    "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
+    "sha256": "c883dc69a88294a3545e3075ee699a145c5cc1e097550b206268353281a043c9",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Open the search field on the initiating device."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste a magnet without a display name."
+      },
+      {
+        "key": "Enter",
+        "text": "GoSync looks for a peer with the file metadata."
+      },
+      {
+        "key": "f",
+        "text": "Inspect the pending job while its title is unknown."
+      },
+      {
+        "key": "Found",
+        "text": "The title, total size and nested file names came from a peer."
+      },
+      {
+        "key": "Verified",
+        "text": "Read the final SHA-256 after all 30 files are complete."
+      }
+    ],
+    "still": "b15.png",
+    "title": "Paste a magnet and see what it contains"
+  },
+  "b16": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 114701,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "b16.gif",
+    "id": "B16",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "0318896c346999174d10be722b3a52ce835675e39a8cab00c7be9dd928e8e049",
+    "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
+    "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
+    "sha256": "89fc8c85265fdd279720111d107f022f3a0a54d2f8b9c9e723e42b2ce1bd5417",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Open the search field on the initiating device."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste only the 40 hexadecimal characters of the info hash."
+      },
+      {
+        "key": "Enter",
+        "text": "GoSync looks for a peer with the file metadata."
+      },
+      {
+        "key": "f",
+        "text": "Inspect the pending job while its title is unknown."
+      },
+      {
+        "key": "Found",
+        "text": "The title, total size and nested file names came from a peer."
+      },
+      {
+        "key": "Verified",
+        "text": "Read the final SHA-256 after all 30 files are complete."
+      }
+    ],
+    "still": "b16.png",
+    "title": "Resolve a bare info hash"
+  },
+  "b21": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 146533,
+    "duration_ms": 18800,
+    "frames": 8,
+    "gif": "b21.gif",
+    "id": "B21",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "eb3659d95c604ad4122d7557d3948e63412b0492b30e73f80789c9d204b2a18c",
+    "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
+    "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
+    "sha256": "024d74102968a33a1bd75f4fd87c019ee653e32ffc973a88df68bc21784df618",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Open the search field on the initiating device."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste only the 40 hexadecimal characters of the info hash."
+      },
+      {
+        "key": "Enter",
+        "text": "GoSync looks for a peer with the file metadata."
+      },
+      {
+        "key": "Timeout",
+        "text": "After three minutes without metadata the job can be retried."
+      },
+      {
+        "key": "3",
+        "text": "Select Transfers when the seeder is back."
+      },
+      {
+        "key": "r",
+        "text": "Retry the same job. Keep its original info hash."
+      },
+      {
+        "key": "f",
+        "text": "Open the recovered list of files."
+      },
+      {
+        "key": "Verified",
+        "text": "Read the final SHA-256 after all 30 files are complete."
+      }
+    ],
+    "still": "b21.png",
+    "title": "Retry when metadata becomes available"
+  },
   "c06": {
     "build": "GoSync dev-f1d622 (commit f1d622c248913cf3080ce26997958bba19cc3ee6)",
     "bytes": 148512,
@@ -864,6 +1007,55 @@
     ],
     "still": "c06.png",
     "title": "Follow a relay and inspect its chunks"
+  },
+  "c07": {
+    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
+    "bytes": 149943,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "c07.gif",
+    "id": "C07",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "e4c65ff52d5ed498ba1876eb2d4ba208afd6e68e757bc0685e8e5030e1f7be9b",
+    "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
+    "result": "Both devices verified all 30 files. The list spans multiple pages.",
+    "sha256": "ac254aabd47c3adcb8129843d0e154e3e9a7681ca500f16362c88ca812c55ca6",
+    "steps": [
+      {
+        "key": "Select",
+        "text": "Select a multi-file download in Transfers."
+      },
+      {
+        "key": "f",
+        "text": "See the file list, sizes, save location and verified shares."
+      },
+      {
+        "key": "↓",
+        "text": "Select the next file. The path appears below the table."
+      },
+      {
+        "key": "PgDn",
+        "text": "Move down one page of files."
+      },
+      {
+        "key": "End",
+        "text": "Jump to the final entry."
+      },
+      {
+        "key": "Verified",
+        "text": "Read the final SHA-256 after all 30 files are complete."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the tree of verified copies."
+      }
+    ],
+    "still": "c07.png",
+    "title": "Read file sizes and per-file verification"
   },
   "c16": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
