@@ -34,7 +34,15 @@ func TestControlStateUsesConfigRelativePathWithoutCreatingHistory(t *testing.T) 
 		t.Fatal("selected implicit working-directory state")
 	}
 	explicit := filepath.Join(root, "explicit")
-	if got, err := controlState(explicit, "/missing-config"); err != nil || got != explicit {
+	if got, err := controlState(explicit, ""); err != nil || got != explicit {
 		t.Fatal(got, err)
+	}
+	for _, path := range []string{filepath.Join(root, "default.yaml"), filepath.Join(root, "missing.yaml")} {
+		if got, err := controlState(explicit, path); err == nil || got != "" || os.IsNotExist(err) {
+			t.Fatalf("conflicting selectors must fail before resolving either path: %q, %v", got, err)
+		}
+	}
+	if _, err := os.Stat(explicit); !os.IsNotExist(err) {
+		t.Fatal("choosing a controller created the explicit state directory", err)
 	}
 }

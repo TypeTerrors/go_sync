@@ -99,9 +99,10 @@ gosync tui --new
 gosync tui --session SESSION_ID
 ```
 
-The scripting interface uses the same local controller. `--state-dir` identifies
-the existing daemon's state; it does not start a second engine.
-The local controller and transfer manager currently support macOS and Linux;
+The scripting interface uses the same local controller. Choose **one** of
+`--state-dir DIR` or `--config FILE` to address a particular running peer.
+Passing both is an error. With neither flag the command uses the selected
+profile. These controls connect to an existing daemon on macOS or Linux.
 Windows retains the existing headless synchronization commands.
 
 ```sh
