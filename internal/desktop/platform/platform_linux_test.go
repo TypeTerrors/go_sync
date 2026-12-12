@@ -142,3 +142,19 @@ func TestPeerServiceRunsForegroundAndPreservesOwnership(t *testing.T) {
 		t.Fatal("replaced a custom service")
 	}
 }
+
+func TestOpenFolderDoesNotWaitOnInheritedFileManagerPipes(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "xdg-open")
+	t.Setenv("PATH", dir)
+	if err := os.WriteFile(script, []byte("#!/bin/sh\n[ \"$1\" = '/Holiday films' ] || exit 2\n/bin/sleep 3 &\nexit 0\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	n := Native{Run: Exec{}}
+	if err := n.Open(t.Context(), "/Holiday films"); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.Open(t.Context(), "/Wrong"); err == nil {
+		t.Fatal("launcher failure went unnoticed")
+	}
+}

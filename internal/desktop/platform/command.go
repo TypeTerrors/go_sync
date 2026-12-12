@@ -25,7 +25,12 @@ func (Exec) Run(ctx context.Context, name string, args ...string) (string, error
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.WaitDelay = 2 * time.Second
 	var out limitedOutput
-	cmd.Stdout, cmd.Stderr = &out, &out
+	// A file manager started by xdg-open can retain its parent’s output
+	// descriptors for the full window lifetime. There is no output to parse.
+	// Connect it to the null device so Wait observes only the launcher.
+	if name != "xdg-open" {
+		cmd.Stdout, cmd.Stderr = &out, &out
+	}
 	err := cmd.Run()
 	if err != nil {
 		return out.String(), fmt.Errorf("%s: %w\n%s", name, err, strings.TrimSpace(out.String()))
