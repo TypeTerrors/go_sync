@@ -303,3 +303,29 @@ def workspace(binary, topic):
                 )
         else:
             raise ValueError(topic)
+
+
+def find_help(binary):
+    with Lab(binary) as lab:
+        lab.setup(["Atlas"])
+        with shell(lab) as ui:
+            c = Clip(binary, "F86", "Find commands for folders and trust", ui)
+            execute(
+                c,
+                "gosync session --help",
+                "Read what each command expects before choosing an ID.",
+                "session create",
+            )
+            execute(
+                c,
+                "gosync trust --help",
+                "Review the two trust operations. Keep credentials private.",
+                "trust issue",
+            )
+            execute(c, "gosync peer status", "Check that reading help left the host stopped.", "Stopped")
+            assert not lab.command("Atlas", "peer", "status")["running"]
+            assert not (lab.profile("Atlas") / "group").exists()
+            c.finish(
+                "Both commands displayed help without creating an identity, starting a peer or changing files.",
+                poster=1,
+            )

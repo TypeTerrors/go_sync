@@ -470,8 +470,8 @@
     "title": "Download on this computer only"
   },
   "a12": {
-    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
-    "bytes": 89556,
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 89524,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "a12.gif",
@@ -481,10 +481,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5974a1957f14e7e25811ac7880ae03da8457177fa556147de860348a6f869df7",
+    "poster_sha256": "6e76fae97e154ac4f7ee3f0f80f4f0c9e2b133b651e9920be84ba818a60f5ef3",
     "prerequisite": "GoSync found both a folder configuration and a previously used downloads profile. This menu appears only until you choose.",
     "result": "The existing job and PID survived selection. Use gosync peer select to choose another initialized profile.",
-    "sha256": "a54ab9fe4bfb42bdd0aeab157a3781d761e72e888bdb3f31247451b9cdcc11f6",
+    "sha256": "6f41ef7d6871cc524b02eebfdb44fcbbc24bdafec47a1ec1930db63207322a5e",
     "steps": [
       {
         "key": "Start",
@@ -3000,6 +3000,59 @@
     "still": "c24.png",
     "title": "Open Sources from Settings"
   },
+  "c25": {
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 154182,
+    "duration_ms": 18100,
+    "frames": 8,
+    "gif": "c25.gif",
+    "id": "C25",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "689d9093a447b3e011dd3e7690040136ce6a3cb64b34cd3f2bc4549b27253b4a",
+    "prerequisite": "This peer has 23 finished jobs. Leave text entry with Esc.",
+    "result": "The opened transfer matched the selected history row. Paging left all files in place.",
+    "sha256": "dfe0d93fb82ba2e98bcaabbe8d1af1f3ded90298e9113048bc0a906c693561be",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "The newest job is selected on this device."
+      },
+      {
+        "key": "j",
+        "text": "Open history and check the job count."
+      },
+      {
+        "key": "Home",
+        "text": "Go to the first row."
+      },
+      {
+        "key": "PgDn",
+        "text": "Move down one page."
+      },
+      {
+        "key": "End",
+        "text": "Reach the oldest job."
+      },
+      {
+        "key": "PgUp",
+        "text": "Return one page toward the newest job."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect the highlighted job in Transfers."
+      },
+      {
+        "key": "f",
+        "text": "Confirm the exact file path."
+      }
+    ],
+    "still": "c25.png",
+    "title": "Page through a long download history"
+  },
   "d01": {
     "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
     "bytes": 93379,
@@ -4821,6 +4874,120 @@
     ],
     "still": "d35.png",
     "title": "Send an active copy back to the inbox"
+  },
+  "d36": {
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 156214,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "d36.gif",
+    "id": "D36",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "7a024cccc173c4ccdb58eb1308421852b52efc0c67b3ae69cc93355c20498be9",
+    "prerequisite": "Mini and Studio are online. Start in the search results.",
+    "result": "The discarded subset did not limit this download. Both receivers verified their copies.",
+    "sha256": "c935fdb466e64d159a2e877d012d9631d376f4124f9acab0b471b1cdfd9b736a",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Choose a result without starting a job."
+      },
+      {
+        "key": "u",
+        "text": "Review the default selection."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Mini."
+      },
+      {
+        "key": "Space",
+        "text": "Try a smaller receiver set. Studio is now unchecked."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave without applying the draft."
+      },
+      {
+        "key": "u",
+        "text": "Reopen Receivers to check the original selection."
+      },
+      {
+        "key": "Esc",
+        "text": "Keep both receivers and return to the search results."
+      },
+      {
+        "key": "d",
+        "text": "Start the file with automatic mirroring."
+      },
+      {
+        "key": "3",
+        "text": "Check that both paired devices received a copy."
+      }
+    ],
+    "still": "d36.png",
+    "title": "Discard an unsaved receiver change"
+  },
+  "d37": {
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 99679,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "d37.gif",
+    "id": "D37",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "f416231edf5956645992de2af1bd3059779d7a22a82f2d3026d4a7ba4bde640b",
+    "prerequisite": "Start in the results for coast with two receivers online.",
+    "result": "No payload was requested or mirrored. Return to the results to adjust the selection.",
+    "sha256": "e67ae7968112c59c50cb0fef1b64446f4f2807c013d32a627af9ebc5d8647c68",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Review the two results."
+      },
+      {
+        "key": "Space",
+        "text": "Mark the first title."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the next title."
+      },
+      {
+        "key": "Space",
+        "text": "Include it in the proposed batch."
+      },
+      {
+        "key": "d",
+        "text": "Review titles and the proposed recipients."
+      },
+      {
+        "key": "↓",
+        "text": "Inspect the next receiver’s destination."
+      },
+      {
+        "key": "↑",
+        "text": "Compare with the first location."
+      },
+      {
+        "key": "Esc",
+        "text": "Cancel the review and return to the selected results."
+      },
+      {
+        "key": "j",
+        "text": "No jobs were submitted."
+      }
+    ],
+    "still": "d37.png",
+    "title": "Back out of a batch before it starts"
   },
   "e01-ubuntu": {
     "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
@@ -9971,8 +10138,8 @@
     "title": "Create a group in the background"
   },
   "f68": {
-    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
-    "bytes": 38862,
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 42013,
     "duration_ms": 12000,
     "frames": 2,
     "gif": "f68.gif",
@@ -9982,10 +10149,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5a89b527fd586121ea4122fc7da408075f18bbec6de3970d724fee0ddb311d03",
+    "poster_sha256": "022440f2faf49bd887102d97d6dbb834d9f2c70461093dc6f9a855c58dbf91a7",
     "prerequisite": "Run the installed CLI. The revision varies with the build.",
     "result": "Both commands returned without starting a peer.",
-    "sha256": "776aa3c092de2eb6f8a3fff92c68309521c25e04bf6510d5f09c56780850ca85",
+    "sha256": "a49f1952b51cc175b9ca71804e464e6ceb6cfa779797971efa5ba425c5c96250",
     "steps": [
       {
         "command": "gosync --version",
@@ -10767,5 +10934,44 @@
     ],
     "still": "f85.png",
     "title": "Attach through the peer’s private state path"
+  },
+  "f86": {
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 60192,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f86.gif",
+    "id": "F86",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "8d882add6dbbe01cc903785e96b8ccbd7eba26c218e81c8e9738797d24d8a1e6",
+    "prerequisite": "",
+    "result": "Both commands displayed help without creating an identity, starting a peer or changing files.",
+    "sha256": "24c67e2a3b8185d95b89f4d890cb6fcdf5c0a11fe9ceec1b904331c7b96e2522",
+    "steps": [
+      {
+        "command": "gosync session --help",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read what each command expects before choosing an ID."
+      },
+      {
+        "command": "gosync trust --help",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Review the two trust operations. Keep credentials private."
+      },
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check that reading help left the host stopped."
+      }
+    ],
+    "still": "f86.png",
+    "title": "Find commands for folders and trust"
   }
 }

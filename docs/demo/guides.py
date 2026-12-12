@@ -32,7 +32,7 @@ def section(topic):
     n = int(topic[1:])
     if n == 83:
         return "storage"
-    if n in (84, 85):
+    if n in (84, 85, 86):
         return "hosts"
     if n <= 13 or 17 <= n <= 22:
         return "F"

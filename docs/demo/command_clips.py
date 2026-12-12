@@ -35,7 +35,11 @@ def paired(lab, mode="automatic"):
 
 def commands(binary, topic):
     n = int(topic[1:])
-    if n == 83:
+    if n == 86:
+        from host_clips import find_help
+
+        find_help(binary)
+    elif n == 83:
         from destination_commands import locations
 
         locations(binary, topic)

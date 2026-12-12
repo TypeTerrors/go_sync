@@ -28,6 +28,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Find a receiver from the Peers menu](#c22)
 - [Check which peer you are using](#c23)
 - [Open Sources from Settings](#c24)
+- [Page through a long download history](#c25)
 
 <a id="c01"></a>
 
@@ -477,3 +478,24 @@ Settings matched the running peer’s PID, storage policy and trust group.
 8. **4** · Check the updated number beside Search sources.
 
 All seven built-in sources and the example feed are enabled.
+
+<a id="c25"></a>
+
+## Page through a long download history
+
+[Play 18 s GIF](../media/walkthroughs/c25.gif) · [Full-size still](../media/walkthroughs/c25.png)
+
+This peer has 23 finished jobs. Leave text entry with Esc.
+
+[![Page through a long download history](../media/walkthroughs/c25.png)](../media/walkthroughs/c25.gif)
+
+1. **Start** · The newest job is selected on this device.
+2. **j** · Open history and check the job count.
+3. **Home** · Go to the first row.
+4. **PgDn** · Move down one page.
+5. **End** · Reach the oldest job.
+6. **PgUp** · Return one page toward the newest job.
+7. **Enter** · Inspect the highlighted job in Transfers.
+8. **f** · Confirm the exact file path.
+
+The opened transfer matched the selected history row. Paging left all files in place.

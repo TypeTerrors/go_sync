@@ -17,6 +17,7 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 - [Check the installed build and find peer help](#f68)
 - [Run a configured folder peer in the foreground](#f84)
 - [Attach through the peer’s private state path](#f85)
+- [Find commands for folders and trust](#f86)
 
 <a id="f60"></a>
 
@@ -369,3 +370,32 @@ Use the existing state directory of a running peer on your own account. Avoid sh
 6. **4** · Confirm the same process in Settings.
 
 All three entry points reached the same peer and the same permanent sync service.
+
+<a id="f86"></a>
+
+## Find commands for folders and trust
+
+[Play 12 s GIF](../media/walkthroughs/f86.gif) · [Full-size still](../media/walkthroughs/f86.png)
+
+[![Find commands for folders and trust](../media/walkthroughs/f86.png)](../media/walkthroughs/f86.gif)
+
+1. **Run** · Read what each command expects before choosing an ID.
+
+   ```sh
+   gosync session --help
+   ```
+
+2. **Run** · Review the two trust operations. Keep credentials private.
+
+   ```sh
+   gosync trust --help
+   ```
+
+3. **Run** · Check that reading help left the host stopped.
+
+   ```sh
+   gosync peer status
+   ```
+
+
+Both commands displayed help without creating an identity, starting a peer or changing files.

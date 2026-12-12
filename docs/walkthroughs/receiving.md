@@ -39,6 +39,8 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Refresh a reconnected destination](#d33)
 - [Move an older download from Jobs](#d34)
 - [Send an active copy back to the inbox](#d35)
+- [Discard an unsaved receiver change](#d36)
+- [Back out of a batch before it starts](#d37)
 
 <a id="d01"></a>
 
@@ -856,3 +858,47 @@ Atlas requested Media for this job, which is still in progress. No saved prefere
 6. **Ready** · The verified file stays in Studio’s inbox.
 
 The source changed this active job back to the default. Media stayed empty.
+
+<a id="d36"></a>
+
+## Discard an unsaved receiver change
+
+[Play 20 s GIF](../media/walkthroughs/d36.gif) · [Full-size still](../media/walkthroughs/d36.png)
+
+Mini and Studio are online. Start in the search results.
+
+[![Discard an unsaved receiver change](../media/walkthroughs/d36.png)](../media/walkthroughs/d36.gif)
+
+1. **Start** · Choose a result without starting a job.
+2. **u** · Review the default selection.
+3. **↓** · Highlight Mini.
+4. **Space** · Try a smaller receiver set. Studio is now unchecked.
+5. **Esc** · Leave without applying the draft.
+6. **u** · Reopen Receivers to check the original selection.
+7. **Esc** · Keep both receivers and return to the search results.
+8. **d** · Start the file with automatic mirroring.
+9. **3** · Check that both paired devices received a copy.
+
+The discarded subset did not limit this download. Both receivers verified their copies.
+
+<a id="d37"></a>
+
+## Back out of a batch before it starts
+
+[Play 20 s GIF](../media/walkthroughs/d37.gif) · [Full-size still](../media/walkthroughs/d37.png)
+
+Start in the results for coast with two receivers online.
+
+[![Back out of a batch before it starts](../media/walkthroughs/d37.png)](../media/walkthroughs/d37.gif)
+
+1. **Start** · Review the two results.
+2. **Space** · Mark the first title.
+3. **↓** · Highlight the next title.
+4. **Space** · Include it in the proposed batch.
+5. **d** · Review titles and the proposed recipients.
+6. **↓** · Inspect the next receiver’s destination.
+7. **↑** · Compare with the first location.
+8. **Esc** · Cancel the review and return to the selected results.
+9. **j** · No jobs were submitted.
+
+No payload was requested or mirrored. Return to the results to adjust the selection.

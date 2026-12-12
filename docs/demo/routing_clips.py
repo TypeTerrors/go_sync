@@ -46,7 +46,7 @@ def routing(binary, topic, ready, screen):
 
         choose(binary, topic, ready, screen)
         return
-    names = ["Atlas", "Studio"] + (["Mini"] if topic in ("D02", "D03") else [])
+    names = ["Atlas", "Studio"] + (["Mini"] if topic in ("D02", "D03", "D36", "D37") else [])
     with Lab(binary, size=18 * MIB, delay=0.001) as lab:
         lab.setup(names)
         lab.feed.limit = 5 * MIB
@@ -57,7 +57,7 @@ def routing(binary, topic, ready, screen):
             if "Mini" in names:
                 lab.start("Mini", "Atlas")
             ready(lab, "Atlas", len(names) - 1)
-        if topic in ("D01", "D02", "D03"):
+        if topic in ("D01", "D02", "D03", "D36", "D37"):
             routes(lab, topic, screen)
         elif topic in ("D05", "D06", "D31"):
             offers(lab, topic, screen)
@@ -96,6 +96,56 @@ def routes(lab, topic, screen):
             assert sum(lab.feed.hits.values()) == 1
             c.show("Ready", "Studio now has the same file. No one chose a folder.", "All copies ready")
             c.finish("The late receiver saved a verified copy in its own inbox without prompting.", poster=4)
+            return
+        if topic == "D36":
+            c = Clip(
+                lab.binary,
+                topic,
+                "Discard an unsaved receiver change",
+                ui,
+                prerequisite="Mini and Studio are online. Start in the search results.",
+            )
+            c.show("Start", "Choose a result without starting a job.")
+            c.press("u", "Review the default selection.", "[✓]  All eligible")
+            c.press("↓", "Highlight Mini.")
+            c.press("Space", "Try a smaller receiver set. Studio is now unchecked.", "[ ]  Studio")
+            c.press("Esc", "Leave without applying the draft.", "Coastline After Dark")
+            c.press("u", "Reopen Receivers to check the original selection.", "[✓]  All eligible")
+            c.press("Esc", "Keep both receivers and return to the search results.")
+            c.press("d", "Start the file with automatic mirroring.", "Coastline.bin")
+            job = latest(lab)
+            receive(lab, job, "Mini")
+            receive(lab, job)
+            release(lab, job, "Atlas", "Mini", "Studio")
+            c.press("3", "Check that both paired devices received a copy.", "All copies ready")
+            assert not lab.job("Atlas", job).get("targets")
+            c.finish(
+                "The discarded subset did not limit this download. Both receivers verified their copies.",
+                poster=5,
+            )
+            return
+        if topic == "D37":
+            c = Clip(
+                lab.binary,
+                topic,
+                "Back out of a batch before it starts",
+                ui,
+                prerequisite="Start in the results for coast with two receivers online.",
+            )
+            c.show("Start", "Review the two results.")
+            c.press("Space", "Mark the first title.")
+            c.press("↓", "Highlight the next title.")
+            c.press("Space", "Include it in the proposed batch.")
+            c.press("d", "Review titles and the proposed recipients.", "Review 2 downloads")
+            c.press("↓", "Inspect the next receiver’s destination.", "Studio")
+            c.press("↑", "Compare with the first location.", "Mini")
+            c.press("Esc", "Cancel the review and return to the selected results.", "Coastline After Dark")
+            c.press("j", "No jobs were submitted.", "No downloads yet.")
+            assert not lab.feed.hits and all(not lab.downloads(n, "list")["jobs"] for n in lab.ports)
+            c.finish(
+                "No payload was requested or mirrored. Return to the results to adjust the selection.",
+                poster=5,
+            )
             return
         if topic == "D02":
             c = Clip(
@@ -220,7 +270,11 @@ def command_line(lab):
         )
         entry = book(lab)["entries"][0]
         line(c, "gosync destinations list", "Find the full ID and revision under Media.", entry["id"])
-        line(c, "gosync destinations remove " + entry["id"], "Remove by ID. Existing files stay where they are.")
+        line(
+            c,
+            "gosync destinations remove " + entry["id"],
+            "Remove by ID. Existing files stay where they are.",
+        )
         line(c, "gosync destinations list", "Verify that the default inbox remains.")
         assert (lab.home("Studio") / "Media").is_dir() and not book(lab)["entries"]
         c.finish("The named location is gone. The folder still exists and the inbox is unchanged.", poster=3)
@@ -286,7 +340,9 @@ def manage(lab, topic, screen):
             with shell(lab, "Studio") as sh:
                 c.ui = sh
                 line(c, "ls ~/Cinema", "The file in the old folder is still available.", "Notes.txt")
-                c.finish("The location disappeared from the available choices. Notes.txt is unchanged.", poster=3)
+                c.finish(
+                    "The location disappeared from the available choices. Notes.txt is unchanged.", poster=3
+                )
         elif topic == "D32":
 
             def remote():

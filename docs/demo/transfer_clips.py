@@ -13,6 +13,9 @@ def add(lab, name, source="Atlas", folder=None):
 
 
 def transfers(binary, topic, ready, screen):
+    if topic == "C25":
+        long_history(binary, screen)
+        return
     three = topic in ("C05", "C19", "C22")
     names = ["Atlas", "Studio"] + (["Mini"] if three else [])
     with Lab(binary, size=24 * MIB, delay=0.0015) as lab:
@@ -71,7 +74,9 @@ def views(lab, topic, screen, job, names):
             c.press("Tab", "Return focus to the upper pane.", "Tab Transfers")
             c.press("/", "Return to the search field to type a new query.")
             assert "coast" not in ui.text() and not lab.feed.catalog_hits
-            c.finish("Esc canceled text entry. Switching between panes sent no request to the provider.", poster=8)
+            c.finish(
+                "Esc canceled text entry. Switching between panes sent no request to the provider.", poster=8
+            )
         else:
             ui.send("coast\r")
             ui.wait("Coastline After Dark")
@@ -83,8 +88,12 @@ def views(lab, topic, screen, job, names):
                 if topic == "C01":
                     c.press("1", "Give the search results more rows. Keep progress below.")
                     assert "DEVICE" not in ui.text() and "Spring-Tide.bin" in ui.text()
-                    c.press("Enter", "Read the result details without hiding the progress bar.", "Studio Archive")
-                    c.press("Esc", "Return to the results with the same row selected.", "Coastline After Dark")
+                    c.press(
+                        "Enter", "Read the result details without hiding the progress bar.", "Studio Archive"
+                    )
+                    c.press(
+                        "Esc", "Return to the results with the same row selected.", "Coastline After Dark"
+                    )
                     c.finish("Search has more room and the selected transfer remains visible.", poster=2)
                 if topic == "C02":
                     c.press("2", "Restore Split. The source and receiver appear below.", "Studio")
@@ -99,8 +108,12 @@ def views(lab, topic, screen, job, names):
                     c.press("↓", "Highlight Studio to see its supplier.", "Studio")
                     c.press("Enter", "Inspect the receiver’s chunk map.", "Chunks")
                     c.press("Esc", "Return to the expanded tree.")
-                    c.press("2", "Restore the results and find the same selected title.", "Coastline After Dark")
-                    c.finish("The tree expanded without clearing the search or changing its selection.", poster=3)
+                    c.press(
+                        "2", "Restore the results and find the same selected title.", "Coastline After Dark"
+                    )
+                    c.finish(
+                        "The tree expanded without clearing the search or changing its selection.", poster=3
+                    )
                 assert "› Coastline After Dark" in ui.text()
             elif topic == "C05":
                 c.show("Start", "Atlas reaches Mini through Studio.", "Mini")
@@ -115,11 +128,15 @@ def views(lab, topic, screen, job, names):
                 c.show("Online", "Mini reconnects through Studio.")
                 c.press("b", "Collapse the sidebar to give the tree more space.")
                 assert "THIS DEVICE" not in ui.text()
-                c.finish("The panel distinguished a direct connection, a relay and an offline receiver.", poster=2)
+                c.finish(
+                    "The panel distinguished a direct connection, a relay and an offline receiver.", poster=2
+                )
             elif topic == "C15":
                 c.show("Start", "Read the search shortcuts along the bottom.")
                 c.press("Tab", "Switch to Transfers for a different set of shortcuts.", "Tab Search")
-                c.press("?", "Check keys for results, jobs, moves and destinations.", "GoSync downloads", ms=5000)
+                c.press(
+                    "?", "Check keys for results, jobs, moves and destinations.", "GoSync downloads", ms=5000
+                )
                 c.press("Esc", "Return to the same focused pane.", "Tab Search")
                 c.finish("Help closed without changing the selected transfer.", poster=2)
             elif topic == "C17":
@@ -163,7 +180,9 @@ def settings(lab, topic, screen):
         c.press("4", "Open Settings and check This device.", "Mutual TLS")
         if topic == "C23":
             assert "Trust group" in ui.text() and "Manual addresses" in ui.text()
-            c.press("r", "Refresh the host information. Compare the PID and trust group.", "Trust group", ms=3500)
+            c.press(
+                "r", "Refresh the host information. Compare the PID and trust group.", "Trust group", ms=3500
+            )
             assert str(lab.command("Atlas", "peer", "status")["pid"]) in ui.text()
             c.press("Esc", "Return to the original search field.", "Search or paste")
             c.finish("Settings matched the running peer’s PID, storage policy and trust group.", poster=3)
@@ -241,7 +260,9 @@ def multiple(lab, topic, screen, job):
             c.press("Esc", "Return to Spring Tide.", "Spring-Tide.bin")
             c.press("[", "Northern Lights is still paused at its earlier position.", "Paused")
             assert lab.job("Atlas", other, "paused") and not lab.job("Atlas", other, minimum=7 * MIB)
-            c.finish("Spring Tide advanced on both devices while Northern Lights kept its partial copy.", poster=3)
+            c.finish(
+                "Spring Tide advanced on both devices while Northern Lights kept its partial copy.", poster=3
+            )
             lab.downloads("Atlas", "resume", other)
         lab.feed.limit = lab.feed.size
         lab.verify(job, "Atlas", "Studio")
@@ -344,7 +365,9 @@ def controls(lab, topic, screen, job, folder):
                     "Check that the finished file is still on disk.",
                     "24M",
                 )
-                c.finish("The job disappeared from local history and both published files still match.", poster=2)
+                c.finish(
+                    "The job disappeared from local history and both published files still match.", poster=2
+                )
         elif topic == "C21":
             c = Clip(
                 lab.binary,
@@ -359,7 +382,10 @@ def controls(lab, topic, screen, job, folder):
             lab.feed.limit = lab.feed.size
             lab.verify(job, "Atlas")
             c.show(
-                "Atlas", "Local complete means Atlas is done. Studio still needs data.", "Local complete", ms=3400
+                "Atlas",
+                "Local complete means Atlas is done. Studio still needs data.",
+                "Local complete",
+                ms=3400,
             )
             assert lab.job("Studio", job, "paused")
             lab.downloads("Studio", "resume", job)
@@ -410,3 +436,34 @@ def interruption(lab, screen, job):
             "Mini switched suppliers without restarting the source download. All three SHA-256 hashes match.",
             poster=3,
         )
+
+
+def long_history(binary, screen):
+    with Lab(binary, size=128 * 1024) as lab:
+        lab.setup(["Atlas"])
+        lab.start("Atlas")
+        for n in range(1, 24):
+            job = add(lab, f"Scene-{n:02}")
+            lab.verify(job, "Atlas")
+        assert len(lab.downloads("Atlas", "list")["jobs"]) == 23
+        with screen(lab) as ui:
+            ui.send("\x1b")
+            c = Clip(
+                binary,
+                "C25",
+                "Page through a long download history",
+                ui,
+                prerequisite="This peer has 23 finished jobs. Leave text entry with Esc.",
+            )
+            c.show("Start", "The newest job is selected on this device.")
+            c.press("j", "Open history and check the job count.", "23 jobs")
+            c.press("Home", "Go to the first row.", "› Scene-23.bin")
+            c.press("PgDn", "Move down one page.", "› Scene-06.bin")
+            c.press("End", "Reach the oldest job.", "› Scene-01.bin")
+            c.press("PgUp", "Return one page toward the newest job.", "› Scene-18.bin")
+            c.press("Enter", "Inspect the highlighted job in Transfers.", "Scene-18.bin")
+            c.press("f", "Confirm the exact file path.", "/Scene-18.bin")
+            c.finish(
+                "The opened transfer matched the selected history row. Paging left all files in place.",
+                poster=4,
+            )
