@@ -30,7 +30,7 @@ def shell(lab, who="Atlas", **custom):
         **custom,
     )
     bash = shutil.which("bash")
-    with Screen([bash, "--noprofile", "--norc", "-i"], lab.home(who), env=env) as ui:
+    with Screen([bash, "--noprofile", "--norc", "-o", "pipefail", "-i"], lab.home(who), env=env) as ui:
         ui.wait(who + " $")
         ui.status_file = statuses.name
         try:

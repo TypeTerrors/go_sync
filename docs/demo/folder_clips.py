@@ -70,7 +70,7 @@ def folders(binary, topic, ready, screen):
         lab.start("Atlas")
         for name in names:
             lab.start(name, "Atlas", mode="manual" if manual else "automatic")
-            lab.command("Atlas", "session", "add-peer", address(lab, name))
+        until("direct devices", lambda: len(lab.command("Atlas", "session", "peers")) == len(names))
         source = lab.home("Atlas") / "Clips"
         source.mkdir()
         file = source / "Coastline.bin"

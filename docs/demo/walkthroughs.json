@@ -470,8 +470,8 @@
     "title": "Download on this computer only"
   },
   "a12": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 89326,
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 89556,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "a12.gif",
@@ -481,10 +481,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "fdf2110a1d68457efc9f921e67256e0f1fac75abe0cd624395a254c78d95d81b",
+    "poster_sha256": "5974a1957f14e7e25811ac7880ae03da8457177fa556147de860348a6f869df7",
     "prerequisite": "GoSync found both a folder configuration and a previously used downloads profile. This menu appears only until you choose.",
     "result": "The existing job and PID survived selection. Use gosync peer select to choose another initialized profile.",
-    "sha256": "32f5bd7b8eddb2e79ab206a1965333befa6dc633ed61bc55cf30c9b65ea57dd6",
+    "sha256": "a54ab9fe4bfb42bdd0aeab157a3781d761e72e888bdb3f31247451b9cdcc11f6",
     "steps": [
       {
         "key": "Start",
@@ -6875,8 +6875,8 @@
     "title": "Accept a folder into an empty directory"
   },
   "f06": {
-    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
-    "bytes": 134633,
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 134951,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "f06.gif",
@@ -6886,10 +6886,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d136bb28445d21127d0ff3910a22b220567e988280ca3e9cbfd671bbb8e065f2",
+    "poster_sha256": "a621b6a28a30b9bfd9af72d5d11f8c22b93c9f64f654530a88fbcfda790c5013",
     "prerequisite": "Nine receivers are following Clips while another app appends to a file.",
     "result": "All nine receivers matched the growing file before its writer closed. The session kept watching.",
-    "sha256": "da6c6660942aa7707fe6ca074cb0a6367542e3d0f32c34957155cdf3e2933c69",
+    "sha256": "2efec74398d7ed01d7d866bf2c3dfaf9e206e8e31c3308d63d5d2a3a62810a65",
     "steps": [
       {
         "key": "Start",
@@ -8862,5 +8862,1589 @@
     ],
     "still": "f45.png",
     "title": "Reset a saved receiver preference"
+  },
+  "f46": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 30504,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f46.gif",
+    "id": "F46",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "e6af861c5f448f8bde606149239234ce64d6ce5a3a737b238b102dee1554b12e",
+    "prerequisite": "Start the paired host before attaching to its folder controls.",
+    "result": "The running host reported the active session and the correct source folder.",
+    "sha256": "afee7b3e04df3f1ffd72fa0b2fee01f076584d1769e37f8023a85e7497af5288",
+    "steps": [
+      {
+        "command": "gosync session list | jq '.device.name'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check which host you are inspecting."
+      },
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read each session’s name, ID, role and state."
+      },
+      {
+        "command": "gosync session list | jq '.sessions[].folder'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find the current source or receiving path."
+      }
+    ],
+    "still": "f46.png",
+    "title": "List live folder sessions"
+  },
+  "f47": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 35210,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f47.gif",
+    "id": "F47",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "244cafbbb1e17494017f1e17c89ea3a6eb07f614c07a95dd9de82297c96c1b9e",
+    "prerequisite": "Folder transfers use their own peer IDs. Use the ID from `session peers` for this tool.",
+    "result": "Atlas found the correct folder peer ID for Studio without exposing a private folder path.",
+    "sha256": "a6b185da47014689495c909b4a4989fe3ed8933ca96b913f3f019765d62d576e",
+    "steps": [
+      {
+        "command": "gosync session peers | jq length",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Count known devices that support folder sessions."
+      },
+      {
+        "command": "gosync session peers | jq '.[] | {name,id,receive_mode}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Studio’s folder peer ID and incoming policy."
+      },
+      {
+        "command": "gosync session peers | jq '.[] | {name,receive_folder,last_seen}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the inbox label and last contact time."
+      }
+    ],
+    "still": "f47.png",
+    "title": "Find a folder receiver’s ID"
+  },
+  "f48": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 51010,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f48.gif",
+    "id": "F48",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "8d24c482a157786ab3d9e1fe21f7cc5dbddea1d9441ca6a77a5036e74bdadf3b",
+    "prerequisite": "Both peers belong to one group. Use the actual address and listening port of your paired peer. This loopback address exists only in the example.",
+    "result": "The two tools found Studio. Use each tool’s own ID for its commands.",
+    "sha256": "1c7b68a2f5ca95913e5435b5ba49a30991b0a5cea063c5bedeb7f42b291d580b",
+    "steps": [
+      {
+        "command": "gosync session peers",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Begin with no known receiver addresses."
+      },
+      {
+        "command": "gosync session add-peer 127.0.0.1:41651",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Connect to the other peer’s listening address."
+      },
+      {
+        "command": "gosync session peers | jq '.[] | {name,id,receive_mode}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the device ID and receive mode before sending."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The same host also appears in Downloads."
+      }
+    ],
+    "still": "f48.png",
+    "title": "Add a folder peer by address"
+  },
+  "f49": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 44779,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f49.gif",
+    "id": "F49",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "e449f5072ac116925a360ed46c1fb13e60b1abaf63f539b120d5fd4fdbcaf300",
+    "prerequisite": "Create a source folder called Clips. Existing files and future changes will be shared with the selected receiver.",
+    "result": "Studio received Notes.txt in a new directory and Atlas kept watching Clips.",
+    "sha256": "03bd88ccbfb1aefd171901feffff1d49c78a85056f43e6486ddce3db7ebc1e8a",
+    "steps": [
+      {
+        "command": "gosync session peers | jq '.[] | {name,id,receive_mode}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Studio’s folder peer ID."
+      },
+      {
+        "command": "peer=50c8ea4774a702cf7fa9a52f1c5a9904",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the folder peer ID for Studio."
+      },
+      {
+        "command": "gosync session create --source ~/Clips --peer \"$peer\" --label Clips | jq .id",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Start a one-way transfer. Keep the returned session ID."
+      },
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The source keeps watching for future writes."
+      }
+    ],
+    "still": "f49.png",
+    "title": "Start a folder transfer from the shell"
+  },
+  "f50": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 46678,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f50.gif",
+    "id": "F50",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "e29beacc43daec33ae5f75929446424ca9c205ef701092f90b7dc55d41981f14",
+    "prerequisite": "Start the paired host before attaching to its folder controls.",
+    "result": "The participant’s directory label matched the session folder on Studio.",
+    "sha256": "397661e2679c66a07af786f922568d039039a9ece6aa674d3c48023fa99e8e7b",
+    "steps": [
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Clips. Check its state and role."
+      },
+      {
+        "command": "sid=9c9af0aed4d30aeb0d080df336454b69",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the full session ID."
+      },
+      {
+        "command": "gosync session inspect \"$sid\" | jq '{label,state,folder,bytes}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the current path and tracked bytes."
+      },
+      {
+        "command": "gosync session inspect \"$sid\" | jq '.participants[] | {state,destination}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the receiver’s state and directory label."
+      }
+    ],
+    "still": "f50.png",
+    "title": "Read the participants in a folder session"
+  },
+  "f51": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 45118,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f51.gif",
+    "id": "F51",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "8f2a9d9e873bd9585d3e6b5242b1330edd4359595463ec849bf1c458d788b35a",
+    "prerequisite": "Studio has a pending folder offer in Manual mode. Use a new, empty directory on the receiver.",
+    "result": "The offered session started in the selected empty folder on Studio.",
+    "sha256": "39765ab93fd80159ed9c6e7dd4da3ab248b82b237074d967bf9756744d8cd791",
+    "steps": [
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Clips. Check its state and role."
+      },
+      {
+        "command": "sid=0840fc12fb9435c885cd223dc6197322",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the full session ID."
+      },
+      {
+        "command": "mkdir ~/Rushes",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Prepare an empty directory exclusively for Clips."
+      },
+      {
+        "command": "gosync session accept \"$sid\" --destination ~/Rushes | jq .folder",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Accept on Studio and check the returned local path."
+      },
+      {
+        "command": "cat ~/Rushes/Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the file received from Atlas."
+      }
+    ],
+    "still": "f51.png",
+    "title": "Accept an offered folder from the shell"
+  },
+  "f52": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 45383,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f52.gif",
+    "id": "F52",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a4372a75bb58cb2d826f99fa6eb62c97b5b8488d4eaa8de39b4ceb07cacd5a5d",
+    "prerequisite": "Run on the source after closing the external writer.",
+    "result": "The source and receiver verified the same manifest and Studio returned a receipt.",
+    "sha256": "34eadaa94d2647aa8c565c0936c19ab8eb55344160cecf246add19885b03342d",
+    "steps": [
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Clips. Check its state and role."
+      },
+      {
+        "command": "sid=c6856ea9cf7eb6b2452602335fc7419a",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the full session ID."
+      },
+      {
+        "command": "gosync session finish \"$sid\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Start verification only after the last write."
+      },
+      {
+        "command": "gosync session inspect \"$sid\" | jq '{state,receipt:.participants[].receipt}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check for complete and a receipt from Studio."
+      }
+    ],
+    "still": "f52.png",
+    "title": "Request final verification from the shell"
+  },
+  "f53": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 44035,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f53.gif",
+    "id": "F53",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "1ad1e6f78e5cf94538d70eb510fba120ece9625a0481385f0e9f4025aef982f0",
+    "prerequisite": "This command cancels immediately. Check the session ID first.",
+    "result": "The session stopped and the earlier file remained on both computers.",
+    "sha256": "7f1f139b17f3214e7f062c3acd0cd82c12f0f92a719b7fea978fd4a17a1cc3b4",
+    "steps": [
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Clips. Check its state and role."
+      },
+      {
+        "command": "sid=1dec14a63938b5b3378b6c44fb6c4b69",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the full session ID."
+      },
+      {
+        "command": "gosync session cancel \"$sid\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Stop watching only the chosen session."
+      },
+      {
+        "command": "gosync session inspect \"$sid\" | jq '{label,state,folder,bytes}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check for canceled. The source and earlier copy remain."
+      }
+    ],
+    "still": "f53.png",
+    "title": "Cancel one folder session by ID"
+  },
+  "f54": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 44106,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f54.gif",
+    "id": "F54",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3e38f664e940842781f003f5ee9b7a9eedad298a2a2562ce8e1cf1c9f900adcf",
+    "prerequisite": "The source changed while the session was canceled. Studio kept its earlier copy.",
+    "result": "Studio reused its receiving folder and caught up with the source.",
+    "sha256": "ebaa58a91e5bc2c613ca969f15ca2f47994c284c87961c3292008e6e9232e9e5",
+    "steps": [
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Clips. Check its state and role."
+      },
+      {
+        "command": "sid=b0f2aad8b975010399aca463a144f133",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the full session ID."
+      },
+      {
+        "command": "gosync session resume \"$sid\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Resume using the same retained session ID."
+      },
+      {
+        "command": "gosync session inspect \"$sid\" | jq '{label,state,folder,bytes}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The source is watching again."
+      }
+    ],
+    "still": "f54.png",
+    "title": "Resume a canceled folder session by ID"
+  },
+  "f55": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 34101,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f55.gif",
+    "id": "F55",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "42fb65ea12c751a7ac3aee2fd90eab86d5763a15d93e20ea875a69fbd40d052f",
+    "prerequisite": "Use a running configuration with permanent synchronization, called Sync.json here.",
+    "result": "Permanent sync is paused. The same GoSync peer is still running.",
+    "sha256": "4fcf49c3dccf24b1f3f21ec70a54237568bee4f8f2b27f0ddb2cb9c743411187",
+    "steps": [
+      {
+        "command": "gosync session list --config Sync.json | jq '{pid,permanent}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the running peer’s PID and current sync state."
+      },
+      {
+        "command": "gosync session permanent-stop --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Change only the permanent job on this host."
+      },
+      {
+        "command": "gosync session list --config Sync.json | jq '{pid,permanent}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Verify the state change and compare the PID."
+      }
+    ],
+    "still": "f55.png",
+    "title": "Stop permanent sync and keep the host"
+  },
+  "f56": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 40891,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f56.gif",
+    "id": "F56",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3c9f0200162beef58765bb62faa757c23c20a1f99c8ee6239c32a7a95c3056b8",
+    "prerequisite": "Use a running configuration with permanent synchronization, called Sync.json here.",
+    "result": "Permanent sync is running. The same GoSync peer is still running.",
+    "sha256": "504be8a70a8b1be442d1557846e90b1ffde9321df8d694b1cf7650d1782693c2",
+    "steps": [
+      {
+        "command": "gosync session list --config Sync.json | jq '{pid,permanent}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the running peer’s PID and current sync state."
+      },
+      {
+        "command": "gosync session permanent-start --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Change only the permanent job on this host."
+      },
+      {
+        "command": "gosync session list --config Sync.json | jq '{pid,permanent}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Verify the state change and compare the PID."
+      },
+      {
+        "command": "cat ~/Shared/Edit.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the change made on Studio during the pause."
+      }
+    ],
+    "still": "f56.png",
+    "title": "Start permanent sync on the same host"
+  },
+  "f57": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 76096,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f57.gif",
+    "id": "F57",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d4e8d6ee98d2bb542a81170e97cfa1d2854d0ef63d02c04a1e30505431ed484b",
+    "prerequisite": "Start the paired host before attaching to its folder controls.",
+    "result": "The manager detached. The same peer remained available.",
+    "sha256": "089acf353485b9619f43d0d2c349a8445b2a3398b58782d03fd7e0e5597f32be",
+    "steps": [
+      {
+        "command": "gosync tui",
+        "key": "Type",
+        "text": "Use the folder manager’s direct entry point."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the connected peer in the terminal."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the selected temporary session."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the manager without stopping the host."
+      },
+      {
+        "key": "q",
+        "text": "Detach and return to your shell."
+      }
+    ],
+    "still": "f57.png",
+    "title": "Open Transfer Manager from the shell"
+  },
+  "f58": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 66433,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f58.gif",
+    "id": "F58",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "13fa6ed603d2d27d7669b31390e266925aee27c358428ff404dd97b1d3db8826",
+    "prerequisite": "Start the paired host before attaching to its folder controls.",
+    "result": "The manager detached. The same peer remained available.",
+    "sha256": "a3aef433fc01e645cfec51e22d07e8c1f06ead54b87d08f8c18cf795c9698aaf",
+    "steps": [
+      {
+        "command": "gosync tui --new",
+        "key": "Type",
+        "text": "Use the folder manager’s direct entry point."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the connected peer in the terminal."
+      },
+      {
+        "key": "End",
+        "text": "In this example Clips is the last directory."
+      },
+      {
+        "key": "Enter",
+        "text": "Open it to check the contents."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the manager without stopping the host."
+      },
+      {
+        "key": "q",
+        "text": "Detach and return to your shell."
+      }
+    ],
+    "still": "f58.png",
+    "title": "Jump straight to the folder wizard"
+  },
+  "f59": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 80865,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f59.gif",
+    "id": "F59",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "14c4df2d3dcf29ef72bb8db48b98d54af43703e55dab48b8ee1b07f35944f356",
+    "prerequisite": "Start the paired host before attaching to its folder controls.",
+    "result": "The manager detached. The same peer remained available.",
+    "sha256": "2cf029d4ab73442709be6d04481b5ea7b71549e03c42c190e3f0d7781897d117",
+    "steps": [
+      {
+        "command": "gosync session list | jq '.sessions[] | {label,id,role,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find the ID of the target session."
+      },
+      {
+        "command": "sid=55f018bc581abaa08049d7f5917dfa49",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy its full ID."
+      },
+      {
+        "command": "gosync tui --session \"$sid\"",
+        "key": "Type",
+        "text": "Use the folder manager’s direct entry point."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the connected peer in the terminal."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the manager without stopping the host."
+      },
+      {
+        "key": "q",
+        "text": "Detach and return to your shell."
+      }
+    ],
+    "still": "f59.png",
+    "title": "Open a specific folder transfer by ID"
+  },
+  "f60": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 54197,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f60.gif",
+    "id": "F60",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "4135ffb385f5161f6d62fb5f7d9e392daba7b5fb35f24d5a162c8160b2f6e2c9",
+    "prerequisite": "An existing host is running. `peer attach` can also start a stopped host. Use `peer status` for a read-only check.",
+    "result": "Attach returned the original PID. No second peer was started.",
+    "sha256": "8a34fcb93c6b7739faa244b7bca44f6468f760dbe65a40f3f2f72923ca3defa6",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Note the owner and process ID on the first line."
+      },
+      {
+        "command": "gosync peer attach",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check that the same host answered."
+      },
+      {
+        "command": "gosync peer status --json | jq '{pid,owner,running}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "A script can read the same fields in JSON."
+      }
+    ],
+    "still": "f60.png",
+    "title": "Attach to the existing peer from the shell"
+  },
+  "f61": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 46741,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f61.gif",
+    "id": "F61",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "32fb42c9b6ca9d64a8884575dbee0301e53c34727389354fb2c5cfc864a08c93",
+    "prerequisite": "Use a profile that is already initialized. The example shows the default Linux profile.",
+    "result": "The profile stayed selected across commands. Attach started that peer.",
+    "sha256": "70f4f594d416e5b75a8268673be158ef61589e9ad5ebe73b8d8716a59315f2c5",
+    "steps": [
+      {
+        "command": "gosync peer select --profile ~/.config/gosync/cascade",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Select the directory containing the existing identity."
+      },
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The profile is selected even while stopped."
+      },
+      {
+        "command": "gosync peer attach",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Attach starts the selected peer. Check the profile path."
+      }
+    ],
+    "still": "f61.png",
+    "title": "Select a downloads profile"
+  },
+  "f62": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 44821,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f62.gif",
+    "id": "F62",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "86bd6f844edb2abce4bf5ba58f048b46231048e8b9e23d5a99385425301b7561",
+    "prerequisite": "The folder service in this example is already running with Sync.json. Use a configuration you initialized on this device.",
+    "result": "The selected peer points to the existing workspace. Later commands can omit the configuration path.",
+    "sha256": "527edcd4bc21e83b0eb129171a14c32cb0fdcb12af7ab0d60b0d0817b25ff078",
+    "steps": [
+      {
+        "command": "gosync config --config Sync.json | jq '{folder,folder_id,state_dir}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the workspace and state paths before selecting it."
+      },
+      {
+        "command": "gosync peer select --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Remember this configuration on this account."
+      },
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the file, PID and permanent sync state."
+      }
+    ],
+    "still": "f62.png",
+    "title": "Select a permanent workspace"
+  },
+  "f63": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 47808,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f63.gif",
+    "id": "F63",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "425535c961568671536c6f056acfd0e45a7362453271efdb8ac6c00bde04a7e8",
+    "prerequisite": "The downloads profile has already been paired on this account.",
+    "result": "The detached downloads host is running without an open terminal interface.",
+    "sha256": "764210e6e3eb48e58589557cd2bd810d57f40d346a9f4531230f235e8f1d8fd8",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected host is stopped."
+      },
+      {
+        "command": "gosync downloads start --name Atlas",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Start the host and check the inbox."
+      },
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the device, process owner and receiving policy."
+      }
+    ],
+    "still": "f63.png",
+    "title": "Start a standalone downloads host"
+  },
+  "f64": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 43415,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f64.gif",
+    "id": "F64",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "c4c64b6c0ba90e1312c4023ebe16ad37fce2f4468b7c52b71237e0d3c979fb55",
+    "prerequisite": "Use this command for the standalone host only. Wait for pending transfers to finish before stopping it.",
+    "result": "The standalone peer stopped. Its saved profile is still available.",
+    "sha256": "6910f3d2948b6f165d040343f0a9982979c130dd873040927a425ac6bc2924c8",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the owner, active jobs and pending folder offers."
+      },
+      {
+        "command": "gosync downloads stop",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Stop the idle standalone host."
+      },
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected peer is stopped."
+      }
+    ],
+    "still": "f64.png",
+    "title": "Stop an idle standalone host"
+  },
+  "f65": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 58298,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f65.gif",
+    "id": "F65",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "8941d9da62079695e3b7e9c8bb479e6d0a5df5eaf245f274f8c3689fc2006d7a",
+    "prerequisite": "On a new device, receive a unique Invitation directory over a private channel. Confirm the issuing group independently. Never display, reuse or post the key.",
+    "result": "Studio joined the original group with its own identity. Remove extra transport copies of the invitation.",
+    "sha256": "fef265c3859531e7f08c27b1a8f4b3b55f6eed5e0013212aa6a5de3d0be35398",
+    "steps": [
+      {
+        "command": "gosync downloads join --identity ./Invitation",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Import only this device’s private invitation."
+      },
+      {
+        "command": "gosync peer start --name Studio",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Start the newly enrolled device."
+      },
+      {
+        "command": "gosync peer status --json | jq '{group,discovery}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Compare the group ID with Atlas over a trusted channel."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm that Atlas is online."
+      }
+    ],
+    "still": "f65.png",
+    "title": "Import a private invitation from the shell"
+  },
+  "f66": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 47067,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f66.gif",
+    "id": "F66",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "7ebbf57d57297d505501b8767cb17118f32e4cf4c3acbd1615be55ead8a7ad52",
+    "prerequisite": "Use a fresh profile for this example. Local-only mode keeps this peer off the mirroring network.",
+    "result": "This device can download independently. It does not advertise or accept mirrors.",
+    "sha256": "4b1648518db114d98274e7a81971290a7dc298afe6e0df430d20122ee50ad8c0",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Begin with a fresh, stopped profile."
+      },
+      {
+        "command": "gosync --mode=background --name Atlas --local-only",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check Network and Receiving on the new peer."
+      },
+      {
+        "command": "gosync peer status --json | jq '{local_only,discovery,transfer_mode}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Local only is on. Discovery and incoming transfers are off."
+      }
+    ],
+    "still": "f66.png",
+    "title": "Start a local-only peer from the shell"
+  },
+  "f67": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 46866,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f67.gif",
+    "id": "F67",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "4741db3630b173a5c4920316399b5b1dbf7985f9a003e6fc84a0800ce35d185b",
+    "prerequisite": "Use a fresh profile on the first device. Additional devices should join this group with individual invitations.",
+    "result": "Atlas created a new trust group. Use downloads invite on this device to add another peer.",
+    "sha256": "47d1df82e1c2544ecc1d64f37e5e60fbd305426e0563714b44b50f134466cdd7",
+    "steps": [
+      {
+        "command": "gosync peer status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Begin with a fresh, stopped profile."
+      },
+      {
+        "command": "gosync --mode=background --name Atlas",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check Network and Receiving on the new peer."
+      },
+      {
+        "command": "gosync peer status --json | jq '{group,discovery}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find the group ID to compare with invited devices."
+      }
+    ],
+    "still": "f67.png",
+    "title": "Create a group in the background"
+  },
+  "f68": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 38862,
+    "duration_ms": 12000,
+    "frames": 2,
+    "gif": "f68.gif",
+    "id": "F68",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "5a89b527fd586121ea4122fc7da408075f18bbec6de3970d724fee0ddb311d03",
+    "prerequisite": "Run the installed CLI. The revision varies with the build.",
+    "result": "Both commands returned without starting a peer.",
+    "sha256": "776aa3c092de2eb6f8a3fff92c68309521c25e04bf6510d5f09c56780850ca85",
+    "steps": [
+      {
+        "command": "gosync --version",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the build ID and full Git revision."
+      },
+      {
+        "command": "gosync peer --help",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find launch modes, status and peer selection."
+      }
+    ],
+    "still": "f68.png",
+    "title": "Check the installed build and find peer help"
+  },
+  "f69": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 28266,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f69.gif",
+    "id": "F69",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "c9a2c4dc781a38dfc1761b139ebce647d3ec8304d9e6d9cb5069753c34adb650",
+    "prerequisite": "Use a trusted computer and a new private directory outside shared folders. This advanced setup is for a permanent workspace.",
+    "result": "The private authority stayed on the issuing computer. Transfer only the separate identity issued to a device.",
+    "sha256": "d8772023abcfee9fa039e6cc789ba3c2c371cc015e76e58fa9f803e7a2838ab1",
+    "steps": [
+      {
+        "command": "umask 077",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Limit new files in this shell to this account."
+      },
+      {
+        "command": "gosync trust init --out Issuer",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Create the group and note its public CA fingerprint."
+      },
+      {
+        "command": "ls -ld Issuer",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the directory permissions. Keep the authority private."
+      }
+    ],
+    "still": "f69.png",
+    "title": "Create a private signing authority"
+  },
+  "f70": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 29955,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f70.gif",
+    "id": "F70",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "09af07a075d2404e1976570a8515e7c6c71b4ae72a97737362cbba1c69a16b3c",
+    "prerequisite": "On the issuing computer, use the private authority from the previous step. Generate a unique directory for each device.",
+    "result": "The device directory contains the public CA certificate and a unique device certificate and key. It excludes the authority key.",
+    "sha256": "fb2c1106de8e38d7ac60e0353802d3c46f5823b6a82a673adaa28d446b145df6",
+    "steps": [
+      {
+        "command": "ls -ld Issuer",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check that the private authority is available."
+      },
+      {
+        "command": "gosync trust issue --authority Issuer --name Atlas --out Identity",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Give this device its own name and a new output directory."
+      },
+      {
+        "command": "ls -ld Identity",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Move only Identity through a secure private channel."
+      }
+    ],
+    "still": "f70.png",
+    "title": "Issue a separate device identity"
+  },
+  "f71": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 59696,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f71.gif",
+    "id": "F71",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b7e253058ec18e04b0af521535135e1ba918011361dfa9ba7bcb4b480ca54b5b",
+    "prerequisite": "Use the identity issued for this computer. Shared will be empty. Put the private state and identity outside it.",
+    "result": "Sync.json resolves to the expected folders with mutual TLS enabled. The state database has not been opened.",
+    "sha256": "7f2e46738ee43098fe7c6a8427317f3f2a7b4e06fbddc65cdf9cb095bab67a03",
+    "steps": [
+      {
+        "command": "mkdir Shared",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Create an empty folder for the shared files."
+      },
+      {
+        "command": "gosync init --config Sync.json --sync-folder Shared --folder-id Studio --state-dir State --identity Identity",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Set a common folder ID, separate state and this peer’s identity."
+      },
+      {
+        "command": "gosync config --config Sync.json | jq '{folder_id,folder,state_dir}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the shared folder and separate private state."
+      },
+      {
+        "command": "gosync config --config Sync.json | jq '{insecure,receive_mode,receive_folder}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check transport security and the temporary transfer inbox."
+      }
+    ],
+    "still": "f71.png",
+    "title": "Set up a permanent shared folder"
+  },
+  "f72": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 30409,
+    "duration_ms": 12000,
+    "frames": 2,
+    "gif": "f72.gif",
+    "id": "F72",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a05459f9b79dddca9b378b77b52721e0ef99e0f0682ae22238f61dc7ca64af5e",
+    "prerequisite": "Use your own configuration. This workspace has never been started.",
+    "result": "Sync.json resolves to the expected folders with mutual TLS enabled. The state database has not been opened.",
+    "sha256": "ef3f1ad79067512bcccd1f41bce2dca79173b7ee5341cc6b7be94fcfbc64140d",
+    "steps": [
+      {
+        "command": "gosync config --config Sync.json | jq '{folder_id,folder,state_dir}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the shared folder and separate private state."
+      },
+      {
+        "command": "gosync config --config Sync.json | jq '{insecure,receive_mode,receive_folder}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check transport security and the temporary transfer inbox."
+      }
+    ],
+    "still": "f72.png",
+    "title": "Check a workspace before starting it"
+  },
+  "f73": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 42435,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f73.gif",
+    "id": "F73",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d3c183dff935532174161aabf8ef7c1f034d13c128ec6bcb0e59c566551e224f",
+    "prerequisite": "This example briefly suspends a disposable folder service to show a stale report. Read your own status without interrupting the service.",
+    "result": "The same peer resumed reporting. A stale snapshot by itself cannot confirm the current state.",
+    "sha256": "3a42b9e21349e334d4986fd3b3bd92b6bb545f2fdbfe4a11cfe93e6d0c2f7491",
+    "steps": [
+      {
+        "command": "gosync status --state-dir State | jq '{running,stale,updated,files}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the snapshot time. The running service is reporting."
+      },
+      {
+        "command": "gosync status --state-dir State | jq '{running,stale,updated,files}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "After five seconds without updates, check stale as well as running."
+      },
+      {
+        "command": "gosync status --state-dir State | jq '{running,stale,updated,files}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The timestamp advances as reporting resumes."
+      }
+    ],
+    "still": "f73.png",
+    "title": "Distinguish fresh status from a stale report"
+  },
+  "f74": {
+    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
+    "bytes": 35549,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f74.gif",
+    "id": "F74",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "c08dc6ed79990f05460e22cb2806ec4b7acb35bab35f8a0cfcad602177a53d87",
+    "prerequisite": "The permanent workspace must be running and reporting fresh status.",
+    "result": "The running peer completed the scan and acknowledged the request.",
+    "sha256": "620f9ae2b2bf31c5c07438df78441f7d8f73c335eced32260eb46f600246773b",
+    "steps": [
+      {
+        "command": "gosync status --state-dir State | jq '{running,stale,last_scan,files}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm that the folder service is running."
+      },
+      {
+        "command": "gosync rescan --state-dir State",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Wait for the service to acknowledge the scan."
+      },
+      {
+        "command": "gosync status --state-dir State | jq '{running,stale,last_scan,files}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Review the last scan and the file count."
+      }
+    ],
+    "still": "f74.png",
+    "title": "Ask the running folder service for a rescan"
+  },
+  "f75": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 38962,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f75.gif",
+    "id": "F75",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "77676d26598aab9804bc1c9d7cca3f6a8aa06ba84e0b82007febd10f75eb8077",
+    "prerequisite": "Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Inspect reads the stored revision even if the file has changed since the last sync.",
+    "result": "The stored size and digest matched the original Notes.txt.",
+    "sha256": "838a6e5045e0699cda47717af28eee01929bd1a23daf42a04f2ac4c0cb5084ad",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected workspace is stopped."
+      },
+      {
+        "command": "gosync inspect --sync-folder Shared --state-dir State | jq '.files[] | {file_name,file_size,revision}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the stored path, byte count and revision."
+      },
+      {
+        "command": "gosync inspect --sync-folder Shared --state-dir State | jq -r '.files[].hash'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the digest of the recorded contents."
+      }
+    ],
+    "still": "f75.png",
+    "title": "Read a stopped workspace’s manifest"
+  },
+  "f76": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 45570,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f76.gif",
+    "id": "F76",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "e41176d5643773eca8ae0c32013cdd5d54760d97bfe9fce3e379ae6e760d8071",
+    "prerequisite": "Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. The sample file changes after the first check. Investigate unexpected differences before restarting.",
+    "result": "The second verification returned a nonzero exit code. It left both the edit and saved revision intact.",
+    "sha256": "74efdeb8b1f069680f1701c06449093bfc462f1f8d873e4c98850a4bee903b90",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected workspace is stopped."
+      },
+      {
+        "command": "gosync verify --sync-folder Shared --state-dir State",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "An empty list means the disk matches saved revisions."
+      },
+      {
+        "command": "gosync verify --sync-folder Shared --state-dir State",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "An offline edit now appears as a difference."
+      },
+      {
+        "command": "cat Shared/Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Review the change before restarting the host."
+      }
+    ],
+    "still": "f76.png",
+    "title": "Check the disk against saved revisions"
+  },
+  "f77": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 49318,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f77.gif",
+    "id": "F77",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "308926134625d75176a23499f5c1697a17219318a9bd21c0bf2b1ce4cb6b70d8",
+    "prerequisite": "Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Studio replaced Notes.txt. Atlas retained the previous contents.",
+    "result": "The earlier copy appeared with its retention time, size and full version ID. The current file was unchanged.",
+    "sha256": "2ba3b278c209f91d604ca7b96bd2dcea7bb62ba8b50fe945e74ef48a014a47e1",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected workspace is stopped."
+      },
+      {
+        "command": "cat Shared/Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the current copy in this text example."
+      },
+      {
+        "command": "gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq '.[] | {bytes,retained}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Use the original relative path to look up older copies."
+      },
+      {
+        "command": "gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq -r '.[].id'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Keep the full ID for the version you want."
+      }
+    ],
+    "still": "f77.png",
+    "title": "Find a file’s retained versions"
+  },
+  "f78": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 69118,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f78.gif",
+    "id": "F78",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "2dc5b26617223cabffa2096ec010c5f9d5d1d100e9c335a6ba0723fe0a45b8b2",
+    "prerequisite": "Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Back up the workspace before restoring. There is just one retained version in this example. With several, review each ID and select the intended entry.",
+    "result": "Atlas retained the replaced contents. After restarting, the restored version synchronized to Studio.",
+    "sha256": "1559667dac8fb3f4303d1ab79231ab9458abf1b02ff5de088da06de438c0f220",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected workspace is stopped."
+      },
+      {
+        "command": "gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq '.[] | {id,retained}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Review the full version ID and retention time."
+      },
+      {
+        "command": "version=$(gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq -er '.[0].id')",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "This example has one version. Select that reviewed entry."
+      },
+      {
+        "command": "echo \"$version\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Compare the stored ID before proceeding."
+      },
+      {
+        "command": "gosync restore --sync-folder Shared --state-dir State --path Notes.txt --version \"$version\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Restore the selected bytes as a new edit."
+      },
+      {
+        "command": "cat Shared/Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the recovered contents."
+      }
+    ],
+    "still": "f78.png",
+    "title": "Recover a retained version"
+  },
+  "f79": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 66179,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f79.gif",
+    "id": "F79",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "e628105216cc9e05fe9e2f4bfaa65a81e4054e8c941064bc0d31c4f5472fcbdb",
+    "prerequisite": "Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. The two peers edited Notes.txt while offline. Here both versions contain text. Restore only a reviewed file conflict. Back up first.",
+    "result": "The restored edit synchronized after restart. The conflict record remained available.",
+    "sha256": "1e50cfd05dd8e8dbaf97f369202ff91c5967ffa1d0500bf8dfb26905b3a1955b",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected workspace is stopped."
+      },
+      {
+        "command": "ls Shared/.gosync-conflicts",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Identify the conflict directory by its full ID."
+      },
+      {
+        "command": "id=89b3e4fdd3634f5c27f3a0204e3f3e8d",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the ID of the conflict you plan to inspect."
+      },
+      {
+        "command": "jq '{path,deleted,directory}' Shared/.gosync-conflicts/\"$id\"/details.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the original path and confirm a file edit."
+      },
+      {
+        "command": "cat Shared/Notes.txt Shared/.gosync-conflicts/\"$id\"/data",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Compare the current text with the preserved edit below it."
+      },
+      {
+        "command": "gosync restore --sync-folder Shared --state-dir State --conflict \"$id\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Restore the reviewed file at its original path."
+      },
+      {
+        "command": "cat Shared/Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm that the preserved edit is now the active copy."
+      }
+    ],
+    "still": "f79.png",
+    "title": "Recover a conflicting edit"
+  },
+  "f80": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 52495,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f80.gif",
+    "id": "F80",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3288fbb57c2dc5947a503699a7a6f8be657ad5b195fcf5300d5e0e66129c9a22",
+    "prerequisite": "Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Pruning is irreversible. Back up and review history before choosing an age. The single test backup has a simulated age of 31 days.",
+    "result": "One expired backup was removed. The current Notes.txt passed verification.",
+    "sha256": "a0a1c6d851f67c4addd92886ead6a8da99679d63aff4fad2d22a74b8101f67d4",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Confirm the selected workspace is stopped."
+      },
+      {
+        "command": "gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq '.[].retained'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Review the recorded retention time."
+      },
+      {
+        "command": "gosync prune --sync-folder Shared --state-dir State --older-than 720h | jq .",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Retire history older than 30 days. Check the counts."
+      },
+      {
+        "command": "gosync history --sync-folder Shared --state-dir State --path Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the retained history again."
+      },
+      {
+        "command": "gosync verify --sync-folder Shared --state-dir State",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Verify that the current file still matches."
+      }
+    ],
+    "still": "f80.png",
+    "title": "Retire expired history on a stopped peer"
+  },
+  "f81": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 30956,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f81.gif",
+    "id": "F81",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "57d21b617d6a50333f3d161db7ab22bd15dff418d18ae75ead1d8f3faf17c25f",
+    "prerequisite": "Use with a separate writer in a synchronized folder. Close the writer before marking completion. A marker can arrive before the file.",
+    "result": "The marker describes the closed file. Verify the bytes on each receiver before using them.",
+    "sha256": "7946d1753fef0a7da930aba430f43a3d44cbac6e512d0eddf1dabb4cc152d1de",
+    "steps": [
+      {
+        "command": "ls -l Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the file after the writer has closed it."
+      },
+      {
+        "command": "gosync complete --file Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Create a sidecar beside the finished file."
+      },
+      {
+        "command": "cat Notes.txt.gosync-complete.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the name, size and SHA-256 in the sidecar."
+      }
+    ],
+    "still": "f81.png",
+    "title": "Mark a finished external download"
+  },
+  "f82": {
+    "build": "GoSync dev-598737 (commit 598737fe6df1bced2f57af686f2452ce13a77131)",
+    "bytes": 28491,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f82.gif",
+    "id": "F82",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "87cb18a786e249e0ca34ea92d71f5ff5740e594a1f8d7b377c2510ab82ebc47e",
+    "prerequisite": "Use with a separate writer in a synchronized folder. Close the writer before marking completion. A marker can arrive before the file.",
+    "result": "The first check passed. After a same-size edit the old marker failed verification. Wait for the completed version and verify again.",
+    "sha256": "43ae37b6f5aca8072b3842968342168c034b1a7b9cee47a43ca76cb091ef8ce3",
+    "steps": [
+      {
+        "command": "ls Notes.txt*",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Wait for both the data file and its sidecar."
+      },
+      {
+        "command": "gosync verify-complete --file Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the actual local file against the marker."
+      },
+      {
+        "command": "gosync verify-complete --file Notes.txt",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "A later edit fails even though the size is unchanged."
+      }
+    ],
+    "still": "f82.png",
+    "title": "Check the file against its completion marker"
   }
 }

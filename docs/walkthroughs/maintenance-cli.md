@@ -1,0 +1,522 @@
+# Shell commands for setup, checks and recovery
+
+[All walkthroughs](README.md) · [GoSync](../../readme.md)
+
+Select a title to jump to the steps. Each still opens its own animation.
+
+These examples use Bash in disposable Linux home directories. Replace the sample IDs, paths and URLs with your own. Confirm the active profile and the full ID before changing a job. Examples with `jq` use it to select fields from GoSync’s JSON output.
+
+- [Create a private signing authority](#f69)
+- [Issue a separate device identity](#f70)
+- [Set up a permanent shared folder](#f71)
+- [Check a workspace before starting it](#f72)
+- [Distinguish fresh status from a stale report](#f73)
+- [Ask the running folder service for a rescan](#f74)
+- [Read a stopped workspace’s manifest](#f75)
+- [Check the disk against saved revisions](#f76)
+- [Find a file’s retained versions](#f77)
+- [Recover a retained version](#f78)
+- [Recover a conflicting edit](#f79)
+- [Retire expired history on a stopped peer](#f80)
+- [Mark a finished external download](#f81)
+- [Check the file against its completion marker](#f82)
+
+<a id="f69"></a>
+
+## Create a private signing authority
+
+[Play 12 s GIF](../media/walkthroughs/f69.gif) · [Full-size still](../media/walkthroughs/f69.png)
+
+Use a trusted computer and a new private directory outside shared folders. This advanced setup is for a permanent workspace.
+
+[![Create a private signing authority](../media/walkthroughs/f69.png)](../media/walkthroughs/f69.gif)
+
+1. **Run** · Limit new files in this shell to this account.
+
+   ```sh
+   umask 077
+   ```
+
+2. **Run** · Create the group and note its public CA fingerprint.
+
+   ```sh
+   gosync trust init --out Issuer
+   ```
+
+3. **Run** · Check the directory permissions. Keep the authority private.
+
+   ```sh
+   ls -ld Issuer
+   ```
+
+
+The private authority stayed on the issuing computer. Transfer only the separate identity issued to a device.
+
+<a id="f70"></a>
+
+## Issue a separate device identity
+
+[Play 12 s GIF](../media/walkthroughs/f70.gif) · [Full-size still](../media/walkthroughs/f70.png)
+
+On the issuing computer, use the private authority from the previous step. Generate a unique directory for each device.
+
+[![Issue a separate device identity](../media/walkthroughs/f70.png)](../media/walkthroughs/f70.gif)
+
+1. **Run** · Check that the private authority is available.
+
+   ```sh
+   ls -ld Issuer
+   ```
+
+2. **Run** · Give this device its own name and a new output directory.
+
+   ```sh
+   gosync trust issue --authority Issuer --name Atlas --out Identity
+   ```
+
+3. **Run** · Move only Identity through a secure private channel.
+
+   ```sh
+   ls -ld Identity
+   ```
+
+
+The device directory contains the public CA certificate and a unique device certificate and key. It excludes the authority key.
+
+<a id="f71"></a>
+
+## Set up a permanent shared folder
+
+[Play 12 s GIF](../media/walkthroughs/f71.gif) · [Full-size still](../media/walkthroughs/f71.png)
+
+Use the identity issued for this computer. Shared will be empty. Put the private state and identity outside it.
+
+[![Set up a permanent shared folder](../media/walkthroughs/f71.png)](../media/walkthroughs/f71.gif)
+
+1. **Run** · Create an empty folder for the shared files.
+
+   ```sh
+   mkdir Shared
+   ```
+
+2. **Run** · Set a common folder ID, separate state and this peer’s identity.
+
+   ```sh
+   gosync init --config Sync.json --sync-folder Shared --folder-id Studio --state-dir State --identity Identity
+   ```
+
+3. **Run** · Check the shared folder and separate private state.
+
+   ```sh
+   gosync config --config Sync.json | jq '{folder_id,folder,state_dir}'
+   ```
+
+4. **Run** · Check transport security and the temporary transfer inbox.
+
+   ```sh
+   gosync config --config Sync.json | jq '{insecure,receive_mode,receive_folder}'
+   ```
+
+
+Sync.json resolves to the expected folders with mutual TLS enabled. The state database has not been opened.
+
+<a id="f72"></a>
+
+## Check a workspace before starting it
+
+[Play 12 s GIF](../media/walkthroughs/f72.gif) · [Full-size still](../media/walkthroughs/f72.png)
+
+Use your own configuration. This workspace has never been started.
+
+[![Check a workspace before starting it](../media/walkthroughs/f72.png)](../media/walkthroughs/f72.gif)
+
+1. **Run** · Check the shared folder and separate private state.
+
+   ```sh
+   gosync config --config Sync.json | jq '{folder_id,folder,state_dir}'
+   ```
+
+2. **Run** · Check transport security and the temporary transfer inbox.
+
+   ```sh
+   gosync config --config Sync.json | jq '{insecure,receive_mode,receive_folder}'
+   ```
+
+
+Sync.json resolves to the expected folders with mutual TLS enabled. The state database has not been opened.
+
+<a id="f73"></a>
+
+## Distinguish fresh status from a stale report
+
+[Play 12 s GIF](../media/walkthroughs/f73.gif) · [Full-size still](../media/walkthroughs/f73.png)
+
+This example briefly suspends a disposable folder service to show a stale report. Read your own status without interrupting the service.
+
+[![Distinguish fresh status from a stale report](../media/walkthroughs/f73.png)](../media/walkthroughs/f73.gif)
+
+1. **Run** · Read the snapshot time. The running service is reporting.
+
+   ```sh
+   gosync status --state-dir State | jq '{running,stale,updated,files}'
+   ```
+
+2. **Run** · After five seconds without updates, check stale as well as running.
+
+   ```sh
+   gosync status --state-dir State | jq '{running,stale,updated,files}'
+   ```
+
+3. **Run** · The timestamp advances as reporting resumes.
+
+   ```sh
+   gosync status --state-dir State | jq '{running,stale,updated,files}'
+   ```
+
+
+The same peer resumed reporting. A stale snapshot by itself cannot confirm the current state.
+
+<a id="f74"></a>
+
+## Ask the running folder service for a rescan
+
+[Play 12 s GIF](../media/walkthroughs/f74.gif) · [Full-size still](../media/walkthroughs/f74.png)
+
+The permanent workspace must be running and reporting fresh status.
+
+[![Ask the running folder service for a rescan](../media/walkthroughs/f74.png)](../media/walkthroughs/f74.gif)
+
+1. **Run** · Confirm that the folder service is running.
+
+   ```sh
+   gosync status --state-dir State | jq '{running,stale,last_scan,files}'
+   ```
+
+2. **Run** · Wait for the service to acknowledge the scan.
+
+   ```sh
+   gosync rescan --state-dir State
+   ```
+
+3. **Run** · Review the last scan and the file count.
+
+   ```sh
+   gosync status --state-dir State | jq '{running,stale,last_scan,files}'
+   ```
+
+
+The running peer completed the scan and acknowledged the request.
+
+<a id="f75"></a>
+
+## Read a stopped workspace’s manifest
+
+[Play 12 s GIF](../media/walkthroughs/f75.gif) · [Full-size still](../media/walkthroughs/f75.png)
+
+Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Inspect reads the stored revision even if the file has changed since the last sync.
+
+[![Read a stopped workspace’s manifest](../media/walkthroughs/f75.png)](../media/walkthroughs/f75.gif)
+
+1. **Run** · Confirm the selected workspace is stopped.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Run** · Check the stored path, byte count and revision.
+
+   ```sh
+   gosync inspect --sync-folder Shared --state-dir State | jq '.files[] | {file_name,file_size,revision}'
+   ```
+
+3. **Run** · Read the digest of the recorded contents.
+
+   ```sh
+   gosync inspect --sync-folder Shared --state-dir State | jq -r '.files[].hash'
+   ```
+
+
+The stored size and digest matched the original Notes.txt.
+
+<a id="f76"></a>
+
+## Check the disk against saved revisions
+
+[Play 12 s GIF](../media/walkthroughs/f76.gif) · [Full-size still](../media/walkthroughs/f76.png)
+
+Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. The sample file changes after the first check. Investigate unexpected differences before restarting.
+
+[![Check the disk against saved revisions](../media/walkthroughs/f76.png)](../media/walkthroughs/f76.gif)
+
+1. **Run** · Confirm the selected workspace is stopped.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Run** · An empty list means the disk matches saved revisions.
+
+   ```sh
+   gosync verify --sync-folder Shared --state-dir State
+   ```
+
+3. **Run** · An offline edit now appears as a difference.
+
+   ```sh
+   gosync verify --sync-folder Shared --state-dir State
+   ```
+
+4. **Run** · Review the change before restarting the host.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+
+The second verification returned a nonzero exit code. It left both the edit and saved revision intact.
+
+<a id="f77"></a>
+
+## Find a file’s retained versions
+
+[Play 12 s GIF](../media/walkthroughs/f77.gif) · [Full-size still](../media/walkthroughs/f77.png)
+
+Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Studio replaced Notes.txt. Atlas retained the previous contents.
+
+[![Find a file’s retained versions](../media/walkthroughs/f77.png)](../media/walkthroughs/f77.gif)
+
+1. **Run** · Confirm the selected workspace is stopped.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Run** · Read the current copy in this text example.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+3. **Run** · Use the original relative path to look up older copies.
+
+   ```sh
+   gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq '.[] | {bytes,retained}'
+   ```
+
+4. **Run** · Keep the full ID for the version you want.
+
+   ```sh
+   gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq -r '.[].id'
+   ```
+
+
+The earlier copy appeared with its retention time, size and full version ID. The current file was unchanged.
+
+<a id="f78"></a>
+
+## Recover a retained version
+
+[Play 14 s GIF](../media/walkthroughs/f78.gif) · [Full-size still](../media/walkthroughs/f78.png)
+
+Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Back up the workspace before restoring. There is just one retained version in this example. With several, review each ID and select the intended entry.
+
+[![Recover a retained version](../media/walkthroughs/f78.png)](../media/walkthroughs/f78.gif)
+
+1. **Run** · Confirm the selected workspace is stopped.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Run** · Review the full version ID and retention time.
+
+   ```sh
+   gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq '.[] | {id,retained}'
+   ```
+
+3. **Run** · This example has one version. Select that reviewed entry.
+
+   ```sh
+   version=$(gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq -er '.[0].id')
+   ```
+
+4. **Run** · Compare the stored ID before proceeding.
+
+   ```sh
+   echo "$version"
+   ```
+
+5. **Run** · Restore the selected bytes as a new edit.
+
+   ```sh
+   gosync restore --sync-folder Shared --state-dir State --path Notes.txt --version "$version"
+   ```
+
+6. **Run** · Read the recovered contents.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+
+Atlas retained the replaced contents. After restarting, the restored version synchronized to Studio.
+
+<a id="f79"></a>
+
+## Recover a conflicting edit
+
+[Play 16 s GIF](../media/walkthroughs/f79.gif) · [Full-size still](../media/walkthroughs/f79.png)
+
+Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. The two peers edited Notes.txt while offline. Here both versions contain text. Restore only a reviewed file conflict. Back up first.
+
+[![Recover a conflicting edit](../media/walkthroughs/f79.png)](../media/walkthroughs/f79.gif)
+
+1. **Run** · Confirm the selected workspace is stopped.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Run** · Identify the conflict directory by its full ID.
+
+   ```sh
+   ls Shared/.gosync-conflicts
+   ```
+
+3. **ID** · Use the ID of the conflict you plan to inspect.
+
+   ```sh
+   id=89b3e4fdd3634f5c27f3a0204e3f3e8d
+   ```
+
+4. **Run** · Check the original path and confirm a file edit.
+
+   ```sh
+   jq '{path,deleted,directory}' Shared/.gosync-conflicts/"$id"/details.json
+   ```
+
+5. **Run** · Compare the current text with the preserved edit below it.
+
+   ```sh
+   cat Shared/Notes.txt Shared/.gosync-conflicts/"$id"/data
+   ```
+
+6. **Run** · Restore the reviewed file at its original path.
+
+   ```sh
+   gosync restore --sync-folder Shared --state-dir State --conflict "$id"
+   ```
+
+7. **Run** · Confirm that the preserved edit is now the active copy.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+
+The restored edit synchronized after restart. The conflict record remained available.
+
+<a id="f80"></a>
+
+## Retire expired history on a stopped peer
+
+[Play 12 s GIF](../media/walkthroughs/f80.gif) · [Full-size still](../media/walkthroughs/f80.png)
+
+Stop the workspace’s service and confirm the paths first. These examples use a disposable folder and private state. Pruning is irreversible. Back up and review history before choosing an age. The single test backup has a simulated age of 31 days.
+
+[![Retire expired history on a stopped peer](../media/walkthroughs/f80.png)](../media/walkthroughs/f80.gif)
+
+1. **Run** · Confirm the selected workspace is stopped.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Run** · Review the recorded retention time.
+
+   ```sh
+   gosync history --sync-folder Shared --state-dir State --path Notes.txt | jq '.[].retained'
+   ```
+
+3. **Run** · Retire history older than 30 days. Check the counts.
+
+   ```sh
+   gosync prune --sync-folder Shared --state-dir State --older-than 720h | jq .
+   ```
+
+4. **Run** · Check the retained history again.
+
+   ```sh
+   gosync history --sync-folder Shared --state-dir State --path Notes.txt
+   ```
+
+5. **Run** · Verify that the current file still matches.
+
+   ```sh
+   gosync verify --sync-folder Shared --state-dir State
+   ```
+
+
+One expired backup was removed. The current Notes.txt passed verification.
+
+<a id="f81"></a>
+
+## Mark a finished external download
+
+[Play 12 s GIF](../media/walkthroughs/f81.gif) · [Full-size still](../media/walkthroughs/f81.png)
+
+Use with a separate writer in a synchronized folder. Close the writer before marking completion. A marker can arrive before the file.
+
+[![Mark a finished external download](../media/walkthroughs/f81.png)](../media/walkthroughs/f81.gif)
+
+1. **Run** · Check the file after the writer has closed it.
+
+   ```sh
+   ls -l Notes.txt
+   ```
+
+2. **Run** · Create a sidecar beside the finished file.
+
+   ```sh
+   gosync complete --file Notes.txt
+   ```
+
+3. **Run** · Check the name, size and SHA-256 in the sidecar.
+
+   ```sh
+   cat Notes.txt.gosync-complete.json
+   ```
+
+
+The marker describes the closed file. Verify the bytes on each receiver before using them.
+
+<a id="f82"></a>
+
+## Check the file against its completion marker
+
+[Play 12 s GIF](../media/walkthroughs/f82.gif) · [Full-size still](../media/walkthroughs/f82.png)
+
+Use with a separate writer in a synchronized folder. Close the writer before marking completion. A marker can arrive before the file.
+
+[![Check the file against its completion marker](../media/walkthroughs/f82.png)](../media/walkthroughs/f82.gif)
+
+1. **Run** · Wait for both the data file and its sidecar.
+
+   ```sh
+   ls Notes.txt*
+   ```
+
+2. **Run** · Check the actual local file against the marker.
+
+   ```sh
+   gosync verify-complete --file Notes.txt
+   ```
+
+3. **Run** · A later edit fails even though the size is unchanged.
+
+   ```sh
+   gosync verify-complete --file Notes.txt
+   ```
+
+
+The first check passed. After a same-size edit the old marker failed verification. Wait for the completed version and verify again.
