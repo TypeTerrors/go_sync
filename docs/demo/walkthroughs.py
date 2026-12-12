@@ -111,6 +111,9 @@ def record(binary, topic):
         navigation(binary, topic)
     elif topic in ("B09", "B10", "B11"):
         sources(binary, topic)
+    elif topic.startswith("B"):
+        from search_clips import search
+        search(binary, topic, ready, screen)
     else:
         raise ValueError(f"Unknown topic {topic}")
 

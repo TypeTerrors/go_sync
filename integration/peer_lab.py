@@ -8,6 +8,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -43,6 +44,10 @@ class Feed:
         self.limit = size
         self.closed = threading.Event()
         self.hits = Counter()
+        self.catalog_hits = Counter()
+        self.sections = {}
+        self.section_delays = {}
+        self.unknown_size = False
         self.catalog = ["Coastline", "Coastline After Dark", "Northern Lights", "Spring Tide"]
         fixture = self
 
@@ -53,11 +58,18 @@ class Feed:
             def do_GET(self):
                 url = urlsplit(self.path)
                 if url.path == "/feed":
-                    q = parse_qs(url.query).get("q", [""])[0].casefold()
-                    items = "".join(
-                        f'<item><title>{name}</title><enclosure url="{fixture.url(name)}" '
-                        f'length="{fixture.size}" type="application/octet-stream"/></item>'
-                        for name in fixture.catalog if q in name.casefold())
+                    query = parse_qs(url.query)
+                    q = query.get("q", [""])[0].casefold()
+                    section = query.get("section", [""])[0]
+                    fixture.catalog_hits[section, q] += 1
+                    fixture.closed.wait(fixture.section_delays.get(section, 0))
+                    rows = fixture.sections.get(section, [(n, fixture.size, None) for n in fixture.catalog])
+                    items = ""
+                    for name, size, seeds in rows:
+                        if q in name.casefold():
+                            count = "" if seeds is None else f"<seeders>{seeds}</seeders>"
+                            items += (f'<item><title>{escape(name)}</title>{count}<enclosure url="{escape(fixture.url(name))}" '
+                                      f'length="{size}" type="application/octet-stream"/></item>')
                     data = f"<rss><channel>{items}</channel></rss>".encode()
                     self.send_response(200)
                     self.send_header("Content-Type", "application/rss+xml")
@@ -76,7 +88,8 @@ class Feed:
                     self.send_header("Content-Range", f"bytes {offset}-{fixture.size-1}/{fixture.size}")
                 else:
                     self.send_response(200)
-                self.send_header("Content-Length", str(fixture.size-offset))
+                if not fixture.unknown_size:
+                    self.send_header("Content-Length", str(fixture.size-offset))
                 self.send_header("ETag", '"fixture-1"')
                 self.end_headers()
                 try:

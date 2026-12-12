@@ -71,4 +71,3 @@ python docs/demo/guides.py
 ```
 
 The importer decodes each GIF, checks its still, build stamp, timings, size and hashes, rejects duplicate variants, and regenerates the task pages. Keep macOS checks separate. Shut down and discard the guest after qualification.
-

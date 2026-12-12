@@ -903,6 +903,378 @@
     "still": "a20-ubuntu.png",
     "title": "Check the Linux service across logout"
   },
+  "b01": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 67197,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "b01.gif",
+    "id": "B01",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "251a8cd2b94c955687c8b6838cc0c7e49a87b34ff46b32c372b8d4c4fe0b9499",
+    "prerequisite": "This example uses four local test feeds with different categories, sizes and seed counts.",
+    "result": "All four sources replied. Browsing alone started no downloads.",
+    "sha256": "92e982d194aab7f4f5aa5e3b2ceb2aeaba3ce96a55641ab8718b860d30fc297b",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Leave the search field empty."
+      },
+      {
+        "key": "Enter",
+        "text": "Browse the enabled sources with no search terms."
+      },
+      {
+        "key": "First",
+        "text": "Review the first results while other sources respond."
+      },
+      {
+        "key": "Ready",
+        "text": "The list fills in as more sources finish."
+      },
+      {
+        "key": "↓",
+        "text": "Move to the second title to begin browsing."
+      }
+    ],
+    "still": "b01.png",
+    "title": "Browse without typing a query"
+  },
+  "b02": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 97433,
+    "duration_ms": 16800,
+    "frames": 16,
+    "gif": "b02.gif",
+    "id": "B02",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "62b894c5c375b949f7019c3b3d72178e0f91163aded8ebaa8d6a0a3a58d1a1ad",
+    "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
+    "result": "The query changed. Lighthouse kept its job ID and both copies match.",
+    "sha256": "d87990a1304dfc07882b5d9d87f19349a1989513d28fc646b3888b088afe5511",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Lighthouse is already downloading. Keep the job visible."
+      },
+      {
+        "key": "Type",
+        "text": "Type part of a title in the search field."
+      },
+      {
+        "key": "Enter",
+        "text": "Read both matching titles."
+      },
+      {
+        "key": "/",
+        "text": "Edit the current query without leaving the job."
+      },
+      {
+        "key": "Type",
+        "text": "Add a few more characters."
+      },
+      {
+        "key": "Enter",
+        "text": "Narrow the list to one match."
+      },
+      {
+        "key": "Ready",
+        "text": "The original transfer has finished on both devices."
+      }
+    ],
+    "still": "b02.png",
+    "title": "Edit a search while a job is running"
+  },
+  "b03": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 85292,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "b03.gif",
+    "id": "B03",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "f5ed1333585d6e1873f530fb4d871251baca56f2640a7337b7ba845a8417d379",
+    "prerequisite": "This example uses four local test feeds with different categories, sizes and seed counts.",
+    "result": "Filtering reused the existing results. Each source was queried once.",
+    "sha256": "e59edf50e6c57b1cca578fcb08cb05b7c504cde39e2e6ef39a2ccd49aebdd3a8",
+    "steps": [
+      {
+        "key": "All",
+        "text": "Start from ten results across four categories."
+      },
+      {
+        "key": "→",
+        "text": "Show Games only. Check the count at the right."
+      },
+      {
+        "key": "→",
+        "text": "Show Movies only. Check the count at the right."
+      },
+      {
+        "key": "→",
+        "text": "Show TV only. Check the count at the right."
+      },
+      {
+        "key": "→",
+        "text": "Show Anime only. Check the count at the right."
+      },
+      {
+        "key": "→",
+        "text": "Return to All. The full result list is still here."
+      }
+    ],
+    "still": "b03.png",
+    "title": "Filter by category"
+  },
+  "b04": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 86117,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "b04.gif",
+    "id": "B04",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "fd6d628f1e5df65bf890566d2340b92ec290e0a6d05f8a34ee5ce208eaa72db9",
+    "prerequisite": "This example uses four local test feeds with different categories, sizes and seed counts.",
+    "result": "Daybreak stayed selected while the sort order changed.",
+    "sha256": "dc454f5866013104a634c9fc7e6b12c5ec67fbac178a0f138dcebd4d269622a8",
+    "steps": [
+      {
+        "key": "All",
+        "text": "Start from ten results across four categories."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Daybreak S02 under the default seed order."
+      },
+      {
+        "key": "o",
+        "text": "Sort by size, largest first."
+      },
+      {
+        "key": "o",
+        "text": "Sort by title in alphabetical order."
+      },
+      {
+        "key": "o",
+        "text": "Return to the seed count order."
+      }
+    ],
+    "still": "b04.png",
+    "title": "Change sort order and keep a title selected"
+  },
+  "b05": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 91007,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "b05.gif",
+    "id": "B05",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d6ccd0481d289075962b21e1265f3547e8b2a350e0a31b81a0efb69960caf73b",
+    "prerequisite": "This example uses four local test feeds with different categories, sizes and seed counts.",
+    "result": "The preview closed without starting a job.",
+    "sha256": "b3c9d5549a8e40db8d48ec74a504927f2fdd1984a238ac286ea1e5506050eb89",
+    "steps": [
+      {
+        "key": "All",
+        "text": "Start from ten results across four categories."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Daybreak S02."
+      },
+      {
+        "key": "Enter",
+        "text": "Review its source, size, seed count and input type."
+      },
+      {
+        "key": "Check",
+        "text": "Check the receiving devices and local save folder."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the same highlighted result."
+      }
+    ],
+    "still": "b05.png",
+    "title": "Inspect a result before downloading"
+  },
+  "b06": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 139715,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "b06.gif",
+    "id": "B06",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "95a7355314b3a68b2ff45cdfc158a79d67881b066b6bdcd403aa81e470acc5f0",
+    "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
+    "result": "The completed file is in the default download inbox. Studio used its own inbox.",
+    "sha256": "4721333be57744dc5df7686569e6669c4a048354523f549879339ca07c419bea",
+    "steps": [
+      {
+        "key": "Select",
+        "text": "Highlight the first result in the list."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the local destination before starting."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to this title."
+      },
+      {
+        "key": "d",
+        "text": "Start downloading it with the saved defaults."
+      },
+      {
+        "key": "3",
+        "text": "Follow both copies in Transfers."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for both devices to finish verification."
+      },
+      {
+        "key": "f",
+        "text": "Read the final local path under Save to."
+      }
+    ],
+    "still": "b06.png",
+    "title": "Start a result in the default inbox"
+  },
+  "b07": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 127529,
+    "duration_ms": 22300,
+    "frames": 10,
+    "gif": "b07.gif",
+    "id": "B07",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "5d3724e20bef5b6dd0e618633f3745758afc8761cffd22f2b43e251e50883bed",
+    "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
+    "result": "The history contains two completed jobs. Both files also match on Studio.",
+    "sha256": "a34602cfb87887e75ac5085570357921bb0f320bd5b86d4f263519925aef847c",
+    "steps": [
+      {
+        "key": "Select",
+        "text": "Highlight the first result in the list."
+      },
+      {
+        "key": "Space",
+        "text": "Mark Coastline for download."
+      },
+      {
+        "key": "Space",
+        "text": "Press Space again to clear this mark."
+      },
+      {
+        "key": "Space",
+        "text": "Mark it again to include it in this batch."
+      },
+      {
+        "key": "↓",
+        "text": "Move to the second title."
+      },
+      {
+        "key": "Space",
+        "text": "Add the second title to the batch."
+      },
+      {
+        "key": "d",
+        "text": "Review both titles and the receiving devices."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm the batch. Both jobs start together."
+      },
+      {
+        "key": "j",
+        "text": "Check the two distinct jobs in history."
+      },
+      {
+        "key": "Ready",
+        "text": "Both jobs are complete. Each was fetched just once."
+      }
+    ],
+    "still": "b07.png",
+    "title": "Download two marked results together"
+  },
+  "b08": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 102082,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "b08.gif",
+    "id": "B08",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "214b2945f2fdc1cf7ee5e89d52bf7dfefca0b2748572984ed66eeadb03f7fff9",
+    "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
+    "result": "The completed file is in Cinema. Studio used its own inbox.",
+    "sha256": "12196d4750e96ce0b2aa37cfc01fb81cc1c6ea048c3525ce773392eab72a8bf4",
+    "steps": [
+      {
+        "key": "Select",
+        "text": "Highlight the first result in the list."
+      },
+      {
+        "key": "D",
+        "text": "Use uppercase D to choose where to save the local copy."
+      },
+      {
+        "key": "→",
+        "text": "Open Cinema. Check the current directory."
+      },
+      {
+        "key": "Ctrl+D",
+        "text": "Use the current directory and start the download."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for both devices to finish verification."
+      },
+      {
+        "key": "f",
+        "text": "Read the final local path under Save to."
+      }
+    ],
+    "still": "b08.png",
+    "title": "Pick a local folder before downloading"
+  },
   "b09": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
     "bytes": 98182,
@@ -1046,6 +1418,148 @@
     "still": "b11.png",
     "title": "Discard changes to search sources"
   },
+  "b12": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 132014,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "b12.gif",
+    "id": "B12",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "34d95b857d252a8dc08dd7f3c3efa4e5fa8dd214c50a4fe07153285de4f0067a",
+    "prerequisite": "",
+    "result": "The link worked with all providers disabled. Search is available again.",
+    "sha256": "0cf992bd9177bf3dd148f25a266e4176e02ca8e7598f8657a63b8ecbed4cb643",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "With every source unchecked there are no search results."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste a direct link into the search field."
+      },
+      {
+        "key": "Enter",
+        "text": "Start the file without querying a provider."
+      },
+      {
+        "key": "s",
+        "text": "Check which providers are active."
+      },
+      {
+        "key": "a",
+        "text": "Restore the seven built-ins and the custom feed."
+      },
+      {
+        "key": "Enter",
+        "text": "Save the choices for your next search."
+      },
+      {
+        "key": "s",
+        "text": "Reopen Sources to confirm all eight are enabled."
+      }
+    ],
+    "still": "b12.png",
+    "title": "Start a link with every search source off"
+  },
+  "b13": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 88529,
+    "duration_ms": 14200,
+    "frames": 10,
+    "gif": "b13.gif",
+    "id": "B13",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "be55df3f6b052469c7b93abbf89b4ee620bf5693d5ddda2181907a364103c843",
+    "prerequisite": "This Linux example starts with no indexers.json. Prepare Studio.json with a trusted feed URL and the {query} placeholder. Use the [feed format](../DOWNLOADS.md#custom-feeds) for your own source.",
+    "result": "The selected result came from Studio Archive. With an existing indexers.json, add an entry to its indexers array.",
+    "sha256": "3d91acfeeb7a030ed98ee9716c0f63b2b6bd02d5522dfc4990cbc9d6776d2251",
+    "steps": [
+      {
+        "command": "cat Studio.json",
+        "key": "Run",
+        "text": "Check the source name, category and query placeholder."
+      },
+      {
+        "command": "cp -n Studio.json ~/.config/gosync/cascade/indexers.json",
+        "key": "Run",
+        "text": "Copy the file into the standalone profile. Keep any existing file."
+      },
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Run",
+        "text": "Reopen the terminal to read the new feed."
+      },
+      {
+        "key": "Type",
+        "text": "Search for a title supplied by the new feed."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the matching results."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the source in the selected result’s details."
+      }
+    ],
+    "still": "b13.png",
+    "title": "Add a custom RSS or Atom feed"
+  },
+  "b14": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 106666,
+    "duration_ms": 14200,
+    "frames": 10,
+    "gif": "b14.gif",
+    "id": "B14",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "14fb2997dc800f00c8e6b55e30cb890f410b270c9f272a0cce8d82a335264bdd",
+    "prerequisite": "A local example feed returns HTTP 404 while a second one answers normally.",
+    "result": "Studio Archive still returned both matches. No provider credentials were displayed.",
+    "sha256": "a7a5018c279260e3ae67e2b2d565bb119fb81662e8ed17ac6e1ec7cd8969d9bc",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Search the two enabled sources from the same field."
+      },
+      {
+        "key": "Type",
+        "text": "Enter a term both providers would normally handle."
+      },
+      {
+        "key": "Enter",
+        "text": "Find two usable results and the unavailable count."
+      },
+      {
+        "key": "s",
+        "text": "Check the affected provider and its HTTP status."
+      },
+      {
+        "key": "Esc",
+        "text": "Close Sources without changing any checkboxes."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect a result from the working source."
+      }
+    ],
+    "still": "b14.png",
+    "title": "Review an unavailable search provider"
+  },
   "b15": {
     "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
     "bytes": 115276,
@@ -1135,6 +1649,198 @@
     ],
     "still": "b16.png",
     "title": "Resolve a bare info hash"
+  },
+  "b17": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 125104,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "b17.gif",
+    "id": "B17",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "341b9667e362a0b564426b9421dc32fc579bd3bbaa293f7ecaff9808fac6be65",
+    "prerequisite": "Studio is paired and uses Automatic receiving.",
+    "result": "The final length and hashes match on both devices.",
+    "sha256": "30c9af8eed6ba4eca95da7d81ba32dbcf93896387a55eac6a4f70230a60079e8",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Start in the search field. Direct inputs skip search providers."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste a direct HTTP or HTTPS file URL."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the verified byte count while the total is unknown."
+      },
+      {
+        "key": "3",
+        "text": "Inspect Studio in the transfer tree."
+      },
+      {
+        "key": "Watch",
+        "text": "More chunks arrive. Percentages wait for the final size."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for completion and verification on both devices."
+      },
+      {
+        "key": "f",
+        "text": "Inspect the finished file and its local folder."
+      }
+    ],
+    "still": "b17.png",
+    "title": "Download a file with no declared length"
+  },
+  "b18": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 137646,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "b18.gif",
+    "id": "B18",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "c87958fcdff80af2956a9b71191380fa3f50af382079acaa460ac0374daa414e",
+    "prerequisite": "Studio is paired and uses Automatic receiving.",
+    "result": "Atlas saved this file in Cinema. Studio received its verified copy automatically.",
+    "sha256": "94b6b74cc1558c1a0d88e37a2c13f6106609955bfe93451a703b58e50cb60152",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Start in the search field. Direct inputs skip search providers."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste a direct HTTP or HTTPS file URL."
+      },
+      {
+        "key": "Ctrl+D",
+        "text": "Choose where to save this one local copy."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm Cinema as the local destination."
+      },
+      {
+        "key": "3",
+        "text": "Inspect Studio in the transfer tree."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for completion and verification on both devices."
+      },
+      {
+        "key": "f",
+        "text": "Inspect the finished file and its local folder."
+      }
+    ],
+    "still": "b18.png",
+    "title": "Choose a local folder for a pasted link"
+  },
+  "b19": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 128775,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "b19.gif",
+    "id": "B19",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "22dd13981643e845bfd8339ee3470af2494af085d83530ed37f3319b5e4ff36c",
+    "prerequisite": "Studio is paired and uses Automatic receiving.",
+    "result": "The original file stayed intact. Both completed copies match it and no search provider was contacted.",
+    "sha256": "372912372ea48d231917c2c17cabcee24b028bc28437a48252f5b8b9ad6a6050",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Start in the search field. Direct inputs skip search providers."
+      },
+      {
+        "key": "Ctrl+O",
+        "text": "Browse this device for an existing file."
+      },
+      {
+        "key": "→",
+        "text": "Open Rushes and check the selected file."
+      },
+      {
+        "key": "Enter",
+        "text": "Start a local job and share it with eligible receivers."
+      },
+      {
+        "key": "3",
+        "text": "Inspect Studio in the transfer tree."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for completion and verification on both devices."
+      },
+      {
+        "key": "f",
+        "text": "Inspect the finished file and its local folder."
+      }
+    ],
+    "still": "b19.png",
+    "title": "Mirror a local file with the file picker"
+  },
+  "b20": {
+    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
+    "bytes": 114064,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "b20.gif",
+    "id": "B20",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "8f9f1eb2fe0c26361675d92246b2272eb935d9e08381154c458807601b8ac147",
+    "prerequisite": "Studio is paired and uses Automatic receiving.",
+    "result": "The original file stayed intact. Both completed copies match it and no search provider was contacted.",
+    "sha256": "539f20db9736eecb2b683f62c6b561a4b58aca770afe0d45fdfbfba7a417b0e2",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Start in the search field. Direct inputs skip search providers."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste an existing file path. You can also use a file URL."
+      },
+      {
+        "key": "Enter",
+        "text": "Start the job directly, without waiting for results."
+      },
+      {
+        "key": "3",
+        "text": "Inspect Studio in the transfer tree."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for completion and verification on both devices."
+      },
+      {
+        "key": "f",
+        "text": "Inspect the finished file and its local folder."
+      }
+    ],
+    "still": "b20.png",
+    "title": "Paste a local file path"
   },
   "b21": {
     "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",

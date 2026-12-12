@@ -178,6 +178,8 @@ required sign-in during verification. The optional
 BitTorrented HTTPS search request. Treat it as a secret. A failing provider
 leaves other results usable.
 
+### Custom feeds
+
 To add an RSS or Atom feed, put `indexers.json` in your profile and reopen
 the UI. Replace the example host with your own indexer. Keep `{query}` in
 the URL. Entries can supply magnets, info hashes or direct HTTP(S) enclosures.
