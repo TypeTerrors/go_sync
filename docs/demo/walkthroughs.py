@@ -110,6 +110,9 @@ def record(binary, topic):
     elif topic.startswith("D"):
         from routing_clips import routing
         routing(binary, topic, ready, screen)
+    elif topic.startswith("F") and (14 <= int(topic[1:]) <= 16 or int(topic[1:]) >= 23):
+        from command_clips import commands
+        commands(binary, topic)
     elif topic.startswith("F"):
         from folder_clips import folders
         folders(binary, topic, ready, screen)

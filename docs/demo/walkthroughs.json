@@ -7280,6 +7280,153 @@
     "still": "f13.png",
     "title": "Catch up after a peer goes offline"
   },
+  "f14": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 37991,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f14.gif",
+    "id": "F14",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a8dd99e92ae426ad4de1bcf02463aefd455b060fc10230dc498d3d2a490436b4",
+    "prerequisite": "This example enables a local Studio Archive feed. The command reads the same choices saved in Sources.",
+    "result": "The selected feed answered all three searches without printing a private link.",
+    "sha256": "5fe8f35f5348d1bb5674947458f3f58db3d9fb7d92952504b8169af0ce8358d6",
+    "steps": [
+      {
+        "command": "gosync downloads search coast",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Search the enabled providers. Compare size and source."
+      },
+      {
+        "command": "gosync downloads search \"spring tide\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Use quotes to narrow a multiword search."
+      },
+      {
+        "command": "gosync downloads search \"coastline after\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The table omits the download URL."
+      }
+    ],
+    "still": "f14.png",
+    "title": "Search selected providers in the shell"
+  },
+  "f15": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 85574,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f15.gif",
+    "id": "F15",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "499fad5e44e944d3e69c43733d4b594a8dfd03d39268681c65811a6fb36c22cc",
+    "prerequisite": "Use a trusted file URL and a paired receiver. The example address exists only in this local lab.",
+    "result": "The source saved this file in Exports and mirrored it only to the selected device.",
+    "sha256": "2eba35fa72b3c30acaa6e102617789c3ec4ee98e629ea42494a6b7e0de3b3b4f",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find Studio’s device ID in the peer list."
+      },
+      {
+        "command": "peer=6fc64c38475810022dc171a6634d58cb",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the entire ID of the intended receiver."
+      },
+      {
+        "command": "mkdir ~/Exports",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Prepare a local folder for Atlas."
+      },
+      {
+        "command": "url=http://127.0.0.1:44067/Coastline.bin",
+        "exit_code": 0,
+        "key": "URL",
+        "text": "Use the URL of a file you can download."
+      },
+      {
+        "command": "gosync downloads add \"$url\" --folder ~/Exports --peer \"$peer\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Queue the file and save the returned job ID."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the source’s Save to line."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Atlas used Exports. Studio kept its own inbox."
+      }
+    ],
+    "still": "f15.png",
+    "title": "Add a link with a folder and receiver"
+  },
+  "f16": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 59648,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f16.gif",
+    "id": "F16",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "7f2d4a89009f67754b49390ea5766ddab98450358a3a4ee524f689d357559fa3",
+    "prerequisite": "Start with Coastline downloading on Atlas and Studio receiving a copy.",
+    "result": "The listed download paused with its verified bytes intact.",
+    "sha256": "68d8e3fa54d3cac5f3945b5bcdfa4f2f2293d637095bceccb70750e6909266bc",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=5e241b31dd192680b8475f3be8fc762f",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the complete ID of the download you want to inspect."
+      },
+      {
+        "command": "gosync downloads pause \"$job\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Pause only this local job."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the new state beside the original name."
+      }
+    ],
+    "still": "f16.png",
+    "title": "Read job IDs and pause a download"
+  },
   "f17": {
     "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
     "bytes": 117022,
@@ -7549,5 +7696,1171 @@
     ],
     "still": "f22.png",
     "title": "Revise the folder transfer before sending"
+  },
+  "f23": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 71093,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f23.gif",
+    "id": "F23",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3150b23bfdbd61e3f56cdde90d6e58b5eebc7d3a1576cef09eec70ce6adf442a",
+    "prerequisite": "Use a running GoSync peer with this download in the list.",
+    "result": "Only Coastline paused. The second job finished on both devices.",
+    "sha256": "51b327d05392af0ab1622ad5ed586efca120be11ef3c8a84b7afae58090d21ec",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=7281d663aee99c252238238432e4b3ba",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the full ID shown below Coastline."
+      },
+      {
+        "command": "gosync downloads pause \"$job\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Pause the selected copy only."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "River finished while Coastline stayed paused."
+      }
+    ],
+    "still": "f23.png",
+    "title": "Pause one download from the shell"
+  },
+  "f24": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 58343,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f24.gif",
+    "id": "F24",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3f325cdb174a4b7b45067e3f38422441acc1f28838a22c01824b82e2e2b805fb",
+    "prerequisite": "Use a running GoSync peer with this download in the list.",
+    "result": "The job finished on both peers and the verified local file is in GoSync.",
+    "sha256": "535f5b0f1ffc2b4b59718d1ddd2cd0b9907f379d377d49582b02f8ae1f722bc6",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=ac0ce6b74c747524057234df569107c6",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the full ID shown below Coastline."
+      },
+      {
+        "command": "gosync downloads resume \"$job\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Continue the paused job with its saved data."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the same ID and its published path."
+      }
+    ],
+    "still": "f24.png",
+    "title": "Resume a paused job from the shell"
+  },
+  "f25": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 69715,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f25.gif",
+    "id": "F25",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3bfeff69d41ddd40dffa3d7427fea1af303ec0cdcefd02b728ce997ed7fcbdf1",
+    "prerequisite": "The same Archive directory will be reconnected before retrying.",
+    "result": "The job finished on both peers and the verified local file is in Archive.",
+    "sha256": "780c35d26b5eca88886b8b175b827d7d880162cd56b19964b0155fe2d561edcc",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=0a6fa168bf64bbe20634859de384f8f4",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the full ID shown below Coastline."
+      },
+      {
+        "command": "ls -d ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Reconnect the same storage and check the path."
+      },
+      {
+        "command": "gosync downloads retry \"$job\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Retry after the original destination is available again."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the same ID and its published path."
+      }
+    ],
+    "still": "f25.png",
+    "title": "Retry a restored download destination"
+  },
+  "f26": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 59093,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f26.gif",
+    "id": "F26",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "287467b40a8665730ca0edfe01d994325e860d455e68da9f99cb0381052f73e9",
+    "prerequisite": "On Studio only, cancel a disposable incoming copy. This command removes its partial data immediately.",
+    "result": "The sender completed its file. Studio published no partial content.",
+    "sha256": "32355756839612de8a8e25634bae14617068359b2a923ac0f06ce64cd268233a",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=6ddd8cab84399c960298d349b386e5ed",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the full ID shown below Coastline."
+      },
+      {
+        "command": "gosync downloads cancel \"$job\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Cancel this partial copy. The sender keeps its own file."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the canceled state on this device."
+      }
+    ],
+    "still": "f26.png",
+    "title": "Cancel one local copy by ID"
+  },
+  "f27": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 64559,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f27.gif",
+    "id": "F27",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "15c51ac6e1c4a35dc71704f6d5ace7b7bc4f6a9824590ae28ef17b6726011a4c",
+    "prerequisite": "Forgetting a finished job immediately stops sharing it here. Keep the file’s path for comparison.",
+    "result": "The local job is no longer shared. Its file remains available on disk.",
+    "sha256": "206ed2b7e301a7593688b858981932c58effb5778b20e4e7937bfe0466f96b69",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=0229b37860c24842b29f6e8b7de6fb5f",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the full ID shown below Coastline."
+      },
+      {
+        "command": "gosync downloads forget \"$job\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Remove this history entry and stop serving this file."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The local entry is gone."
+      },
+      {
+        "command": "ls -lh ~/Downloads/GoSync/Coastline.bin",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The finished file is still in the inbox."
+      }
+    ],
+    "still": "f27.png",
+    "title": "Forget a completed job by ID"
+  },
+  "f28": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 58899,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f28.gif",
+    "id": "F28",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "1d432c80edf38947c6d940789f94b67009f220e67f89893092a4f7c59d72c8eb",
+    "prerequisite": "The receiving peer is set to Manual.",
+    "result": "The job finished on both peers and the verified local file is in GoSync.",
+    "sha256": "e4aa5360120f469c690d2675d21cd0c1598a51bfbca8c5b5dd2902bd465e669a",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=70fc4928cea856658d14176f30733fc9",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the full ID shown below Coastline."
+      },
+      {
+        "command": "gosync downloads accept \"$job\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Accept this specific offer on Studio."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the same ID and its published path."
+      }
+    ],
+    "still": "f28.png",
+    "title": "Accept a manual download in the inbox"
+  },
+  "f29": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 64813,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f29.gif",
+    "id": "F29",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "11f08f565771fc1f9af3b23e6176f5e93b7397b1502d71287f0ea85c8b59f282",
+    "prerequisite": "The receiving peer is set to Manual. Use a folder you own on this device.",
+    "result": "The job finished on both peers and the verified local file is in Archive.",
+    "sha256": "5c4ee53af9278dda06b18db24a590c9044b30df4508cf6a7a07f1d4a0ad3a888",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=58ec66fc2255edb0d11ef88f07a3bff0",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use the full ID shown below Coastline."
+      },
+      {
+        "command": "mkdir ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Create a local destination for this incoming file."
+      },
+      {
+        "command": "gosync downloads accept \"$job\" --folder ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Accept this specific offer on Studio."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the same ID and its published path."
+      }
+    ],
+    "still": "f29.png",
+    "title": "Accept a download in a local folder"
+  },
+  "f30": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 130119,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f30.gif",
+    "id": "F30",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "980d33188c3806169911d52c287649a7b3c66ca210f98244e69ad9280b2eeb68",
+    "prerequisite": "Run these commands on Studio, which owns the copy you want to move.",
+    "result": "The receiver moved its own verified file into Archive. The source stayed unchanged.",
+    "sha256": "cf24b213677ededc049bd519be11352fb3e218023f7fd15743eeca0379587701",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the receiver ID and any active jobs on this peer."
+      },
+      {
+        "command": "job=0e78bd515666ef6df0e281473e525f9e",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the job ID from Coastline.bin."
+      },
+      {
+        "command": "mkdir ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Prepare an empty directory."
+      },
+      {
+        "command": "gosync downloads move \"$job\" --folder ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Select the final folder before verification."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The pending location appears beside Save to."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the published file in Archive."
+      }
+    ],
+    "still": "f30.png",
+    "title": "Move an active local download"
+  },
+  "f31": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 76094,
+    "duration_ms": 14600,
+    "frames": 6,
+    "gif": "f31.gif",
+    "id": "F31",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "602838af0ad960f942da92ae1ece24b3ed79d5fb9ba873fde27f71672396f615",
+    "prerequisite": "Run these commands on Studio, which owns the copy you want to move.",
+    "result": "The receiver moved its own verified file into Archive. The source stayed unchanged.",
+    "sha256": "22c86ceb8a7e01c821b59d61b5f4a2a74a393fe08ecf731d9f0686d96eee0f8d",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the receiver ID and any active jobs on this peer."
+      },
+      {
+        "command": "job=adcb5f0b9aaaf8c5edb9aa43667e83ac",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the job ID from Coastline.bin."
+      },
+      {
+        "command": "mkdir ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Prepare an empty directory."
+      },
+      {
+        "command": "gosync downloads move \"$job\" --folder ~/Archive",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "A published copy requires confirmation on this computer."
+      },
+      {
+        "command": "gosync downloads move \"$job\" --folder ~/Archive --confirm",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "After checking the paths, confirm this move."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the published file in Archive."
+      }
+    ],
+    "still": "f31.png",
+    "title": "Confirm a finished move from the shell"
+  },
+  "f32": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 90091,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f32.gif",
+    "id": "F32",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "6d653e8ec2982fa88723e20dad6ca58a57d3f0447a468cb9dd90640269241baa",
+    "prerequisite": "Studio has shared Media with Atlas. Supply your own trusted URL when adding a job.",
+    "result": "The receiver published a verified file in its private Archive directory, which it calls Media.",
+    "sha256": "4f431396d603812e521cc8ecb4e17ee3d753348d29231929b35e4b441a06d15a",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the receiver ID and any active jobs on this peer."
+      },
+      {
+        "command": "job=920eb16355e1221959ddaa90718af10c",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the job ID from Coastline.bin."
+      },
+      {
+        "command": "peer=af64f4361c743e0ef2da29381bfcee4c",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use Studio’s device ID from the peer list."
+      },
+      {
+        "command": "gosync destinations list --peer \"$peer\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the approved labels and current revision."
+      },
+      {
+        "command": "ref=2418e2e2fe14359cd50176153ef22672@1",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Combine Media’s destination ID and revision as ID@REVISION."
+      },
+      {
+        "command": "gosync downloads move \"$job\" --destination \"$peer=$ref\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Ask Studio to use Media for this active copy."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the final path locally on Studio."
+      }
+    ],
+    "still": "f32.png",
+    "title": "Redirect an active receiver by ID"
+  },
+  "f33": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 88600,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f33.gif",
+    "id": "F33",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "041716abb33488a89462670666e0826592164eeb9eb33e612af24122a7f4d81c",
+    "prerequisite": "Studio has shared Media with Atlas. Supply your own trusted URL when adding a job.",
+    "result": "The receiver published a verified file in its private Archive directory, which it calls Media.",
+    "sha256": "8a9be7be09b75479f14a1fcf38004d2d0839182e3a85b3a708d646950f282b09",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the receiver ID and any active jobs on this peer."
+      },
+      {
+        "command": "peer=31a7665e8006abd3ad80a02c11260a81",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use Studio’s device ID from the peer list."
+      },
+      {
+        "command": "gosync destinations list --peer \"$peer\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the approved labels and current revision."
+      },
+      {
+        "command": "ref=7f7efbe2c328ba908b75dfaacd4b1963@1",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Combine Media’s destination ID and revision as ID@REVISION."
+      },
+      {
+        "command": "url=http://127.0.0.1:36289/Coastline.bin",
+        "exit_code": 0,
+        "key": "URL",
+        "text": "For this example, set the URL of the lab download."
+      },
+      {
+        "command": "gosync downloads add \"$url\" --destination \"$peer=$ref\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Reserve Media for Studio before starting the file."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the final path locally on Studio."
+      }
+    ],
+    "still": "f33.png",
+    "title": "Set a destination when adding a download"
+  },
+  "f34": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 33383,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "f34.gif",
+    "id": "F34",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "bddc8d9904e3ee4c919a6b1d28dbb77c7fc1d3361191da7176eb70923fd2c5fe",
+    "prerequisite": "Start with Coastline downloading on Atlas and Studio receiving a copy.",
+    "result": "The script read live host and download states without exposing file URLs.",
+    "sha256": "28871779ae6d680f280c5f6ff6562a87fbc9558ff7ffb6587f96a053e2ff4f4f",
+    "steps": [
+      {
+        "command": "gosync peer status --json | jq '{pid,owner,running}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the host using only three fields."
+      },
+      {
+        "command": "gosync downloads list | jq '.jobs[] | {name,state}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "A pipe automatically selects JSON."
+      },
+      {
+        "command": "gosync downloads list --json | jq '.jobs[] | {name,state,total}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Add the final size in bytes."
+      }
+    ],
+    "still": "f34.png",
+    "title": "Choose fields from JSON output"
+  },
+  "f35": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 101850,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "f35.gif",
+    "id": "F35",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "1102c85cab47c879e287fca4a2cdcb4b8ac2164bad1396da355fa82e6cbbcc4f",
+    "prerequisite": "Start with Coastline downloading on Atlas and Studio receiving a copy.",
+    "result": "The terminal opened Studio’s progress directly for the chosen job.",
+    "sha256": "8ca565014f09ef07203237d42d5359032a1fac9f3a4ec3fd62d3363cdde0fc89",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Match the filename to its full job ID."
+      },
+      {
+        "command": "job=0143b9c3414a18abc14d0fbb12a93b0f",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the complete ID of the download you want to inspect."
+      },
+      {
+        "command": "peer=112d075abaab04edb2985ac34466e553",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy the device ID of the receiving peer."
+      },
+      {
+        "command": "gosync downloads --job \"$job\" --device \"$peer\"",
+        "key": "Type",
+        "text": "Select a job and a specific device together."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the exact receiver in Transfers."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect the selected copy’s verified chunk range."
+      },
+      {
+        "key": "Ready",
+        "text": "The viewed copy has finished verification."
+      }
+    ],
+    "still": "f35.png",
+    "title": "Open a specific device’s copy by ID"
+  },
+  "f36": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 43022,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f36.gif",
+    "id": "F36",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "ca4efcf1a610185c567fe7b62ca53065a134079b6817eb48fb063d89f4b91243",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "Studio can receive downloads unattended again. Existing files did not move.",
+    "sha256": "57233d484e5b75671b363c56cf1f0424eb97a4ace828a0de376bbda417211931",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "gosync destinations mode manual",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Hold new offers for review."
+      },
+      {
+        "command": "gosync destinations mode off",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Ignore new offers while keeping current jobs."
+      },
+      {
+        "command": "gosync destinations mode automatic",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Return to automatic receipt."
+      }
+    ],
+    "still": "f36.png",
+    "title": "Change the receive mode from the shell"
+  },
+  "f37": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 48238,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f37.gif",
+    "id": "F37",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a08242b81b38900f0b4e2ce10122fddfac7aeef7d26183739c9ad687e4334419",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "The next automatic download was published in Archive without an approval prompt.",
+    "sha256": "469f34617978ddecb5150020741af1093c65b6901ab37d7a77963b09222ecc52",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "mkdir ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Create a dedicated private inbox."
+      },
+      {
+        "command": "gosync destinations default ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Save the location for future incoming downloads."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Inspect a new file started on Atlas."
+      }
+    ],
+    "still": "f37.png",
+    "title": "Set a new inbox for future downloads"
+  },
+  "f38": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 58042,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f38.gif",
+    "id": "F38",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a06b30547dfd4e27f693a4124be79dab50988501345c877a55555cc0e480a4f9",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "Atlas can request Media. No folder hint is shared.",
+    "sha256": "b7e0e20ac6a28cbcbf74fd0ad6f94b2e83d055f4e9bb5d1dc7e0b4f3ac150576",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find the full device ID for Atlas on this network."
+      },
+      {
+        "command": "sender=be373e389371772a0b6fbe2403c32472",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Verify the identity and copy the sender ID."
+      },
+      {
+        "command": "mkdir ~/Archive",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Prepare the local folder."
+      },
+      {
+        "command": "gosync destinations add Media ~/Archive --sender \"$sender\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Add the label Media and authorize Atlas."
+      }
+    ],
+    "still": "f38.png",
+    "title": "Add a location for one sender"
+  },
+  "f39": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 54420,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f39.gif",
+    "id": "F39",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "44e5b92d9719b6350b773a608759ef9d245d037c3ed7f8a8c744a9ee54c69314",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "Films has the same destination ID and local directory as Media.",
+    "sha256": "3c70c3e6ab4f18371b9ed7352277b235c26cecfb393bcc179df8ebb40a6467bc",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "loc=f4fa8a0d8e06edc36e13e832ae02356f",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy Media’s full local destination ID."
+      },
+      {
+        "command": "gosync destinations rename \"$loc\" Films",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Change only the display name."
+      },
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Verify that the entry still points to Archive."
+      }
+    ],
+    "still": "f39.png",
+    "title": "Rename a destination by ID"
+  },
+  "f40": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 65153,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f40.gif",
+    "id": "F40",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "1ee0659906ca3a035e5e9d7f077ded97024c4a1d1a2b28a84bee4f451ad8f5a3",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "Atlas can now select Media for new copies.",
+    "sha256": "9fbbe9c49ac20051d77447da6cb1b2a2de9c3d3fea73e479c07e138af05137f9",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find the full device ID for Atlas on this network."
+      },
+      {
+        "command": "sender=d57ef4a01f52cb800391458bf2804953",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Verify the identity and copy the sender ID."
+      },
+      {
+        "command": "loc=d2cbb5577186bf84a99426b3ad5d8d3c",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy Media’s full local destination ID."
+      },
+      {
+        "command": "gosync destinations allow \"$loc\" --sender \"$sender\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Grant this sender access to the selected location."
+      }
+    ],
+    "still": "f40.png",
+    "title": "Allow a sender from the shell"
+  },
+  "f41": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 64472,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f41.gif",
+    "id": "F41",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3a276a5ba652fc088312fd554178b1f7f0f3def458050b5fe26a04d600de9cbe",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "The sender no longer sees Media. The directory remains on Studio.",
+    "sha256": "80ea9023a1708df0ab36759b347c20295147c2427ade03e7dd32354f9c034e8d",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find the full device ID for Atlas on this network."
+      },
+      {
+        "command": "sender=e881f6ee8b22ba97d1510b82ef6ce507",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Verify the identity and copy the sender ID."
+      },
+      {
+        "command": "loc=4580aec1320a1f3e0262d4fcbc819023",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy Media’s full local destination ID."
+      },
+      {
+        "command": "gosync destinations revoke \"$loc\" --sender \"$sender\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Withdraw the sender’s permission to request Media."
+      }
+    ],
+    "still": "f41.png",
+    "title": "Revoke a specific grant from the shell"
+  },
+  "f42": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 127965,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f42.gif",
+    "id": "F42",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "84605985d35f651c171bcd63457b0b7d0800bae903da50e9a93a4de8e98270d5",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "The folder hint disappeared. The sender still has access by label.",
+    "sha256": "2f862742734e57f9ec86f17629f7002fdd188ce9443ecc68f7e41e6158f7c695",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "loc=5f70ad0422148c7c6f28294f82983c78",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy Media’s full local destination ID."
+      },
+      {
+        "command": "gosync destinations display \"$loc\" --show-path=true",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Share only the last folder name with authorized senders."
+      },
+      {
+        "command": "gosync destinations list --peer 27da364e05a2704d6902469a4b495bd4",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Atlas can now see the hint Archive beside Media."
+      },
+      {
+        "command": "gosync destinations display \"$loc\" --show-path=false",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Stop sharing the hint from Studio."
+      },
+      {
+        "command": "gosync destinations list --peer 27da364e05a2704d6902469a4b495bd4",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the label again. The new response omits Archive."
+      }
+    ],
+    "still": "f42.png",
+    "title": "Choose whether to share a short folder hint"
+  },
+  "f43": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 43451,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "f43.gif",
+    "id": "F43",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "4d2c5f2f389e8e1930a564dd285d6310800218809284d21eef7abce5a4f055f2",
+    "prerequisite": "Run on Atlas. Studio is a directly connected paired device that has granted access to Media.",
+    "result": "Atlas saw only approved entries and an inbox option. The private local path stayed on Studio.",
+    "sha256": "131827bcbc0697ec18ddd85374cc21eb0b4c1c26bf978573dc442605c475dbd2",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Identify the receiving device in the peer list."
+      },
+      {
+        "command": "peer=01c0d7bd86be5e1d780186181fcfbdd5",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use Studio’s full ID."
+      },
+      {
+        "command": "gosync destinations list --peer \"$peer\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read Media’s location ID and revision."
+      },
+      {
+        "command": "gosync destinations list --peer \"$peer\" | jq \".entries[].available\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check that this location is currently available."
+      }
+    ],
+    "still": "f43.png",
+    "title": "Read a receiver’s approved locations"
+  },
+  "f44": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 86110,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f44.gif",
+    "id": "F44",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "2e1024f721f65366c248ec7eb38fccf8d4d9a444a688c31bad57c91b7c4f3add",
+    "prerequisite": "Run on Atlas. Studio is a directly connected paired device that has granted access to Media.",
+    "result": "The next download arrived automatically in Archive on Studio.",
+    "sha256": "751f3f04c6de895cc4f56821192416d18c268ab6628c51f48659b3e41cd460bc",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Identify the receiving device in the peer list."
+      },
+      {
+        "command": "peer=1027e8498c0072c828291105e02e4461",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Use Studio’s device ID from the peer list."
+      },
+      {
+        "command": "gosync destinations list --peer \"$peer\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read the approved labels and current revision."
+      },
+      {
+        "command": "ref=d113cb6142b2c78667aa18d18100d1fd@1",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Combine Media’s destination ID and revision as ID@REVISION."
+      },
+      {
+        "command": "gosync destinations remember \"$peer\" \"$ref\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Save this preference for future downloads from Atlas."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Inspect the next completed download on Studio."
+      }
+    ],
+    "still": "f44.png",
+    "title": "Save a receiver preference from the shell"
+  },
+  "f45": {
+    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
+    "bytes": 76379,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f45.gif",
+    "id": "F45",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "02be1431da3bf4657eee2fecb5c49c6c4eb78e3ac1a5bb4bb2ca3a935142b65a",
+    "prerequisite": "Run on Atlas. Studio is a directly connected paired device that has granted access to Media.",
+    "result": "The next download arrived automatically in GoSync on Studio.",
+    "sha256": "914a0fa2d14b37814fbda40123f07e820d7c652d62f17c7b2c9e03840a843268",
+    "steps": [
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Identify the receiving device in the peer list."
+      },
+      {
+        "command": "peer=28ef0d8053b5421d566056c66d7c72b8",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Set the receiver ID you want to reset."
+      },
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Review the remembered folder on the source."
+      },
+      {
+        "command": "gosync destinations reset \"$peer\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Clear the remembered choice for this device."
+      },
+      {
+        "command": "gosync downloads list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Inspect the next completed download on Studio."
+      }
+    ],
+    "still": "f45.png",
+    "title": "Reset a saved receiver preference"
   }
 }

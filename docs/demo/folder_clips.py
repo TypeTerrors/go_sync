@@ -61,11 +61,6 @@ def folders(binary, topic, ready, screen):
 
         permanent(binary, topic)
         return
-    if topic in ("F14", "F15", "F16"):
-        from command_clips import commands
-
-        commands(binary, topic)
-        return
     manual = topic in ("F05", "F19")
     names = ["Studio"] if manual else ["Studio", "Mini"]
     if topic == "F06":

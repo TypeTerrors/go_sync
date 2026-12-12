@@ -17,17 +17,37 @@ CHAPTERS = {
     "C": ("transfers", "Inspect transfers and control jobs"),
     "D": ("receiving", "Receive files and choose destinations"),
     "E": ("desktop", "Use the tray and desktop settings"),
-    "F": ("folders", "Send folders, sync and use the command line")
+    "F": ("folders", "Transfer a folder or keep a shared folder in sync"),
+    "downloads": ("downloads-cli", "Shell commands for downloading and mirroring"),
+    "storage": ("destinations-cli", "Shell commands for receiver storage"),
+    "sessions": ("sessions-cli", "Shell commands for folder sessions"),
+    "hosts": ("peers-cli", "Shell commands for selecting and running peers"),
+    "maintenance": ("maintenance-cli", "Shell commands for setup, checks and recovery"),
 }
+
+
+def section(topic):
+    if topic[0] != "F":
+        return topic[0]
+    n = int(topic[1:])
+    if n <= 13 or 17 <= n <= 22:
+        return "F"
+    for last, name in ((35, "downloads"), (45, "storage"), (59, "sessions"), (68, "hosts")):
+        if n <= last:
+            return name
+    return "maintenance"
 
 
 def chapter(entries, group):
     path, heading = CHAPTERS[group]
-    selected = [(key, d) for key, d in sorted(entries.items()) if d["id"][0] == group]
+    selected = [(key, d) for key, d in sorted(entries.items()) if section(d["id"]) == group]
     if not selected:
         return None
     page = [f"# {heading}", "", "[All walkthroughs](README.md) · [GoSync](../../readme.md)", "",
             "Select a title to jump to the steps. Each still opens its own animation.", ""]
+    if path.endswith("-cli"):
+        page.extend(["These examples use Bash in disposable Linux home directories. Replace the sample IDs, paths and URLs with your own. "
+                     "Confirm the active profile and the full ID before changing a job. Examples with `jq` use it to select fields from GoSync’s JSON output.", ""])
     for key, data in selected:
         page.append(f"- [{data['title']}](#{key})")
     for key, data in selected:
@@ -64,7 +84,7 @@ def update_tracker(tracker, entries):
         row["status"] = "verified" if wanted <= platforms else "recorded"
         for field in ("gif", "still"):
             row[field] = " | ".join("../go_sync/docs/media/walkthroughs/"+d[field] for d in matches)
-        row["guide"] = "../go_sync/docs/walkthroughs/" + CHAPTERS[topic[0]][0] + ".md#" + Path(matches[0]["gif"]).stem
+        row["guide"] = "../go_sync/docs/walkthroughs/" + CHAPTERS[section(topic)][0] + ".md#" + Path(matches[0]["gif"]).stem
         row["build"] = " | ".join(sorted({d["build"].split("commit ")[-1][:7] for d in matches}))
         row["verification"] = "../go_sync/docs/demo/walkthroughs.json"
     with tracker.open("w", newline="") as f:

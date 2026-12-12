@@ -1,4 +1,4 @@
-# Send folders, sync and use the command line
+# Transfer a folder or keep a shared folder in sync
 
 [All walkthroughs](README.md) · [GoSync](../../readme.md)
 
