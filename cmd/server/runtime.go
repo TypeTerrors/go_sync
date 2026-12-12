@@ -136,7 +136,7 @@ type hostController struct {
 	lifetime  *peerprofile.Lifetime
 }
 
-func (h *hostController) AttachTerminal() (func(), error) {
+func (h *hostController) AttachTerminal() (string, func(), error) {
 	return h.lifetime.Attach()
 }
 

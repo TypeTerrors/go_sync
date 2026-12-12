@@ -2,6 +2,7 @@ package peerprofile
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"sync"
 	"sync/atomic"
@@ -18,14 +19,14 @@ const (
 type Lifetime struct {
 	temporary atomic.Bool
 	mu        sync.Mutex
-	terminals int
+	leases    map[string]bool // true once this terminal has reserved a detach
 	stopping  bool
 	timer     *time.Timer
 	stop      context.CancelFunc
 }
 
 func NewLifetime(temporary bool, stop context.CancelFunc) *Lifetime {
-	l := &Lifetime{stop: stop}
+	l := &Lifetime{stop: stop, leases: make(map[string]bool)}
 	l.temporary.Store(temporary)
 	return l
 }
@@ -34,7 +35,7 @@ func NewLifetime(temporary bool, stop context.CancelFunc) *Lifetime {
 func (l *Lifetime) Arm() {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.Temporary() && l.terminals == 0 {
+	if l.Temporary() && len(l.leases) == 0 {
 		l.expireAfter(15 * time.Second)
 	}
 }
@@ -55,28 +56,52 @@ func (l *Lifetime) Terminals() int {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return l.terminals
+	return len(l.leases)
 }
 
 // Each terminal holds a private control connection until it exits, including
 // on a crash. Closing a status, tray or progress connection has no effect.
-func (l *Lifetime) Attach() (func(), error) {
+func (l *Lifetime) Attach() (string, func(), error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.stopping {
-		return nil, errors.New("the temporary peer is shutting down, reopen GoSync")
+		return "", nil, errors.New("the temporary peer is shutting down, reopen GoSync")
 	}
 	l.disarm()
-	l.terminals++
-	return sync.OnceFunc(func() {
+	id := rand.Text()
+	l.leases[id] = false
+	return id, sync.OnceFunc(func() {
 		l.mu.Lock()
 		defer l.mu.Unlock()
-		l.terminals--
-		if l.terminals == 0 && l.Temporary() {
+		delete(l.leases, id)
+		if len(l.leases) == 0 && l.Temporary() {
 			// Allow a concurrent launcher to attach or promote the same peer.
 			l.expireAfter(300 * time.Millisecond)
 		}
 	}), nil
+}
+
+// ReserveDetach makes the last-exit decision atomic across terminals. The
+// HTTP response can arrive well before the terminal closes its lease. Two
+// simultaneous exits must not each rely on the other terminal staying open.
+// A missing, canceled or stale lease can only make us check more carefully.
+func (l *Lifetime) ReserveDetach(id string) bool {
+	if !l.Temporary() {
+		return true
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if _, ok := l.leases[id]; !ok {
+		return false
+	}
+	for other, leaving := range l.leases {
+		if other != id && !leaving {
+			l.leases[id] = true
+			return true
+		}
+	}
+	l.leases[id] = false
+	return false
 }
 
 func (l *Lifetime) Promote() error {
@@ -103,7 +128,7 @@ func (l *Lifetime) expireAfter(delay time.Duration) {
 	t = time.AfterFunc(delay, func() {
 		l.mu.Lock()
 		defer l.mu.Unlock()
-		if l.timer == t && l.Temporary() && l.terminals == 0 {
+		if l.timer == t && l.Temporary() && len(l.leases) == 0 {
 			l.stopping = true
 			l.stop()
 		}

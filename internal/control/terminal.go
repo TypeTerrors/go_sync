@@ -7,7 +7,7 @@ import (
 )
 
 type terminalHost interface {
-	AttachTerminal() (func(), error)
+	AttachTerminal() (string, func(), error)
 	StartService() error
 }
 
@@ -19,12 +19,13 @@ func serveTerminal(mux *http.ServeMux, host terminalHost) {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		release, err := host.AttachTerminal()
+		id, release, err := host.AttachTerminal()
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
 		}
 		defer release()
+		w.Header().Set("GoSync-Terminal", id)
 		w.WriteHeader(http.StatusOK)
 		if err := http.NewResponseController(w).Flush(); err != nil {
 			return
@@ -55,6 +56,7 @@ func (c *Client) HoldTerminal(startup context.Context) error {
 		resp.Body.Close()
 		return errors.New("unable to attach to the temporary peer, reopen GoSync")
 	}
+	c.terminal = resp.Header.Get("GoSync-Terminal")
 	c.release = func() {
 		cancel()
 		resp.Body.Close()

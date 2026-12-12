@@ -119,9 +119,9 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 			if len(downloads) == 0 {
 				err = errors.New("no download host")
 			} else if host, ok := downloads[0].(interface {
-				CheckExit(context.Context) (dm.ExitReport, error)
+				CheckExit(context.Context, string) (dm.ExitReport, error)
 			}); ok {
-				result, err = host.CheckExit(r.Context())
+				result, err = host.CheckExit(r.Context(), req.ID)
 			} else {
 				err = errors.New("update GoSync to check delivery")
 			}
@@ -190,6 +190,7 @@ type Client struct {
 	http      *http.Client
 	transport *http.Transport
 	release   func()
+	terminal  string
 }
 
 func NewClient(socket string) *Client {
@@ -272,7 +273,7 @@ func (c *Client) Snapshot(ctx context.Context) (sessions.Snapshot, error) {
 
 func (c *Client) CheckExit(ctx context.Context) (dm.ExitReport, error) {
 	var report dm.ExitReport
-	err := c.call(ctx, &request{Action: "check-exit"}, &report)
+	err := c.call(ctx, &request{Action: "check-exit", ID: c.terminal}, &report)
 	return report, err
 }
 

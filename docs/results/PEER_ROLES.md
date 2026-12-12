@@ -108,3 +108,9 @@ Run `make check-peer` from a full checkout. To reuse actual matching builds, set
 `docs/demo/swarm.sh python3 -u integration/peer_sources.py /path/to/gosync` starts an isolated LAN with a loopback DHT and original fixture data. The send-only terminal resolved a private catalog result, selected a local file in the picker, pasted a magnet without a display name and pasted the bare 40-digit hash separately. A nonexistent path created no job. Each successful case required a holder proof and a clean terminal exit. The HTTP fixture was fetched once. Tests for direct URLs also run in both two-day trials.
 
 The receiver had DHT disabled, received 30 nested tracks through GoSync on each swarm trial and matched the fixture byte for byte. With one track removed, the album became **Removed locally** and the exit check rejected it until the same track returned. A separate race test exercised truncation, same-name replacement, a missing 75th file and full checks before re-offering a retained directory. Idle scans advance through at most 64 files per healthy job each cycle. Confirmation checks every member.
+
+## Simultaneous closes
+
+Two temporary terminals with one stalled download could previously close together and skip the final warning. On build `e6bf0ef` both windows exited when sent Ctrl+C together. With the fix, all twelve simultaneous trials (six pairs and six trios) retained exactly one terminal with **Keep running** selected. The remaining terminal could dismiss the warning, finish the job and exit normally. Each connection has a private lease. When deciding which exit requires a check, the host excludes leases that have already requested a detach.
+
+The repeatable three-terminal test is in `integration/peer_roles.py`. The race suite `go test -race ./internal/peerprofile ./internal/control ./internal/downloads ./cmd/server` passed, including competing leases, promotion, duplicate release and unknown lease IDs.

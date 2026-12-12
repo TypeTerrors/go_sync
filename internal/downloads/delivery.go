@@ -170,9 +170,9 @@ func (m *Manager) monitorDeliveries() {
 
 // CheckExit uses fresh challenges for every shared job. Cached badges,
 // forwarded progress and a local 100% can never authorize the final exit.
-func (m *Manager) CheckExit(ctx context.Context) (dm.ExitReport, error) {
+func (m *Manager) CheckExit(ctx context.Context, terminal string) (dm.ExitReport, error) {
 	report := dm.ExitReport{}
-	if !m.cfg.Lifetime.Temporary() || m.cfg.Lifetime.Terminals() > 1 {
+	if m.cfg.Lifetime.ReserveDetach(terminal) {
 		report.Detached = true
 		return report, nil
 	}

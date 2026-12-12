@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+from threading import Barrier
 
 from peer_lab import Lab, MIB, until
 
@@ -65,6 +66,40 @@ def launch(binary):
             term.process.wait(timeout=3)
         stopped(lab)
         print("PASS · bare and explicit terminals share one host, last exit, crash, HUP and stale socket recovery")
+
+
+def simultaneous_exit(binary):
+    with Lab(binary, size=8*MIB, delay=.001) as lab, ExitStack() as stack:
+        lab.setup(["Atlas"])
+        lab.feed.limit = 3*MIB
+        terminals = [stack.enter_context(lab.terminal("Atlas")) for _ in range(3)]
+        for ui in terminals:
+            ui.wait("Send only")
+        job = lab.downloads("Atlas", "add", lab.feed.url("Shared"))["id"]
+        until("partial", lambda: lab.job("Atlas", job, minimum=2*MIB))
+        for ui in terminals:
+            ui.wait("Shared.bin")
+        ready = Barrier(len(terminals))
+
+        def leave(ui):
+            ready.wait(timeout=5)
+            ui.send("\x03", 0)
+
+        with ThreadPoolExecutor(max_workers=len(terminals)) as pool:
+            list(pool.map(leave, terminals))
+        until("one last exit", lambda: all(ui.process.poll() is not None or "Still working" in ui.text()
+                                          for ui in terminals))
+        remaining = [ui for ui in terminals if ui.process.poll() is None]
+        assert len(remaining) == 1, f"{len(remaining)} exit warnings"
+        ui = remaining[0]
+        ui.send("\x1b")
+        ui.wait("Shared.bin")
+        assert status(lab)["terminals"] == 1
+        lab.feed.limit = lab.feed.size
+        lab.verify(job, "Atlas")
+        quit_terminal(ui)
+        stopped(lab)
+        print("PASS · simultaneous closes leave exactly one terminal responsible for unfinished work")
 
 
 def promotion(binary):
@@ -428,7 +463,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if os.environ.get("GOSYNC_PRIVATE_LAN") != "1":
         raise RuntimeError("Use docs/demo/isolated.sh")
-    for check in (launch, promotion, foreground, outbound, restore_policy, resume_origin, exit_prompt, retry_delivery):
+    for check in (launch, simultaneous_exit, promotion, foreground, outbound, restore_policy, resume_origin, exit_prompt, retry_delivery):
         check(args.binary)
     two_days(args.binary)
     two_days(args.binary, named=True)
