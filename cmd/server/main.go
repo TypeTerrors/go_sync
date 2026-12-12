@@ -62,6 +62,10 @@ func run() error {
 			return launchMode(append([]string{"--mode=desktop"}, os.Args[2:]...))
 		case "--status":
 			return downloadsCommand(append([]string{"status"}, os.Args[2:]...))
+		case "backup":
+			return backupCommand(os.Args[2:])
+		case "recover":
+			return recoverCommand(os.Args[2:])
 		case "peer":
 			return peerArgs(os.Args[2:])
 		case "destinations":
@@ -104,7 +108,7 @@ func runDaemon(arguments []string, describe bool) error {
 		fmt.Fprintln(flags.Output(), "GoSync "+version.Summary())
 		fmt.Fprint(flags.Output(), peerUsage)
 		fmt.Fprintln(flags.Output())
-		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: peer, downloads, destinations, session, tui, init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete\nUse gosync COMMAND --help for the selected tool.")
+		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: peer, downloads, destinations, session, tui, init, config, trust, status, rescan, inspect, verify, history, restore, backup, recover, prune, complete, verify-complete\nUse gosync COMMAND --help for the selected tool.")
 		fmt.Fprintln(flags.Output(), "Version: gosync --version")
 		flags.PrintDefaults()
 	}
