@@ -333,6 +333,9 @@ func (m model) receivingView(body []string) string {
 	for i := start; i < min(len(items), start+n-12); i++ {
 		item := items[i]
 		note := fmt.Sprintf("%d senders", len(item.Senders))
+		if len(item.Senders) == 1 {
+			note = "1 sender"
+		}
 		if i == 0 {
 			note = "Future jobs"
 		} else if len(item.Senders) == 0 {
