@@ -1,0 +1,208 @@
+package downloads
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+)
+
+func finishedFixture(t *testing.T, m *Manager) (dm.Job, []byte) {
+	t.Helper()
+	src := filepath.Join(t.TempDir(), "Sonata.bin")
+	data := bytes.Repeat([]byte("piano"), 900001)
+	if err := os.WriteFile(src, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return waitJob(t, m, addTest(t, m, src), finished), data
+}
+
+func anotherVolume(t *testing.T, m *Manager, original location) location {
+	t.Helper()
+	roots := []string{os.Getenv("GOSYNC_TEST_VOLUME"), "/dev/shm"}
+	for _, root := range roots {
+		if root == "" {
+			continue
+		}
+		dir, err := os.MkdirTemp(root, "gosync-test-")
+		if err != nil {
+			continue
+		}
+		t.Cleanup(func() { os.RemoveAll(dir) })
+		to, err := m.bind(location{Folder: dir, Label: "External"}, false, 0)
+		if err == nil && to.Volume.Device != original.Volume.Device {
+			return to
+		}
+	}
+	t.Skip("set GOSYNC_TEST_VOLUME to a second writable filesystem")
+	return location{}
+}
+
+func expectMoved(t *testing.T, m *Manager, before dm.Job, folder string, data []byte) dm.Job {
+	t.Helper()
+	after := waitJob(t, m, before.ID, func(j dm.Job) bool { return j.State == dm.Complete && filepath.Dir(j.Path) == folder })
+	checkFile(t, after.Path, data)
+	if before.Digest != after.Digest {
+		t.Fatal("changed digest")
+	}
+	for end := time.Now().Add(5 * time.Second); ; {
+		if _, err := os.Stat(before.Path); os.IsNotExist(err) {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("did not clean up original", m.lookup(before.ID).snapshot())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	return after
+}
+
+func TestFinishedMovesConfirmPreserveAndServe(t *testing.T) {
+	cfg := testConfig(t)
+	m := openTest(t, cfg)
+	job, data := finishedFixture(t, m)
+	same := t.TempDir()
+	old, err := os.Stat(job.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	collision := filepath.Join(same, job.Name)
+	if err := os.WriteFile(collision, []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	move := dm.Request{Action: "move", ID: job.ID, Folder: same}
+	if _, err := m.Action(t.Context(), move); err == nil {
+		t.Fatal("moved without confirmation")
+	}
+	checkFile(t, job.Path, data)
+	move.Confirm = true
+	if _, err := m.Action(t.Context(), move); err != nil {
+		t.Fatal(err)
+	}
+	job = expectMoved(t, m, job, same, data)
+	info, err := os.Stat(job.Path)
+	if err != nil || !os.SameFile(info, old) {
+		t.Fatal("same-volume move copied the whole file", err)
+	}
+	checkFile(t, collision, []byte("keep"))
+	j := m.lookup(job.ID)
+	j.mu.Lock()
+	from := j.rec.Assigned
+	j.mu.Unlock()
+	target := anotherVolume(t, m, from)
+	move.Folder = target.Folder
+	if _, err := m.Action(t.Context(), move); err != nil {
+		t.Fatal(err)
+	}
+	job = expectMoved(t, m, job, target.Folder, data)
+	m.Close()
+	m = openTest(t, cfg)
+	j = m.lookup(job.ID)
+	if j.snapshot().Path != job.Path {
+		t.Fatal("lost serving path")
+	}
+	j.mu.Lock()
+	p, h := j.payload, j.rec.Header
+	j.mu.Unlock()
+	buf := make([]byte, dm.ChunkSize)
+	if _, err := p.checked(h, 0, buf); err != nil || !bytes.Equal(buf, data[:len(buf)]) {
+		t.Fatal("cannot relay from new volume", err)
+	}
+}
+
+// Recreate the exact durable state of each interruption. No mocks of rename,
+// the destination filesystem, signed proofs or the normal recovery worker.
+func TestMoveJournalRecovery(t *testing.T) {
+	for _, scenario := range []string{"mid-copy", "collision", "after-rename", "before-cleanup", "edited-original", "edited-new"} {
+		t.Run(scenario, func(t *testing.T) {
+			cfg := testConfig(t)
+			m := openTest(t, cfg)
+			before, data := finishedFixture(t, m)
+			m.Close()
+			j := m.lookup(before.ID)
+			r, p := j.rec, j.payload
+			to := anotherVolume(t, m, r.Assigned)
+			mv := newMove(to, true)
+			oldID, err := p.stamp()
+			if err != nil {
+				t.Fatal(err)
+			}
+			mv.SourceID = oldID
+			stage := p.at(to, mv.Stage)
+			if err = stage.prepare(); err != nil {
+				t.Fatal(err)
+			}
+			if err = stage.writeAt(data[:dm.ChunkSize], 0, true); err != nil {
+				t.Fatal(err)
+			}
+			checkFile(t, before.Path, data)
+			j.rec.Move = mv
+			j.rec.State = dm.Moving
+			if scenario != "mid-copy" {
+				if err = copyVerified(t.Context(), p, stage, r.Header); err != nil {
+					t.Fatal(err)
+				}
+				mv.Candidate = before.Name
+				mv.Token, err = stage.stamp()
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err = j.saveLocked(); err != nil {
+				t.Fatal(err)
+			}
+			final := filepath.Join(to.Folder, before.Name)
+			switch scenario {
+			case "mid-copy":
+			case "collision":
+				if err = os.WriteFile(final, []byte("another file"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			default:
+				if err = publishAt(to, mv.Stage, to, mv.Candidate); err != nil {
+					t.Fatal(err)
+				}
+				checkFile(t, before.Path, data)
+				checkFile(t, final, data)
+				if scenario != "after-rename" {
+					j.rec.Previous = &previousCopy{From: r.Assigned, Name: r.FinalName, Token: oldID}
+					j.rec.Move = nil
+					j.rec.Assigned, j.rec.Folder = to, to.Folder
+					j.rec.State = dm.Complete
+					if err = j.saveLocked(); err != nil {
+						t.Fatal(err)
+					}
+					if scenario == "edited-original" {
+						if err = os.WriteFile(before.Path, []byte("my edit"), 0600); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if scenario == "edited-new" {
+						if err = os.WriteFile(final, []byte("my edit"), 0600); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+			}
+			m = openTest(t, cfg)
+			if scenario == "edited-original" || scenario == "edited-new" {
+				waitJob(t, m, before.ID, func(j dm.Job) bool { return j.Error != "" })
+				if scenario == "edited-original" {
+					checkFile(t, before.Path, []byte("my edit"))
+					checkFile(t, final, data)
+				} else {
+					checkFile(t, before.Path, data)
+					checkFile(t, final, []byte("my edit"))
+				}
+				return
+			}
+			expectMoved(t, m, before, to.Folder, data)
+			if scenario == "collision" {
+				checkFile(t, final, []byte("another file"))
+			}
+		})
+	}
+}

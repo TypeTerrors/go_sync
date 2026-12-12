@@ -54,7 +54,7 @@ func (m *Manager) loadPolicy() error {
 	}
 	seen := map[string]bool{}
 	for _, e := range p.Entries {
-		if !validID(e.ID) || seen[e.ID] || e.Revision == 0 || e.Revision > p.Revision || !validLabel(e.Label) || e.Folder == "" || e.Volume == (directoryID{}) {
+		if !validID(e.ID) || seen[e.ID] || e.Revision == 0 || e.Revision > p.Revision || !validLabel(e.Label) || e.Folder == "" || e.Volume == (diskID{}) {
 			return errors.New("invalid saved destination")
 		}
 		seen[e.ID] = true
@@ -140,7 +140,7 @@ func (m *Manager) describe(loc location) dm.Destination {
 	d := dm.Destination{ID: loc.ID, Label: loc.Label, Path: loc.Folder, Revision: loc.Revision, Available: true}
 	_, err := m.bind(loc, false, 0)
 	if err != nil {
-		if loc.Volume == (directoryID{}) && loc.Folder != "" && errors.Is(err, os.ErrNotExist) && !unavailableMount(loc.Folder) {
+		if loc.Volume == (diskID{}) && loc.Folder != "" && errors.Is(err, os.ErrNotExist) && !unavailableMount(loc.Folder) {
 			// The initial inbox is normally created by the first download.
 			return d
 		}

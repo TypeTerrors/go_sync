@@ -183,6 +183,9 @@ func (m *Manager) Action(ctx context.Context, req dm.Request) (string, error) {
 	if j == nil {
 		return "", errors.New("unknown download")
 	}
+	if req.Action == "move" {
+		return req.ID, j.move(ctx, req)
+	}
 	if req.Action == "reroute" {
 		return m.replan(j, req)
 	}

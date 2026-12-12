@@ -13,12 +13,20 @@ import (
 const noFollow = unix.O_NOFOLLOW
 const directoryOnly = unix.O_DIRECTORY
 
-func identity(info os.FileInfo) (directoryID, error) {
+func identityOfEntry(info os.FileInfo) (diskID, error) {
+	st, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || int(st.Uid) != os.Geteuid() || !info.IsDir() && !privateFile(info) {
+		return diskID{}, errors.New("unexpected download entry")
+	}
+	return diskID{Device: uint64(st.Dev), Inode: st.Ino}, nil
+}
+
+func identity(info os.FileInfo) (diskID, error) {
 	st, ok := info.Sys().(*syscall.Stat_t)
 	if !ok || !info.IsDir() || int(st.Uid) != os.Geteuid() {
-		return directoryID{}, errors.New("choose a directory owned by this account")
+		return diskID{}, errors.New("choose a directory owned by this account")
 	}
-	return directoryID{Device: uint64(st.Dev), Inode: st.Ino}, nil
+	return diskID{Device: uint64(st.Dev), Inode: st.Ino}, nil
 }
 
 func privateFile(info os.FileInfo) bool {

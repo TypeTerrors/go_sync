@@ -113,7 +113,7 @@ func (j *job) publicLabel() string {
 	if j.rec.Unresolved {
 		return "Needs folder"
 	}
-	loc := j.rec.Assigned
+	loc := j.rec.destination()
 	if loc.ID == "" {
 		if loc.Label == "Default inbox" {
 			return loc.Label

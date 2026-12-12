@@ -25,7 +25,7 @@ import (
 type downloadOptions struct {
 	routes                                       map[string]dm.Choice
 	incoming                                     string
-	resetMode, resetFolder                       bool
+	resetMode, resetFolder, confirm              bool
 	jobID, deviceID                              string
 	action, arg, state, config                   string
 	profile                                      downloadProfile
@@ -46,6 +46,8 @@ gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info ha
 gosync downloads list                  Print devices, files, jobs and verified ranges
 gosync downloads pause|resume|retry|cancel|forget ID
 gosync downloads accept ID [--folder DIR]
+gosync downloads move ID --folder DIR [--confirm]  Relocate this copy (confirm once complete)
+gosync downloads move ID --destination DEVICE=ID@REVISION|default  Request an active peer move
 gosync destinations --help             Manage receiving and named folders
 gosync downloads start|stop            Manage the standalone background host
 gosync downloads host                  Run the standalone host in the foreground
@@ -61,7 +63,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		o.action, args = args[0], args[1:]
 	}
 	switch o.action {
-	case "search", "add", "pause", "resume", "retry", "accept", "cancel", "forget":
+	case "search", "add", "pause", "resume", "retry", "accept", "move", "cancel", "forget":
 		if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 			o.arg, args = args[0], args[1:]
 		} else if o.action != "search" {
@@ -108,8 +110,12 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		if o.action == "shutdown" {
 			flags.BoolVar(&o.force, "force", false, "Confirm stopping active jobs")
 		}
-		if o.action == "add" || o.action == "accept" {
+		if o.action == "add" || o.action == "accept" || o.action == "move" {
 			flags.StringVar(&o.folder, "folder", "", "Destination directory")
+		}
+		if o.action == "move" {
+			flags.BoolVar(&o.confirm, "confirm", false, "Confirm moving a finished local copy")
+			flags.Func("destination", "Request DEVICE=ID@REVISION or DEVICE=default", o.destination)
 		}
 		if o.action == "add" {
 			flags.Var(&o.peers, "peer", "Restrict mirroring to this device ID (repeatable)")
@@ -118,6 +124,11 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	}
 	if err := flags.Parse(args); err != nil {
 		return o, err
+	}
+	if o.action == "move" {
+		if o.folder == "" && len(o.routes) != 1 || o.folder != "" && len(o.routes) != 0 || len(o.routes) > 0 && o.confirm {
+			return o, errors.New("choose either --folder DIR [--confirm] or one --destination DEVICE=ID@REVISION")
+		}
 	}
 	if flags.NArg() != 0 {
 		return o, errors.New("unexpected argument, quote inputs containing spaces")
@@ -301,7 +312,7 @@ func downloadsCommand(args []string) error {
 		}
 		return json.NewEncoder(os.Stdout).Encode(snapshot)
 	}
-	req := dm.Request{Destinations: o.routes, Action: o.action, ID: o.arg, Folder: o.folder, Peers: o.peers}
+	req := dm.Request{Confirm: o.confirm, Destinations: o.routes, Action: o.action, ID: o.arg, Folder: o.folder, Peers: o.peers}
 	if o.action == "add" {
 		req.Source, req.ID = o.arg, ""
 		if !catalog.Direct(o.arg) {

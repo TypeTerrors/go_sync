@@ -274,7 +274,7 @@ func (j *job) note(l *link, offer *pb.DownloadListing) {
 			continue
 		}
 		switch p.State {
-		case dm.Queued, dm.Running, dm.Waiting, dm.Verifying, dm.Paused, dm.Failed, dm.NeedsFolder:
+		case dm.Queued, dm.Running, dm.Waiting, dm.Verifying, dm.Paused, dm.Failed, dm.NeedsFolder, dm.Moving:
 		case dm.Offered, dm.Canceled:
 			if p.VerifiedBytes != 0 || len(p.Verified) != 0 || len(p.Receiving) != 0 {
 				continue

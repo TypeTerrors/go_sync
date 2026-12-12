@@ -16,6 +16,7 @@ const (
 	NeedsFolder      = "needs folder"
 	NeedsDestination = "needs destination"
 	Verifying        = "verifying"
+	Moving           = "moving"
 	Paused           = "paused"
 	Failed           = "failed"
 	Canceled         = "canceled"
@@ -23,6 +24,7 @@ const (
 )
 
 type Request struct {
+	Confirm      bool              `json:"confirm,omitempty"`
 	Destinations map[string]Choice `json:"destinations,omitempty"`
 	Action       string            `json:"action"`
 	ID           string            `json:"id,omitempty"`
@@ -100,12 +102,15 @@ type File struct {
 }
 
 type Job struct {
-	Destinations map[string]Choice `json:"destinations,omitempty"`
-	Targets      []string          `json:"targets,omitempty"`
-	ID           string            `json:"id"`
-	Name         string            `json:"name"`
-	Origin       string            `json:"origin"`
-	Kind         string            `json:"kind"`
+	StagingFolder   string            `json:"staging_folder,omitempty"`
+	MovingPublished bool              `json:"moving_published,omitempty"`
+	ReceiverChoice  bool              `json:"receiver_choice,omitempty"`
+	Destinations    map[string]Choice `json:"destinations,omitempty"`
+	Targets         []string          `json:"targets,omitempty"`
+	ID              string            `json:"id"`
+	Name            string            `json:"name"`
+	Origin          string            `json:"origin"`
+	Kind            string            `json:"kind"`
 	// A summary has only the local progress totals used in the job list.
 	Summary bool `json:"summary,omitempty"`
 	// Total is -1 until an unknown-length source reaches EOF.

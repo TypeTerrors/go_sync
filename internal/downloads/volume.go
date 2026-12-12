@@ -11,14 +11,14 @@ import (
 	"syscall"
 )
 
-type directoryID struct {
+type diskID struct {
 	Device uint64
 	Inode  uint64
 }
 
 type location struct {
 	Folder string
-	Volume directoryID
+	Volume diskID
 	Label  string
 	// ID is empty for the default inbox and for receiver-local choices.
 	ID       string `json:",omitempty"`
@@ -47,6 +47,11 @@ func cleanLocation(folder string) (string, error) {
 		return "", errors.New("choose an absolute folder without parent traversal")
 	}
 	folder = filepath.Clean(folder)
+	for _, part := range strings.Split(filepath.ToSlash(folder), "/") {
+		if strings.HasPrefix(strings.ToLower(part), ".gosync-local-") {
+			return "", errors.New("select a folder outside partial downloads")
+		}
+	}
 	if runtime.GOOS == "darwin" {
 		for _, alias := range []string{"/tmp", "/var"} {
 			if folder == alias || strings.HasPrefix(folder, alias+"/") {
@@ -103,7 +108,7 @@ func (m *Manager) bind(loc location, create bool, need int64) (location, error) 
 	if err != nil {
 		return loc, folderError(err)
 	}
-	if loc.Volume == (directoryID{}) && create && !unavailableMount(folder) {
+	if loc.Volume == (diskID{}) && create && !unavailableMount(folder) {
 		if err := os.MkdirAll(folder, 0700); err != nil {
 			return loc, folderError(err)
 		}
@@ -146,7 +151,7 @@ func (loc location) check(info os.FileInfo, write bool) error {
 	if err != nil {
 		return err
 	}
-	if loc.Volume != (directoryID{}) && id != loc.Volume {
+	if loc.Volume != (diskID{}) && id != loc.Volume {
 		return errors.New("directory changed or drive disconnected")
 	}
 	if write && (info.Mode().Perm()&0700 != 0700 || info.Mode().Perm()&0002 != 0) {

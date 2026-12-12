@@ -217,8 +217,8 @@ func TestExplicitChoiceNeverFallsBack(t *testing.T) {
 	if srv.requests.Load() != 1 || b.job(second).ID != "" {
 		t.Fatal("used revoked access")
 	}
-	if _, err = os.Stat(b.cfg.ReceiveFolder); !os.IsNotExist(err) {
-		t.Fatal("unexpected fallback inbox", err)
+	if entries, e := os.ReadDir(b.cfg.ReceiveFolder); e != nil || len(entries) != 0 {
+		t.Fatal("unexpected fallback copy", e, entries)
 	}
 }
 

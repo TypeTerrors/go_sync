@@ -38,10 +38,17 @@ func (o *downloadOptions) destination(value string) error {
 	receiver, ref, _ := strings.Cut(value, "=")
 	id, version, _ := strings.Cut(ref, "@")
 	rev, err := strconv.ParseUint(version, 10, 64)
-	if err != nil || rev == 0 {
+	useDefault := ref == "default" && (o.action == "move" || o.action == "add")
+	if !useDefault && (err != nil || rev == 0) {
 		return errors.New("use DEVICE=ID@REVISION from gosync destinations list --peer DEVICE")
 	}
-	for _, token := range []string{receiver, id} {
+	tokens := []string{receiver}
+	if useDefault {
+		id, rev = "", 0
+	} else {
+		tokens = append(tokens, id)
+	}
+	for _, token := range tokens {
 		if _, err := hex.DecodeString(token); err != nil || len(token) != 32 || token != strings.ToLower(token) {
 			return errors.New("expected a full device ID and destination ID")
 		}

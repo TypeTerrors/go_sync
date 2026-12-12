@@ -85,20 +85,45 @@ func (s *service) Reserve(ctx context.Context, r *pb.DownloadReservation) (*pb.D
 		return nil, err
 	}
 	m := s.host
+	useDefault := r.GetChange() && r.Destination == "" && r.Revision == 0
 	if r.GetReceiver() != m.cfg.Device.ID || origin == m.cfg.Device.ID || len(r.JobKey) != ed25519.PublicKeySize ||
-		!validID(r.Destination) || r.Revision == 0 || !ed25519.Verify(r.JobKey, reservationProof(origin, r), r.Signature) {
+		!useDefault && (!validID(r.Destination) || r.Revision == 0) || !ed25519.Verify(r.JobKey, reservationProof(origin, r), r.Signature) {
 		return nil, status.Error(codes.InvalidArgument, "invalid destination request")
 	}
-	loc, err := m.allowed(origin, r.Destination, r.Revision)
+	jobID := fingerprint(r.JobKey)
+	var j *job
+	if r.Change {
+		j = m.lookup(jobID)
+		if j == nil || m.current().Mode == "off" {
+			return nil, status.Error(codes.FailedPrecondition, "receiver controls this copy")
+		}
+	}
+	var loc location
+	if useDefault {
+		// Do not create folders on a remote request, especially for
+		// manual offers. The local worker pins the inbox on acceptance.
+		j.mu.Lock()
+		loc = j.rec.Assigned
+		j.mu.Unlock()
+		if loc.Label != "Default inbox" {
+			return nil, status.Error(codes.FailedPrecondition, "receiver controls this copy")
+		}
+	} else {
+		loc, err = m.allowed(origin, r.Destination, r.Revision)
+	}
 	if err != nil {
 		return nil, status.Error(codes.PermissionDenied, "permission or destination changed")
 	}
-	if _, err = m.bind(loc, false, 0); err != nil {
-		return nil, status.Error(codes.FailedPrecondition, "location unavailable")
+	if !useDefault || loc.Volume != (diskID{}) {
+		if _, err = m.bind(loc, false, 0); err != nil {
+			return nil, status.Error(codes.FailedPrecondition, "location unavailable")
+		}
 	}
-	jobID := fingerprint(r.JobKey)
 	if r.Change {
-		return nil, status.Error(codes.FailedPrecondition, "choose a destination before submission")
+		if j.setLocation(ctx, loc, origin, false) != nil {
+			return nil, status.Error(codes.FailedPrecondition, "receiver controls this copy")
+		}
+		return ack(r, loc, time.Time{}), nil
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -163,8 +188,12 @@ func (m *Manager) resolveReservation(rec *record) error {
 		rec.Error = "Destination expired or permission changed. Choose a local folder."
 		return nil
 	}
-	rec.Assigned = loc
-	rec.Folder = loc.Folder
+	if rec.Folder == "" {
+		rec.Assigned = loc
+		rec.Folder = loc.Folder
+	} else {
+		rec.Move = newMove(loc, false)
+	}
 	return nil
 }
 
@@ -207,7 +236,7 @@ func (j *job) requestChoice(ctx context.Context, receiver string, d dm.Choice, c
 		}
 		return nil, errors.New("receiver did not confirm the destination")
 	}
-	if !authenticated(ctx, &actual, receiver) || a.GetReceiver() != receiver || a.Job != j.id || a.Destination != d.ID || a.Revision != d.Revision || !validLabel(a.Label) || (!change && a.ExpiresMs <= 0) {
+	if !authenticated(ctx, &actual, receiver) || a.GetReceiver() != receiver || a.Job != j.id || a.Destination != d.ID || a.Revision != d.Revision || (!validLabel(a.Label) && !(change && d.ID == "" && a.Label == "Default inbox")) || (!change && a.ExpiresMs <= 0) {
 		return nil, errors.New("invalid destination confirmation")
 	}
 	return a, nil

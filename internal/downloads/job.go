@@ -27,6 +27,9 @@ import (
 // Only Header and Signature cross the network. The original URL, validators,
 // device-local paths and signing key stay in the private state directory.
 type record struct {
+	Move                      *moveIntent          `json:",omitempty"`
+	Previous                  *previousCopy        `json:",omitempty"`
+	OwnerChoice               bool                 `json:",omitempty"`
 	Routes                    map[string]dm.Choice `json:",omitempty"`
 	Receipts                  map[string]receipt   `json:",omitempty"`
 	Unresolved                bool                 `json:",omitempty"`
@@ -126,12 +129,15 @@ func (m *Manager) load(id string) (*job, error) {
 	if r.Stage != "" && (!strings.HasPrefix(r.Stage, ".gosync-local-") || filepath.Base(r.Stage) != r.Stage) {
 		return nil, errors.New("invalid staging name")
 	}
+	if err := checkMove(r); err != nil {
+		return nil, err
+	}
 	j := m.newJob(r)
 	j.local.Parent = r.Parent
 	if p := r.Checkpoint; p != nil && (r.State == dm.Paused || r.State == dm.Failed || r.State == dm.NeedsFolder) {
 		j.local.Verified, j.local.Bytes, j.swarmBytes = slices.Clone(p.Verified), p.Bytes, p.SwarmBytes
 	}
-	if r.State == dm.Complete {
+	if r.State == dm.Complete || r.publishedMove() {
 		j.payload = j.storage(r.FinalName)
 		j.local.Bytes = r.Header.Total
 		for i := 0; r.Header.chunkLength(i) > 0; i++ {
@@ -155,7 +161,7 @@ func (j *job) localLocked() dm.Progress {
 	p := j.local
 	p.Peer = j.host.device()
 	p.State = j.rec.State
-	p.Destination = j.rec.Assigned.Label
+	p.Destination = j.rec.destination().Label
 	if p.State == dm.Complete {
 		// Complete implies the full interval. This keeps old downloads
 		// from repeatedly transmitting identical all-ones bitmaps.
@@ -179,8 +185,13 @@ func (j *job) view(detail bool) dm.Job {
 	r, h := j.rec, j.rec.Header
 	s := dm.Job{ID: j.id, Name: h.Name, Origin: h.Origin, Kind: h.Kind, Total: h.Total, State: r.State, Error: r.Error, Created: r.Created,
 		SwarmPeers: j.swarmPeers, Digest: hex.EncodeToString(h.Digest)}
-	s.Folder = r.Folder
-	if r.FinalName != "" && r.State == dm.Complete {
+	s.Folder = r.destination().Folder
+	s.ReceiverChoice = r.OwnerChoice
+	if r.Move != nil {
+		s.StagingFolder = r.Folder
+		s.MovingPublished = r.publishedMove()
+	}
+	if r.FinalName != "" && (r.State == dm.Complete || r.publishedMove()) {
 		s.Path = filepath.Join(r.Folder, r.FinalName)
 	}
 	if !detail {
@@ -218,7 +229,11 @@ func (j *job) view(detail bool) dm.Job {
 
 func (j *job) start() {
 	switch j.rec.State {
-	case dm.Complete, dm.Canceled, dm.Paused, dm.Failed, dm.Offered, dm.NeedsFolder, dm.NeedsDestination:
+	case dm.Complete:
+		if j.rec.Previous == nil {
+			return
+		}
+	case dm.Canceled, dm.Paused, dm.Failed, dm.Offered, dm.NeedsFolder, dm.NeedsDestination:
 		return
 	}
 	ctx, cancel := context.WithCancel(j.host.ctx)
@@ -231,7 +246,7 @@ func (j *job) start() {
 		defer j.mu.Unlock()
 		j.local.Receiving = nil
 		j.swarmPeers = 0
-		if err != nil && ctx.Err() == nil {
+		if err != nil && ctx.Err() == nil && j.rec.State != dm.Complete {
 			j.rec.State = dm.Failed
 			if errors.Is(err, errReservation) {
 				j.rec.State = dm.NeedsDestination
@@ -270,7 +285,11 @@ func (j *job) action(req dm.Request) error {
 	defer j.control.Unlock()
 	j.mu.Lock()
 	state := j.rec.State
+	publishedMove := j.rec.publishedMove()
 	j.mu.Unlock()
+	if action == "cancel" && publishedMove {
+		return errors.New("the original is published, retry the move or choose another destination")
+	}
 	var next string
 	switch {
 	case action == "cancel" && state != dm.Complete && state != dm.Canceled:
@@ -290,8 +309,8 @@ func (j *job) action(req dm.Request) error {
 	if j.rec.State == dm.Complete {
 		return errors.New("download already complete")
 	}
-	if action == "accept" && req.Folder == "" && j.rec.Assigned.ID != "" {
-		if _, err := j.host.allowed(j.rec.Header.Origin, j.rec.Assigned.ID, j.rec.Assigned.Revision); j.rec.Unresolved || err != nil {
+	if d := j.rec.destination(); action == "accept" && req.Folder == "" && d.ID != "" {
+		if _, err := j.host.allowed(j.rec.Header.Origin, d.ID, d.Revision); j.rec.Unresolved || err != nil {
 			return errors.New("destination changed, select a local folder")
 		}
 	}
@@ -306,6 +325,8 @@ func (j *job) action(req dm.Request) error {
 		j.rec.Assigned = loc
 		j.rec.Folder = loc.Folder
 		j.rec.Unresolved = false
+		j.rec.OwnerChoice = true
+		j.rec.Move = nil
 	}
 	j.rec.State = next
 	j.rec.Error = ""
@@ -334,7 +355,7 @@ func (j *job) discardStage() error {
 		return nil
 	}
 	stage := j.storage("")
-	if j.rec.Assigned.Volume != (directoryID{}) || len(j.rec.Signature) > 0 && j.rec.State != dm.Canceled {
+	if j.rec.Assigned.Volume != (diskID{}) || len(j.rec.Signature) > 0 && j.rec.State != dm.Canceled {
 		root, err := stage.root(true)
 		if err != nil {
 			return err
@@ -361,7 +382,7 @@ func (j *job) pinLocked(need int64) error {
 		loc.Folder = j.rec.Folder
 	}
 	var err error
-	if loc.Label == "Default inbox" && loc.Volume == (directoryID{}) {
+	if loc.Label == "Default inbox" && loc.Volume == (diskID{}) {
 		loc, err = j.host.inbox(loc, need)
 	} else {
 		loc, err = j.host.bind(loc, true, need)
@@ -378,7 +399,13 @@ func (j *job) pinLocked(need int64) error {
 }
 
 func (j *job) run(ctx context.Context) error {
-	if len(j.rec.Routes) > 0 && len(j.rec.Signature) == 0 {
+	if done, err := j.recoverMove(ctx); done || err != nil {
+		return err
+	}
+	j.mu.Lock()
+	reserve := len(j.rec.Routes) > 0 && len(j.rec.Signature) == 0
+	j.mu.Unlock()
+	if reserve {
 		if err := j.reserveAll(ctx); err != nil {
 			return err
 		}
@@ -390,10 +417,17 @@ func (j *job) run(ctx context.Context) error {
 			need = max(0, j.rec.Header.Total)
 		}
 	}
-	err := j.pinLocked(need)
+	isMove := j.rec.publishedMove()
+	var err error
+	if !isMove {
+		err = j.pinLocked(need)
+	}
 	j.mu.Unlock()
 	if err != nil {
 		return err
+	}
+	if isMove {
+		return j.finish(ctx)
 	}
 	if len(j.rec.Signature) > 0 {
 		if err := j.restore(ctx); err != nil {
@@ -590,22 +624,29 @@ func (j *job) finish(ctx context.Context) error {
 		return err
 	}
 	j.mu.Lock()
-	defer j.mu.Unlock()
+
 	if len(j.rec.Key) > 0 {
 		h.Digest = sum
 		data, err := h.encode()
 		if err != nil {
+			j.mu.Unlock()
 			return err
 		}
 		j.rec.Header = h
 		j.rec.Signature = ed25519.Sign(j.rec.Key, data)
 	}
-	for i := 0; i < 10000; i++ {
-		name := h.Name
-		if i > 0 {
-			ext := filepath.Ext(name)
-			name = fmt.Sprintf("%s (%d)%s", name[:len(name)-len(ext)], i, ext)
+	if j.rec.Move != nil {
+		j.rec.State = dm.Moving
+		err = j.saveLocked()
+		j.mu.Unlock()
+		if err != nil {
+			return err
 		}
+		return j.publishMove(ctx, p, h)
+	}
+	defer j.mu.Unlock()
+	for i := 0; i < 10000; i++ {
+		name := numbered(h.Name, i)
 		j.rec.FinalName = name
 		if err = j.saveLocked(); err != nil {
 			return err

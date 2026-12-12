@@ -22,7 +22,7 @@ import (
 // opens files under os.Root, including reads after a user moves a download.
 type payload struct {
 	folder, base, proofs string
-	volume               directoryID
+	volume               diskID
 	files                []dm.File
 	offsets              []int64
 }

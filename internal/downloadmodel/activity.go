@@ -30,7 +30,7 @@ type ActivityJob struct {
 
 func Active(state string) bool {
 	switch state {
-	case Queued, Running, Waiting, Verifying:
+	case Queued, Running, Waiting, Verifying, Moving:
 		return true
 	}
 	return false
