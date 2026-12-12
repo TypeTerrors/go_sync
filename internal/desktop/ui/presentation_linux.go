@@ -35,6 +35,7 @@ func (a *App) openDashboard() {
 }
 
 func (a *App) preparePresentation() {
+	go a.watchDisplay()
 	item := systray.AddMenuItem("Open Dashboard", "Folder, live activity and synchronization controls")
 	go func() {
 		for {
