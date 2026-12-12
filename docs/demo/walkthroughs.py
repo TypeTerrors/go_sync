@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Record specific tasks from a real GoSync build and isolated, seeded peers."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import time
+
+from clips import Clip, REPO
+
+sys.path.insert(0, str(REPO / "integration"))
+from peer_lab import Lab, MIB, until
+
+
+def ready(lab, name="Atlas", count=1):
+    until("paired devices", lambda: sum(p["online"] for p in lab.downloads(name, "list")["peers"]) >= count)
+
+
+def screen(lab, name="Atlas", *extra, cols=96, rows=28):
+    ui = lab.terminal(name, "--mode=terminal", "--profile", lab.profile(name), *extra, cols=cols, rows=rows)
+    ui.wait("Search or paste")
+    ui.wait("peer" if cols >= 80 else "Search")
+    time.sleep(.3)
+    return ui
+
+
+def navigation(binary, topic):
+    with Lab(binary) as lab:
+        lab.setup()
+        lab.start("Atlas")
+        lab.start("Studio", "Atlas")
+        ready(lab)
+        with screen(lab) as ui:
+            if topic == "C16":
+                ui.send("coast")
+                c = Clip(binary, topic, "Switch tools without losing your place", ui)
+                c.show("Search", "Keep a partial search in Downloads.", "coast")
+                c.press("F2", "Open Go to from any screen.", "Folder Transfers")
+                c.press("↓", "Highlight Folder Transfers.")
+                c.press("Enter", "The same peer also handles folder transfers.", "Transfer Manager")
+                c.press("F2", "Open Go to again.", "Folder Transfers")
+                c.press("1", "Jump back to Downloads. The query is still there.", "coast")
+                c.press("Enter", "Finish the search on the same device.", "Coastline After Dark")
+                c.finish("The draft survived the switch and returned two results.", poster=2)
+            elif topic == "C18":
+                c = Clip(binary, topic, "Keep typing during an incoming transfer", ui)
+                c.show("Atlas", "Start with a paired peer and search focused.")
+                c.type("coast", "Leave the cursor at the end of the partial query.")
+                lab.feed.limit = 3*MIB
+                job = lab.downloads("Studio", "add", lab.feed.url("Northern-Lights"))["id"]
+                until("mirrored chunks", lambda: lab.job("Atlas", job, minimum=2*MIB))
+                c.show("Studio", "Another device starts a download. Atlas receives it.", "Incoming")
+                c.type("line", "Continue typing without refocusing the field.")
+                c.press("Enter", "Search while the job continues below.", "Coastline After Dark")
+                lab.feed.limit = lab.feed.size
+                lab.verify(job, "Studio", "Atlas")
+                c.show("Ready", "Check both devices in the progress tree.", "All copies ready")
+                c.finish("Both hashes match and the completed query has two results.", poster=6)
+            else:
+                raise ValueError(topic)
+
+
+def sources(binary, topic):
+    with Lab(binary) as lab:
+        lab.setup()
+        lab.start("Atlas")
+        lab.start("Studio", "Atlas")
+        ready(lab)
+        p = lab.profile("Atlas")
+        (p / "sources.json").unlink()
+        (p / "indexers.json").unlink()
+        if topic == "B10":
+            (p / "sources.json").write_text('{"YTS":true,"Nyaa":true}')
+        with screen(lab) as ui:
+            title = {"B09": "Choose search sources", "B10": "Enable every search source",
+                     "B11": "Discard changes to search sources"}[topic]
+            c = Clip(binary, topic, title, ui)
+            c.show("Start", "Begin in the search field.")
+            c.press("Esc", "Leave text entry to use navigation keys.")
+            c.press("s", "Open the list of search sources.", "Search sources")
+            if topic == "B10":
+                c.press("a", "Enable all seven built-in sources.", "7 of 7 enabled")
+            else:
+                c.press("↓", "Highlight YTS.")
+                c.press("Space", "Uncheck YTS. Six sources are still enabled.", "6 of 7 enabled")
+            if topic == "B11":
+                c.press("Esc", "Return without applying the change.")
+                assert not (p / "sources.json").exists()
+            else:
+                c.press("Enter", "Save this selection for future searches.")
+                assert bool(json.loads((p / "sources.json").read_text()).get("YTS")) == (topic == "B09")
+            count = 6 if topic == "B09" else 7
+            c.press("s", "Reopen the menu to confirm the saved selection.", f"{count} of 7 enabled")
+            c.finish(f"The saved settings leave {count} of 7 built-in sources enabled.", poster=-3)
+
+
+def record(binary, topic):
+    if topic in ("C16", "C18"):
+        navigation(binary, topic)
+    elif topic in ("B09", "B10", "B11"):
+        sources(binary, topic)
+    else:
+        raise ValueError(f"Unknown topic {topic}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("topics", nargs="+")
+    args = parser.parse_args()
+    for t in args.topics:
+        record(args.binary.resolve(), t.upper())

@@ -1,4 +1,19 @@
-# The README demo
+# Recording GoSync
+
+Use the [walkthroughs](../walkthroughs/README.md) for the current terminal. Each animation in that set comes from the running program. The capture waits for the intended state in a 96 × 28 terminal, saves the presentation timing separately and checks the result against the host or the saved setting. The [manifest](walkthroughs.json) records steps, results, exact builds, hashes and durations.
+
+From the repository root, use Go 1.25+, a Python environment with `session-requirements.txt`, JetBrains Mono and DejaVu Sans Mono. Set `JETBRAINS_MONO` to the folder containing both regular and bold TTFs if needed. Use a clean committed application revision.
+
+```sh
+go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" -o /tmp/gosync ./cmd/server
+python3 docs/demo/walkthroughs.py /tmp/gosync B09 B10 B11 C16 C18
+python3 docs/demo/guides.py --write
+python3 docs/demo/guides.py
+```
+
+Only the last command is needed to check an existing set. Use `--tracker PATH` with the guide generator to update a project coverage CSV. Review new frames at guide width before committing.
+
+## Original README demo
 
 [← Back to GoSync](../../readme.md)
 
@@ -7,7 +22,7 @@ Atlas, Orbit, and Vault are presentation names for those containers. They discov
 each other over mDNS and exchange data using separately issued mutual TLS
 identities on an isolated Docker bridge.
 
-GoSync is a headless service. The three-panel display is artwork for the README,
+The original demo follows the headless service. Its three-panel display is artwork for the README,
 not a dashboard shipped with the application. It makes all three folders readable
 at once without recording tiny terminals. All names, contents, hashes, byte counts,
 and writer states come from the recorded run. Connector pulses are decorative;

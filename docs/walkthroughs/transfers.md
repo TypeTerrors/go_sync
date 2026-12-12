@@ -1,0 +1,43 @@
+# Inspect transfers and control jobs
+
+[All walkthroughs](README.md) · [GoSync](../../readme.md)
+
+Select a title to jump to the steps. Each still opens its own animation.
+
+- [Switch tools without losing your place](#c16)
+- [Keep typing during an incoming transfer](#c18)
+
+<a id="c16"></a>
+
+## Switch tools without losing your place
+
+[Play 16 s GIF](../media/walkthroughs/c16.gif) · [Full-size still](../media/walkthroughs/c16.png)
+
+[![Switch tools without losing your place](../media/walkthroughs/c16.png)](../media/walkthroughs/c16.gif)
+
+1. **Search** · Keep a partial search in Downloads.
+2. **F2** · Open Go to from any screen.
+3. **↓** · Highlight Folder Transfers.
+4. **Enter** · The same peer also handles folder transfers.
+5. **F2** · Open Go to again.
+6. **1** · Jump back to Downloads. The query is still there.
+7. **Enter** · Finish the search on the same device.
+
+The draft survived the switch and returned two results.
+
+<a id="c18"></a>
+
+## Keep typing during an incoming transfer
+
+[Play 14 s GIF](../media/walkthroughs/c18.gif) · [Full-size still](../media/walkthroughs/c18.png)
+
+[![Keep typing during an incoming transfer](../media/walkthroughs/c18.png)](../media/walkthroughs/c18.gif)
+
+1. **Atlas** · Start with a paired peer and search focused.
+2. **Type** · Leave the cursor at the end of the partial query.
+3. **Studio** · Another device starts a download. Atlas receives it.
+4. **Type** · Continue typing without refocusing the field.
+5. **Enter** · Search while the job continues below.
+6. **Ready** · Check both devices in the progress tree.
+
+Both hashes match and the completed query has two results.

@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Decode every frame, check the manifest and generate small task guides."""
+import argparse
+from collections import Counter
+import csv
+import json
+from pathlib import Path
+import re
+
+from clips import BASE, REPO, TRACE, verify
+
+DOCS = REPO / "docs" / "walkthroughs"
+CHAPTERS = {
+    "A": ("startup", "Start, pair and run in the background"),
+    "B": ("search", "Find and start downloads"),
+    "C": ("transfers", "Inspect transfers and control jobs"),
+    "D": ("receiving", "Receive files and choose destinations"),
+    "E": ("desktop", "Use the tray and desktop settings"),
+    "F": ("folders", "Send folders, sync and use the command line")
+}
+
+
+def chapter(entries, group):
+    path, heading = CHAPTERS[group]
+    selected = [(key, d) for key, d in sorted(entries.items()) if d["id"][0] == group]
+    if not selected:
+        return None
+    page = [f"# {heading}", "", "[All walkthroughs](README.md) · [GoSync](../../readme.md)", "",
+            "Select a title to jump to the steps. Each still opens its own animation.", ""]
+    for key, data in selected:
+        page.append(f"- [{data['title']}](#{key})")
+    for key, data in selected:
+        length = round(data["duration_ms"]/1000)
+        gif = "../media/walkthroughs/" + data["gif"]
+        still = "../media/walkthroughs/" + data["still"]
+        page.extend(["", f'<a id="{key}"></a>', "", f"## {data['title']}", "",
+                     f"[Play {length} s GIF]({gif}) · [Full-size still]({still})", ""])
+        if data["prerequisite"]:
+            page.extend([data["prerequisite"], ""])
+        page.extend([f"[![{data['title']}]({still})]({gif})", ""])
+        for i, step in enumerate(data["steps"], 1):
+            page.append(f"{i}. **{step['key']}** · {step['text']}")
+        page.extend(["", data["result"]])
+    return DOCS / (path + ".md"), "\n".join(page) + "\n"
+
+
+def update_tracker(tracker, entries):
+    rows = list(csv.DictReader(tracker.read_text().splitlines()))
+    topics = {r["id"] for r in rows}
+    for key, entry in entries.items():
+        assert entry["id"] in topics, f"untracked {key}"
+    for row in rows:
+        topic = row["id"]
+        matches = [d for d in entries.values() if d["id"] == topic]
+        if not matches:
+            if row["status"] not in ("planned", "blocked", "pilot"):
+                row["status"] = "stale"
+            continue
+        platforms = {d["platform"].lower() for d in matches}
+        wanted = set(row["target"].lower().split(" + "))
+        row["status"] = "verified" if wanted <= platforms else "recorded"
+        for field in ("gif", "still"):
+            row[field] = " | ".join("../go_sync/docs/media/walkthroughs/"+d[field] for d in matches)
+        row["guide"] = "../go_sync/docs/walkthroughs/" + CHAPTERS[topic[0]][0] + ".md#" + Path(matches[0]["gif"]).stem
+        row["build"] = " | ".join(sorted({d["build"].split("commit ")[-1][:7] for d in matches}))
+        row["verification"] = "../go_sync/docs/demo/walkthroughs.json"
+    with tracker.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    print("Coverage", dict(Counter(r["status"] for r in rows)))
+
+
+def check(entries):
+    names = set()
+    for key, entry in entries.items():
+        assert re.fullmatch(r"[a-f][0-9]{2}(-[a-z0-9]+)?", key), key
+        assert key[:3].upper() == entry["id"] and entry["steps"] and entry["result"]
+        assert re.search(r"commit [a-f0-9]{40}", entry["build"]), key
+        assert entry["gif"] == key + ".gif" and entry["still"] == key + ".png", key
+        names.update((entry["gif"], entry["still"]))
+        stats = verify(BASE / entry["gif"], BASE / entry["still"])
+        assert all(entry[k] == value for k, value in stats.items()), f"{key} changed since capture"
+    orphans = {p.name for p in BASE.iterdir() if p.suffix in (".gif", ".png")} - names
+    assert not orphans, f"untracked artwork {orphans}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="Refresh generated pages")
+    parser.add_argument("--tracker", type=Path, help="Update the external project tracker")
+    args = parser.parse_args()
+    entries = json.loads(TRACE.read_text())
+    check(entries)
+    index = ["# GoSync walkthroughs", "",
+             "Open a guide for short demonstrations and keyboard steps. The images stay still until you choose a GIF.", "",
+             "[Back to GoSync](../../readme.md)", ""]
+    pages = {}
+    for group, (_, heading) in CHAPTERS.items():
+        result = chapter(entries, group)
+        if result:
+            name, contents = result
+            index.append(f"- [{heading}]({name.name})")
+            pages[name] = contents
+    pages[DOCS / "README.md"] = "\n".join(index)+"\n"
+    for name, contents in pages.items():
+        if args.write:
+            name.parent.mkdir(parents=True, exist_ok=True)
+            name.write_text(contents)
+        else:
+            assert name.read_text() == contents, f"regenerate {name.name}"
+    if args.tracker:
+        update_tracker(args.tracker, entries)
+    print(f"Checked {len(entries)} GIFs, stills and step sequences")
+
+
+if __name__ == "__main__":
+    main()

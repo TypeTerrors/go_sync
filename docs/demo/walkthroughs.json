@@ -1,0 +1,239 @@
+{
+  "b09": {
+    "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
+    "bytes": 98182,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "b09.gif",
+    "id": "B09",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "0e14f3d7301d95789a60b5773a9a4bbf7e442d3d71d94b494948b0407024597b",
+    "prerequisite": "",
+    "result": "The saved settings leave 6 of 7 built-in sources enabled.",
+    "sha256": "32a12a99173348fa1ad365d0f538fb39c051f2d84cb7e9bf5d395b3be9d39110",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin in the search field."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave text entry to use navigation keys."
+      },
+      {
+        "key": "s",
+        "text": "Open the list of search sources."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight YTS."
+      },
+      {
+        "key": "Space",
+        "text": "Uncheck YTS. Six sources are still enabled."
+      },
+      {
+        "key": "Enter",
+        "text": "Save this selection for future searches."
+      },
+      {
+        "key": "s",
+        "text": "Reopen the menu to confirm the saved selection."
+      }
+    ],
+    "still": "b09.png",
+    "title": "Choose search sources"
+  },
+  "b10": {
+    "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
+    "bytes": 91728,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "b10.gif",
+    "id": "B10",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "91f6de37e99dcb6636468c8f60438d4aa8f4cd34f027764a985d78a611c98a4a",
+    "prerequisite": "",
+    "result": "The saved settings leave 7 of 7 built-in sources enabled.",
+    "sha256": "cd37dd6741a479014c4a487dcb25e911d14ae9b1465980bebdc97d2611c7fc3e",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin in the search field."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave text entry to use navigation keys."
+      },
+      {
+        "key": "s",
+        "text": "Open the list of search sources."
+      },
+      {
+        "key": "a",
+        "text": "Enable all seven built-in sources."
+      },
+      {
+        "key": "Enter",
+        "text": "Save this selection for future searches."
+      },
+      {
+        "key": "s",
+        "text": "Reopen the menu to confirm the saved selection."
+      }
+    ],
+    "still": "b10.png",
+    "title": "Enable every search source"
+  },
+  "b11": {
+    "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
+    "bytes": 98889,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "b11.gif",
+    "id": "B11",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "90fbd276c3d4a8d7454091f8f18037cb13ac8f1d29c895d1b5f3501a1319f591",
+    "prerequisite": "",
+    "result": "The saved settings leave 7 of 7 built-in sources enabled.",
+    "sha256": "f49b062e517ac56a558bfc0fab32893b63293e347ade793a3a02bcf89166d9e6",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Begin in the search field."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave text entry to use navigation keys."
+      },
+      {
+        "key": "s",
+        "text": "Open the list of search sources."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight YTS."
+      },
+      {
+        "key": "Space",
+        "text": "Uncheck YTS. Six sources are still enabled."
+      },
+      {
+        "key": "Esc",
+        "text": "Return without applying the change."
+      },
+      {
+        "key": "s",
+        "text": "Reopen the menu to confirm the saved selection."
+      }
+    ],
+    "still": "b11.png",
+    "title": "Discard changes to search sources"
+  },
+  "c16": {
+    "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
+    "bytes": 122368,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "c16.gif",
+    "id": "C16",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "0ff610f1aa81b9c7e47e293727fe23194ff951c692683eb8f7a764d7bb084990",
+    "prerequisite": "",
+    "result": "The draft survived the switch and returned two results.",
+    "sha256": "2ba1614250ab0c5332dd61b8ae295ecde7fd8e0d555857bffaac47c22daa8ad4",
+    "steps": [
+      {
+        "key": "Search",
+        "text": "Keep a partial search in Downloads."
+      },
+      {
+        "key": "F2",
+        "text": "Open Go to from any screen."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Folder Transfers."
+      },
+      {
+        "key": "Enter",
+        "text": "The same peer also handles folder transfers."
+      },
+      {
+        "key": "F2",
+        "text": "Open Go to again."
+      },
+      {
+        "key": "1",
+        "text": "Jump back to Downloads. The query is still there."
+      },
+      {
+        "key": "Enter",
+        "text": "Finish the search on the same device."
+      }
+    ],
+    "still": "c16.png",
+    "title": "Switch tools without losing your place"
+  },
+  "c18": {
+    "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
+    "bytes": 76663,
+    "duration_ms": 14300,
+    "frames": 13,
+    "gif": "c18.gif",
+    "id": "C18",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "fbe34429df92fba131e87293fe7c78b7f5f7c44d26ebad925db39eea4d15718e",
+    "prerequisite": "",
+    "result": "Both hashes match and the completed query has two results.",
+    "sha256": "6bf1238df7d3b6539e7c53de0faa4e24a98a63b872a5e5ce389c6b87baf9f305",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "Start with a paired peer and search focused."
+      },
+      {
+        "key": "Type",
+        "text": "Leave the cursor at the end of the partial query."
+      },
+      {
+        "key": "Studio",
+        "text": "Another device starts a download. Atlas receives it."
+      },
+      {
+        "key": "Type",
+        "text": "Continue typing without refocusing the field."
+      },
+      {
+        "key": "Enter",
+        "text": "Search while the job continues below."
+      },
+      {
+        "key": "Ready",
+        "text": "Check both devices in the progress tree."
+      }
+    ],
+    "still": "c18.png",
+    "title": "Keep typing during an incoming transfer"
+  }
+}

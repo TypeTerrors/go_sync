@@ -1,0 +1,8 @@
+# GoSync walkthroughs
+
+Open a guide for short demonstrations and keyboard steps. The images stay still until you choose a GIF.
+
+[Back to GoSync](../../readme.md)
+
+- [Find and start downloads](search.md)
+- [Inspect transfers and control jobs](transfers.md)
