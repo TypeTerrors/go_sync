@@ -7,27 +7,23 @@ come from verified on-disk bytes and daemon snapshots. Requires Pillow and pyte.
 No installed application, user service, folder, or identity is changed.
 """
 import argparse
-import fcntl
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import pty
-import select
-import struct
 import subprocess
 import sys
-import termios
 import threading
 import time
 
 from PIL import Image, ImageDraw, ImageFont
-import pyte
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "integration"))
 from sessions import Qualification, digest
+from pty_screen import Screen
 
 COLS, ROWS, FPS = 104, 30, 5
 NAMES = {"a": "Atlas", "b": "Orbit", "c": "Vault"}
@@ -97,69 +93,11 @@ class Demo(Qualification):
                    lambda: self.snapshot(name)["pid"] == self.processes[name].pid)
 
 
-class Terminal:
+class Terminal(Screen):
     def __init__(self, q, peer, *args):
         self.q, self.peer = q, peer
-        self.home = q.root / NAMES[peer]
-        self.home.mkdir(exist_ok=True)
-        self.master, slave = pty.openpty()
-        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
-        self.screen = pyte.Screen(COLS, ROWS)
-        self.stream = pyte.Stream(self.screen)
-        self.lock = threading.Lock()
-        self.raw = bytearray()
-        env = dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.home / ".config"),
-                   TERM="xterm-256color", COLORTERM="truecolor", CLICOLOR_FORCE="1")
-        env.pop("NO_COLOR", None)
-        self.process = subprocess.Popen([str(q.binary), "tui", "--state-dir", str(q.root / peer / "state"), *args],
-                                        stdin=slave, stdout=slave, stderr=slave, cwd=self.home,
-                                        env=env, start_new_session=True)
-        os.close(slave)
-        self.stopped = threading.Event()
-        self.reader = threading.Thread(target=self.read, daemon=True)
-        self.reader.start()
-
-    def read(self):
-        import codecs
-        decoder = codecs.getincrementaldecoder("utf-8")("replace")
-        while not self.stopped.is_set():
-            if not select.select([self.master], [], [], .1)[0]:
-                continue
-            try:
-                data = os.read(self.master, 65536)
-            except OSError:
-                return
-            if not data:
-                return
-            with self.lock:
-                self.raw.extend(data)
-                self.stream.feed(decoder.decode(data))
-            if b"\x1b[6n" in data:
-                os.write(self.master, b"\x1b[1;1R")
-            if b"\x1b]11;?" in data:
-                os.write(self.master, b"\x1b]11;rgb:1010/1a1a/2b2b\x1b\\")
-
-    def cells(self):
-        with self.lock:
-            return [[self.screen.buffer[y][x] for x in range(COLS)] for y in range(ROWS)]
-
-    def text(self):
-        with self.lock:
-            return "\n".join(self.screen.display)
-
-    def wait(self, value, timeout=15):
-        until = time.monotonic() + timeout
-        while time.monotonic() < until:
-            if value in self.text():
-                return
-            if self.process.poll() is not None:
-                break
-            time.sleep(.05)
-        raise AssertionError(f"{NAMES[self.peer]} did not show {value!r}: {self.text()}")
-
-    def send(self, value, delay=.4):
-        os.write(self.master, value.encode())
-        time.sleep(delay)
+        command = [str(q.binary), "tui", "--state-dir", str(q.root / peer / "state"), *args]
+        super().__init__(command, q.root / NAMES[peer], COLS, ROWS)
 
     def folder(self, value):
         self.send("\t\x15")
@@ -173,17 +111,8 @@ class Terminal:
             raise AssertionError("terminal failed to detach")
 
     def close(self):
-        if self.process.poll() is None:
-            self.send("q")
-            try:
-                self.process.wait(timeout=4)
-            except subprocess.TimeoutExpired:
-                self.process.terminate()
-                self.process.wait(timeout=3)
-        self.stopped.set()
-        self.reader.join(2)
+        super().close()
         (self.q.root / f"terminal-{self.peer}-{self.process.pid}.ansi").write_bytes(self.raw)
-        os.close(self.master)
 
 
 def color(value, background=False):
