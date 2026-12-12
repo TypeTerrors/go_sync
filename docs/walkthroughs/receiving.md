@@ -7,6 +7,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Receive automatically in your chosen inbox](#d04)
 - [Turn off receiving and keep downloading](#d07)
 - [Add a destination with the folder picker](#d08)
+- [Add a private location in Ubuntu Settings](#d09-ubuntu)
 - [Rename a destination](#d11)
 - [Allow a sender and show a folder hint](#d12)
 - [Choose where one receiver will save a copy](#d14)
@@ -72,6 +73,26 @@ On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 6. **Enter** · Save the location. It starts out private.
 
 Studio now has a private Media entry. Select it and press Enter to allow a sender.
+
+<a id="d09-ubuntu"></a>
+
+## Add a private location in Ubuntu Settings
+
+[Play 16 s GIF](../media/walkthroughs/d09-ubuntu.gif) · [Full-size still](../media/walkthroughs/d09-ubuntu.png)
+
+Start with the peer running. Open Settings from the tray.
+
+[![Add a private location in Ubuntu Settings](../media/walkthroughs/d09-ubuntu.png)](../media/walkthroughs/d09-ubuntu.gif)
+
+1. **Settings** · Choose Download Destinations on the receiving device.
+2. **Select** · Highlight Add a destination.
+3. **Enter** · Browse to an existing folder on this computer.
+4. **Ctrl+L** · You can also paste the full local folder path here.
+5. **Enter** · The folder stays private until you grant access.
+6. **Type** · Use a label the sender can recognize. Confirm with Enter.
+7. **Saved** · Check Media and its count of allowed senders.
+
+Media is saved locally. No sender has access yet.
 
 <a id="d11"></a>
 

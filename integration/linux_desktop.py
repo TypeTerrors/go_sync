@@ -75,7 +75,8 @@ def point(name, role=None):
     node = locate(name, role)
     rect = node.get_component_iface().get_extents(Atspi.CoordType.SCREEN)
     assert rect.width > 0 and rect.height > 0 and min(rect.x, rect.y) >= 0, (name, rect.x, rect.y)
-    x("mousemove", "--sync", rect.x + rect.width//2, rect.y + rect.height//2)
+    # --sync waits forever when the pointer is already over this cell.
+    x("mousemove", rect.x + rect.width//2, rect.y + rect.height//2)
     time.sleep(.18)
 
 
@@ -85,7 +86,7 @@ def click(name, role=None, count=1):
     time.sleep(.3)
 
 
-def choose_directory(path):
+def choose_directory(path, before_submit=None):
     time.sleep(.45)
     key("ctrl+l")
     def focused():
@@ -109,6 +110,8 @@ def choose_directory(path):
     if actual.rstrip("/") != str(path):
         print("edits", [(n.get_role_name(), n.get_name(), Atspi.Text.get_text(n, 0, Atspi.Text.get_character_count(n))) for n in nodes() if n.get_editable_text_iface()])
     assert actual.rstrip("/") == str(path), (actual, str(path))
+    if before_submit:
+        before_submit()
     key("Return")
     time.sleep(.4)
 

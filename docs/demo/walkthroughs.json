@@ -48,6 +48,104 @@
     "still": "a01.png",
     "title": "Download once and watch both copies grow"
   },
+  "a03-ubuntu": {
+    "build": "GoSync dev-d72f08 (commit d72f08d1a1cc69bba1e6e0f7e88b4c469f9998a3)",
+    "bytes": 135334,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "a03-ubuntu.gif",
+    "id": "A03",
+    "pixels": [
+      904,
+      758
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "d620cec7e4193d9471c0085253762ff8f9a5ebbc861dc82c4a465f60720043e3",
+    "prerequisite": "Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.",
+    "result": "The installed desktop package starts a peer without requiring a permanent sync folder.",
+    "sha256": "f2bf8d89be668ab7e82c06162ed7dfe4369b997814d1f01229453d41b74ffa89",
+    "steps": [
+      {
+        "command": "sudo apt install --no-install-recommends -y ./gosync-desktop-linux-arm64.deb",
+        "key": "Type",
+        "text": "Use the local package for this computer’s architecture."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the package name and wait for setup."
+      },
+      {
+        "command": "gosync --version",
+        "key": "Run",
+        "text": "Check the installed build before launching it."
+      },
+      {
+        "command": "gtk-launch gosync-desktop",
+        "key": "Type",
+        "text": "Use the Applications entry or start it from your shell."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose how this device will receive files on first launch."
+      },
+      {
+        "key": "↓",
+        "text": "Select Create a group to pair devices later."
+      },
+      {
+        "key": "Tray",
+        "text": "Confirm with Enter, then open the indicator at the top right."
+      }
+    ],
+    "still": "a03-ubuntu.png",
+    "title": "Install the Ubuntu desktop package"
+  },
+  "a04-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 144168,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "a04-ubuntu.gif",
+    "id": "A04",
+    "pixels": [
+      904,
+      796
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "758cf43e84f2bcc5b1280116e6375e26911a414b8cd0089d8decae6ef6e5205c",
+    "prerequisite": "After the first launch, select GoSync from Applications or use the desktop flag shown here.",
+    "result": "Desktop mode attached to the same peer. A sync folder is optional.",
+    "sha256": "f2f4ea37f3519443da44b05d5b24be7319216cbd02075748a23173ef24f26224",
+    "steps": [
+      {
+        "command": "gosync --mode=desktop",
+        "key": "Type",
+        "text": "Start the tray for the selected profile."
+      },
+      {
+        "key": "Tray",
+        "text": "Open the new indicator. Read the device name and status."
+      },
+      {
+        "key": "Point",
+        "text": "Open Settings to inspect this profile."
+      },
+      {
+        "key": "Click",
+        "text": "The live peer already works with no permanent sync folder."
+      },
+      {
+        "key": "Inspect",
+        "text": "Select View Activity to check the current peer and transfers."
+      },
+      {
+        "key": "Activity",
+        "text": "The Activity window can monitor downloads on its own."
+      }
+    ],
+    "still": "a04-ubuntu.png",
+    "title": "Start the desktop controls on Ubuntu"
+  },
   "a05": {
     "build": "GoSync dev-670320 (commit 6703207f0bb48cb76376faa54d509cae8007d808)",
     "bytes": 70767,
@@ -517,6 +615,96 @@
     "still": "a14.png",
     "title": "Connect by address without multicast"
   },
+  "a15-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 195366,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "a15-ubuntu.gif",
+    "id": "A15",
+    "pixels": [
+      930,
+      932
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "3afe9474bb482f728deb472115c2fe85dc844d79daf54de79784fedb43141f0d",
+    "prerequisite": "",
+    "result": "The tray and terminal shared one job, one peer process and one upstream request.",
+    "sha256": "11be0ea2a51c4c6dc99f8ec7d4b325f89946f27979cc7776763b55cf0118df9b",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "In Activity, note the current job and verified size."
+      },
+      {
+        "key": "Tray",
+        "text": "Close Activity and open the indicator. The peer is still busy."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Search & Download to attach a second interface."
+      },
+      {
+        "key": "Click",
+        "text": "The same job is active in the terminal."
+      },
+      {
+        "key": "3",
+        "text": "Expand Transfers. The verified byte count has increased."
+      },
+      {
+        "key": "Settings",
+        "text": "Use F2 then 4 to check which process owns this job."
+      }
+    ],
+    "still": "a15-ubuntu.png",
+    "title": "Attach the terminal to a busy tray peer"
+  },
+  "a16-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 163043,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "a16-ubuntu.gif",
+    "id": "A16",
+    "pixels": [
+      930,
+      932
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "cddb1f853770fd2057cbd6383d417fb141b4679047bd1d0d100e2f4091e19157",
+    "prerequisite": "",
+    "result": "The tray joined a running peer without restarting its download.",
+    "sha256": "fe00e4e8fc7585582b2a1bb81ccdb78278fcabe05bc8a5168c4b98b1a29597e7",
+    "steps": [
+      {
+        "key": "Paste",
+        "text": "In terminal mode, enter a direct download link."
+      },
+      {
+        "key": "Enter",
+        "text": "Start the download. Leave the terminal running."
+      },
+      {
+        "key": "Tray",
+        "text": "Launch GoSync from Applications. Open the new tray indicator."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Activity to inspect the running job."
+      },
+      {
+        "key": "Transfers",
+        "text": "Find Sunset with more bytes received on the same peer."
+      },
+      {
+        "key": "Ready",
+        "text": "Both copies have finished. The tray shows the final state."
+      }
+    ],
+    "still": "a16-ubuntu.png",
+    "title": "Open the tray after starting a download"
+  },
   "a17": {
     "build": "GoSync dev-670320 (commit 6703207f0bb48cb76376faa54d509cae8007d808)",
     "bytes": 188396,
@@ -664,6 +852,56 @@
     ],
     "still": "a19.png",
     "title": "Stop the peer that owns a running job"
+  },
+  "a20-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 109196,
+    "duration_ms": 14800,
+    "frames": 6,
+    "gif": "a20-ubuntu.gif",
+    "id": "A20",
+    "pixels": [
+      914,
+      804
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "0476338844fcc9ce3c677378e11cd0cc224ea02743d66a19c943061890ee063b",
+    "prerequisite": "In this Ubuntu account, Start peer at login and Show tray at login are on. The user manager has no lingering and this is the last session. Other desktop and logout policies can differ.",
+    "result": "The service ended after the last logout and started again with the same device identity. The tray reopened independently through desktop autostart.",
+    "sha256": "bc5036ca266ba5cda58542d630a0a6728d0493e8fd38e38f1fa1a5b1e8c37c1c",
+    "steps": [
+      {
+        "command": "systemctl --user is-enabled gosync",
+        "key": "Run",
+        "text": "Check whether GoSync will start with your user service manager."
+      },
+      {
+        "command": "loginctl show-user \"$USER\" -p Linger",
+        "key": "Run",
+        "text": "Check the logout policy. This account has no lingering."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Note the service owner and process ID before signing out."
+      },
+      {
+        "key": "Sign in",
+        "text": "Sign out of the last session and back in. Find the tray icon."
+      },
+      {
+        "command": "systemctl --user show gosync -p ActiveState -p MainPID",
+        "key": "Run",
+        "text": "Check for an active service with a new process ID."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Compare that ID with the peer, then check the device name."
+      }
+    ],
+    "still": "a20-ubuntu.png",
+    "title": "Check the Linux service across logout"
   },
   "b09": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
@@ -1306,6 +1544,55 @@
     "still": "d08.png",
     "title": "Add a destination with the folder picker"
   },
+  "d09-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 138182,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "d09-ubuntu.gif",
+    "id": "D09",
+    "pixels": [
+      878,
+      886
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "01b11f3d2e39d1dd71e3d37fec69d60a1f265f380a7542af59cc042ce7b2b3de",
+    "prerequisite": "Start with the peer running. Open Settings from the tray.",
+    "result": "Media is saved locally. No sender has access yet.",
+    "sha256": "e5be85fef4b8650f4e75f96ae8d6bfa5908f779bb0fd9e45c45c444c538a897d",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Add a destination."
+      },
+      {
+        "key": "Enter",
+        "text": "Browse to an existing folder on this computer."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "You can also paste the full local folder path here."
+      },
+      {
+        "key": "Enter",
+        "text": "The folder stays private until you grant access."
+      },
+      {
+        "key": "Type",
+        "text": "Use a label the sender can recognize. Confirm with Enter."
+      },
+      {
+        "key": "Saved",
+        "text": "Check Media and its count of allowed senders."
+      }
+    ],
+    "still": "d09-ubuntu.png",
+    "title": "Add a private location in Ubuntu Settings"
+  },
   "d11": {
     "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
     "bytes": 102508,
@@ -1464,5 +1751,1836 @@
     ],
     "still": "d14.png",
     "title": "Choose where one receiver will save a copy"
+  },
+  "e01-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 82337,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e01-ubuntu.gif",
+    "id": "E01",
+    "pixels": [
+      820,
+      912
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "145d96111a12711582cafa3f86b1a82dbcabfdd33f48eb449f96ef4272c1828e",
+    "prerequisite": "",
+    "result": "The dashboard showed live activity, then returned to idle. Both files match.",
+    "sha256": "bf9dcde1cc3c73defa1aa170983ca613f911ddb78b4f977a2b83041161300f91",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Open Dashboard to read the current rates."
+      },
+      {
+        "key": "Click",
+        "text": "Start with an idle peer. Check its name and trust mode."
+      },
+      {
+        "key": "Watch",
+        "text": "A new download changes the icon, count and traffic graph."
+      },
+      {
+        "key": "Rates",
+        "text": "Read incoming and outgoing data separately."
+      },
+      {
+        "key": "Idle",
+        "text": "Check Activity for individual copies when traffic settles."
+      }
+    ],
+    "still": "e01-ubuntu.png",
+    "title": "Open the Ubuntu dashboard"
+  },
+  "e02-ubuntu": {
+    "build": "GoSync dev-d72f08 (commit d72f08d1a1cc69bba1e6e0f7e88b4c469f9998a3)",
+    "bytes": 106040,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e02-ubuntu.gif",
+    "id": "E02",
+    "pixels": [
+      904,
+      762
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "4b19f2bb44bf086a97b9be37ee8ba14b0d3457043e9a5bf4d009e63f9c141cde",
+    "prerequisite": "",
+    "result": "The terminal attached to the host that was already running behind the tray.",
+    "sha256": "cc52ab96c9de5b90704607ca549a5b09150bff06fc3b6a0ee4c3495f8cc3b90b",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Select Search & Download. Keep the current peer running."
+      },
+      {
+        "key": "Click",
+        "text": "The selected peer opens in GNOME Terminal with search focused."
+      },
+      {
+        "key": "Type",
+        "text": "Begin a search without clicking into the input field."
+      },
+      {
+        "key": "F2",
+        "text": "Use Go to when you want to confirm the attached device."
+      },
+      {
+        "key": "4",
+        "text": "Check the peer name and process ID in Settings."
+      }
+    ],
+    "still": "e02-ubuntu.png",
+    "title": "Open Downloads from the Ubuntu tray"
+  },
+  "e03-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 149470,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e03-ubuntu.gif",
+    "id": "E03",
+    "pixels": [
+      930,
+      958
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "6e3c4a8491e69b6a41b30912e6f992b15429541df233bd5d172d184a80d06dd9",
+    "prerequisite": "",
+    "result": "The Activity graph and transfer list updated on the original host. Both files match.",
+    "sha256": "9dc26444574e3863fe861a5b6e524b076d109de02c5babdcff0b203edf90948f",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Activity to see the last minute of traffic."
+      },
+      {
+        "key": "Live",
+        "text": "Check the Live timestamp. Historical readings can be stale."
+      },
+      {
+        "key": "Rates",
+        "text": "Watch the receive and send rates while a new job runs."
+      },
+      {
+        "key": "Select",
+        "text": "Select a transfer. Teal shows received data and purple shows sent data."
+      },
+      {
+        "key": "Result",
+        "text": "Read the completion state. The graph keeps its recent history."
+      }
+    ],
+    "still": "e03-ubuntu.png",
+    "title": "Read live traffic in Activity"
+  },
+  "e04-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 122624,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e04-ubuntu.gif",
+    "id": "E04",
+    "pixels": [
+      930,
+      958
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "96660ee434838c9acf76cad0ff2431964b465cfae31e25b119d3816b923f3d32",
+    "prerequisite": "",
+    "result": "Studio changed from online to offline. Its identity stayed selected.",
+    "sha256": "9e4c3920daf13f69e1d7c067185dd155f46d33b81e79a6b3a65fc7bf3d1e609e",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "Open Activity. Switch from the job list to Peers."
+      },
+      {
+        "key": "Point",
+        "text": "Select Peers to list the devices this host has seen."
+      },
+      {
+        "key": "Peers",
+        "text": "Online means the peer is responding. Read its receiving mode."
+      },
+      {
+        "key": "Click",
+        "text": "Select Studio to display its trusted identity below the table."
+      },
+      {
+        "key": "Offline",
+        "text": "After disconnection, check Last seen and the last known policy."
+      }
+    ],
+    "still": "e04-ubuntu.png",
+    "title": "Identify a paired peer"
+  },
+  "e05-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 163942,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e05-ubuntu.gif",
+    "id": "E05",
+    "pixels": [
+      930,
+      958
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "991bb0f5274b179703cc279d01ed0550be7a6fabce988ec78c2436caf0a0fc3f",
+    "prerequisite": "",
+    "result": "The selected download opened in the terminal and both devices verified the file.",
+    "sha256": "cb9dd79639eed063e074bafee723cafbe83b39ec9ff9ffbfacf7b2551d2a4993",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "Start in Activity while a download is running."
+      },
+      {
+        "key": "Transfers",
+        "text": "Find the transfer by name and check its local bytes."
+      },
+      {
+        "key": "Select",
+        "text": "Read details for this row before opening it."
+      },
+      {
+        "key": "Double-click",
+        "text": "Follow Glacier into its own transfer tree in the terminal."
+      },
+      {
+        "key": "Ready",
+        "text": "Check the destination and final state for both devices."
+      }
+    ],
+    "still": "e05-ubuntu.png",
+    "title": "Open a specific download from Activity"
+  },
+  "e06-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 196644,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "e06-ubuntu.gif",
+    "id": "E06",
+    "pixels": [
+      930,
+      953
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "224eabc4f6f72acd1b0f6b597c2b1deae2d9e0e72be60fabe3c8da2ba641f2f4",
+    "prerequisite": "This receiver uses Manual. Automatic receivers normally skip this step.",
+    "result": "Approval cleared the alert and the local file matches the sender’s copy.",
+    "sha256": "0dac29f24563e66e904c57f4fea928efdcfa10e42d738f4e08e08fc5bd5924bb",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the indicator when it says Needs attention."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Activity to find the pending item."
+      },
+      {
+        "key": "Attention",
+        "text": "Select the pending offer and check the file name."
+      },
+      {
+        "key": "Double-click",
+        "text": "Open the offer in the terminal and review who sent it."
+      },
+      {
+        "key": "a",
+        "text": "Accept into the receiver’s default inbox."
+      },
+      {
+        "key": "Ready",
+        "text": "The file is now verified on this computer."
+      },
+      {
+        "key": "Check",
+        "text": "Return to Activity. The pending offer has cleared."
+      }
+    ],
+    "still": "e06-ubuntu.png",
+    "title": "Review a download that needs attention"
+  },
+  "e07-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 90637,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e07-ubuntu.gif",
+    "id": "E07",
+    "pixels": [
+      904,
+      790
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "ed612a47061c094265e202bb4267357d5b8d73d75564d17a009f0d6d7b387510",
+    "prerequisite": "",
+    "result": "This terminal shares the tray’s peer. Closing it keeps sessions running.",
+    "sha256": "4aba1e6e648aa4770d1d5f0b786fe03bbc0efe1b0491a2dc99cfffb61c3679f3",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Select Transfer Manager to see this peer’s folder sessions."
+      },
+      {
+        "key": "Click",
+        "text": "Review the selected peer and its session list."
+      },
+      {
+        "key": "n",
+        "text": "Open the picker for a new folder transfer."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the manager without starting a session."
+      }
+    ],
+    "still": "e07-ubuntu.png",
+    "title": "Open Transfer Manager from the tray"
+  },
+  "e08-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 74559,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e08-ubuntu.gif",
+    "id": "E08",
+    "pixels": [
+      904,
+      790
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "1a55f54e1dd23120cc682a547d37ce5a9436e905e2ad1cff5f54c9674e1a5079",
+    "prerequisite": "",
+    "result": "GoSync opened the source picker. No session starts before review.",
+    "sha256": "4f44a97da7dca3a60e49064d2887180e386805b28cb46d5a3d68483c9df00a3e",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Select Send a Folder to go straight to the picker."
+      },
+      {
+        "key": "Click",
+        "text": "The source picker opens before anything is sent."
+      },
+      {
+        "key": "Tab",
+        "text": "Type a folder path when it is easier than browsing."
+      },
+      {
+        "key": "Type",
+        "text": "Check the local path. Leave with Esc to cancel this setup."
+      }
+    ],
+    "still": "e08-ubuntu.png",
+    "title": "Open the folder picker from the tray"
+  },
+  "e09-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 76949,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e09-ubuntu.gif",
+    "id": "E09",
+    "pixels": [
+      908,
+      776
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "1b4cfe91a7d5fb1514de355cc9dac48447a47f7a7d5720fca06c8607717e329b",
+    "prerequisite": "",
+    "result": "This is the current inbox. For a job saved elsewhere, use f in Transfers.",
+    "sha256": "192dfa67a35b6cad105b61f0cc02ae8c61aea358c44a728d5987f791663bce06",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Open Downloads Folder on the peer holding the file."
+      },
+      {
+        "key": "Click",
+        "text": "The file manager opens the selected folder."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Check the full path in the location bar."
+      },
+      {
+        "key": "Select",
+        "text": "Locate the finished Promenade file in the inbox."
+      }
+    ],
+    "still": "e09-ubuntu.png",
+    "title": "Find the current download inbox"
+  },
+  "e10-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 116924,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e10-ubuntu.gif",
+    "id": "E10",
+    "pixels": [
+      857,
+      788
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "75ad33f2d16e4946e87f7136e8086e109471a19b07ef9de9775d984536e6d2f2",
+    "prerequisite": "",
+    "result": "The opened directory is the same permanent root the live service reported.",
+    "sha256": "9dd8aeb97b15462e3e1f3ba780d26e94db3536c3a9a3d9276d89ebcf49c981b0",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the indicator for the permanent folder profile."
+      },
+      {
+        "key": "Point",
+        "text": "Move to Folder Sync for permanent folder controls."
+      },
+      {
+        "key": "Select",
+        "text": "Select Open Sync Folder to see the current workspace."
+      },
+      {
+        "key": "Click",
+        "text": "The file manager opens the selected shared folder."
+      },
+      {
+        "key": "Check",
+        "text": "Read its location before changing any files."
+      }
+    ],
+    "still": "e10-ubuntu.png",
+    "title": "Open the permanent sync folder"
+  },
+  "e11-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 122933,
+    "duration_ms": 13100,
+    "frames": 5,
+    "gif": "e11-ubuntu.gif",
+    "id": "E11",
+    "pixels": [
+      872,
+      793
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "fb508775f2ec781a65a563f4f3bdb47e77ed1e86c0f62bad7948eccf5ce3d613",
+    "prerequisite": "",
+    "result": "The local scan timestamp advanced on the same service process.",
+    "sha256": "db6470881e0ae24e3559a9a500ec7281876fd9b0af9d202d394a30d7c52140bc",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the indicator for the permanent folder profile."
+      },
+      {
+        "key": "Point",
+        "text": "Move to Folder Sync for permanent folder controls."
+      },
+      {
+        "key": "Select",
+        "text": "Select Rescan Now to request a fresh local scan."
+      },
+      {
+        "key": "Confirm",
+        "text": "The dialog confirms the local scan. Peers can still be catching up."
+      },
+      {
+        "key": "Status",
+        "text": "Open the indicator again to see current traffic and peer status."
+      }
+    ],
+    "still": "e11-ubuntu.png",
+    "title": "Ask the service to rescan now"
+  },
+  "e12-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 147331,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e12-ubuntu.gif",
+    "id": "E12",
+    "pixels": [
+      883,
+      802
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "499110329b2307fb95d5aacd9d38943bed76f6f12af8ebca72bd46cf8badb28a",
+    "prerequisite": "",
+    "result": "The new service process retained the device identity and job ID. The completed file matched the source.",
+    "sha256": "291a59b004d86d17e66d49b69049b4d864c2fc079925f6f6e8d000078a06f4f8",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Check that this computer’s peer is stopped."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Start GoSync for the selected profile."
+      },
+      {
+        "key": "Started",
+        "text": "Wait for the transfer count to return."
+      },
+      {
+        "key": "Point",
+        "text": "Open the same host in the terminal."
+      },
+      {
+        "key": "3",
+        "text": "The original job resumes from its saved progress."
+      },
+      {
+        "key": "Ready",
+        "text": "Verify the file after the download finishes."
+      }
+    ],
+    "still": "e12-ubuntu.png",
+    "title": "Start the selected Ubuntu service"
+  },
+  "e13-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 81431,
+    "duration_ms": 12700,
+    "frames": 5,
+    "gif": "e13-ubuntu.gif",
+    "id": "E13",
+    "pixels": [
+      870,
+      790
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "e846b3cbc207f474ab9a15be5a5a617dd2f9a564b8701b27af3d3dbc10f9170c",
+    "prerequisite": "Use Stop when you intend to interrupt work on this computer. Quit Tray keeps the peer running.",
+    "result": "The selected service stopped and its active download paused until the next start.",
+    "sha256": "9e24541079f1d5eaf92b566b7607b07054ba0d33aeffdaa530866b22ade93ffe",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Check for active work in the open tray menu."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Stop GoSync to review what will be interrupted."
+      },
+      {
+        "key": "Review",
+        "text": "Check the process ID and number of affected transfers."
+      },
+      {
+        "key": "Yes",
+        "text": "Choose Yes only when you are ready to stop this peer."
+      },
+      {
+        "key": "Stopped",
+        "text": "The peer is stopped. The tray is still available."
+      }
+    ],
+    "still": "e13-ubuntu.png",
+    "title": "Stop the Ubuntu peer and its jobs"
+  },
+  "e14-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 124131,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e14-ubuntu.gif",
+    "id": "E14",
+    "pixels": [
+      880,
+      911
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "a5ac50ecf6fce74f9d22ce4014e0a1fe8e63a1eaaf2da25506d53408f612a4ed",
+    "prerequisite": "",
+    "result": "You can identify the active host, policy and profile without changing any settings.",
+    "sha256": "6e09bce6ea1c08b1b0fc32d814002027951973fc0b14aa0cf976a72980b5df16",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Select Settings on the peer you want to inspect."
+      },
+      {
+        "key": "Click",
+        "text": "Read the device name and its download receiving policy."
+      },
+      {
+        "key": "Folders",
+        "text": "Incoming folder transfers have their own policy and path."
+      },
+      {
+        "key": "Login",
+        "text": "Check the trust mode and two independent login switches."
+      },
+      {
+        "key": "Scroll",
+        "text": "Find the path for this profile in Existing configuration."
+      }
+    ],
+    "still": "e14-ubuntu.png",
+    "title": "Check the active profile in Settings"
+  },
+  "e15-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 195572,
+    "duration_ms": 18300,
+    "frames": 7,
+    "gif": "e15-ubuntu.gif",
+    "id": "E15",
+    "pixels": [
+      917,
+      918
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "c923c27884f83e1d0e1efeadb129d1dc19402562d6e38483cd2478d9b9e80448",
+    "prerequisite": "Stop the current peer before switching profiles. Choose Folder creates an Open LAN configuration. Use Existing lets you select a configuration with mutual TLS.",
+    "result": "GoSync prepared a separate folder profile. No files were sent. Start is a separate action.",
+    "sha256": "2ef20b4e858c8eb8be2f00fb3f74110bfbf12ca8278f9dd989204292d9690128",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings on a stopped peer with no sync folder."
+      },
+      {
+        "key": "Point",
+        "text": "Select Choose Folder for permanent synchronization."
+      },
+      {
+        "key": "Click",
+        "text": "Choose a folder outside private state and incoming paths."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Here we choose an empty Archive folder."
+      },
+      {
+        "key": "Review",
+        "text": "Read the Open LAN warning. Anyone in this group can change files."
+      },
+      {
+        "key": "Yes",
+        "text": "Approve creating the configuration on this isolated test LAN."
+      },
+      {
+        "key": "Stopped",
+        "text": "Check the selected path and security mode. Leave sync stopped."
+      }
+    ],
+    "still": "e15-ubuntu.png",
+    "title": "Prepare a permanent folder without starting"
+  },
+  "e16-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 258443,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "e16-ubuntu.gif",
+    "id": "E16",
+    "pixels": [
+      916,
+      913
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "932d594b01ee2386df136c1ae29ed754390a625eb52f8f6bbad6dbd178f04b95",
+    "prerequisite": "Use a trusted local configuration with the original state and identity files. Stop the current peer before switching.",
+    "result": "The imported configuration kept its previous job, device identity and history.",
+    "sha256": "58b0c7422aa9279fd394437be6043880b8efe5dd09732b100ec88562c0c49296",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings on the stopped profile."
+      },
+      {
+        "key": "Scroll",
+        "text": "Find Use Existing under Existing configuration."
+      },
+      {
+        "key": "Click",
+        "text": "Choose a YAML or JSON configuration for this device."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Select the original configuration file. Keep its history in place."
+      },
+      {
+        "key": "Check",
+        "text": "Check the imported path and mutual TLS before starting."
+      },
+      {
+        "key": "Start",
+        "text": "Start only after confirming the folder and its access policy."
+      },
+      {
+        "key": "Activity",
+        "text": "Find the historical download in the original job list."
+      }
+    ],
+    "still": "e16-ubuntu.png",
+    "title": "Reuse an existing secure configuration"
+  },
+  "e17-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 176061,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e17-ubuntu.gif",
+    "id": "E17",
+    "pixels": [
+      914,
+      894
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "71427dde36bf6628e9d4e5f0fd60984d7bd4624dc27a74769e911a7a580ee5d8",
+    "prerequisite": "Stop this peer first. Existing sessions keep their own paths.",
+    "result": "New automatic folder transfers will use Incoming. Existing jobs and the download inbox are unchanged.",
+    "sha256": "10cba903a4ff7f395a527d4676079ac53cef2751a4d8503a2dcd5fbeb70418b3",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Find Incoming folder transfers on this stopped peer."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Incoming Folder changes the base for new sessions."
+      },
+      {
+        "key": "Click",
+        "text": "Choose an existing directory outside permanent sync folders."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Enter the new incoming path and confirm the folder."
+      },
+      {
+        "key": "Confirm",
+        "text": "Check the new path. The receiving policy stays the same."
+      },
+      {
+        "key": "Start",
+        "text": "Restart this peer. The download destination has not changed."
+      }
+    ],
+    "still": "e17-ubuntu.png",
+    "title": "Change the temporary transfer inbox"
+  },
+  "e18-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 106895,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "e18-ubuntu.gif",
+    "id": "E18",
+    "pixels": [
+      908,
+      886
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "980f9b9bc9b8fbd848e771cd7dd196efffb33da95166c1cb10d3bca5354fe420",
+    "prerequisite": "",
+    "result": "New automatic folder sessions get their own subfolders here. Download destinations are separate.",
+    "sha256": "b19bc7a9ad185a3f12b604cf4be37acc68d4946942ddc232d75bd193aa77b2b0",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open the Settings window for the selected peer."
+      },
+      {
+        "key": "Point",
+        "text": "Find Open Incoming Folder under Incoming folder transfers."
+      },
+      {
+        "key": "Click",
+        "text": "The file manager opens the selected folder."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Check the full path in the location bar."
+      }
+    ],
+    "still": "e18-ubuntu.png",
+    "title": "Open the incoming folder in Ubuntu"
+  },
+  "e19-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 158435,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "e19-ubuntu.gif",
+    "id": "E19",
+    "pixels": [
+      908,
+      886
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "8ec81db5c0a781c4ab8ac387f97d9f7f32eeebb6cbac540f18e367fd7be1a8ba",
+    "prerequisite": "",
+    "result": "The selected profile is open. Keep identity files and private state off shared drives.",
+    "sha256": "6ca87fd56de5048596d98fd52fd6025200ebd4e3d46df5c81b7319abd47899e0",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open the Settings window for the selected peer."
+      },
+      {
+        "key": "Scroll",
+        "text": "Locate Open Config Folder below the profile path."
+      },
+      {
+        "key": "Click",
+        "text": "The file manager opens the selected folder."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Check the full path in the location bar."
+      }
+    ],
+    "still": "e19-ubuntu.png",
+    "title": "Find the private profile folder"
+  },
+  "e20-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 96057,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "e20-ubuntu.gif",
+    "id": "E20",
+    "pixels": [
+      908,
+      776
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "4de9e661a872caeb8d46dd9039968fbf8ffa0b57e95c999889b465feeb6a74ba",
+    "prerequisite": "",
+    "result": "The last startup event matches the current service PID and port. Review logs for private fields before sharing.",
+    "sha256": "2ba8efb6c384583f12ccd277ec66d7d53037b096d60d0adbc184efabbdf4fa16",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Select View Logs to inspect recent service events."
+      },
+      {
+        "key": "Click",
+        "text": "Look for start and stop events with their timestamps."
+      },
+      {
+        "key": "End",
+        "text": "Go to the latest entry. Read the listening port after startup."
+      }
+    ],
+    "still": "e20-ubuntu.png",
+    "title": "Read recent service events"
+  },
+  "e21-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 90383,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e21-ubuntu.gif",
+    "id": "E21",
+    "pixels": [
+      864,
+      905
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "f9148aba83e702c25278a514e9bef096e40898a70e5d554edbc1f754d19a781a",
+    "prerequisite": "",
+    "result": "The user service is enabled for future logins. The current host and tray preference stayed unchanged.",
+    "sha256": "4acc9c5288ed02d28f453ee7c860b076bd3359dc3be07fd4f498742b505181f2",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Open Settings for the selected peer."
+      },
+      {
+        "key": "Click",
+        "text": "Find the two login options in Background peer."
+      },
+      {
+        "key": "Point",
+        "text": "Enable Start peer at login for the selected profile."
+      },
+      {
+        "key": "Check",
+        "text": "Only the selected setting has changed. The current peer is still up."
+      }
+    ],
+    "still": "e21-ubuntu.png",
+    "title": "Start the Ubuntu peer at login"
+  },
+  "e22-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 88359,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e22-ubuntu.gif",
+    "id": "E22",
+    "pixels": [
+      864,
+      905
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "1ec0b3657ff84bdb1db6f70845d68314492abe8afaaffe55b7dc65be9b327c39",
+    "prerequisite": "",
+    "result": "The desktop autostart entry is installed. The peer’s user service preference stayed unchanged.",
+    "sha256": "4f266c337e75f8cb17f0209a38a1766618c04323bcbe7170b3ac84ba4348295b",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Open Settings for the selected peer."
+      },
+      {
+        "key": "Click",
+        "text": "Find the two login options in Background peer."
+      },
+      {
+        "key": "Point",
+        "text": "Enable Show GoSync in the tray at login."
+      },
+      {
+        "key": "Check",
+        "text": "Only the selected setting has changed. The current peer is still up."
+      }
+    ],
+    "still": "e22-ubuntu.png",
+    "title": "Show the Ubuntu tray at login"
+  },
+  "e23-ubuntu": {
+    "build": "GoSync dev-d72f08 (commit d72f08d1a1cc69bba1e6e0f7e88b4c469f9998a3)",
+    "bytes": 112277,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e23-ubuntu.gif",
+    "id": "E23",
+    "pixels": [
+      904,
+      768
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "2d3a83e75bd93c13c0ccd71b7730287978b2989fd5e6df07c62844d31e7852bd",
+    "prerequisite": "",
+    "result": "Closing the tray left the host running. The same job reached both devices and their files match.",
+    "sha256": "81ee5ff41a71811e5edc1fad3cf4ae840e596193147546bc875335ae75b789dc",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Look for the active download in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Choose Quit Tray. Stop GoSync would interrupt the transfer."
+      },
+      {
+        "key": "Reopen",
+        "text": "Run gosync --mode=terminal. The same job has progressed."
+      },
+      {
+        "key": "Ready",
+        "text": "Both peers finish verification while the tray is closed."
+      },
+      {
+        "key": "Settings",
+        "text": "Use F2 then 4 to check the original process ID."
+      }
+    ],
+    "still": "e23-ubuntu.png",
+    "title": "Quit the tray and keep a transfer running"
+  },
+  "e24-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 145045,
+    "duration_ms": 15300,
+    "frames": 6,
+    "gif": "e24-ubuntu.gif",
+    "id": "E24",
+    "pixels": [
+      881,
+      892
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "6c0d9b43107476fcb9be80878d9fcd5063ef29e67e192c79962206bf2c639ce3",
+    "prerequisite": "Use this on your own test installation after transfers finish. This action stops the managed peer and removes login integration.",
+    "result": "The service and autostart entry are gone. The profile settings and downloaded file are byte-for-byte unchanged.",
+    "sha256": "e56418ef28df603d7252cc3c0d99f28588ba17a94cb9e3899c27ce11b3cb045c",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Check the selected peer and verify that its work has finished."
+      },
+      {
+        "key": "Scroll",
+        "text": "Find Remove Service at the bottom of Settings."
+      },
+      {
+        "key": "Review",
+        "text": "Read the warning about stopping the service and closing the tray."
+      },
+      {
+        "key": "Yes",
+        "text": "Confirm only when you want to remove login integration."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Check that the peer is stopped without waking it."
+      },
+      {
+        "command": "ls -lh ~/Downloads/GoSync",
+        "key": "Run",
+        "text": "Check the downloaded file in its original directory."
+      }
+    ],
+    "still": "e24-ubuntu.png",
+    "title": "Remove the Ubuntu user service"
+  },
+  "e25-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 155143,
+    "duration_ms": 15200,
+    "frames": 6,
+    "gif": "e25-ubuntu.gif",
+    "id": "E25",
+    "pixels": [
+      900,
+      796
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "3c08089cdb538250495bf148712120acaf67083749549a08c1470ccefb8fc463",
+    "prerequisite": "The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.",
+    "result": "The existing shell connected successfully without changing the running peer.",
+    "sha256": "1781a35d9cf4ec1d3a1e4e9d9f9dbc72aee09c05ceac8fa7b81935020c4b23d9",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Select Search & Download."
+      },
+      {
+        "key": "Read",
+        "text": "Check which terminal launchers your desktop can install."
+      },
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Type",
+        "text": "Or run GoSync in your existing shell."
+      },
+      {
+        "key": "Enter",
+        "text": "The terminal interface opens on your running peer."
+      },
+      {
+        "key": "Check",
+        "text": "Verify the device and process ID in Settings."
+      }
+    ],
+    "still": "e25-ubuntu.png",
+    "title": "Use an existing terminal on Ubuntu"
+  },
+  "e26-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 152136,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e26-ubuntu.gif",
+    "id": "E26",
+    "pixels": [
+      895,
+      877
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "88ea7c1d3026ee8e70a189f4195bed021ff3f5877023cfdcf1a8d6879cec0bcc",
+    "prerequisite": "",
+    "result": "Use the original terminal or supervisor to stop the foreground process. The tray left it running.",
+    "sha256": "66edc1aa188560ab817d1005613fc8495c1d4643e706fc5452f9d31081283e6a",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Find the running peer. Stop GoSync is unavailable here."
+      },
+      {
+        "key": "Point",
+        "text": "Check the selected profile in Settings."
+      },
+      {
+        "key": "Click",
+        "text": "Look for foreground on the device line."
+      },
+      {
+        "key": "Owner",
+        "text": "The tray cannot take over the foreground process."
+      },
+      {
+        "command": "gosync peer status",
+        "key": "Run",
+        "text": "Confirm the owner and process ID from the shell."
+      }
+    ],
+    "still": "e26-ubuntu.png",
+    "title": "Identify an externally supervised peer"
+  },
+  "e27-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 202090,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e27-ubuntu.gif",
+    "id": "E27",
+    "pixels": [
+      898,
+      772
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "bfa078d307f64ed8372b4da114797885f1866d16ce95e9c57be47ba5e7d01ae8",
+    "prerequisite": "",
+    "result": "Pausing the permanent folder left the peer and its download running.",
+    "sha256": "31163ae6b90d34e8030eae833908d09074c3c3b7027e82fcff1cffee925612d1",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the indicator for the permanent folder profile."
+      },
+      {
+        "key": "Point",
+        "text": "Move to Folder Sync for permanent folder controls."
+      },
+      {
+        "key": "Select",
+        "text": "Choose Pause or Resume Sync while a download is active."
+      },
+      {
+        "key": "Check",
+        "text": "In Transfer Manager the permanent folder is stopped."
+      },
+      {
+        "key": "F2 → 1",
+        "text": "Open Downloads. Rivers has continued to receive data."
+      },
+      {
+        "key": "Ready",
+        "text": "The download finishes while permanent sync stays paused."
+      }
+    ],
+    "still": "e27-ubuntu.png",
+    "title": "Pause only the permanent sync folder"
+  },
+  "e28-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 141622,
+    "duration_ms": 12700,
+    "frames": 5,
+    "gif": "e28-ubuntu.gif",
+    "id": "E28",
+    "pixels": [
+      890,
+      776
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "ab031d8f3edcf53661b0c84c0da12c72e2b442c87f292d3bdf14f0a48abd7247",
+    "prerequisite": "",
+    "result": "The folder resumed on the same host. The completed download stayed in place.",
+    "sha256": "d17a2e8c824adfbc5757697ce4e4950f9636fbf3c4fda7fbf94f63feae0f2f9f",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the indicator for the permanent folder profile."
+      },
+      {
+        "key": "Point",
+        "text": "Move to Folder Sync for permanent folder controls."
+      },
+      {
+        "key": "Select",
+        "text": "Choose Pause or Resume Sync with permanent sync paused."
+      },
+      {
+        "key": "Review",
+        "text": "Confirm that you want to resume exchanging folder changes."
+      },
+      {
+        "key": "Check",
+        "text": "Open Transfer Manager and confirm permanent sync is running."
+      }
+    ],
+    "still": "e28-ubuntu.png",
+    "title": "Resume permanent sync from the tray"
+  },
+  "e29-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 159132,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e29-ubuntu.gif",
+    "id": "E29",
+    "pixels": [
+      925,
+      948
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "8682cdd3a0275733cdf15d65acdadb2a7d55724af04e616e3b4a9e54ac4f418c",
+    "prerequisite": "",
+    "result": "Activity opened the selected session by ID. The manifest digests and both files match.",
+    "sha256": "3d67ce5cd7fab8c4bce8e76845dda0f8910a6f5644bafcb5be253c9aebbf3db7",
+    "steps": [
+      {
+        "key": "Transfers",
+        "text": "Open Activity and look for the Folder row in Transfers."
+      },
+      {
+        "key": "Click",
+        "text": "Select Rushes. Check its role and state below the table."
+      },
+      {
+        "key": "Double-click",
+        "text": "Inspect this exact session in Transfer Manager."
+      },
+      {
+        "key": "f",
+        "text": "After the writer closes, review Finish and Verify."
+      },
+      {
+        "key": "Enter",
+        "text": "Find the final receipt from Desk in the same session."
+      }
+    ],
+    "still": "e29-ubuntu.png",
+    "title": "Inspect a folder session from Activity"
+  },
+  "e30-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 158742,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e30-ubuntu.gif",
+    "id": "E30",
+    "pixels": [
+      878,
+      886
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "f41d34bf5892fd198db52f2974351d41db2530ec75f24987940ab4f4e2650e06",
+    "prerequisite": "Start with the peer running. Open Settings from the tray.",
+    "result": "A download started on Studio arrived in the new default inbox without a folder prompt.",
+    "sha256": "9663198130548bf67645a8f88f8f4ec7d5a8312437aab4ae0db76f2f9e85a12a",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Choose default inbox."
+      },
+      {
+        "key": "Enter",
+        "text": "Browse to an existing folder on this computer."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "You can also paste the full local folder path here."
+      },
+      {
+        "key": "Saved",
+        "text": "Check the new default inbox."
+      },
+      {
+        "key": "f",
+        "text": "Open the new job’s files. Its copy is in Screenings."
+      }
+    ],
+    "still": "e30-ubuntu.png",
+    "title": "Set the receiver’s download inbox"
+  },
+  "e31-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 163784,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e31-ubuntu.gif",
+    "id": "E31",
+    "pixels": [
+      868,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "a6245c6a2fb1d457a722f8ecb9f9dc7624f6b77523c2ac877f4f03295b39ac93",
+    "prerequisite": "Open Settings on the receiver. This preference controls new downloads.",
+    "result": "This peer now waits for approval on new download offers. Temporary folder transfers kept their original receiving policy.",
+    "sha256": "51e56e432744817cc0a15ce8dfe7efdfc2fb0eef73087a7c56a21b60bd2421f3",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Change receiving mode."
+      },
+      {
+        "key": "Enter",
+        "text": "Read how the three options affect new jobs."
+      },
+      {
+        "key": "Select",
+        "text": "Choose Manual and press Enter."
+      },
+      {
+        "key": "Saved",
+        "text": "Check the receiving mode under the device name."
+      },
+      {
+        "key": "Check",
+        "text": "The incoming job now waits in Activity under Attention."
+      }
+    ],
+    "still": "e31-ubuntu.png",
+    "title": "Ask before accepting downloads"
+  },
+  "e32-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 165847,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e32-ubuntu.gif",
+    "id": "E32",
+    "pixels": [
+      868,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "218c1eb5665492c04b0c37c55ed15da6713c13e0ba0fc11b2fd4a171aac0f2b6",
+    "prerequisite": "Open Settings on the receiver. This preference controls new downloads.",
+    "result": "New incoming jobs are skipped. This device can still start downloads. Temporary folder transfers kept their original receiving policy.",
+    "sha256": "a4c30e370e0925c9fd1b89a1de49d520a658f6c1eed1262140fb26f284429783",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Change receiving mode."
+      },
+      {
+        "key": "Enter",
+        "text": "Read how the three options affect new jobs."
+      },
+      {
+        "key": "Select",
+        "text": "Choose Off and press Enter."
+      },
+      {
+        "key": "Saved",
+        "text": "Check the receiving mode under the device name."
+      },
+      {
+        "key": "Check",
+        "text": "A job started here can still reach Studio."
+      }
+    ],
+    "still": "e32-ubuntu.png",
+    "title": "Turn off incoming downloads"
+  },
+  "e33-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 111014,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e33-ubuntu.gif",
+    "id": "E33",
+    "pixels": [
+      868,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "fb88d7f98b972b6597c0e56e14e76d274991a896b1f80bfba0e5c013e810b661",
+    "prerequisite": "Open Settings on the receiver. This preference controls new downloads.",
+    "result": "The next incoming download will start without an approval prompt. Temporary folder transfers kept their original receiving policy.",
+    "sha256": "8bdc5cceb64c72304fa7e122d83d4bece50e042305e73bf36175a5f632849441",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Change receiving mode."
+      },
+      {
+        "key": "Enter",
+        "text": "Read how the three options affect new jobs."
+      },
+      {
+        "key": "Select",
+        "text": "Choose Automatic and press Enter."
+      },
+      {
+        "key": "Saved",
+        "text": "Check the receiving mode under the device name."
+      }
+    ],
+    "still": "e33-ubuntu.png",
+    "title": "Restore automatic receiving"
+  },
+  "e34-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 117296,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e34-ubuntu.gif",
+    "id": "E34",
+    "pixels": [
+      884,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "1d1f34e680a5c912f29f3b02a928edc6e26b984a6bc3eb522f430cb4c2261e00",
+    "prerequisite": "Open Settings on the receiver. This example has one named destination.",
+    "result": "Studio can request this folder. The full filesystem path remains private.",
+    "sha256": "8c03452cea6a7994a4c62e73855c48e824da6cb976898b406084d2e35486ec00",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Edit next to Media."
+      },
+      {
+        "key": "Enter",
+        "text": "Select Manage trusted senders."
+      },
+      {
+        "key": "Review",
+        "text": "Check Studio’s identity and select Allow."
+      },
+      {
+        "key": "Saved",
+        "text": "Check for one allowed sender."
+      }
+    ],
+    "still": "e34-ubuntu.png",
+    "title": "Share a destination with a sender"
+  },
+  "e35-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 116671,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e35-ubuntu.gif",
+    "id": "E35",
+    "pixels": [
+      884,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "8dbc8612b23fe3e74c77d184c9470bc0c87e1e7b36ab94dc2c6f66029e38e9b8",
+    "prerequisite": "Open Settings on the receiver. This example has one named destination.",
+    "result": "Studio can no longer select this location for new jobs.",
+    "sha256": "2207bed2f35e24256df50391fe2d8a2331bb891ed89316bfd69a6cd8bc2d0004",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Edit next to Films."
+      },
+      {
+        "key": "Enter",
+        "text": "Select Manage trusted senders."
+      },
+      {
+        "key": "Review",
+        "text": "Check Studio’s identity and select Revoke."
+      },
+      {
+        "key": "Saved",
+        "text": "Check that the allowed sender count fell to zero."
+      }
+    ],
+    "still": "e35-ubuntu.png",
+    "title": "Revoke a sender’s access"
+  },
+  "e36-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 118884,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e36-ubuntu.gif",
+    "id": "E36",
+    "pixels": [
+      884,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "a5f4fd4149028b2e517c532a5488113709c9305c442660a136ac1945a9a88038",
+    "prerequisite": "Open Settings on the receiver. This example has one named destination.",
+    "result": "The location’s ID and path stayed the same. Its new name is Films.",
+    "sha256": "285e3d4a75b6925a24742b9a631804e6cbedae8341224375aa940a5c6bfea03f",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Edit next to Media."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose Rename."
+      },
+      {
+        "key": "Type",
+        "text": "Enter the new label. The folder itself stays in place."
+      },
+      {
+        "key": "Saved",
+        "text": "Check the saved label and path."
+      }
+    ],
+    "still": "e36-ubuntu.png",
+    "title": "Rename a location in Settings"
+  },
+  "e37-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 108326,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "e37-ubuntu.gif",
+    "id": "E37",
+    "pixels": [
+      884,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "e4fff272ae9ad5e9dffbfca2bdf98ab724dd6ec89ebce5bf50c9f81d6a75d504",
+    "prerequisite": "Open Settings on the receiver. This example has one named destination.",
+    "result": "Studio can see the final folder name, Cinema, alongside the label. It cannot browse the parent folder.",
+    "sha256": "4e7d4ad22bd3dd0c210074042e16b8570b1b40a33d69ab022a89da8cc0a98705",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Edit next to Media."
+      },
+      {
+        "key": "Enter",
+        "text": "Select Share a folder hint with allowed senders."
+      },
+      {
+        "key": "Saved",
+        "text": "Check the hint confirmation."
+      }
+    ],
+    "still": "e37-ubuntu.png",
+    "title": "Share a short folder hint"
+  },
+  "e38-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 105111,
+    "duration_ms": 12020,
+    "frames": 4,
+    "gif": "e38-ubuntu.gif",
+    "id": "E38",
+    "pixels": [
+      884,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "0de9623c8e297f19ea19c9074a85fb7e6b01c86f880698775d915ddbcd682cc0",
+    "prerequisite": "Open Settings on the receiver. This example has one named destination.",
+    "result": "Studio still has access. Its list no longer includes the folder hint.",
+    "sha256": "54be03ee3d2f90393d0c904add39028bf625ebbd26f70fe98827b394f30992a0",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Edit next to Media."
+      },
+      {
+        "key": "Enter",
+        "text": "Select Hide folder hint."
+      },
+      {
+        "key": "Saved",
+        "text": "Only the label will be shared."
+      }
+    ],
+    "still": "e38-ubuntu.png",
+    "title": "Return to labels only"
+  },
+  "e39-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 123410,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e39-ubuntu.gif",
+    "id": "E39",
+    "pixels": [
+      884,
+      883
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "b5e87339180ac806c00fdda15f9f6549bb8592442d6158e2177118976715d0fc",
+    "prerequisite": "Open Settings on the receiver. This example has one named destination.",
+    "result": "The destination is gone from the list. Its existing file is intact.",
+    "sha256": "a920895f79d63d8477eee90bb9ff74e169379cffff0d65a2ccd4013c90d26ca2",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose Download Destinations on the receiving device."
+      },
+      {
+        "key": "Select",
+        "text": "Highlight Edit next to Films."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose Remove destination."
+      },
+      {
+        "key": "Review",
+        "text": "Check which destination you are removing."
+      },
+      {
+        "key": "Yes",
+        "text": "Confirm to stop offering this location."
+      },
+      {
+        "key": "Saved",
+        "text": "The saved location is gone. Files remain on disk."
+      }
+    ],
+    "still": "e39-ubuntu.png",
+    "title": "Remove a destination and keep its files"
+  },
+  "e40-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 89241,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e40-ubuntu.gif",
+    "id": "E40",
+    "pixels": [
+      864,
+      905
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "102882b6384325bc9ec888018cb1408f5e97f82f85e345af78ec757d18c07c42",
+    "prerequisite": "",
+    "result": "The service is disabled for future logins. This does not stop the active peer.",
+    "sha256": "9037d2c6bd19affd3e052712fa351646beab9f668c34d0555ae1ddcb16f8addd",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Open Settings for the selected peer."
+      },
+      {
+        "key": "Click",
+        "text": "Find the two login options in Background peer."
+      },
+      {
+        "key": "Point",
+        "text": "Clear Start peer at login to disable the user service."
+      },
+      {
+        "key": "Check",
+        "text": "Only the selected setting has changed. The current peer is still up."
+      }
+    ],
+    "still": "e40-ubuntu.png",
+    "title": "Disable automatic peer startup"
+  },
+  "e41-ubuntu": {
+    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
+    "bytes": 88882,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e41-ubuntu.gif",
+    "id": "E41",
+    "pixels": [
+      864,
+      905
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "f596a9c6be349b86978c6fba807e3f45e41c521741478b9a74a9466e279ed3f6",
+    "prerequisite": "",
+    "result": "The tray will stay hidden on the next login. The background service preference stayed unchanged.",
+    "sha256": "c9eb47390e518cda4467a2097a40247b7f9bb855ebc621ea9b8f92925e7288a7",
+    "steps": [
+      {
+        "key": "Tray",
+        "text": "Open the GoSync indicator in the top panel."
+      },
+      {
+        "key": "Point",
+        "text": "Open Settings for the selected peer."
+      },
+      {
+        "key": "Click",
+        "text": "Find the two login options in Background peer."
+      },
+      {
+        "key": "Point",
+        "text": "Clear the tray checkbox to remove desktop autostart."
+      },
+      {
+        "key": "Check",
+        "text": "Only the selected setting has changed. The current peer is still up."
+      }
+    ],
+    "still": "e41-ubuntu.png",
+    "title": "Hide the Ubuntu tray at login"
+  },
+  "e42-ubuntu": {
+    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
+    "bytes": 110295,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e42-ubuntu.gif",
+    "id": "E42",
+    "pixels": [
+      854,
+      784
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "1fe5872221b855b188ffbae8b70eff1df2cc40a5f2380ca6b407d8b40216b5eb",
+    "prerequisite": "",
+    "result": "This device can start downloads with LAN discovery and mirroring disabled.",
+    "sha256": "888f5448d24704f948ca57403cc04e2f8a60fef37a5ae7e3b0d8eea74d51b79a",
+    "steps": [
+      {
+        "key": "Launch",
+        "text": "Open GoSync from Applications with no existing profile."
+      },
+      {
+        "key": "Home",
+        "text": "Select Use this computer only for a local download host."
+      },
+      {
+        "key": "Confirm",
+        "text": "Confirm this choice with OK."
+      },
+      {
+        "key": "Tray",
+        "text": "Check for Local downloads only in the indicator."
+      },
+      {
+        "key": "Settings",
+        "text": "Inspect the saved policy. Receiving is off on this peer."
+      }
+    ],
+    "still": "e42-ubuntu.png",
+    "title": "Keep the first desktop launch local"
+  },
+  "e43-ubuntu": {
+    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
+    "bytes": 121763,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "e43-ubuntu.gif",
+    "id": "E43",
+    "pixels": [
+      921,
+      932
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "005295f7bdbde8b9de95e73c7cd9a749d5b8db39070fe0277cf4008c99a84878",
+    "prerequisite": "Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.",
+    "result": "The devices share one trust group, have different identities and verified the same file.",
+    "sha256": "76b1049ce964f3c2789a1a8e6bb89fc88f5c703af264180f8674d65d609e56bc",
+    "steps": [
+      {
+        "key": "Launch",
+        "text": "Open GoSync for the first time on the new device."
+      },
+      {
+        "key": "↓",
+        "text": "Create a group is for the first device in a new group."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Join a group on this device."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose the invitation directory without opening any key files."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Enter the folder’s path and confirm it."
+      },
+      {
+        "key": "Activity",
+        "text": "Open Activity and check the paired sender on the Peers tab."
+      },
+      {
+        "key": "Check",
+        "text": "A download started on Studio now arrives automatically."
+      }
+    ],
+    "still": "e43-ubuntu.png",
+    "title": "Join a trusted group from Ubuntu"
   }
 }

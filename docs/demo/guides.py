@@ -6,6 +6,7 @@ import csv
 import json
 from pathlib import Path
 import re
+import shutil
 
 from clips import BASE, REPO, TRACE, verify
 
@@ -73,7 +74,7 @@ def update_tracker(tracker, entries):
     print("Coverage", dict(Counter(r["status"] for r in rows)))
 
 
-def check(entries):
+def check(entries, base=BASE):
     names = set()
     for key, entry in entries.items():
         assert re.fullmatch(r"[a-f][0-9]{2}(-[a-z0-9]+)?", key), key
@@ -81,18 +82,36 @@ def check(entries):
         assert re.search(r"commit [a-f0-9]{40}", entry["build"]), key
         assert entry["gif"] == key + ".gif" and entry["still"] == key + ".png", key
         names.update((entry["gif"], entry["still"]))
-        stats = verify(BASE / entry["gif"], BASE / entry["still"])
+        stats = verify(base / entry["gif"], base / entry["still"])
         assert all(entry[k] == value for k, value in stats.items()), f"{key} changed since capture"
-    orphans = {p.name for p in BASE.iterdir() if p.suffix in (".gif", ".png")} - names
+    orphans = {p.name for p in base.iterdir() if p.suffix in (".gif", ".png")} - names
     assert not orphans, f"untracked artwork {orphans}"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="Refresh generated pages")
+    parser.add_argument("--import-captures", type=Path, nargs="+", help="Copy validated native captures from isolated recording trees")
     parser.add_argument("--tracker", type=Path, help="Update the external project tracker")
     args = parser.parse_args()
     entries = json.loads(TRACE.read_text())
+    if args.import_captures:
+        if not args.write:
+            parser.error("import requires --write")
+        staged = {}
+        for folder in args.import_captures:
+            base = folder / "docs/media/walkthroughs"
+            data = json.loads((folder / "docs/demo/walkthroughs.json").read_text())
+            check(data, base)
+            for key, entry in data.items():
+                assert entry["platform"] in ("ubuntu", "macOS") and key.endswith("-"+entry["platform"].lower())
+                assert key not in staged, f"duplicate import for {key}"
+                staged[key] = base, entry
+        for key, (base, entry) in staged.items():
+            for name in (entry["gif"], entry["still"]):
+                shutil.copyfile(base / name, BASE / name)
+            entries[key] = entry
+        TRACE.write_text(json.dumps(entries, sort_keys=True, ensure_ascii=False, indent=2)+"\n")
     check(entries)
     index = ["# GoSync walkthroughs", "",
              "Open a guide for short demonstrations and keyboard steps. The images stay still until you choose a GIF.", "",

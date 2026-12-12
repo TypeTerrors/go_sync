@@ -5,6 +5,8 @@
 Select a title to jump to the steps. Each still opens its own animation.
 
 - [Download once and watch both copies grow](#a01)
+- [Install the Ubuntu desktop package](#a03-ubuntu)
+- [Start the desktop controls on Ubuntu](#a04-ubuntu)
 - [Start a peer from the terminal](#a05)
 - [Run in the background and attach to it](#a06)
 - [Run under a foreground supervisor](#a07)
@@ -15,9 +17,12 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Choose an existing peer and keep its history](#a12)
 - [Upgrade a legacy workspace deliberately](#a13)
 - [Connect by address without multicast](#a14)
+- [Attach the terminal to a busy tray peer](#a15-ubuntu)
+- [Open the tray after starting a download](#a16-ubuntu)
 - [Close the terminal and leave a job running](#a17)
 - [Check a stopped peer without starting it](#a18)
 - [Stop the peer that owns a running job](#a19)
+- [Check the Linux service across logout](#a20-ubuntu)
 
 <a id="a01"></a>
 
@@ -38,6 +43,65 @@ Start GoSync on two paired devices. Leave Receiving set to Automatic.
 7. **Ready** · Both devices have finished checking their files.
 
 The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.
+
+<a id="a03-ubuntu"></a>
+
+## Install the Ubuntu desktop package
+
+[Play 16 s GIF](../media/walkthroughs/a03-ubuntu.gif) · [Full-size still](../media/walkthroughs/a03-ubuntu.png)
+
+Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.
+
+[![Install the Ubuntu desktop package](../media/walkthroughs/a03-ubuntu.png)](../media/walkthroughs/a03-ubuntu.gif)
+
+1. **Type** · Use the local package for this computer’s architecture.
+
+   ```sh
+   sudo apt install --no-install-recommends -y ./gosync-desktop-linux-arm64.deb
+   ```
+
+2. **Enter** · Review the package name and wait for setup.
+3. **Run** · Check the installed build before launching it.
+
+   ```sh
+   gosync --version
+   ```
+
+4. **Type** · Use the Applications entry or start it from your shell.
+
+   ```sh
+   gtk-launch gosync-desktop
+   ```
+
+5. **Enter** · Choose how this device will receive files on first launch.
+6. **↓** · Select Create a group to pair devices later.
+7. **Tray** · Confirm with Enter, then open the indicator at the top right.
+
+The installed desktop package starts a peer without requiring a permanent sync folder.
+
+<a id="a04-ubuntu"></a>
+
+## Start the desktop controls on Ubuntu
+
+[Play 14 s GIF](../media/walkthroughs/a04-ubuntu.gif) · [Full-size still](../media/walkthroughs/a04-ubuntu.png)
+
+After the first launch, select GoSync from Applications or use the desktop flag shown here.
+
+[![Start the desktop controls on Ubuntu](../media/walkthroughs/a04-ubuntu.png)](../media/walkthroughs/a04-ubuntu.gif)
+
+1. **Type** · Start the tray for the selected profile.
+
+   ```sh
+   gosync --mode=desktop
+   ```
+
+2. **Tray** · Open the new indicator. Read the device name and status.
+3. **Point** · Open Settings to inspect this profile.
+4. **Click** · The live peer already works with no permanent sync folder.
+5. **Inspect** · Select View Activity to check the current peer and transfers.
+6. **Activity** · The Activity window can monitor downloads on its own.
+
+Desktop mode attached to the same peer. A sync folder is optional.
 
 <a id="a05"></a>
 
@@ -324,6 +388,40 @@ Pair both devices first. The local example uses loopback. Substitute the other d
 
 Studio connected to the paired device by address with multicast disabled.
 
+<a id="a15-ubuntu"></a>
+
+## Attach the terminal to a busy tray peer
+
+[Play 14 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png)
+
+[![Attach the terminal to a busy tray peer](../media/walkthroughs/a15-ubuntu.png)](../media/walkthroughs/a15-ubuntu.gif)
+
+1. **Activity** · In Activity, note the current job and verified size.
+2. **Tray** · Close Activity and open the indicator. The peer is still busy.
+3. **Point** · Choose Search & Download to attach a second interface.
+4. **Click** · The same job is active in the terminal.
+5. **3** · Expand Transfers. The verified byte count has increased.
+6. **Settings** · Use F2 then 4 to check which process owns this job.
+
+The tray and terminal shared one job, one peer process and one upstream request.
+
+<a id="a16-ubuntu"></a>
+
+## Open the tray after starting a download
+
+[Play 14 s GIF](../media/walkthroughs/a16-ubuntu.gif) · [Full-size still](../media/walkthroughs/a16-ubuntu.png)
+
+[![Open the tray after starting a download](../media/walkthroughs/a16-ubuntu.png)](../media/walkthroughs/a16-ubuntu.gif)
+
+1. **Paste** · In terminal mode, enter a direct download link.
+2. **Enter** · Start the download. Leave the terminal running.
+3. **Tray** · Launch GoSync from Applications. Open the new tray indicator.
+4. **Point** · Choose Activity to inspect the running job.
+5. **Transfers** · Find Sunset with more bytes received on the same peer.
+6. **Ready** · Both copies have finished. The tray shows the final state.
+
+The tray joined a running peer without restarting its download.
+
 <a id="a17"></a>
 
 ## Close the terminal and leave a job running
@@ -445,3 +543,47 @@ Atlas and Studio have already been paired.
 
 
 The stopped profile restarted under a new PID and finished the original job.
+
+<a id="a20-ubuntu"></a>
+
+## Check the Linux service across logout
+
+[Play 15 s GIF](../media/walkthroughs/a20-ubuntu.gif) · [Full-size still](../media/walkthroughs/a20-ubuntu.png)
+
+In this Ubuntu account, Start peer at login and Show tray at login are on. The user manager has no lingering and this is the last session. Other desktop and logout policies can differ.
+
+[![Check the Linux service across logout](../media/walkthroughs/a20-ubuntu.png)](../media/walkthroughs/a20-ubuntu.gif)
+
+1. **Run** · Check whether GoSync will start with your user service manager.
+
+   ```sh
+   systemctl --user is-enabled gosync
+   ```
+
+2. **Run** · Check the logout policy. This account has no lingering.
+
+   ```sh
+   loginctl show-user "$USER" -p Linger
+   ```
+
+3. **Run** · Note the service owner and process ID before signing out.
+
+   ```sh
+   gosync peer status
+   ```
+
+4. **Sign in** · Sign out of the last session and back in. Find the tray icon.
+5. **Run** · Check for an active service with a new process ID.
+
+   ```sh
+   systemctl --user show gosync -p ActiveState -p MainPID
+   ```
+
+6. **Run** · Compare that ID with the peer, then check the device name.
+
+   ```sh
+   gosync peer status
+   ```
+
+
+The service ended after the last logout and started again with the same device identity. The tray reopened independently through desktop autostart.

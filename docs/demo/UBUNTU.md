@@ -1,0 +1,74 @@
+# Reproduce the Ubuntu walkthroughs
+
+These are recordings of the installed Linux package, its StatusNotifier menus, GTK windows, Zenity dialogs, Thunar and GNOME Terminal. The desktop is a private X11 session on Ubuntu 24.04 ARM64 in a KVM guest. Xfce supplies the indicator. A different theme, file manager or panel will look different. This recording setup does not exercise a physical display or a GNOME Shell Wayland session.
+
+**Use a throwaway guest only.** This suite replaces the guest desktop preferences, installs a package, controls the pointer and keyboard, creates trust groups and changes the logged-in account’s services. Keep the guest isolated from real peers. Start from an image with no GoSync data. Never copy the guest’s home, trust material or state to the repository.
+
+## Provision the guest
+
+1. Create an Ubuntu 24.04 KVM VM named `mirror`. Use a private host link for provisioning. The captures need only loopback and SSH to this guest. Create `tester` (UID 1000, package installation rights in this guest) and `studio` (UID 1001, no sudo). Keep lingering off. Use SSH with PAM and an actual logind session, so `systemctl --user` works. There is no need to share a host session bus.
+2. Install the desktop fixture packages below from the distribution. The first installation recording assumes the package dependencies are already available offline. Put a reviewed, locally built `gosync-desktop-linux-arm64.deb` in the tester home. This fixture uses a guest with passwordless sudo for that installation.
+3. In each recording account, place only the current `docs/demo/*.py`, `docs/demo/ubuntu_session.sh` and `integration/*.py` at their paths under `~/guide`. Start without the production manifest or images. Set `LANG=C.UTF-8` and use an English desktop.
+
+```sh
+sudo apt install --no-install-recommends \
+  xvfb xauth x11-utils x11-xserver-utils xdotool openbox dbus-user-session dbus-x11 \
+  xfce4-panel xfce4-settings xfconf thunar gvfs gvfs-backends exo-utils dex \
+  python3-gi python3-gi-cairo python3-pil python3-pyte gir1.2-gtk-3.0 \
+  gir1.2-atspi-2.0 at-spi2-core libxfixes3 libgtk-3-bin librsvg2-common \
+  zenity xdg-utils gnome-terminal fonts-jetbrains-mono fonts-dejavu-core \
+  fonts-ubuntu yaru-theme-gtk yaru-theme-icon
+```
+
+## Run a real desktop session
+
+From a persistent SSH login in the recording account, run the following. On each login the script starts a 1440 × 1080 display with X authority, an Xfce panel, an Openbox window manager, an Ubuntu theme and a 96 × 28 terminal. It applies the account’s XDG autostart entries via `dex`.
+
+```sh
+cd "$HOME"
+GOSYNC_DISPOSABLE_GUEST=1 bash guide/docs/demo/ubuntu_session.sh
+```
+
+Use a second connection to the **same guest account** to drive recordings. The commands below run from the home directory. Start a new recording shell this way after each login.
+
+```sh
+cd "$HOME"
+. ./.display
+export GOSYNC_DISPOSABLE_GUEST=1
+record_group() {
+  python3 -u guide/docs/demo/ubuntu_clips.py "$1"
+}
+```
+
+Run these groups **in order** as `tester`. The controls are exercised against real local hosts. Each group needs an undisturbed display. A fresh snapshot is useful if a failed test leaves a modal window open. The package install step is only for the blank image.
+
+```sh
+record_group install
+record_group intro
+record_group activity
+record_group destinations
+record_group join
+record_group errors
+```
+
+Run the login groups as `studio`. After each indicated logout, close every remaining login to this account. From `tester`, check that `systemctl is-active user@1001.service` becomes `inactive` and no processes owned by `studio` remain. Account inspection from a new SSH connection as `studio` would itself log that account back in. Wait for user-manager shutdown before starting the next login. The suite checks the old and new service PIDs, device and group identity and build version.
+
+| Login | Run as studio |
+| --- | --- |
+| First | `record_group login` then `touch ~/.quitdisplay` and log out |
+| Second | `record_group before-logout` then `touch ~/.quitdisplay` and log out |
+| Third | `record_group after-login` then `record_group service`, `record_group permanent` and `record_group folder-session` |
+
+The recording helper samples the actual X11 root and XFixes pointer, checks window titles and accessibility roles, and measures bounds before cropping. The clips hold real application states for reading. Transfer rates and login delays are independent of GIF timing. Recheck the selection and final frames when changing themes or the panel. The profile, labels, file names and file contents are disposable.
+
+## Bring back the captures
+
+Copy just `guide/docs/demo/walkthroughs.json` and `guide/docs/media/walkthroughs/*-ubuntu.{gif,png}` from each guest account, preserving the `docs` hierarchy in two empty directories. Review for private data before importing. From the working tree, with the recording Python environment active, run the following.
+
+```sh
+python docs/demo/guides.py --write --import-captures /path/to/tester/guide /path/to/studio/guide
+python docs/demo/guides.py
+```
+
+The importer decodes each GIF, checks its still, build stamp, timings, size and hashes, rejects duplicate variants, and regenerates the task pages. Keep macOS checks separate. Shut down and discard the guest after qualification.
+
