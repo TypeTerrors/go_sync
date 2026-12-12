@@ -23,6 +23,15 @@ func (n *Native) OpenTransfers(ctx context.Context, state string, newSession boo
 	return n.openTerminal(ctx, args)
 }
 
+// OpenSession links an Activity row to the same session, including offers.
+func (n *Native) OpenSession(ctx context.Context, state, id string) error {
+	args, err := transferArguments(n.Binary, state, false)
+	if err != nil {
+		return err
+	}
+	return n.openTerminal(ctx, append(args, "--session", id))
+}
+
 func (n *Native) OpenDownloads(ctx context.Context, state, profile, job, device string) error {
 	args, err := transferArguments(n.Binary, state, false)
 	if err != nil {

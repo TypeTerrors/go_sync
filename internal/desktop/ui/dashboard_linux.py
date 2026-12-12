@@ -426,7 +426,7 @@ def health_style(widget, health):
 
 
 def health_icon(widget, data):
-    names = {"idle": "emblem-ok-symbolic", "syncing": "view-refresh-symbolic",
+    names = {"idle": "object-select-symbolic", "syncing": "view-refresh-symbolic",
              "warning": "dialog-warning-symbolic", "error": "dialog-error-symbolic",
              "stopped": "media-playback-stop-symbolic", "starting": "content-loading-symbolic"}
     widget.set_from_icon_name(names.get(data.get("health"), "dialog-question-symbolic"), Gtk.IconSize.LARGE_TOOLBAR)
@@ -764,12 +764,12 @@ class ActivityWindow(DesktopWindow):
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.NONE)
         self.pages = {}
         definitions = [
-            ("peers", "Peers", [("name", "Peer", 310), ("state", "Status", 210), ("time", "Last successful sync", 220)],
-             "Recently reachable means a successful reconciliation, not a live connection. Select a peer for its identity and any reported error."),
+            ("peers", "Peers", [("name", "Peer", 310), ("state", "Status", 210), ("time", "Last seen", 220)],
+             "Online means the download peer is responding. Recently reachable records a successful folder sync. Select a peer for details."),
             ("transfers", "Transfers", [("name", "Transfer", 300), ("received", "Received", 155), ("target", "Target", 125), ("time", "Status / start", 160)],
-             "Payload received counts only bytes received in this attempt, not reused blocks. It is not a completion percentage. Uploads are counted, but per-file upload names are not reported by the service."),
+             "Downloads show locally verified bytes. Folder sync shows payload received this attempt and excludes reused blocks."),
             ("attention", "Attention", [("name", "Item", 280), ("detail", "Needs attention", 460)],
-             "Conflicts, scan failures, unsupported paths, configuration errors, and peer errors appear here. Select an item to read its full explanation.")]
+             "Pending offers, storage issues, conflicts, scan failures and peer errors appear here. Select a row for details.")]
         for key, title, columns, hint in definitions:
             self.pages[key] = ActivityPage(columns, hint)
             self.stack.add_titled(self.pages[key], key, title)
@@ -798,9 +798,9 @@ class ActivityWindow(DesktopWindow):
         historical = text(data, "heartbeat") not in ("", "Not yet")
         value = "Locally idle does not mean every peer has finished syncing."
         if not data.get("fresh") and historical:
-            value = "These are last-known values. " + ("Start synchronization to receive fresh measurements." if data.get("canStart") else "Fresh measurements are unavailable; check Attention for details.")
+            value = "These are last-known values. " + ("Start GoSync to receive fresh measurements." if data.get("canStart") else "Fresh measurements are unavailable; check Attention for details.")
         elif self.stack.get_visible_child_name() == "transfers" and data.get("fresh"):
-            value = "Double-click a download to open its transfer tree in the terminal."
+            value = "Double-click a download or folder transfer to open it in the terminal."
         self.footnote.set_text(value)
 
     def update(self, data):
@@ -826,9 +826,9 @@ class ActivityWindow(DesktopWindow):
                                   ("transfers", "transferRows", "No transfers on this peer"),
                                   ("attention", "issueRows", "No issues reported in this snapshot")]:
             if not text(data, "configPath"):
-                empty = "Choose a folder in Settings to see activity here."
+                empty = "Select a profile in Settings to see activity here."
             elif not data.get("fresh") and not historical:
-                empty = "Starting synchronization…" if data.get("health") == "starting" else "Status is unavailable. Check Attention for details." if data.get("health") in ("error", "unavailable") else "Start synchronization to see live activity."
+                empty = "Starting synchronization…" if data.get("health") == "starting" else "Status is unavailable. Check Attention for details." if data.get("health") in ("error", "unavailable") else "Start GoSync to see live activity."
             self.pages[key].update(data.get(field), empty)
         self.update_footer()
 

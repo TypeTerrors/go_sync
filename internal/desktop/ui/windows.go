@@ -21,7 +21,11 @@ import (
 
 // Window actions share the same configuration and lifecycle rules on both OSes.
 func downloadLink(action string) (string, bool) {
-	id, ok := strings.CutPrefix(action, "download:")
+	return transferLink(action, "download:")
+}
+
+func transferLink(action, prefix string) (string, bool) {
+	id, ok := strings.CutPrefix(action, prefix)
 	if !ok || len(id) != 32 {
 		return "", false
 	}
@@ -32,6 +36,13 @@ func downloadLink(action string) (string, bool) {
 func (a *App) handleWindowAction(action string) bool {
 	if id, ok := downloadLink(action); ok {
 		a.action(func(ctx context.Context) error { return a.peerAction(ctx, "search", id, "") })
+		return true
+	}
+	if id, ok := transferLink(action, "session:"); ok {
+		a.action(func(ctx context.Context) error {
+			_, cfg := a.selection()
+			return a.native.OpenSession(ctx, cfg.StateDir, id)
+		})
 		return true
 	}
 	switch action {
@@ -270,11 +281,11 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 	if p := m.Peer; p != nil {
 		downloadStatus = fmt.Sprintf("%s   ·   Downloads %s   ·   %s", p.Downloads.Device.Name, p.Downloads.Device.Mode, p.Owner)
 		for _, device := range p.Downloads.Peers {
-			state := "Offline"
+			state, policy := "Offline", "Last known"
 			if device.Online {
-				state = "Online · " + device.Mode
+				state, policy = "Online · "+device.Mode, "Online"
 			}
-			peers = append(peers, map[string]string{"id": device.ID, "name": device.Name, "state": state, "time": snapshotTime(device.LastSeen), "detail": "Trusted download peer · " + device.ID})
+			peers = append(peers, map[string]string{"id": device.ID, "name": device.Name, "state": state, "time": snapshotTime(device.LastSeen), "detail": fmt.Sprintf("Trusted download peer · %s\n%s · Receiving %s", device.ID, policy, device.Mode)})
 		}
 		for _, row := range p.Downloads.Jobs {
 			size := "Resolving…"
@@ -289,10 +300,10 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 			}
 		}
 		for _, row := range p.Transfers {
-			detail := "Folder transfer · " + row.Role + " · " + row.State
-			transfers = append(transfers, map[string]string{"id": "session:" + row.ID, "name": row.Label, "received": "Folder", "target": row.Role, "time": row.State, "detail": detail})
+			detail := "Folder transfer · " + row.Role + " · " + row.State + "\nOpen this row to inspect the session in the terminal."
+			transfers = append(transfers, map[string]string{"id": "session:" + row.ID, "action": "session:" + row.ID, "name": row.Label, "received": "Folder", "target": row.Role, "time": row.State, "detail": detail})
 			if dm.NeedsAttention(row.State) {
-				issues = append(issues, map[string]string{"id": "session:" + row.ID, "name": row.Label, "detail": detail})
+				issues = append(issues, map[string]string{"id": "session:" + row.ID, "action": "session:" + row.ID, "name": row.Label, "detail": detail})
 			}
 		}
 	}
@@ -315,7 +326,7 @@ func (a *App) fillWindowData(data map[string]any, path string, cfg configfile.De
 	data["busy"] = a.busy.Load()
 	data["canStart"] = !a.busy.Load() && path != "" && service.State != status.Unknown && service.State != status.Running && service.State != status.Starting && !m.Fresh
 	data["canStop"] = !a.busy.Load() && canStop(m, service)
-	data["canRescan"] = !a.busy.Load() && m.Fresh && cfg.Folder != ""
+	data["canRescan"] = !a.busy.Load() && canRescan(m, cfg)
 	data["canLogin"] = !a.busy.Load() && (service.Installed || cfg.Profile != "")
 	data["installed"] = service.Installed
 	data["login"] = service.Enabled

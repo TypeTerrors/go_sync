@@ -3,13 +3,17 @@
 package ui
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/control"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
-	"strings"
-	"testing"
-	"time"
+	sm "github.com/TypeTerrors/go_sync/internal/sessionmodel"
 )
 
 func TestActivityKeepsDuplicateNamesAndStableLinks(t *testing.T) {
@@ -32,5 +36,68 @@ func TestActivityKeepsDuplicateNamesAndStableLinks(t *testing.T) {
 		if _, ok := downloadLink(s); ok {
 			t.Fatal(s)
 		}
+	}
+}
+
+func TestIncomingSettingsRemainIndependentOfDownloads(t *testing.T) {
+	profile := t.TempDir()
+	cfg := configfile.Description{Profile: profile}
+	applyTransferSettings(&cfg, control.Activity{TransferMode: "manual", TransferFolder: "/sessions",
+		Downloads: dm.Activity{Folder: "/downloads", Device: dm.Peer{Mode: "off"}}})
+	if cfg.ReceiveMode != "manual" || cfg.ReceiveFolder != "/sessions" {
+		t.Fatal(cfg)
+	}
+	for _, tc := range []struct{ options, folder, mode string }{
+		{`{"folder":"/downloads","incoming-folder":"/incoming","receive-mode":"manual"}`, "/incoming", "manual"},
+		{`{"folder":"/shared-default","local-only":"true"}`, "/shared-default", "off"},
+		{`{"folder":"/shared-default"}`, "/shared-default", "automatic"},
+	} {
+		if err := os.WriteFile(filepath.Join(profile, "host-options.json"), []byte(tc.options), 0600); err != nil {
+			t.Fatal(err)
+		}
+		a := &App{}
+		if err := a.selectStoppedPeer(profile, cfg); err != nil {
+			t.Fatal(err)
+		}
+		if a.cfg.ReceiveMode != tc.mode || a.cfg.ReceiveFolder != tc.folder {
+			t.Fatal(a.cfg)
+		}
+	}
+}
+
+func TestFolderOfferOpensExactSessionAndStopListsWork(t *testing.T) {
+	id := strings.Repeat("b2", 16)
+	p := control.Activity{Updated: time.Now(), PID: 12, Owner: "foreground", ActiveTransfers: 2,
+		Transfers: []control.Transfer{{ID: id, State: "offered", Label: "Drafts", Role: "receive"}},
+		Permanent: &sm.PermanentStatus{Configured: true},
+		Downloads: dm.Activity{Active: 1, Mirroring: 3}}
+	m := (status.Model{}).WithPeer(p, time.Now())
+	cfg := configfile.Description{Folder: "/shared"}
+	w := windowData("/config", cfg, m, status.Service{}, time.Now())
+	for _, name := range []string{"issueRows", "transferRows"} {
+		rows := w[name].([]map[string]string)
+		if len(rows) != 1 {
+			t.Fatal(rows)
+		}
+		if got, ok := transferLink(rows[0]["action"], "session:"); !ok || got != id {
+			t.Fatal(rows)
+		}
+	}
+	if canRescan(m, cfg) || canStop(m, status.Service{}) {
+		t.Fatal("allowed control of paused sync or supervised process")
+	}
+	m.Peer.Permanent.Running = true
+	if !canRescan(m, cfg) {
+		t.Fatal("no rescan on running folder")
+	}
+	for _, part := range []string{"PID 12", "1 downloading", "3 mirroring", "2 active folder transfers", "Permanent", "Quit Tray"} {
+		if !strings.Contains(stopWarning(p), part) {
+			t.Fatalf("missing %q: %s", part, stopWarning(p))
+		}
+	}
+	m.Peer.LocalOnly = true
+	m.Peer.Insecure = true
+	if data := (&App{}).dashboardData("/config", m, cfg, time.Now()); data["security"] != "Open LAN" {
+		t.Fatal(data)
 	}
 }

@@ -68,12 +68,13 @@ X-GoSync-Revision: {commit}
 Maintainer: TypeTerrors
 Section: net
 Priority: optional
-Depends: libc6 (>= 2.34), zenity, xdg-utils, systemd, python3, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0
+Depends: libc6 (>= 2.34), zenity, xdg-utils, systemd, python3, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, librsvg2-common
 Recommends: gnome-shell-extension-appindicator, gnome-terminal | x-terminal-emulator
 Homepage: https://github.com/TypeTerrors/go_sync
 Description: GoSync desktop tray and synchronization daemon
  Native desktop controls for a per-user GoSync background service.
- Synchronizes a selected folder with peers on the local network.
+ Downloads, mirrors and transfers files across paired devices.
+ Can also keep a selected folder synchronized on the local network.
 """)
     subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(package),
                     f"dist/gosync-desktop-linux-{arch}.deb"], check=True)

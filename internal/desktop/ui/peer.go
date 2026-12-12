@@ -126,12 +126,10 @@ func (a *App) attachPeer(ctx context.Context, path string, explicit bool, extra 
 	out, err := a.client.Run.Run(ctx, a.client.Binary, append(args, extra...)...)
 	if err != nil && !explicit {
 		if _, stopErr := os.Stat(filepath.Join(cfg.StateDir, "stopped.json")); stopErr == nil {
-			a.selectHost(path, cfg)
-			return nil
+			return a.selectStoppedPeer(path, cfg)
 		}
 		if owner, ownerErr := a.native.ManagedPath(); ownerErr == nil && owner == path {
-			a.selectHost(path, cfg)
-			return nil
+			return a.selectStoppedPeer(path, cfg)
 		}
 	}
 	if err != nil {
@@ -145,16 +143,78 @@ func (a *App) attachPeer(ctx context.Context, path string, explicit bool, extra 
 		return errors.New("the host returned a different profile")
 	}
 	cfg.FolderID = peer.Group
-	cfg.ReceiveMode = peer.TransferMode
-	cfg.ReceiveFolder = peer.TransferFolder
+	applyTransferSettings(&cfg, peer)
 	a.selectHost(path, cfg)
 	return nil
 }
 
+// Download destinations can be changed while a peer runs. Incoming folder
+// transfers use a separate inbox and retain their own approval policy.
+func applyTransferSettings(cfg *configfile.Description, p control.Activity) {
+	cfg.ReceiveMode, cfg.ReceiveFolder = p.TransferMode, p.TransferFolder
+}
+
+func (a *App) selectStoppedPeer(path string, cfg configfile.Description) error {
+	saved := map[string]string{}
+	b, err := os.ReadFile(filepath.Join(cfg.Profile, "host-options.json"))
+	if err == nil {
+		if err = json.Unmarshal(b, &saved); err != nil {
+			return fmt.Errorf("read peer settings: %w", err)
+		}
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	cfg.ReceiveFolder = saved["incoming-folder"]
+	if cfg.ReceiveFolder == "" {
+		cfg.ReceiveFolder = saved["folder"]
+	}
+	if cfg.ReceiveFolder == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return err
+		}
+		cfg.ReceiveFolder = filepath.Join(home, "Downloads", "GoSync")
+	}
+	cfg.ReceiveMode = saved["receive-mode"]
+	if cfg.ReceiveMode == "" {
+		cfg.ReceiveMode = "automatic"
+	}
+	if saved["local-only"] == "true" {
+		cfg.ReceiveMode = "off"
+	}
+	a.selectHost(path, cfg)
+	return nil
+}
+
+func canRescan(m status.Model, cfg configfile.Description) bool {
+	return m.Fresh && cfg.Folder != "" && (m.Peer == nil || m.Peer.Permanent != nil && m.Peer.Permanent.Running)
+}
+
+func stopWarning(p control.Activity) string {
+	text := "Downloads, mirroring and folder transfers on this device will stop."
+	if p.PID > 0 {
+		text += fmt.Sprintf("\n\n%s · PID %d\n%d downloading · %d mirroring · %d active folder transfers", p.Downloads.Device.Name, p.PID, p.Downloads.Active, p.Downloads.Mirroring, p.ActiveTransfers)
+		if p.Permanent != nil && p.Permanent.Running {
+			text += "\nPermanent folder sync will also stop."
+		}
+	}
+	return text + "\n\nChoose Quit Tray to keep this peer running."
+}
+
 func (a *App) stopPeer(ctx context.Context) error {
 	_, cfg := a.selection()
-	if err := a.question("Stop GoSync?", "Downloads, mirroring and folder transfers on this device will stop. Quit Tray keeps everything running."); err != nil {
+	p, err := a.readPeer(ctx, cfg)
+	if err != nil && cfg.Profile != "" {
+		return fmt.Errorf("cannot confirm the active peer: %w", err)
+	}
+	if err := a.question("Stop GoSync?", stopWarning(p)); err != nil {
 		return err
+	}
+	if p.PID != 0 {
+		current, err := a.readPeer(ctx, cfg)
+		if err != nil || current.PID != p.PID || current.Owner != p.Owner {
+			return errors.New("peer changed while confirming the stop, check Activity and try again")
+		}
 	}
 	if cfg.Profile != "" {
 		_, err := a.client.Run.Run(ctx, a.client.Binary, "peer", "stop", "--force", "--profile", cfg.Profile)

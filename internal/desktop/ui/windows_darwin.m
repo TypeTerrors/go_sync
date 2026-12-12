@@ -373,7 +373,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     switch (_tabs.selectedSegment) {
         case 1: keys=@[@"name",@"received",@"target",@"time"]; titles=@[@"Transfer",@"Received",@"Target",@"Status / start"]; widths=@[@310,@155,@125,@180]; break;
         case 2: keys=@[@"name",@"detail"]; titles=@[@"Item",@"Needs attention"]; widths=@[@260,@510]; break;
-        default: keys=@[@"name",@"state",@"time"]; titles=@[@"Peer",@"Status",@"Last successful sync"]; widths=@[@330,@220,@220]; break;
+        default: keys=@[@"name",@"state",@"time"]; titles=@[@"Peer",@"Status",@"Last seen"]; widths=@[@330,@220,@220]; break;
     }
     for (NSUInteger i=0;i<keys.count;i++) {
         NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier:keys[i]];
@@ -390,7 +390,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     NSInteger row = _table.clickedRow;
     if (row < 0 || row >= self.rows.count) return;
     NSString *action = GSString(self.rows[row], @"action");
-    if ([action hasPrefix:@"download:"]) GSDispatchWindowAction(action.UTF8String);
+    if ([action hasPrefix:@"download:"] || [action hasPrefix:@"session:"]) GSDispatchWindowAction(action.UTF8String);
 }
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView { return self.rows.count; }
 - (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
@@ -411,9 +411,9 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     NSInteger row = _table.selectedRow;
     NSString *detail;
     if (row >= 0 && row < self.rows.count) detail = self.rows[row][@"detail"];
-    else if (_tabs.selectedSegment == 1) detail = @"Payload counts only bytes received in this attempt, not reused blocks. It is not a completion percentage. Uploads are counted, but per-file upload details are not reported by the service.";
-    else if (_tabs.selectedSegment == 2) detail = self.rows.count ? @"Select an item to read its full explanation." : @"Conflicts, scan failures, unsupported paths, and peer errors appear here.";
-    else detail = @"Peers are recently reachable after a successful reconciliation; this is not a live connection count. Select a peer for its identity and any reported error.";
+    else if (_tabs.selectedSegment == 1) detail = @"Downloads show locally verified bytes. Folder sync shows payload received this attempt and excludes reused blocks.";
+    else if (_tabs.selectedSegment == 2) detail = self.rows.count ? @"Select an item to read its full explanation." : @"Pending offers, storage issues, conflicts, scan failures and peer errors appear here.";
+    else detail = @"Online means the download peer is responding. Recently reachable records a successful folder sync. Select a peer for details.";
     _rowDetail.string = detail ?: @"";
 }
 - (void)update:(NSDictionary *)data {
@@ -448,10 +448,10 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     }
     _empty.hidden = self.rows.count > 0;
     NSString *empty = _tabs.selectedSegment == 1 ? @"No transfers on this peer" : _tabs.selectedSegment == 2 ? @"No issues reported in this snapshot" : @"No peers discovered yet";
-    if (!GSString(data,@"configPath").length) empty = @"Choose a folder in Settings to see activity here.";
-    else if (!fresh && !historical) empty = @"Start synchronization to see live activity.";
+    if (!GSString(data,@"configPath").length) empty = @"Select a profile in Settings to see activity here.";
+    else if (!fresh && !historical) empty = @"Start GoSync to see live activity.";
     GSSetText(_empty,empty);
-    GSSetText(_footnote, _tabs.selectedSegment == 1 && fresh ? @"Double-click a download to open its transfer tree in the terminal." : !fresh && historical ? @"These are last-known values. Start synchronization to receive fresh measurements." : @"Locally idle does not mean every peer has finished syncing.");
+    GSSetText(_footnote, _tabs.selectedSegment == 1 && fresh ? @"Double-click a download or folder transfer to open it in the terminal." : !fresh && historical ? @"These are last-known values. Start GoSync to receive fresh measurements." : @"Locally idle does not mean every peer has finished syncing.");
     [self updateRowDetail];
 }
 @end

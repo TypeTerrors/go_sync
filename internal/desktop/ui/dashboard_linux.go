@@ -170,6 +170,9 @@ func (p *dashboardProcess) close() {
 }
 
 func dashboardAction(s string) bool {
+	if _, ok := transferLink(s, "session:"); ok {
+		return true
+	}
 	if _, ok := downloadLink(s); ok {
 		return true
 	}

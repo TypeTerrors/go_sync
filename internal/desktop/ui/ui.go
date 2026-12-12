@@ -122,7 +122,7 @@ func (a *App) ready() {
 	newTransfer := systray.AddMenuItem("Send a Folder…", "Choose a source folder and receiving computers")
 	systray.AddSeparator()
 	a.start = systray.AddMenuItem("Start GoSync", "")
-	a.stop = systray.AddMenuItem("Stop GoSync", "Stop the daemon and all jobs, including temporary transfers. Use Transfer Manager to stop only permanent sync.")
+	a.stop = systray.AddMenuItem("Stop GoSync", "Stop this peer and its jobs. Pause Sync only pauses the permanent folder.")
 	settings := systray.AddMenuItem("Settings…", "")
 	logs := systray.AddMenuItem("View Logs…", "")
 	systray.AddSeparator()
@@ -377,7 +377,7 @@ func (a *App) poll() {
 		if peerErr == nil {
 			model = model.WithPeer(peer, now)
 			if cfg.Profile != "" {
-				cfg.ReceiveMode, cfg.ReceiveFolder = peer.Downloads.Device.Mode, peer.Downloads.Folder
+				applyTransferSettings(&cfg, peer)
 			}
 		} else if cfg.Profile != "" && !errors.Is(peerErr, control.ErrUnavailable) {
 			model.Health, model.Title, model.Detail = status.Unavailable, "Peer unavailable", peerErr.Error()
@@ -443,7 +443,7 @@ func (a *App) poll() {
 		available := !a.busy.Load()
 		setEnabled(a.start, available && service.State != status.Running && service.State != status.Starting && !model.Fresh)
 		setEnabled(a.stop, available && canStop(model, service))
-		setEnabled(a.rescan, available && model.Fresh && cfg.Folder != "")
+		setEnabled(a.rescan, available && canRescan(model, cfg))
 		a.present(path, model, cfg, service, now)
 		select {
 		case <-a.session.Context.Done():

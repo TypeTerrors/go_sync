@@ -18,7 +18,7 @@ browser, Electron runtime, or HTTP control listener is introduced. The linked
 upstream repositories contain each dependency's license and source.
 
 Ubuntu's rich dashboard uses GTK 3 through the distribution's Python/GObject
-bindings (`python3-gi`, `python3-gi-cairo`, `gir1.2-gtk-3.0`). The small renderer is
+bindings (`python3-gi`, `python3-gi-cairo`, `gir1.2-gtk-3.0`) and `librsvg2-common` for GTK status icons. The small renderer is
 embedded in the Go executable and starts on demand using isolated system Python;
 no pip installation or GTK development headers are needed. It exchanges bounded,
 local pipe messages with Go: display snapshots in, allowlisted actions out. Go

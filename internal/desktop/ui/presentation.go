@@ -81,7 +81,9 @@ func (a *App) dashboardData(path string, m status.Model, cfg configfile.Descript
 	if p := m.Peer; p != nil {
 		title = m.Title
 		summary = fmt.Sprintf("%d downloading · %d mirroring · %d need attention", p.Downloads.Active, p.Downloads.Mirroring, p.Downloads.Attention+p.PendingTransfers)
-		if p.LocalOnly {
+		if cfg.Insecure || p.Insecure {
+			security = "Open LAN"
+		} else if p.LocalOnly {
 			security = "Local downloads"
 		} else {
 			security = "Mutual TLS"
