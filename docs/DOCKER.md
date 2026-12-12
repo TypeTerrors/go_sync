@@ -36,6 +36,31 @@ On the Mac open `gosync` in a fresh terminal. If a saved permanent workspace tak
 
 **Open LAN** lets nearby GoSync installations receive what you share and send downloads to the service. Only use it on a network you trust. The device name is a display label. GoSync checks keys, independently of device names, SSIDs and release versions. Allow mDNS over UDP 5353 and the selected TCP port between participating machines. Avoid router port forwarding. Linux host networking makes the process listen on the host and lets it reach host-local services, so keep the firewall scoped to trusted interfaces.
 
+## Build on a different machine
+
+You can use Docker Buildx on one processor to prepare an image for another. The compiler runs on the build machine. The final image contains the target Linux binary and CA roots. Run the service on the Linux server so its discovery traffic reaches the LAN.
+
+For example, prepare an image for a 64-bit Intel or AMD Plex server from a clean checkout. For an ARM64 server, replace `amd64` with `arm64` in both sets of commands. Check the server with `uname -m`. `x86_64` corresponds to `amd64` and `aarch64` to `arm64`.
+
+```sh
+docker buildx build --platform linux/amd64 \
+  --build-arg GOSYNC_COMMIT="$(git rev-parse HEAD)" \
+  --tag gosync-downloads:amd64 \
+  --output type=docker,dest=gosync-amd64.tar .
+```
+
+Copy the image archive and `deploy/compose.downloads.yaml` to the Linux machine. Keep the Compose file in the `deploy` directory. After [preparing the two folders and exporting their settings](#start-on-a-trusted-lan), load and start the local image.
+
+```sh
+docker image load -i gosync-amd64.tar
+export GOSYNC_IMAGE=gosync-downloads:amd64
+docker run --rm --network=none "$GOSYNC_IMAGE" --version
+docker compose -f deploy/compose.downloads.yaml up -d --no-build
+docker compose -f deploy/compose.downloads.yaml exec -T downloads /gosync --status
+```
+
+Keep `GOSYNC_IMAGE` set when recreating the service. For an update, load the replacement and use `up -d --no-build` again with the same profile and downloads paths.
+
 ## Optional shared phrase
 
 Set the same private phrase once on each device to restrict membership. Use fresh profiles or stop the existing Open LAN services before switching. On a terminal, use `gosync --mode=terminal --network -`. For the container, first build the image. Use a one-off foreground launch with the same mounts.

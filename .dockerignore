@@ -8,3 +8,7 @@ sync_folder
 docs
 .gocache
 **/__pycache__
+
+# Local Buildx exports for moving the downloads service between machines.
+gosync-*.tar
+gosync-*.tar.gz
