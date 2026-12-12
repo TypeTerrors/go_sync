@@ -117,6 +117,13 @@ func (m model) View() string {
 	return canvas(m.screen(), m.width)
 }
 
+func quantity(n int, noun string) string {
+	if n != 1 {
+		noun += "s"
+	}
+	return fmt.Sprintf("%d %s", n, noun)
+}
+
 func (m model) header() string {
 	items := []string{}
 	for i, name := range []string{"Search", "Split", "Transfers"} {
@@ -133,12 +140,9 @@ func (m model) header() string {
 			count++
 		}
 	}
-	online := fmt.Sprintf("%d peers online", count)
-	if count == 1 {
-		online = "1 peer online"
-	}
-	if m.width < 88 {
-		online = fmt.Sprintf("%d peers", count)
+	online := quantity(count, "peer")
+	if m.width >= 88 {
+		online += " online"
 	}
 	logo := "▞▞ GOSYNC   "
 	if m.width < 80 {

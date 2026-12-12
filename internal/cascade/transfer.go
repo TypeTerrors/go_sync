@@ -237,7 +237,7 @@ func cleanTree(name string) string {
 }
 
 func (m model) transferScreen(l []string, w int) {
-	l[0] = ends(dim("Search   ")+m.queryView(), dim(fmt.Sprintf("%d results    / edit", len(m.filtered))), w)
+	l[0] = ends(dim("Search   ")+m.queryView(), dim(quantity(len(m.filtered), "result")+"    / edit"), w)
 	l[1] = rule(w)
 	j := m.job()
 	if j.ID == "" {
@@ -280,7 +280,7 @@ func (m model) transferScreen(l []string, w int) {
 	}
 	detail := size(n.Bytes) + " verified"
 	if j.Total >= 0 {
-		detail = fmt.Sprintf("%d / %d chunks verified", verified, total)
+		detail = fmt.Sprintf("%d / %s verified", verified, quantity(total, "chunk"))
 	}
 	l[divider+1] = ends(strong(text, clean(n.Name, 17))+dim("   ←   ")+strong(sky, clean(from, 20)), dim(detail), w)
 	if m.detail && total > 0 {

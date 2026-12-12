@@ -1,7 +1,6 @@
 package cascade
 
 import (
-	"fmt"
 	"slices"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
@@ -87,7 +86,7 @@ func (m *model) historyKey(k string) tea.Cmd {
 func (m model) historyScreen(l []string) {
 	w := m.width
 	jobs := m.snap.Jobs
-	l[0] = ends(hot("Downloads"), dim(fmt.Sprintf("%d jobs", len(jobs))), w)
+	l[0] = ends(hot("Downloads"), dim(quantity(len(jobs), "job")), w)
 	l[1] = rule(w)
 	i := m.historyRow()
 	if i < 0 {

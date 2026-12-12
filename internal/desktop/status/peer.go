@@ -36,16 +36,25 @@ func (m Model) WithPeer(a control.Activity, now time.Time) Model {
 	m.Rates.Receive += float64(a.Downloads.Down)
 	m.Rates.Send += float64(a.Downloads.Up)
 	m.Rates.Valid = true
-	if !folderLive || m.Health == Idle || m.Health == Syncing || m.Title == "Running externally" {
+	// A periodic folder scan may lag a newly started host. The local
+	// control socket is authoritative about whether sync was paused.
+	folderWaiting := m.Title == "Waiting for peers"
+	if !folderLive || m.Health == Idle || m.Health == Syncing || m.Title == "Running externally" || folderWaiting {
 		switch {
 		case a.Downloads.Attention+a.PendingTransfers > 0:
 			m.Health, m.Title = Warning, "Needs attention"
 		case m.Transfers > 0 || a.Downloads.Mirroring > 0:
 			m.Health, m.Title = Syncing, "Transferring"
+		case folderWaiting && m.Peers > 0:
+			m.Title = "Folder sync waiting for peers"
+		case a.Permanent != nil && a.Permanent.Running:
+			if !folderLive {
+				m.Title = "Waiting for folder status"
+			}
+		case a.Permanent != nil && a.Permanent.Configured:
+			m.Title = "Peer ready · sync paused"
 		case a.LocalOnly:
 			m.Title = "Local downloads only"
-		case !folderLive && a.Permanent != nil && a.Permanent.Configured:
-			m.Title = "Peer ready · sync paused"
 		}
 		m.Detail = fmt.Sprintf("%d downloading · %d mirroring · %d need attention", a.Downloads.Active, a.Downloads.Mirroring, a.Downloads.Attention+a.PendingTransfers)
 	}

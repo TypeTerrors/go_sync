@@ -46,10 +46,7 @@ func (m model) magnetSummary(j dm.Job) string {
 }
 
 func swarmCount(n int) string {
-	if n == 1 {
-		return "1 swarm peer"
-	}
-	return fmt.Sprintf("%d swarm peers", n)
+	return quantity(n, "swarm peer")
 }
 
 func (m model) filesScreen(l []string) {
