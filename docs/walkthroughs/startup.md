@@ -4,9 +4,11 @@
 
 Select a title to jump to the steps. Each still opens its own animation.
 
+Desktop clips identify their operating system. See the [desktop guide](../DESKTOP.md) for platform differences.
+
 - [Download once and watch both copies grow](#a01)
-- [Install the Ubuntu desktop package](#a03-ubuntu)
-- [Start the desktop controls on Ubuntu](#a04-ubuntu)
+- [Install the Ubuntu desktop package](#a03-ubuntu) · Ubuntu
+- [Start the desktop controls on Ubuntu](#a04-ubuntu) · Ubuntu
 - [Start a peer from the terminal](#a05)
 - [Run in the background and attach to it](#a06)
 - [Run under a foreground supervisor](#a07)
@@ -17,12 +19,12 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Choose an existing peer and keep its history](#a12)
 - [Upgrade a legacy workspace deliberately](#a13)
 - [Connect by address without multicast](#a14)
-- [Attach the terminal to a busy tray peer](#a15-ubuntu)
-- [Open the tray after starting a download](#a16-ubuntu)
+- [Attach the terminal to a busy tray peer](#a15-ubuntu) · Ubuntu
+- [Open the tray after starting a download](#a16-ubuntu) · Ubuntu
 - [Close the terminal and leave a job running](#a17)
 - [Check a stopped peer without starting it](#a18)
 - [Stop the peer that owns a running job](#a19)
-- [Check the Linux service across logout](#a20-ubuntu)
+- [Check the Linux service across logout](#a20-ubuntu) · Ubuntu
 - [Leave first launch without enrolling](#a22)
 
 <a id="a01"></a>
@@ -49,7 +51,7 @@ The receiver got its first chunks before the source finished. Both files have th
 
 ## Install the Ubuntu desktop package
 
-[Play 16 s GIF](../media/walkthroughs/a03-ubuntu.gif) · [Full-size still](../media/walkthroughs/a03-ubuntu.png)
+Ubuntu · [Play 16 s GIF](../media/walkthroughs/a03-ubuntu.gif) · [Full-size still](../media/walkthroughs/a03-ubuntu.png)
 
 Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.
 
@@ -84,7 +86,7 @@ The installed desktop package starts a peer without requiring a permanent sync f
 
 ## Start the desktop controls on Ubuntu
 
-[Play 14 s GIF](../media/walkthroughs/a04-ubuntu.gif) · [Full-size still](../media/walkthroughs/a04-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/a04-ubuntu.gif) · [Full-size still](../media/walkthroughs/a04-ubuntu.png)
 
 After the first launch, select GoSync from Applications or use the desktop flag shown here.
 
@@ -318,7 +320,7 @@ The existing job and PID survived selection. Use gosync peer select to choose an
 
 ## Upgrade a legacy workspace deliberately
 
-[Play 18 s GIF](../media/walkthroughs/a13.gif) · [Full-size still](../media/walkthroughs/a13.png)
+[Play 20 s GIF](../media/walkthroughs/a13.gif) · [Full-size still](../media/walkthroughs/a13.png)
 
 Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.
 
@@ -345,13 +347,19 @@ Back up the old workspace. The example uses a new empty folder and new private s
    gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID
    ```
 
-7. **Run** · Inspect the new host after starting gosync --config secure.json.
+7. **Run** · A dry run rejects mixing open LAN mode and TLS.
+
+   ```sh
+   gosync config --config secure.json --insecure
+   ```
+
+8. **Run** · Inspect the new host after starting gosync --config secure.json.
 
    ```sh
    gosync peer status --config secure.json
    ```
 
-8. **4** · Verify mutual TLS on the replacement workspace.
+9. **4** · Verify mutual TLS on the replacement workspace.
 
 The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.
 
@@ -393,7 +401,7 @@ Studio connected to the paired device by address with multicast disabled.
 
 ## Attach the terminal to a busy tray peer
 
-[Play 14 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png)
 
 [![Attach the terminal to a busy tray peer](../media/walkthroughs/a15-ubuntu.png)](../media/walkthroughs/a15-ubuntu.gif)
 
@@ -410,7 +418,7 @@ The tray and terminal shared one job, one peer process and one upstream request.
 
 ## Open the tray after starting a download
 
-[Play 14 s GIF](../media/walkthroughs/a16-ubuntu.gif) · [Full-size still](../media/walkthroughs/a16-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/a16-ubuntu.gif) · [Full-size still](../media/walkthroughs/a16-ubuntu.png)
 
 [![Open the tray after starting a download](../media/walkthroughs/a16-ubuntu.png)](../media/walkthroughs/a16-ubuntu.gif)
 
@@ -549,7 +557,7 @@ The stopped profile restarted under a new PID and finished the original job.
 
 ## Check the Linux service across logout
 
-[Play 15 s GIF](../media/walkthroughs/a20-ubuntu.gif) · [Full-size still](../media/walkthroughs/a20-ubuntu.png)
+Ubuntu · [Play 15 s GIF](../media/walkthroughs/a20-ubuntu.gif) · [Full-size still](../media/walkthroughs/a20-ubuntu.png)
 
 In this Ubuntu account, Start peer at login and Show tray at login are on. The user manager has no lingering and this is the last session. Other desktop and logout policies can differ.
 

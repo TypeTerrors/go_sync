@@ -260,6 +260,8 @@ def profiles(lab, topic, title, ready, screen):
             line(c,"gosync trust issue --authority ./authority --name Atlas --out ./Atlas-ID","Issue an identity to this device only.","Created peer")
             line(c,"gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID",
                  "Create a separate config with an empty folder and this identity.","secure.json")
+            execute(c,"gosync config --config secure.json --insecure",
+                    "A dry run rejects mixing open LAN mode and TLS.","cannot be combined",success=False)
             with supervise("--config","secure.json",config="secure.json"):
                 line(c,"gosync peer status --config secure.json","Inspect the new host after starting gosync --config secure.json.","Running  ·  PID")
                 with lab.terminal(name,"--mode=terminal","--config","secure.json") as check:

@@ -1,6 +1,7 @@
 """Advanced startup options and their effects in isolated, real workspaces."""
 
 import json
+import time
 from pathlib import Path
 
 from clips import Clip
@@ -165,8 +166,8 @@ def standalone(binary, topic):
                 execute(c, "mkdir Films Takes", "Prepare independent folders on this receiving computer.")
                 execute(
                     c,
-                    "gosync peer start --name Atlas --folder ~/Films --incoming-folder ~/Takes",
-                    "Choose a distinct inbox for each kind of transfer.",
+                    "gosync peer start --name Atlas --folder ~/Films --incoming-folder ~/Takes --receive-mode automatic",
+                    "Choose separate inboxes and accept transfers automatically.",
                     "/Atlas/Films",
                 )
             state = lab.command("Atlas", "peer", "status")
@@ -240,12 +241,12 @@ def foreground(binary, topic):
     commands = {
         "F87": "gosync --sessions-only --state-dir State --device-name Atlas --receive-folder ~/Incoming --port 0 --no-mdns --tls-ca Identity/ca.pem --tls-cert Identity/peer.pem --tls-key Identity/peer-key.pem",
         "F89": "gosync --config Sync.json --transfers 1 --upload-limit 262144 --transfer-quantum 131072 --chunk-size 64",
-        "F90": "gosync --config Sync.json --sync-interval 2s --repair-interval 30s",
+        "F90": "gosync --config Sync.json --sync-interval 2s --repair-interval 30s --debug",
     }
     tips = {
         "F87": "Use a private identity issued to this device and a distinct state directory. The example uses explicit addresses. The private key always stays on this host.",
         "F89": "Use two shells. The example limits folder uploads to 256 KiB per second of payload, one transfer per direction, 128 KiB before yielding and 64 KiB chunks. It does not set a limit on the upstream download client.",
-        "F90": "Use two shells. Here reconciliation runs every two seconds, with periodic full verification after 30 seconds. File watchers may also trigger scans between intervals.",
+        "F90": "Use two shells. Here reconciliation runs every two seconds, with periodic full verification after 30 seconds. Watchers can trigger earlier scans. Keep debug output private and omit --debug in daily use.",
     }
     with PermanentLab(binary) as lab:
         lab.prepare()
@@ -336,6 +337,9 @@ def foreground(binary, topic):
 
                     execute(c, check, "Read the latest completed scan in a second shell.", '"running": true')
                     prev = last()
+                    # Allow a full reconciliation interval, even if a watcher
+                    # scan also ran right after startup.
+                    time.sleep(2.1)
                     until("next scan", lambda: last() != prev)
                     execute(
                         c,

@@ -4,6 +4,8 @@
 
 Select a title to jump to the steps. Each still opens its own animation.
 
+Desktop clips identify their operating system. See the [desktop guide](../DESKTOP.md) for platform differences.
+
 - [Let another device join a download](#d01)
 - [Limit one download to selected receivers](#d02)
 - [Return to all eligible receivers](#d03)
@@ -12,7 +14,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Decline an incoming download](#d06)
 - [Turn off receiving and keep downloading](#d07)
 - [Add a destination with the folder picker](#d08)
-- [Add a private location in Ubuntu Settings](#d09-ubuntu)
+- [Add a private location in Ubuntu Settings](#d09-ubuntu) · Ubuntu
 - [Manage destinations from the shell](#d10)
 - [Rename a destination](#d11)
 - [Allow a sender and show a folder hint](#d12)
@@ -209,7 +211,7 @@ Studio now has a private Media entry. Select it and press Enter to allow a sende
 
 ## Add a private location in Ubuntu Settings
 
-[Play 16 s GIF](../media/walkthroughs/d09-ubuntu.gif) · [Full-size still](../media/walkthroughs/d09-ubuntu.png)
+Ubuntu · [Play 16 s GIF](../media/walkthroughs/d09-ubuntu.gif) · [Full-size still](../media/walkthroughs/d09-ubuntu.png)
 
 Start with the peer running. Open Settings from the tray.
 

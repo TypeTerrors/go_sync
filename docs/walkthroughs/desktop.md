@@ -4,59 +4,61 @@
 
 Select a title to jump to the steps. Each still opens its own animation.
 
-- [Open the Ubuntu dashboard](#e01-ubuntu)
-- [Open Downloads from the Ubuntu tray](#e02-ubuntu)
-- [Read live traffic in Activity](#e03-ubuntu)
-- [Identify a paired peer](#e04-ubuntu)
-- [Open a specific download from Activity](#e05-ubuntu)
-- [Review a download that needs attention](#e06-ubuntu)
-- [Open Transfer Manager from the tray](#e07-ubuntu)
-- [Open the folder picker from the tray](#e08-ubuntu)
-- [Find the current download inbox](#e09-ubuntu)
-- [Open the permanent sync folder](#e10-ubuntu)
-- [Ask the service to rescan now](#e11-ubuntu)
-- [Start the selected Ubuntu service](#e12-ubuntu)
-- [Stop the Ubuntu peer and its jobs](#e13-ubuntu)
-- [Check the active profile in Settings](#e14-ubuntu)
-- [Prepare a permanent folder without starting](#e15-ubuntu)
-- [Reuse an existing secure configuration](#e16-ubuntu)
-- [Change the temporary transfer inbox](#e17-ubuntu)
-- [Open the incoming folder in Ubuntu](#e18-ubuntu)
-- [Find the private profile folder](#e19-ubuntu)
-- [Read recent service events](#e20-ubuntu)
-- [Start the Ubuntu peer at login](#e21-ubuntu)
-- [Show the Ubuntu tray at login](#e22-ubuntu)
-- [Quit the tray and keep a transfer running](#e23-ubuntu)
-- [Remove the Ubuntu user service](#e24-ubuntu)
-- [Use an existing terminal on Ubuntu](#e25-ubuntu)
-- [Identify an externally supervised peer](#e26-ubuntu)
-- [Pause only the permanent sync folder](#e27-ubuntu)
-- [Resume permanent sync from the tray](#e28-ubuntu)
-- [Inspect a folder session from Activity](#e29-ubuntu)
-- [Set the receiver’s download inbox](#e30-ubuntu)
-- [Ask before accepting downloads](#e31-ubuntu)
-- [Turn off incoming downloads](#e32-ubuntu)
-- [Restore automatic receiving](#e33-ubuntu)
-- [Share a destination with a sender](#e34-ubuntu)
-- [Revoke a sender’s access](#e35-ubuntu)
-- [Rename a location in Settings](#e36-ubuntu)
-- [Share a short folder hint](#e37-ubuntu)
-- [Return to labels only](#e38-ubuntu)
-- [Remove a destination and keep its files](#e39-ubuntu)
-- [Disable automatic peer startup](#e40-ubuntu)
-- [Hide the Ubuntu tray at login](#e41-ubuntu)
-- [Keep the first desktop launch local](#e42-ubuntu)
-- [Join a trusted group from Ubuntu](#e43-ubuntu)
-- [Create a group at desktop startup](#e44-ubuntu)
-- [Open folder setup at first launch](#e45-ubuntu)
-- [Import a workspace at first launch](#e46-ubuntu)
-- [Choose among existing desktop profiles](#e47-ubuntu)
+Desktop clips identify their operating system. See the [desktop guide](../DESKTOP.md) for platform differences.
+
+- [Open the Ubuntu dashboard](#e01-ubuntu) · Ubuntu
+- [Open Downloads from the Ubuntu tray](#e02-ubuntu) · Ubuntu
+- [Read live traffic in Activity](#e03-ubuntu) · Ubuntu
+- [Identify a paired peer](#e04-ubuntu) · Ubuntu
+- [Open a specific download from Activity](#e05-ubuntu) · Ubuntu
+- [Review a download that needs attention](#e06-ubuntu) · Ubuntu
+- [Open Transfer Manager from the tray](#e07-ubuntu) · Ubuntu
+- [Open the folder picker from the tray](#e08-ubuntu) · Ubuntu
+- [Find the current download inbox](#e09-ubuntu) · Ubuntu
+- [Open the permanent sync folder](#e10-ubuntu) · Ubuntu
+- [Ask the service to rescan now](#e11-ubuntu) · Ubuntu
+- [Start the selected Ubuntu service](#e12-ubuntu) · Ubuntu
+- [Stop the Ubuntu peer and its jobs](#e13-ubuntu) · Ubuntu
+- [Check the active profile in Settings](#e14-ubuntu) · Ubuntu
+- [Prepare a permanent folder without starting](#e15-ubuntu) · Ubuntu
+- [Reuse an existing secure configuration](#e16-ubuntu) · Ubuntu
+- [Change the temporary transfer inbox](#e17-ubuntu) · Ubuntu
+- [Open the incoming folder in Ubuntu](#e18-ubuntu) · Ubuntu
+- [Find the private profile folder](#e19-ubuntu) · Ubuntu
+- [Read recent service events](#e20-ubuntu) · Ubuntu
+- [Start the Ubuntu peer at login](#e21-ubuntu) · Ubuntu
+- [Show the Ubuntu tray at login](#e22-ubuntu) · Ubuntu
+- [Quit the tray and keep a transfer running](#e23-ubuntu) · Ubuntu
+- [Remove the Ubuntu user service](#e24-ubuntu) · Ubuntu
+- [Use an existing terminal on Ubuntu](#e25-ubuntu) · Ubuntu
+- [Identify an externally supervised peer](#e26-ubuntu) · Ubuntu
+- [Pause only the permanent sync folder](#e27-ubuntu) · Ubuntu
+- [Resume permanent sync from the tray](#e28-ubuntu) · Ubuntu
+- [Inspect a folder session from Activity](#e29-ubuntu) · Ubuntu
+- [Set the receiver’s download inbox](#e30-ubuntu) · Ubuntu
+- [Ask before accepting downloads](#e31-ubuntu) · Ubuntu
+- [Turn off incoming downloads](#e32-ubuntu) · Ubuntu
+- [Restore automatic receiving](#e33-ubuntu) · Ubuntu
+- [Share a destination with a sender](#e34-ubuntu) · Ubuntu
+- [Revoke a sender’s access](#e35-ubuntu) · Ubuntu
+- [Rename a location in Settings](#e36-ubuntu) · Ubuntu
+- [Share a short folder hint](#e37-ubuntu) · Ubuntu
+- [Return to labels only](#e38-ubuntu) · Ubuntu
+- [Remove a destination and keep its files](#e39-ubuntu) · Ubuntu
+- [Disable automatic peer startup](#e40-ubuntu) · Ubuntu
+- [Hide the Ubuntu tray at login](#e41-ubuntu) · Ubuntu
+- [Keep the first desktop launch local](#e42-ubuntu) · Ubuntu
+- [Join a trusted group from Ubuntu](#e43-ubuntu) · Ubuntu
+- [Create a group at desktop startup](#e44-ubuntu) · Ubuntu
+- [Open folder setup at first launch](#e45-ubuntu) · Ubuntu
+- [Import a workspace at first launch](#e46-ubuntu) · Ubuntu
+- [Choose among existing desktop profiles](#e47-ubuntu) · Ubuntu
 
 <a id="e01-ubuntu"></a>
 
 ## Open the Ubuntu dashboard
 
-[Play 14 s GIF](../media/walkthroughs/e01-ubuntu.gif) · [Full-size still](../media/walkthroughs/e01-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e01-ubuntu.gif) · [Full-size still](../media/walkthroughs/e01-ubuntu.png)
 
 [![Open the Ubuntu dashboard](../media/walkthroughs/e01-ubuntu.png)](../media/walkthroughs/e01-ubuntu.gif)
 
@@ -73,7 +75,7 @@ The dashboard showed live activity, then returned to idle. Both files match.
 
 ## Open Downloads from the Ubuntu tray
 
-[Play 14 s GIF](../media/walkthroughs/e02-ubuntu.gif) · [Full-size still](../media/walkthroughs/e02-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e02-ubuntu.gif) · [Full-size still](../media/walkthroughs/e02-ubuntu.png)
 
 [![Open Downloads from the Ubuntu tray](../media/walkthroughs/e02-ubuntu.png)](../media/walkthroughs/e02-ubuntu.gif)
 
@@ -90,7 +92,7 @@ The terminal attached to the host that was already running behind the tray.
 
 ## Read live traffic in Activity
 
-[Play 14 s GIF](../media/walkthroughs/e03-ubuntu.gif) · [Full-size still](../media/walkthroughs/e03-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e03-ubuntu.gif) · [Full-size still](../media/walkthroughs/e03-ubuntu.png)
 
 [![Read live traffic in Activity](../media/walkthroughs/e03-ubuntu.png)](../media/walkthroughs/e03-ubuntu.gif)
 
@@ -107,7 +109,7 @@ The Activity graph and transfer list updated on the original host. Both files ma
 
 ## Identify a paired peer
 
-[Play 12 s GIF](../media/walkthroughs/e04-ubuntu.gif) · [Full-size still](../media/walkthroughs/e04-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e04-ubuntu.gif) · [Full-size still](../media/walkthroughs/e04-ubuntu.png)
 
 [![Identify a paired peer](../media/walkthroughs/e04-ubuntu.png)](../media/walkthroughs/e04-ubuntu.gif)
 
@@ -123,7 +125,7 @@ Studio changed from online to offline. Its identity stayed selected.
 
 ## Open a specific download from Activity
 
-[Play 12 s GIF](../media/walkthroughs/e05-ubuntu.gif) · [Full-size still](../media/walkthroughs/e05-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e05-ubuntu.gif) · [Full-size still](../media/walkthroughs/e05-ubuntu.png)
 
 [![Open a specific download from Activity](../media/walkthroughs/e05-ubuntu.png)](../media/walkthroughs/e05-ubuntu.gif)
 
@@ -139,7 +141,7 @@ The selected download opened in the terminal and both devices verified the file.
 
 ## Review a download that needs attention
 
-[Play 16 s GIF](../media/walkthroughs/e06-ubuntu.gif) · [Full-size still](../media/walkthroughs/e06-ubuntu.png)
+Ubuntu · [Play 16 s GIF](../media/walkthroughs/e06-ubuntu.gif) · [Full-size still](../media/walkthroughs/e06-ubuntu.png)
 
 This receiver uses Manual. Automatic receivers normally skip this step.
 
@@ -159,7 +161,7 @@ Approval cleared the alert and the local file matches the sender’s copy.
 
 ## Open Transfer Manager from the tray
 
-[Play 12 s GIF](../media/walkthroughs/e07-ubuntu.gif) · [Full-size still](../media/walkthroughs/e07-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e07-ubuntu.gif) · [Full-size still](../media/walkthroughs/e07-ubuntu.png)
 
 [![Open Transfer Manager from the tray](../media/walkthroughs/e07-ubuntu.png)](../media/walkthroughs/e07-ubuntu.gif)
 
@@ -175,7 +177,7 @@ This terminal shares the tray’s peer. Closing it keeps sessions running.
 
 ## Open the folder picker from the tray
 
-[Play 12 s GIF](../media/walkthroughs/e08-ubuntu.gif) · [Full-size still](../media/walkthroughs/e08-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e08-ubuntu.gif) · [Full-size still](../media/walkthroughs/e08-ubuntu.png)
 
 [![Open the folder picker from the tray](../media/walkthroughs/e08-ubuntu.png)](../media/walkthroughs/e08-ubuntu.gif)
 
@@ -191,7 +193,7 @@ GoSync opened the source picker. No session starts before review.
 
 ## Find the current download inbox
 
-[Play 12 s GIF](../media/walkthroughs/e09-ubuntu.gif) · [Full-size still](../media/walkthroughs/e09-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e09-ubuntu.gif) · [Full-size still](../media/walkthroughs/e09-ubuntu.png)
 
 [![Find the current download inbox](../media/walkthroughs/e09-ubuntu.png)](../media/walkthroughs/e09-ubuntu.gif)
 
@@ -207,7 +209,7 @@ This is the current inbox. For a job saved elsewhere, use f in Transfers.
 
 ## Open the permanent sync folder
 
-[Play 12 s GIF](../media/walkthroughs/e10-ubuntu.gif) · [Full-size still](../media/walkthroughs/e10-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e10-ubuntu.gif) · [Full-size still](../media/walkthroughs/e10-ubuntu.png)
 
 [![Open the permanent sync folder](../media/walkthroughs/e10-ubuntu.png)](../media/walkthroughs/e10-ubuntu.gif)
 
@@ -223,7 +225,7 @@ The opened directory is the same permanent root the live service reported.
 
 ## Ask the service to rescan now
 
-[Play 13 s GIF](../media/walkthroughs/e11-ubuntu.gif) · [Full-size still](../media/walkthroughs/e11-ubuntu.png)
+Ubuntu · [Play 13 s GIF](../media/walkthroughs/e11-ubuntu.gif) · [Full-size still](../media/walkthroughs/e11-ubuntu.png)
 
 [![Ask the service to rescan now](../media/walkthroughs/e11-ubuntu.png)](../media/walkthroughs/e11-ubuntu.gif)
 
@@ -239,7 +241,7 @@ The local scan timestamp advanced on the same service process.
 
 ## Start the selected Ubuntu service
 
-[Play 14 s GIF](../media/walkthroughs/e12-ubuntu.gif) · [Full-size still](../media/walkthroughs/e12-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e12-ubuntu.gif) · [Full-size still](../media/walkthroughs/e12-ubuntu.png)
 
 [![Start the selected Ubuntu service](../media/walkthroughs/e12-ubuntu.png)](../media/walkthroughs/e12-ubuntu.gif)
 
@@ -256,7 +258,7 @@ The new service process retained the device identity and job ID. The completed f
 
 ## Stop the Ubuntu peer and its jobs
 
-[Play 13 s GIF](../media/walkthroughs/e13-ubuntu.gif) · [Full-size still](../media/walkthroughs/e13-ubuntu.png)
+Ubuntu · [Play 13 s GIF](../media/walkthroughs/e13-ubuntu.gif) · [Full-size still](../media/walkthroughs/e13-ubuntu.png)
 
 Use Stop when you intend to interrupt work on this computer. Quit Tray keeps the peer running.
 
@@ -274,7 +276,7 @@ The selected service stopped and its active download paused until the next start
 
 ## Check the active profile in Settings
 
-[Play 14 s GIF](../media/walkthroughs/e14-ubuntu.gif) · [Full-size still](../media/walkthroughs/e14-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e14-ubuntu.gif) · [Full-size still](../media/walkthroughs/e14-ubuntu.png)
 
 [![Check the active profile in Settings](../media/walkthroughs/e14-ubuntu.png)](../media/walkthroughs/e14-ubuntu.gif)
 
@@ -291,7 +293,7 @@ You can identify the active host, policy and profile without changing any settin
 
 ## Prepare a permanent folder without starting
 
-[Play 18 s GIF](../media/walkthroughs/e15-ubuntu.gif) · [Full-size still](../media/walkthroughs/e15-ubuntu.png)
+Ubuntu · [Play 18 s GIF](../media/walkthroughs/e15-ubuntu.gif) · [Full-size still](../media/walkthroughs/e15-ubuntu.png)
 
 Stop the current peer before switching profiles. Choose Folder creates an Open LAN configuration. Use Existing lets you select a configuration with mutual TLS.
 
@@ -311,7 +313,7 @@ GoSync prepared a separate folder profile. No files were sent. Start is a separa
 
 ## Reuse an existing secure configuration
 
-[Play 16 s GIF](../media/walkthroughs/e16-ubuntu.gif) · [Full-size still](../media/walkthroughs/e16-ubuntu.png)
+Ubuntu · [Play 16 s GIF](../media/walkthroughs/e16-ubuntu.gif) · [Full-size still](../media/walkthroughs/e16-ubuntu.png)
 
 Use a trusted local configuration with the original state and identity files. Stop the current peer before switching.
 
@@ -331,7 +333,7 @@ The imported configuration kept its previous job, device identity and history.
 
 ## Change the temporary transfer inbox
 
-[Play 14 s GIF](../media/walkthroughs/e17-ubuntu.gif) · [Full-size still](../media/walkthroughs/e17-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e17-ubuntu.gif) · [Full-size still](../media/walkthroughs/e17-ubuntu.png)
 
 Stop this peer first. Existing sessions keep their own paths.
 
@@ -350,7 +352,7 @@ New automatic folder transfers will use Incoming. Existing jobs and the download
 
 ## Open the incoming folder in Ubuntu
 
-[Play 12 s GIF](../media/walkthroughs/e18-ubuntu.gif) · [Full-size still](../media/walkthroughs/e18-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e18-ubuntu.gif) · [Full-size still](../media/walkthroughs/e18-ubuntu.png)
 
 [![Open the incoming folder in Ubuntu](../media/walkthroughs/e18-ubuntu.png)](../media/walkthroughs/e18-ubuntu.gif)
 
@@ -365,7 +367,7 @@ New automatic folder sessions get their own subfolders here. Download destinatio
 
 ## Find the private profile folder
 
-[Play 12 s GIF](../media/walkthroughs/e19-ubuntu.gif) · [Full-size still](../media/walkthroughs/e19-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e19-ubuntu.gif) · [Full-size still](../media/walkthroughs/e19-ubuntu.png)
 
 [![Find the private profile folder](../media/walkthroughs/e19-ubuntu.png)](../media/walkthroughs/e19-ubuntu.gif)
 
@@ -380,7 +382,7 @@ The selected profile is open. Keep identity files and private state off shared d
 
 ## Read recent service events
 
-[Play 12 s GIF](../media/walkthroughs/e20-ubuntu.gif) · [Full-size still](../media/walkthroughs/e20-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e20-ubuntu.gif) · [Full-size still](../media/walkthroughs/e20-ubuntu.png)
 
 [![Read recent service events](../media/walkthroughs/e20-ubuntu.png)](../media/walkthroughs/e20-ubuntu.gif)
 
@@ -395,7 +397,7 @@ The last startup event matches the current service PID and port. Review logs for
 
 ## Start the Ubuntu peer at login
 
-[Play 12 s GIF](../media/walkthroughs/e21-ubuntu.gif) · [Full-size still](../media/walkthroughs/e21-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e21-ubuntu.gif) · [Full-size still](../media/walkthroughs/e21-ubuntu.png)
 
 [![Start the Ubuntu peer at login](../media/walkthroughs/e21-ubuntu.png)](../media/walkthroughs/e21-ubuntu.gif)
 
@@ -411,7 +413,7 @@ The user service is enabled for future logins. The current host and tray prefere
 
 ## Show the Ubuntu tray at login
 
-[Play 12 s GIF](../media/walkthroughs/e22-ubuntu.gif) · [Full-size still](../media/walkthroughs/e22-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e22-ubuntu.gif) · [Full-size still](../media/walkthroughs/e22-ubuntu.png)
 
 [![Show the Ubuntu tray at login](../media/walkthroughs/e22-ubuntu.png)](../media/walkthroughs/e22-ubuntu.gif)
 
@@ -427,7 +429,7 @@ The desktop autostart entry is installed. The peer’s user service preference s
 
 ## Quit the tray and keep a transfer running
 
-[Play 12 s GIF](../media/walkthroughs/e23-ubuntu.gif) · [Full-size still](../media/walkthroughs/e23-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e23-ubuntu.gif) · [Full-size still](../media/walkthroughs/e23-ubuntu.png)
 
 [![Quit the tray and keep a transfer running](../media/walkthroughs/e23-ubuntu.png)](../media/walkthroughs/e23-ubuntu.gif)
 
@@ -443,7 +445,7 @@ Closing the tray left the host running. The same job reached both devices and th
 
 ## Remove the Ubuntu user service
 
-[Play 15 s GIF](../media/walkthroughs/e24-ubuntu.gif) · [Full-size still](../media/walkthroughs/e24-ubuntu.png)
+Ubuntu · [Play 15 s GIF](../media/walkthroughs/e24-ubuntu.gif) · [Full-size still](../media/walkthroughs/e24-ubuntu.png)
 
 Use this on your own test installation after transfers finish. This action stops the managed peer and removes login integration.
 
@@ -472,7 +474,7 @@ The service and autostart entry are gone. The profile settings and downloaded fi
 
 ## Use an existing terminal on Ubuntu
 
-[Play 15 s GIF](../media/walkthroughs/e25-ubuntu.gif) · [Full-size still](../media/walkthroughs/e25-ubuntu.png)
+Ubuntu · [Play 15 s GIF](../media/walkthroughs/e25-ubuntu.gif) · [Full-size still](../media/walkthroughs/e25-ubuntu.png)
 
 The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.
 
@@ -496,7 +498,7 @@ The existing shell connected successfully without changing the running peer.
 
 ## Identify an externally supervised peer
 
-[Play 12 s GIF](../media/walkthroughs/e26-ubuntu.gif) · [Full-size still](../media/walkthroughs/e26-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e26-ubuntu.gif) · [Full-size still](../media/walkthroughs/e26-ubuntu.png)
 
 [![Identify an externally supervised peer](../media/walkthroughs/e26-ubuntu.png)](../media/walkthroughs/e26-ubuntu.gif)
 
@@ -517,7 +519,7 @@ Use the original terminal or supervisor to stop the foreground process. The tray
 
 ## Pause only the permanent sync folder
 
-[Play 14 s GIF](../media/walkthroughs/e27-ubuntu.gif) · [Full-size still](../media/walkthroughs/e27-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e27-ubuntu.gif) · [Full-size still](../media/walkthroughs/e27-ubuntu.png)
 
 [![Pause only the permanent sync folder](../media/walkthroughs/e27-ubuntu.png)](../media/walkthroughs/e27-ubuntu.gif)
 
@@ -534,7 +536,7 @@ Pausing the permanent folder left the peer and its download running.
 
 ## Resume permanent sync from the tray
 
-[Play 13 s GIF](../media/walkthroughs/e28-ubuntu.gif) · [Full-size still](../media/walkthroughs/e28-ubuntu.png)
+Ubuntu · [Play 13 s GIF](../media/walkthroughs/e28-ubuntu.gif) · [Full-size still](../media/walkthroughs/e28-ubuntu.png)
 
 [![Resume permanent sync from the tray](../media/walkthroughs/e28-ubuntu.png)](../media/walkthroughs/e28-ubuntu.gif)
 
@@ -550,7 +552,7 @@ The folder resumed on the same host. The completed download stayed in place.
 
 ## Inspect a folder session from Activity
 
-[Play 12 s GIF](../media/walkthroughs/e29-ubuntu.gif) · [Full-size still](../media/walkthroughs/e29-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e29-ubuntu.gif) · [Full-size still](../media/walkthroughs/e29-ubuntu.png)
 
 [![Inspect a folder session from Activity](../media/walkthroughs/e29-ubuntu.png)](../media/walkthroughs/e29-ubuntu.gif)
 
@@ -566,7 +568,7 @@ Activity opened the selected session by ID. The manifest digests and both files 
 
 ## Set the receiver’s download inbox
 
-[Play 14 s GIF](../media/walkthroughs/e30-ubuntu.gif) · [Full-size still](../media/walkthroughs/e30-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e30-ubuntu.gif) · [Full-size still](../media/walkthroughs/e30-ubuntu.png)
 
 Start with the peer running. Open Settings from the tray.
 
@@ -585,7 +587,7 @@ A download started on Studio arrived in the new default inbox without a folder p
 
 ## Ask before accepting downloads
 
-[Play 14 s GIF](../media/walkthroughs/e31-ubuntu.gif) · [Full-size still](../media/walkthroughs/e31-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e31-ubuntu.gif) · [Full-size still](../media/walkthroughs/e31-ubuntu.png)
 
 Open Settings on the receiver. This preference controls new downloads.
 
@@ -604,7 +606,7 @@ This peer now waits for approval on new download offers. Temporary folder transf
 
 ## Turn off incoming downloads
 
-[Play 14 s GIF](../media/walkthroughs/e32-ubuntu.gif) · [Full-size still](../media/walkthroughs/e32-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e32-ubuntu.gif) · [Full-size still](../media/walkthroughs/e32-ubuntu.png)
 
 Open Settings on the receiver. This preference controls new downloads.
 
@@ -623,7 +625,7 @@ New incoming jobs are skipped. This device can still start downloads. Temporary 
 
 ## Restore automatic receiving
 
-[Play 12 s GIF](../media/walkthroughs/e33-ubuntu.gif) · [Full-size still](../media/walkthroughs/e33-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e33-ubuntu.gif) · [Full-size still](../media/walkthroughs/e33-ubuntu.png)
 
 Open Settings on the receiver. This preference controls new downloads.
 
@@ -641,7 +643,7 @@ The next incoming download will start without an approval prompt. Temporary fold
 
 ## Share a destination with a sender
 
-[Play 12 s GIF](../media/walkthroughs/e34-ubuntu.gif) · [Full-size still](../media/walkthroughs/e34-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e34-ubuntu.gif) · [Full-size still](../media/walkthroughs/e34-ubuntu.png)
 
 Open Settings on the receiver. This example has one named destination.
 
@@ -659,7 +661,7 @@ Studio can request this folder. The full filesystem path remains private.
 
 ## Revoke a sender’s access
 
-[Play 12 s GIF](../media/walkthroughs/e35-ubuntu.gif) · [Full-size still](../media/walkthroughs/e35-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e35-ubuntu.gif) · [Full-size still](../media/walkthroughs/e35-ubuntu.png)
 
 Open Settings on the receiver. This example has one named destination.
 
@@ -677,7 +679,7 @@ Studio can no longer select this location for new jobs.
 
 ## Rename a location in Settings
 
-[Play 12 s GIF](../media/walkthroughs/e36-ubuntu.gif) · [Full-size still](../media/walkthroughs/e36-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e36-ubuntu.gif) · [Full-size still](../media/walkthroughs/e36-ubuntu.png)
 
 Open Settings on the receiver. This example has one named destination.
 
@@ -695,7 +697,7 @@ The location’s ID and path stayed the same. Its new name is Films.
 
 ## Share a short folder hint
 
-[Play 12 s GIF](../media/walkthroughs/e37-ubuntu.gif) · [Full-size still](../media/walkthroughs/e37-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e37-ubuntu.gif) · [Full-size still](../media/walkthroughs/e37-ubuntu.png)
 
 Open Settings on the receiver. This example has one named destination.
 
@@ -712,7 +714,7 @@ Studio can see the final folder name, Cinema, alongside the label. It cannot bro
 
 ## Return to labels only
 
-[Play 12 s GIF](../media/walkthroughs/e38-ubuntu.gif) · [Full-size still](../media/walkthroughs/e38-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e38-ubuntu.gif) · [Full-size still](../media/walkthroughs/e38-ubuntu.png)
 
 Open Settings on the receiver. This example has one named destination.
 
@@ -729,7 +731,7 @@ Studio still has access. Its list no longer includes the folder hint.
 
 ## Remove a destination and keep its files
 
-[Play 14 s GIF](../media/walkthroughs/e39-ubuntu.gif) · [Full-size still](../media/walkthroughs/e39-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e39-ubuntu.gif) · [Full-size still](../media/walkthroughs/e39-ubuntu.png)
 
 Open Settings on the receiver. This example has one named destination.
 
@@ -748,7 +750,7 @@ The destination is gone from the list. Its existing file is intact.
 
 ## Disable automatic peer startup
 
-[Play 12 s GIF](../media/walkthroughs/e40-ubuntu.gif) · [Full-size still](../media/walkthroughs/e40-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e40-ubuntu.gif) · [Full-size still](../media/walkthroughs/e40-ubuntu.png)
 
 [![Disable automatic peer startup](../media/walkthroughs/e40-ubuntu.png)](../media/walkthroughs/e40-ubuntu.gif)
 
@@ -764,7 +766,7 @@ The service is disabled for future logins. This does not stop the active peer.
 
 ## Hide the Ubuntu tray at login
 
-[Play 12 s GIF](../media/walkthroughs/e41-ubuntu.gif) · [Full-size still](../media/walkthroughs/e41-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e41-ubuntu.gif) · [Full-size still](../media/walkthroughs/e41-ubuntu.png)
 
 [![Hide the Ubuntu tray at login](../media/walkthroughs/e41-ubuntu.png)](../media/walkthroughs/e41-ubuntu.gif)
 
@@ -780,7 +782,7 @@ The tray will stay hidden on the next login. The background service preference s
 
 ## Keep the first desktop launch local
 
-[Play 12 s GIF](../media/walkthroughs/e42-ubuntu.gif) · [Full-size still](../media/walkthroughs/e42-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e42-ubuntu.gif) · [Full-size still](../media/walkthroughs/e42-ubuntu.png)
 
 [![Keep the first desktop launch local](../media/walkthroughs/e42-ubuntu.png)](../media/walkthroughs/e42-ubuntu.gif)
 
@@ -796,7 +798,7 @@ This device can start downloads with LAN discovery and mirroring disabled.
 
 ## Join a trusted group from Ubuntu
 
-[Play 16 s GIF](../media/walkthroughs/e43-ubuntu.gif) · [Full-size still](../media/walkthroughs/e43-ubuntu.png)
+Ubuntu · [Play 16 s GIF](../media/walkthroughs/e43-ubuntu.gif) · [Full-size still](../media/walkthroughs/e43-ubuntu.png)
 
 Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.
 
@@ -816,7 +818,7 @@ The devices share one trust group, have different identities and verified the sa
 
 ## Create a group at desktop startup
 
-[Play 12 s GIF](../media/walkthroughs/e44-ubuntu.gif) · [Full-size still](../media/walkthroughs/e44-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e44-ubuntu.gif) · [Full-size still](../media/walkthroughs/e44-ubuntu.png)
 
 On the first device, use a fresh profile. Each other device should join using its own invitation.
 
@@ -834,7 +836,7 @@ The desktop created a paired-downloads profile and began discovery. The first pe
 
 ## Open folder setup at first launch
 
-[Play 12 s GIF](../media/walkthroughs/e45-ubuntu.gif) · [Full-size still](../media/walkthroughs/e45-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e45-ubuntu.gif) · [Full-size still](../media/walkthroughs/e45-ubuntu.png)
 
 Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.
 
@@ -852,7 +854,7 @@ The wizard closed without creating a workspace. The peer and login service remai
 
 ## Import a workspace at first launch
 
-[Play 14 s GIF](../media/walkthroughs/e46-ubuntu.gif) · [Full-size still](../media/walkthroughs/e46-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/e46-ubuntu.gif) · [Full-size still](../media/walkthroughs/e46-ubuntu.png)
 
 Use a trusted local configuration with its original history.
 
@@ -871,7 +873,7 @@ GoSync selected the original workspace without starting it or enabling login.
 
 ## Choose among existing desktop profiles
 
-[Play 12 s GIF](../media/walkthroughs/e47-ubuntu.gif) · [Full-size still](../media/walkthroughs/e47-ubuntu.png)
+Ubuntu · [Play 12 s GIF](../media/walkthroughs/e47-ubuntu.gif) · [Full-size still](../media/walkthroughs/e47-ubuntu.png)
 
 This upgrade has two existing profiles and no saved preference. Check each path before choosing.
 

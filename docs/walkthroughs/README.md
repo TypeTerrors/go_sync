@@ -1,8 +1,23 @@
 # GoSync walkthroughs
 
-Open a guide for short demonstrations and keyboard steps. The images stay still until you choose a GIF.
+[Back to GoSync](../../readme.md) · [Installation](../INSTALLING.md) · [Desktop controls](../DESKTOP.md)
 
-[Back to GoSync](../../readme.md)
+Choose any still to play its GIF. Each task also has text instructions and a result to check.
+
+## Common tasks
+
+| I want to… | Start here |
+| --- | --- |
+| Mirror my first download | [Pair two devices](startup.md#a08) · [Download once](startup.md#a01) |
+| Leave my receiver running | [Start in the background](startup.md#a06) · [Check a peer](startup.md#a18) |
+| Paste a link or hash | [Magnet](search.md#b15) · [Info hash](search.md#b16) · [File URL](search.md#b17) |
+| Find a file | [Receiver inbox](receiving.md#d04) · [Files in a job](transfers.md#c07) |
+| Change where a copy ends up | [Choose a location](receiving.md#d14) · [Remember it](receiving.md#d23) · [Change it during transfer](receiving.md#d16) |
+| Fix a blocked transfer | [Disconnected drive](receiving.md#d19) · [Unavailable destination](receiving.md#d28) · [Retry](transfers.md#c12) |
+| Follow a relay | [Inspect chunks](transfers.md#c06) · [See a relay disconnect](transfers.md#c19) |
+| Mirror a folder written by another program | [Select folders](folders.md#f01) · [Finish and verify](folders.md#f07) |
+
+## All guides
 
 - [Start, pair and run in the background](startup.md)
 - [Find and start downloads](search.md)
@@ -10,6 +25,9 @@ Open a guide for short demonstrations and keyboard steps. The images stay still 
 - [Receive files and choose destinations](receiving.md)
 - [Use the tray and desktop settings](desktop.md)
 - [Transfer a folder or keep a shared folder in sync](folders.md)
+
+## Command line
+
 - [Shell commands for downloading and mirroring](downloads-cli.md)
 - [Shell commands for receiver storage](destinations-cli.md)
 - [Shell commands for folder sessions](sessions-cli.md)

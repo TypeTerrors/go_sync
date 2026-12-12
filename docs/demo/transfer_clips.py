@@ -145,7 +145,10 @@ def views(lab, topic, screen, job, names):
                 c.press("b", "Open the sidebar in the wider terminal.", "THIS DEVICE")
                 c.press("↓", "Select the receiving peer.", "Studio")
                 ui.resize(80, 24)
-                ui.wait(lambda s: "THIS DEVICE" not in s and "Studio" in s and "Tab" in s)
+                # pyte trims the top of the old screen immediately. Wait for
+                # Bubble Tea to repaint both the header and the compact body.
+                ui.wait(lambda s: "GOSYNC" in s.splitlines()[0] and "PEERS" not in s
+                        and "Studio   ←" in s and "chunks verified" in s and "Tab" in s)
                 c.show("80 × 24", "The sidebar folds. The selected copy stays visible.")
                 assert "Studio   ←" in ui.text()
                 c.press("Enter", "Inspect the same peer at the compact width.", "Chunks")

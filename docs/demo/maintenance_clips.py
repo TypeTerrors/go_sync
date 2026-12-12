@@ -30,7 +30,7 @@ TITLES = {
     "F82": "Check the file against its completion marker",
 }
 INIT = "gosync init --config Sync.json --sync-folder Shared --folder-id Studio --state-dir State --identity Identity"
-ISSUE = "gosync trust issue --authority Issuer --name Atlas --out Identity"
+ISSUE = "gosync trust issue --authority Issuer --name Atlas --out Identity --days 365"
 CONFIG = "gosync config --config Sync.json | jq "
 STATUS = "gosync status --state-dir State | jq "
 FOLDER = " --sync-folder Shared --state-dir State"
@@ -101,7 +101,7 @@ def setup(binary, topic):
                 execute(
                     c,
                     ISSUE,
-                    "Give this device its own name and a new output directory.",
+                    "Issue a one-year identity for this device in a new directory.",
                     "Created peer Atlas",
                 )
                 execute(
@@ -204,7 +204,7 @@ def online(lab, topic):
             execute(c, check, "Confirm that the folder service is running.", '"stale": false')
             execute(
                 c,
-                "gosync rescan --state-dir State",
+                "gosync rescan --state-dir State --wait 30s",
                 "Wait for the service to acknowledge the scan.",
                 "rescan completed",
             )

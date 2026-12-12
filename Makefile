@@ -39,6 +39,14 @@ dist:
 desktop:
 	./scripts/build-tray.sh
 
+GUIDE_PYTHON ?= python3
+.PHONY: check-guides
+check-guides:
+	$(GUIDE_PYTHON) docs/demo/controls.py
+	$(GUIDE_PYTHON) docs/demo/guides.py
+	$(GUIDE_PYTHON) docs/demo/links.py
+	$(GUIDE_PYTHON) -m unittest discover -s docs/demo -p 'test_*.py'
+
 .PHONY: qualification
 qualification: test integration
 	python3 integration/operations.py

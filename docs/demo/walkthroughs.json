@@ -511,10 +511,10 @@
     "title": "Choose an existing peer and keep its history"
   },
   "a13": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 181097,
-    "duration_ms": 18100,
-    "frames": 8,
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 193771,
+    "duration_ms": 20200,
+    "frames": 9,
     "gif": "a13.gif",
     "id": "A13",
     "pixels": [
@@ -522,10 +522,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "04551bc2f054304a3200e01ba88b132fba0face33e3b9245e3b1f123f9b9031b",
+    "poster_sha256": "ef5c56f25d4ae7ceb3e94522974c0a6ab31383814fc9b757923d6c5c95f3f4c6",
     "prerequisite": "Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.",
     "result": "The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.",
-    "sha256": "9b01f847cac824655165ac1bd6f84af44155d346011cda6eb44b801394f316d3",
+    "sha256": "1367e6d9033fc93c4026ddd000a5b51ca4d4f609ee0febb8f16abbf84886ba2b",
     "steps": [
       {
         "key": "Check",
@@ -553,6 +553,12 @@
         "command": "gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID",
         "key": "Run",
         "text": "Create a separate config with an empty folder and this identity."
+      },
+      {
+        "command": "gosync config --config secure.json --insecure",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "A dry run rejects mixing open LAN mode and TLS."
       },
       {
         "command": "gosync peer status --config secure.json",
@@ -2730,8 +2736,8 @@
     "title": "Switch tools without losing your place"
   },
   "c17": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 181172,
+    "build": "GoSync dev-5e857e (commit 5e857e21979522121bea484caeba8f1c6e20ef6f)",
+    "bytes": 161328,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c17.gif",
@@ -2741,10 +2747,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b3afe8a4f6d8334de312d5d7be9082a7a7f359f29ab52c40688cafd949fc6444",
+    "poster_sha256": "56c0d6dd606789d6f399ed187c1d219e009b961d9339e2c7fb9defa4cc3e6b76",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "A real terminal resize kept the selection and restored the sidebar.",
-    "sha256": "a080bd824686ba5bff3b316317d403c1f2ba4ecb58fa00d0167a3d6d62f475e0",
+    "sha256": "b40af00cfae6eb76e59a572ab6b989c1a25964847c5850e9a3ab295b93fb42ae",
     "steps": [
       {
         "key": "Start",
@@ -10368,8 +10374,8 @@
     "title": "Create a private signing authority"
   },
   "f70": {
-    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
-    "bytes": 29955,
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 30430,
     "duration_ms": 12010,
     "frames": 3,
     "gif": "f70.gif",
@@ -10379,10 +10385,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "09af07a075d2404e1976570a8515e7c6c71b4ae72a97737362cbba1c69a16b3c",
+    "poster_sha256": "787e874100c78fec005df0e03f5d98e0ac001aaceb29e95d7e9e1d6cf45f04ec",
     "prerequisite": "On the issuing computer, use the private authority from the previous step. Generate a unique directory for each device.",
     "result": "The device directory contains the public CA certificate and a unique device certificate and key. It excludes the authority key.",
-    "sha256": "fb2c1106de8e38d7ac60e0353802d3c46f5823b6a82a673adaa28d446b145df6",
+    "sha256": "0b4788250dc5cee81011f89e774490ba6da51784179b7264abcb4bbba442dd2a",
     "steps": [
       {
         "command": "ls -ld Issuer",
@@ -10391,10 +10397,10 @@
         "text": "Check that the private authority is available."
       },
       {
-        "command": "gosync trust issue --authority Issuer --name Atlas --out Identity",
+        "command": "gosync trust issue --authority Issuer --name Atlas --out Identity --days 365",
         "exit_code": 0,
         "key": "Run",
-        "text": "Give this device its own name and a new output directory."
+        "text": "Issue a one-year identity for this device in a new directory."
       },
       {
         "command": "ls -ld Identity",
@@ -10524,8 +10530,8 @@
     "title": "Distinguish fresh status from a stale report"
   },
   "f74": {
-    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
-    "bytes": 35549,
+    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
+    "bytes": 35875,
     "duration_ms": 12010,
     "frames": 3,
     "gif": "f74.gif",
@@ -10535,10 +10541,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "c08dc6ed79990f05460e22cb2806ec4b7acb35bab35f8a0cfcad602177a53d87",
+    "poster_sha256": "105b7f8c1865799d2e0f09820afb457c4d3b6e96f3c3d19d7028fef3ebe2c783",
     "prerequisite": "The permanent workspace must be running and reporting fresh status.",
     "result": "The running peer completed the scan and acknowledged the request.",
-    "sha256": "620f9ae2b2bf31c5c07438df78441f7d8f73c335eced32260eb46f600246773b",
+    "sha256": "f3e948caed53da747f1989435b5fb983d76abc24096905ca87898bf251c592f7",
     "steps": [
       {
         "command": "gosync status --state-dir State | jq '{running,stale,last_scan,files}'",
@@ -10547,7 +10553,7 @@
         "text": "Confirm that the folder service is running."
       },
       {
-        "command": "gosync rescan --state-dir State",
+        "command": "gosync rescan --state-dir State --wait 30s",
         "exit_code": 0,
         "key": "Run",
         "text": "Wait for the service to acknowledge the scan."
@@ -11298,7 +11304,7 @@
   },
   "f90": {
     "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
-    "bytes": 80876,
+    "bytes": 103628,
     "duration_ms": 14700,
     "frames": 6,
     "gif": "f90.gif",
@@ -11308,10 +11314,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "8cdd4ebe305dc7e182fe98dfd72b7d4444d15119be6f313f2f187cad65e74726",
-    "prerequisite": "Use two shells. Here reconciliation runs every two seconds, with periodic full verification after 30 seconds. File watchers may also trigger scans between intervals.",
+    "poster_sha256": "fd02ead7a96b95d53e5a92b73093206281e281eceb08f113af7420ff4f4a70f9",
+    "prerequisite": "Use two shells. Here reconciliation runs every two seconds, with periodic full verification after 30 seconds. Watchers can trigger earlier scans. Keep debug output private and omit --debug in daily use.",
     "result": "The scan timestamp advanced on the same configured service. Command-line overrides left Sync.json unchanged.",
-    "sha256": "afd2e99ea387f8f165c9bbc2ed67b61ab44ecf0495ff9dbec5f1b05727aa4a74",
+    "sha256": "cc0e12455a84de1cbb991939ae47ffbca7e9ba4a9b0f266c5d10a3d060c6f8f3",
     "steps": [
       {
         "command": "gosync config --config Sync.json --sync-interval 2s | jq '.sync_interval / 1e9'",
@@ -11320,7 +11326,7 @@
         "text": "Check the effective reconciliation period in seconds."
       },
       {
-        "command": "gosync --config Sync.json --sync-interval 2s --repair-interval 30s",
+        "command": "gosync --config Sync.json --sync-interval 2s --repair-interval 30s --debug",
         "key": "Type",
         "text": "Review the options before starting this foreground host."
       },
@@ -11350,7 +11356,7 @@
   },
   "f91": {
     "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
-    "bytes": 59866,
+    "bytes": 62090,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "f91.gif",
@@ -11360,10 +11366,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "20787fb37b9f5e4e7d56cc41360182379a4ca9811b701f826c26a9434496b91e",
+    "poster_sha256": "ca50cdb2237f0c902ffc66eba233b162b6b98099e8d276702fce1f85bda8f118",
     "prerequisite": "Start on a stopped, paired downloads profile. Films will receive downloads and Takes will receive one subfolder per temporary transfer. Use distinct private paths.",
     "result": "Both transfers arrived automatically. The verified download and the folder session used the two different inboxes.",
-    "sha256": "080f7bdc5896366c195866f0690fb23a8e9a9f3604e33c07136b9b7424b505d5",
+    "sha256": "0e2554b30c9cf099ec6fe0f7b8bd7de704d86d6886450f753e44f448628f3bac",
     "steps": [
       {
         "command": "mkdir Films Takes",
@@ -11372,10 +11378,10 @@
         "text": "Prepare independent folders on this receiving computer."
       },
       {
-        "command": "gosync peer start --name Atlas --folder ~/Films --incoming-folder ~/Takes",
+        "command": "gosync peer start --name Atlas --folder ~/Films --incoming-folder ~/Takes --receive-mode automatic",
         "exit_code": 0,
         "key": "Run",
-        "text": "Choose a distinct inbox for each kind of transfer."
+        "text": "Choose separate inboxes and accept transfers automatically."
       },
       {
         "command": "gosync peer status --json | jq '{downloads:.downloads.folder,transfer_folder}'",

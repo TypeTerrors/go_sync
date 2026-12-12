@@ -530,7 +530,7 @@ The service accepted the explicit limits. Studio received the complete file with
 
 [Play 15 s GIF](../media/walkthroughs/f90.gif) · [Full-size still](../media/walkthroughs/f90.png)
 
-Use two shells. Here reconciliation runs every two seconds, with periodic full verification after 30 seconds. File watchers may also trigger scans between intervals.
+Use two shells. Here reconciliation runs every two seconds, with periodic full verification after 30 seconds. Watchers can trigger earlier scans. Keep debug output private and omit --debug in daily use.
 
 [![Set reconciliation and repair intervals](../media/walkthroughs/f90.png)](../media/walkthroughs/f90.gif)
 
@@ -543,7 +543,7 @@ Use two shells. Here reconciliation runs every two seconds, with periodic full v
 2. **Type** · Review the options before starting this foreground host.
 
    ```sh
-   gosync --config Sync.json --sync-interval 2s --repair-interval 30s
+   gosync --config Sync.json --sync-interval 2s --repair-interval 30s --debug
    ```
 
 3. **Enter** · Start the process and wait for its listening port.
@@ -579,10 +579,10 @@ Start on a stopped, paired downloads profile. Films will receive downloads and T
    mkdir Films Takes
    ```
 
-2. **Run** · Choose a distinct inbox for each kind of transfer.
+2. **Run** · Choose separate inboxes and accept transfers automatically.
 
    ```sh
-   gosync peer start --name Atlas --folder ~/Films --incoming-folder ~/Takes
+   gosync peer start --name Atlas --folder ~/Films --incoming-folder ~/Takes --receive-mode automatic
    ```
 
 3. **Run** · Read both saved paths before starting a transfer.

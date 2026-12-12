@@ -4,17 +4,17 @@ Each step retains its own dwell time. Waiting for an application state and
 timing its presentation are independent, so even a fast local fixture leaves
 time for the reader. The title and key strip sit outside the terminal grid.
 """
-from functools import lru_cache
-from hashlib import sha256
 import fcntl
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import time
+from functools import lru_cache
+from hashlib import sha256
+from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageSequence
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageSequence, ImageStat
 
 REPO = Path(__file__).resolve().parents[2]
 BASE = REPO / "docs/media/walkthroughs"
@@ -22,14 +22,14 @@ TRACE = REPO / "docs/demo/walkthroughs.json"
 BG, BAND, FG = "#10192a", "#1d2b43", "#f3f3ff"
 MINT, MUTED, PEACH = "#66dfc1", "#9caec9", "#ffb680"
 LINE = "#32445f"
-ANSI = dict(black="#181c28", red="#f78191", green=MINT, brown=PEACH, blue="#82aaff",
-            magenta="#b8adfa", cyan="#81caff", white=FG, brightblack=MUTED,
-            brightred="#ffa09a", brightgreen=MINT, brightbrown=PEACH, brightblue="#9abaff",
-            brightmagenta="#c2b0ff", brightcyan="#96deff", brightwhite="#ffffff")
+ANSI = {"black": "#181c28", "red": "#f78191", "green": MINT, "brown": PEACH, "blue": "#82aaff",
+            "magenta": "#b8adfa", "cyan": "#81caff", "white": FG, "brightblack": MUTED,
+            "brightred": "#ffa09a", "brightgreen": MINT, "brightbrown": PEACH, "brightblue": "#9abaff",
+            "brightmagenta": "#c2b0ff", "brightcyan": "#96deff", "brightwhite": "#ffffff"}
 FONT = Path(os.environ.get("JETBRAINS_MONO", "/usr/share/fonts/truetype/jetbrains-mono"))
 MONO = FONT / "JetBrainsMono-Regular.ttf"
 BOLD = FONT / "JetBrainsMono-Bold.ttf"
-SYMBOL = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
+SYMBOL = Path(os.environ.get("DEJAVU_MONO", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"))
 KEYS = {"Esc": "\x1b", "Enter": "\r", "Space": " ", "Tab": "\t", "F2": "\x1bOQ",
         "↑": "\x1b[A", "↓": "\x1b[B", "→": "\x1b[C", "←": "\x1b[D",
         "Ctrl+O": "\x0f", "Ctrl+D": "\x04", "Ctrl+S": "\x13", "Ctrl+C": "\x03",
@@ -117,21 +117,39 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def verify(path, poster):
+def verify(path, poster, steps):
+    # Independent of fonts and recorder state. Read the visible step counter
+    # from every decoded frame, including frames stored as partial updates.
+    assert steps > 1
+    dwell = [0] * steps
+    previous = 0
+    best = float("inf")
+    with Image.open(poster) as still:
+        dims = still.size
+        target = still.convert("RGB").resize((226, 166), Image.Resampling.NEAREST)
     with Image.open(path) as image:
         assert image.is_animated and image.info.get("loop") == 0
-        dims = image.size
         durations = []
         for frame in ImageSequence.Iterator(image):
             frame.load()
             assert frame.size == dims
+            rgb = frame.convert("RGB")
+            marks = [rgb.getpixel((dims[0] - 107 - (steps - n)*18, 23))[1] > 145 for n in range(steps)]
+            step = sum(marks)
+            assert step and marks == sorted(marks, reverse=True), (path, marks)
+            assert previous <= step <= previous+1, (path, previous, step)
+            previous = step
+            dwell[step-1] += frame.info["duration"]
+            thumb = rgb.resize(target.size, Image.Resampling.NEAREST)
+            # Allow the small quantization error of the shared GIF palette.
+            error = ImageStat.Stat(ImageChops.difference(target, thumb)).mean
+            best = min(best, sum(error)/3)
             durations.append(frame.info["duration"])
+        assert best < 3, f"{poster} doesn't match a frame of {path}"
+        assert dwell[0] >= 2000 and min(dwell) >= 1500, (path, dwell)
         assert durations[-1] >= 3000 and min(durations) >= 100, durations
         assert 12000 <= sum(durations) <= 25000, (path, durations)
         assert path.stat().st_size < 1024*1024, path
-        with Image.open(poster) as still:
-            assert still.size == dims
-            still.load()
         return {"pixels": list(dims), "frames": len(durations), "duration_ms": sum(durations),
                 "bytes": path.stat().st_size, "sha256": digest(path), "poster_sha256": digest(poster)}
 
@@ -195,7 +213,7 @@ class Clip:
             images.append(captioned(pic, self.title, step["key"], step["text"], n, len(self.steps)))
             delays.append(duration)
         assert len({im.size for im in images}) == 1
-        stem = self.topic.lower() + ("" if self.variant == "shared" else "-" + self.variant)
+        stem = self.topic.lower() + ("" if self.variant == "shared" else "-" + self.variant.lower())
         path = BASE / (stem + ".gif")
         still = BASE / (stem + ".png")
         images[poster].save(still, optimize=True)
@@ -207,7 +225,7 @@ class Clip:
         palette = sampler.quantize(256, method=Image.Quantize.MEDIANCUT)
         pal = [im.quantize(palette=palette, dither=Image.Dither.NONE) for im in images]
         pal[0].save(path, save_all=True, append_images=pal[1:], loop=0, duration=delays, disposal=1, optimize=True)
-        stats = verify(path, still)
+        stats = verify(path, still, len(self.steps))
         build = subprocess.check_output([self.binary, "--version"], text=True).strip()
         if "commit unknown" in build:
             raise ValueError("Stamp the CLI with its local Git revision before recording")

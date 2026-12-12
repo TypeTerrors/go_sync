@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Decode every frame, check the manifest and generate small task guides."""
 import argparse
-from collections import Counter
 import csv
 import json
-from pathlib import Path
 import re
 import shutil
+from collections import Counter
+from pathlib import Path
 
 from clips import BASE, REPO, TRACE, verify
+from controls import load_topics
 
 DOCS = REPO / "docs" / "walkthroughs"
 CHAPTERS = {
@@ -49,17 +50,27 @@ def chapter(entries, group):
         return None
     page = [f"# {heading}", "", "[All walkthroughs](README.md) · [GoSync](../../readme.md)", "",
             "Select a title to jump to the steps. Each still opens its own animation.", ""]
+    if group in ("A", "D", "E"):
+        page.extend(["Desktop clips identify their operating system. See the [desktop guide](../DESKTOP.md) for platform differences.", ""])
     if path.endswith("-cli"):
-        page.extend(["These examples use Bash in disposable Linux home directories. Replace the sample IDs, paths and URLs with your own. "
-                     "Confirm the active profile and the full ID before changing a job. Examples with `jq` use it to select fields from GoSync’s JSON output.", ""])
+        page.extend([("These examples use Bash in disposable Linux home directories. Replace the sample IDs, paths and URLs with your own. "
+                     "Confirm the active profile and the full ID before changing a job. Examples with `jq` use it to select fields from GoSync’s JSON output."), ""])
     for key, data in selected:
-        page.append(f"- [{data['title']}](#{key})")
+        platform = {"ubuntu": " · Ubuntu", "macOS": " · macOS", "shared": ""}[data["platform"]]
+        page.append(f"- [{data['title']}](#{key}){platform}")
     for key, data in selected:
         length = round(data["duration_ms"]/1000)
         gif = "../media/walkthroughs/" + data["gif"]
         still = "../media/walkthroughs/" + data["still"]
+        links = [f"[Play {length} s GIF]({gif})", f"[Full-size still]({still})"]
+        if data["platform"] != "shared":
+            links.insert(0, "Ubuntu" if data["platform"] == "ubuntu" else "macOS")
+            for alt, other in selected:
+                if other["id"] == data["id"] and alt != key:
+                    name = "Ubuntu" if other["platform"] == "ubuntu" else "macOS"
+                    links.append(f"[Watch on {name}](#{alt})")
         page.extend(["", f'<a id="{key}"></a>', "", f"## {data['title']}", "",
-                     f"[Play {length} s GIF]({gif}) · [Full-size still]({still})", ""])
+                     " · ".join(links), ""])
         if data["prerequisite"]:
             page.extend([data["prerequisite"], ""])
         page.extend([f"[![{data['title']}]({still})]({gif})", ""])
@@ -88,7 +99,8 @@ def update_tracker(tracker, entries):
         row["status"] = "verified" if wanted <= platforms else "recorded"
         for field in ("gif", "still"):
             row[field] = " | ".join("../go_sync/docs/media/walkthroughs/"+d[field] for d in matches)
-        row["guide"] = "../go_sync/docs/walkthroughs/" + CHAPTERS[section(topic)][0] + ".md#" + Path(matches[0]["gif"]).stem
+        guide = "../go_sync/docs/walkthroughs/" + CHAPTERS[section(topic)][0] + ".md#"
+        row["guide"] = " | ".join(guide + Path(d["gif"]).stem for d in matches)
         row["build"] = " | ".join(sorted({d["build"].split("commit ")[-1][:7] for d in matches}))
         row["verification"] = "../go_sync/docs/demo/walkthroughs.json"
     with tracker.open("w", newline="") as f:
@@ -100,13 +112,22 @@ def update_tracker(tracker, entries):
 
 def check(entries, base=BASE):
     names = set()
+    topics = load_topics()
     for key, entry in entries.items():
         assert re.fullmatch(r"[a-f][0-9]{2}(-[a-z0-9]+)?", key), key
         assert key[:3].upper() == entry["id"] and entry["steps"] and entry["result"]
+        platform = entry["platform"].lower()
+        assert platform in topics[entry["id"]], f"incorrect target {key}"
+        assert key[3:] == ("" if platform == "shared" else "-" + platform), key
+        if platform == "shared":
+            assert entry["pixels"] == [904, 664], f"wrong terminal size {key}"
+        assert all(step["key"] and step["text"] for step in entry["steps"])
         assert re.search(r"commit [a-f0-9]{40}", entry["build"]), key
+        private = r"/(?:home|Users)/|BEGIN [A-Z ]*PRIVATE KEY|github_pat_|gh[pousr]_|Authorization:|://[^/ ]+:[^/ ]+@"
+        assert not re.search(private, json.dumps(entry), re.IGNORECASE), f"check {key} for private data"
         assert entry["gif"] == key + ".gif" and entry["still"] == key + ".png", key
         names.update((entry["gif"], entry["still"]))
-        stats = verify(base / entry["gif"], base / entry["still"])
+        stats = verify(base / entry["gif"], base / entry["still"], len(entry["steps"]))
         assert all(entry[k] == value for k, value in stats.items()), f"{key} changed since capture"
     orphans = {p.name for p in base.iterdir() if p.suffix in (".gif", ".png")} - names
     assert not orphans, f"untracked artwork {orphans}"
@@ -138,13 +159,26 @@ def main():
         TRACE.write_text(json.dumps(entries, sort_keys=True, ensure_ascii=False, indent=2)+"\n")
     check(entries)
     index = ["# GoSync walkthroughs", "",
-             "Open a guide for short demonstrations and keyboard steps. The images stay still until you choose a GIF.", "",
-             "[Back to GoSync](../../readme.md)", ""]
+             "[Back to GoSync](../../readme.md) · [Installation](../INSTALLING.md) · [Desktop controls](../DESKTOP.md)", "",
+             "Choose any still to play its GIF. Each task also has text instructions and a result to check.", "",
+             "## Common tasks", "",
+             "| I want to… | Start here |", "| --- | --- |",
+             "| Mirror my first download | [Pair two devices](startup.md#a08) · [Download once](startup.md#a01) |",
+             "| Leave my receiver running | [Start in the background](startup.md#a06) · [Check a peer](startup.md#a18) |",
+             "| Paste a link or hash | [Magnet](search.md#b15) · [Info hash](search.md#b16) · [File URL](search.md#b17) |",
+             "| Find a file | [Receiver inbox](receiving.md#d04) · [Files in a job](transfers.md#c07) |",
+             "| Change where a copy ends up | [Choose a location](receiving.md#d14) · [Remember it](receiving.md#d23) · [Change it during transfer](receiving.md#d16) |",
+             "| Fix a blocked transfer | [Disconnected drive](receiving.md#d19) · [Unavailable destination](receiving.md#d28) · [Retry](transfers.md#c12) |",
+             "| Follow a relay | [Inspect chunks](transfers.md#c06) · [See a relay disconnect](transfers.md#c19) |",
+             "| Mirror a folder written by another program | [Select folders](folders.md#f01) · [Finish and verify](folders.md#f07) |", "",
+             "## All guides", ""]
     pages = {}
     for group, (_, heading) in CHAPTERS.items():
         result = chapter(entries, group)
         if result:
             name, contents = result
+            if group == "downloads":
+                index.extend(["", "## Command line", ""])
             index.append(f"- [{heading}]({name.name})")
             pages[name] = contents
     pages[DOCS / "README.md"] = "\n".join(index)+"\n"

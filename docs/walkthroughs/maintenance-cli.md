@@ -70,10 +70,10 @@ On the issuing computer, use the private authority from the previous step. Gener
    ls -ld Issuer
    ```
 
-2. **Run** · Give this device its own name and a new output directory.
+2. **Run** · Issue a one-year identity for this device in a new directory.
 
    ```sh
-   gosync trust issue --authority Issuer --name Atlas --out Identity
+   gosync trust issue --authority Issuer --name Atlas --out Identity --days 365
    ```
 
 3. **Run** · Move only Identity through a secure private channel.
@@ -197,7 +197,7 @@ The permanent workspace must be running and reporting fresh status.
 2. **Run** · Wait for the service to acknowledge the scan.
 
    ```sh
-   gosync rescan --state-dir State
+   gosync rescan --state-dir State --wait 30s
    ```
 
 3. **Run** · Review the last scan and the file count.
