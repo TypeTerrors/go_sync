@@ -20,7 +20,7 @@ make check-guides
 
 This matches current CLI flags, menu labels and actions to [topics](topics.csv) via [controls.json](controls.json), checks [reviewed source files](review.json), decodes every GIF, checks the still against an actual frame, verifies pacing and hashes, and checks local links and generated pages. The default check reports remaining Mac variants. `python3 docs/demo/controls.py --strict-native` requires every variant. A new action needs a topic and a reviewed recording.
 
-On Linux, run `make check-peer` to exercise [automatic discovery and address changes](../results/AUTOMATIC_LAN.md), both versions of the relay, folder permissions, interrupted moves, a full disk and rollback. See [test results and prerequisites](../results/UNIFIED_PEER.md#repeat-on-linux).
+On Linux, run `make check-peer` to exercise [temporary senders, persistent services and both two-day trials](../results/PEER_ROLES.md), [automatic discovery and address changes](../results/AUTOMATIC_LAN.md), both versions of the relay, folder permissions, interrupted moves, a full disk and rollback. See [test results and prerequisites](../results/UNIFIED_PEER.md#repeat-on-linux).
 
 ## Capture the terminal
 
@@ -30,6 +30,7 @@ Start from a clean committed build. The commands below replace recordings with t
 go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
   -o "$work/gosync" ./cmd/server
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 C23 C24 C26 D07 D16 D23
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 C27 C28 C29 C30 C31 C32 C33 D39 D40
 docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" B15 B16 B21 C07
 ```
 
@@ -39,7 +40,7 @@ To refresh all other terminal workflows, replace the IDs on the `isolated.sh` li
 awk -F, '$3=="shared" && $1!~/^(B15|B16|B21|C07)$/ {print $1}' docs/demo/topics.csv
 ```
 
-The harness waits for each expected screen and checks the host, files or setting. Most screens use 96 × 28 cells on a 904 × 664 canvas. Compact demos retain the same cell size at 80 × 24. The title and keys stay outside the grid. Reading time is independent of network speed. Give selections about two seconds and results at least three. Split recordings longer than 25 seconds. Keep each GIF below 1 MiB.
+The harness waits for each expected screen and checks the host, files or setting. Most screens use 96 × 28 cells on a 904 × 664 canvas. The two resize examples keep the same cell size at 80 × 24 and 68 × 18. The smaller one demonstrates the abbreviated exit warning below the 72 × 20 minimum. The title and keys stay outside the grid. Reading time is independent of network speed. Give selections about two seconds and results at least three. Split recordings longer than 25 seconds. Keep each GIF below 1 MiB.
 
 ## Review and regenerate
 

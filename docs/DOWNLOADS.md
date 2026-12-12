@@ -2,22 +2,27 @@
 
 [Install and start](INSTALLING.md) · [Receiving](#receiving-and-final-locations) · [Shortcuts](#keyboard-guide) · [Shell examples](#background-operation-and-scripting) · [Troubleshooting](#troubleshooting)
 
-Any connected computer can start the next download. The others can relay verified data as soon as they receive it. Leave the peers running and use the defaults for unattended downloads. There is no folder to select before each transfer.
+Start the file on whichever computer you’re using. A laptop can send today's download, leave once a server confirms its copy, then start a new download tomorrow without collecting the server's library. Receivers can pass on verified chunks while the file is still arriving. Only the initiating computer needs the original URL, magnet or local file.
 
 [![A source and receiver making progress at different speeds](media/walkthroughs/a01.png)](walkthroughs/startup.md#a01)
 
 ## Start here
 
-Open **Search & Download…** from GoSync Desktop or run `gosync --mode=terminal`. For a local build, use `./gosync` instead of `gosync`. Press **F2** to open the menu, even while typing. On a Mac, use **Fn + F2** if F2 controls brightness. Use **↑↓** to choose, **Enter** to open and **Esc** to go back.
+1. On a trusted LAN run [`gosync --service`](walkthroughs/startup.md#a06) once on each receiver. Leave **Automatic** enabled. For a media server see [Docker on Linux](DOCKER.md).
+2. Run [`gosync`](walkthroughs/startup.md#a05) in an interactive terminal on the laptop. Use `./gosync` for a local build. If bare startup selects a permanent workspace, use `gosync --mode=terminal` for Downloads.
+3. Check the header. **Send only** means the temporary session can supply your new downloads and receive progress reports. **Connected to service** means this terminal controls the running service, including its existing receiving policy. [Check the role of each computer](walkthroughs/startup.md#a29).
+4. Paste an input or search and press **Enter**. On a search result press **d**. To follow the transfer, leave the search box with **Esc** and press **3**. Check [when to close the laptop](#when-can-i-close-the-laptop).
+
+On a receiver, open **Search & Download…** from the tray or run `gosync` to start a download there. The other services receive that file, too. Press **F2** to open the menu, even while typing. On a Mac, use **Fn + F2** if F2 controls brightness. Use **↑↓** to choose, **Enter** to open and **Esc** to go back.
 
 **Actions** change with the selection. Highlight a result and [choose **Download selection**](walkthroughs/transfers.md#c26). In Transfers, the same menu offers controls such as **Pause download** and **Resume download**. Choose **Keyboard shortcuts** to look up the keys for common tasks.
 
-**Settings** has four rows.
+**Settings** always includes search and connection details. Attach to a service for receiving controls. A send-only terminal leaves the service’s saved policy unchanged.
 
 | Choose | What you can do |
 | --- | --- |
-| [Receiving](walkthroughs/receiving.md#d07) | Choose Automatic, Manual or Off for incoming jobs. |
-| [Destinations](walkthroughs/receiving.md#d04) | Set your inbox and manage approved folders. |
+| [Receiving](walkthroughs/receiving.md#d07) | On a service choose Automatic, Manual or Off for incoming jobs. |
+| [Destinations](walkthroughs/receiving.md#d04) | On a service set the inbox and approve named folders. |
 | [Search sources](walkthroughs/transfers.md#c24) | Select providers with **Space** and save with **Enter**. |
 | [Connection details](walkthroughs/transfers.md#c23) | Check your network, device identity and running process. Network access is set at startup. |
 
@@ -30,40 +35,47 @@ Open **Search & Download…** from GoSync Desktop or run `gosync --mode=terminal
 | [HTTP(S) file URL](walkthroughs/search.md#b17) | Paste and press **Enter**. For any pasted direct input, **Ctrl+D** lets you [choose the local folder first](walkthroughs/search.md#b18). |
 | [Local file](walkthroughs/search.md#b19) | **Ctrl+O** opens the picker. You can also enter an absolute path, `~/…` or a local `file:///` URL. GoSync copies the regular file. |
 | [Batch](walkthroughs/search.md#b07) | Mark results with **Space**, then press **d**. Review the batch and press **Enter** to start or **Esc** to back out. |
-| [Folder being written by another app](TRANSFER_SESSIONS.md) | Use an [invitation-only profile](#invitation-only-groups) or managed workspace. Open **F2 → 2** for Folder Transfers to follow a directory until you finish the session. |
+| [Folder being written by another app](TRANSFER_SESSIONS.md) | Use an [invitation-only service](#invitation-only-groups) or managed workspace. Open **F2 → 2** for Folder Transfers to follow a directory until you finish the session. |
 
 The seven built-in search sources start enabled. [Change sources](#search-sources) with **s**. Pasting a recognized direct input bypasses search. Only use files you have permission to download and share.
 
 ## Connect your computers
 
-On a fresh profile, [open Search on one computer and leave the other running](walkthroughs/startup.md#a23). Either can start the next download. The peer list is optional. **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects.
+Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23). Skip the peer list unless you want to restrict a job. **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects. A second send-only terminal on another computer will not receive files. Start a service on each computer that should keep copies.
 
-| Who should receive downloads? | How to start each device |
+| Who can participate? | How to start |
 | --- | --- |
-| Anyone running compatible GoSync on a trusted private LAN | `gosync --mode=terminal` opens Search. `gosync --mode=background` runs without a window. The desktop app uses the same default. |
-| Only devices with your shared phrase | [`gosync --mode=terminal --network -`](walkthroughs/startup.md#a24) or `gosync --mode=background --network -`. Enter the same strong phrase once per device. |
-| Only this computer | [`gosync --mode=terminal --setup`](walkthroughs/startup.md#a11) and choose **Use this computer only**, or `gosync --mode=background --local-only`. |
+| Compatible devices on a trusted private LAN | `gosync` on the laptop. `gosync --service` or `gosync --tray` on the receivers. |
+| Devices with a shared phrase | [`gosync --mode=terminal --network -`](walkthroughs/startup.md#a24) on the laptop. `gosync --service --network -` on the receivers. Use the same strong secret once per device. |
+| Only this computer | [`gosync --mode=terminal --setup`](walkthroughs/startup.md#a11) and choose **Use this computer only**, or `gosync --service --local-only`. |
 | Individually provisioned devices | [Create or join a group](#invitation-only-groups) before the first regular launch. |
 
-**Open LAN** allows any compatible participant on a reachable private LAN to send and receive new downloads. Use it only if you trust every connected network. A computer connected to several LANs can relay between them. GoSync checks that each peer holds the key for its advertised certificate and encrypts each hop. Anyone can generate a new identity or use another computer’s name. The key alone cannot tell you who owns the computer.
+**Open LAN** lets any compatible participant on a reachable private LAN send new downloads and run a service that receives yours. Use it only if you trust every connected network. A computer connected to several LANs can relay between them. GoSync checks that each peer holds the key for its advertised certificate and encrypts each hop. Anyone can generate a new identity or use another computer’s name. The key alone cannot tell you who owns the computer.
 
 **Named LAN** adds proof of the shared phrase. Use a password manager to generate a long, unique secret. A Wi-Fi name, hostname or short nickname is easy to guess. `--network -` hides input in a terminal and accepts one line from a pipe. A literal `--network "phrase"` can appear in shell history and process lists. The profile saves a derived key in `group/lan.json`. Protect this file like the phrase itself. `--name` only changes the device label.
 
-Both modes use mDNS on directly connected private networks. Compatibility depends on the LAN protocol, independent of the application version, Wi-Fi name or whether a device uses Ethernet. New peers on Open LAN can join live jobs and briefly discover fast downloads during the first 15 seconds of a copy. Existing participants can reconnect. Named peers can also catch up on completed jobs from their network. Use a private profile for sensitive downloads. Neither mode shares watched folders or permanent sync directories.
+Both modes use mDNS on directly connected private networks. Compatibility depends on the LAN protocol. Devices can run different compatible app versions and use Wi-Fi or Ethernet. Neither mode exposes your permanent sync directory or watched folders.
 
-**Changing an existing setup.** Stop an Open LAN peer with `gosync peer stop`, then run `gosync --mode=background --network -`. Repeat on each device. Reopen the terminal normally. Open LAN history stays on disk and is excluded from the new network. The peer remembers the key across launches. A different phrase needs a fresh profile. Older invitation groups and local-only choices keep their own settings.
+### Which files arrive later?
+
+- A [returning laptop](walkthroughs/startup.md#a28) in **Send only** sees its local history. It neither imports other jobs nor automatically offers old completed jobs again. Saved incoming jobs stay dormant until the service runs. Local interruptions wait for you to resume.
+- A [known Open LAN service](walkthroughs/receiving.md#d39) can catch up from an online service that still has the file and knew it when accepting that job. Each holder remembers up to 64 authenticated services and expires inactive membership after 30 days. Reusing the device name with a new identity gives no access to the old membership. A holder that observes a service change to Off or send-only drops that membership.
+- A [brand-new Open LAN receiver](walkthroughs/receiving.md#d40) can join live jobs. A short discovery window covers fast files for the first 15 seconds after admission. Joining later gives no general access to older files. Existing participants and explicitly selected receivers can reconnect. Catching up on an archived job does not reopen it to new devices.
+- Named and invitation networks allow eligible services to catch up on retained shared jobs. Private jobs, selected-device restrictions, manual approval and local Forget choices still apply. Catch-up requires a reachable holder with a usable copy. Leave at least one service online.
+
+**Changing an existing setup.** Stop an Open LAN peer with `gosync peer stop`, then run `gosync --service --network -`. Repeat on each device. Reopen the terminal normally. Open LAN history stays on disk and is excluded from the new network. The peer remembers the key across launches. A different phrase needs a fresh profile. Older invitation groups and local-only choices keep their own settings.
 
 To try automatic discovery separately, stop the old downloads peer and choose an unused directory on each device. Add `--network -` to the first command for a private network.
 
 ```sh
-gosync --mode=background --profile "$HOME/.gosync-lan"
+gosync --service --profile "$HOME/.gosync-lan"
 gosync peer select --profile "$HOME/.gosync-lan"
 gosync --mode=terminal
 ```
 
 ### Invitation-only groups
 
-1. On the first computer, run `gosync --mode=terminal --setup` and choose **[Create a group](walkthroughs/startup.md#a08)**. For a headless issuer use [`gosync --mode=background --invite-only`](walkthroughs/peers-cli.md#f67). Use **Ctrl+C** to close the terminal if you want to use the same shell. The peer stays up.
+1. On the first computer, run `gosync --mode=terminal --setup` and choose **[Create a group](walkthroughs/startup.md#a08)**. For a headless issuer use [`gosync --service --invite-only`](walkthroughs/peers-cli.md#f67). To keep the issuer running when you close a temporary terminal, [start a service from another shell](walkthroughs/startup.md#a26).
 2. On that computer, [make one invitation](walkthroughs/startup.md#a09) for the next device. Use a new output directory.
 
    ```sh
@@ -75,7 +87,7 @@ gosync --mode=terminal
 
    ```sh
    gosync downloads join --identity "$HOME/Studio-invite"
-   gosync --mode=background
+   gosync --service
    ```
 
 5. On either computer press **F2 → 3** to inspect peers. mDNS finds devices and mutual TLS checks their identities. In **F2 → Settings → Connection details**, compare the group and security mode on both devices. The next download can start at either end.
@@ -85,14 +97,14 @@ gosync --mode=terminal
 ```sh
 gosync downloads join --identity "$HOME/Studio-invite" --profile "$HOME/.gosync-studio"
 gosync peer select --profile "$HOME/.gosync-studio"
-gosync --mode=background
+gosync --service
 ```
 
 **Already using permanent sync?** Select the [existing configuration](walkthroughs/peers-cli.md#f62). Start the owning service first. Its downloads use its trust group and transfer budget. Existing Open LAN workspaces allow local downloads only. [Move to an authenticated workspace](walkthroughs/startup.md#a13) with a separate identity on each device. See [provisioning](GUIDE.md#provision-trusted-peers) for permanent sync. The standalone invitation commands apply to downloads profiles.
 
 ## Receiving and final locations
 
-**Leave everything on Automatic** to download once and mirror to all eligible peers. A new downloads profile uses `~/Downloads/GoSync`. A managed folder workspace starts with a `Downloads` directory inside its incoming folder. Open **Open Downloads Folder** in the tray or **F2 → 4 → d** in the terminal to check this computer’s actual inbox.
+**Leave receiving on Automatic** on the services for hands-free mirroring. No destination needs to be chosen before downloading. A new downloads profile uses `~/Downloads/GoSync`. A managed folder workspace starts with a `Downloads` directory inside its incoming folder. Open **Open Downloads Folder** in the tray or **F2 → 4 → d** in an attached service terminal to check this computer’s actual inbox.
 
 | When | What to do |
 | --- | --- |
@@ -144,10 +156,10 @@ navigation, **/** resumes editing and **?** shows help. If a download is visible
 | **m** | Move the selected copy in Transfers. In history, act on the local copy. |
 | **[** · **]** · **j** | Previous job, next job, open job history |
 | **f** · **PgUp/PgDn** | Open or close file details, page through long lists |
-| **p** · **r** · **a** | Pause or resume, retry or resume, accept a manual offer in Transfers |
+| **p** · **r** · **a** | Pause or resume, retry a download or delivery, accept a manual offer on a service |
 | **c** · **x** | Cancel the local copy or forget a completed or canceled job, then confirm with **y** |
 | **Enter** · **←/→** | Inspect the selected transfer, move through groups of 32 chunks |
-| **Esc** · **q** | Go back, detach from the main screen |
+| **Esc** · **q** | Go back, request exit from navigation. **Ctrl+C** also works while typing. |
 
 The file picker opens directories with **→** and returns with **←**.
 **Ctrl+D** selects the current destination directory. The sidebar folds
@@ -160,7 +172,7 @@ Set `NO_COLOR=1` to use a monochrome terminal.
 
 ## How to read the tree
 
-![Expanded Transfers view showing the origin and the three receiving devices](media/downloads/transfers.png)
+[![Atlas has a verified copy on Studio and Mini is still at 33 percent](media/walkthroughs/c31.png)](walkthroughs/transfers.md#c31)
 
 The tree follows the supplier reported by each receiver. A solid colored
 cell is verified, a dashed cell is receiving or partially verified and a dim
@@ -168,17 +180,17 @@ cell is missing. A cell can represent a range of chunks. Rows use the same
 offsets so gaps line up. **Enter** on the Transfers screen shows an exact
 range for the selected computer.
 
-![Inspecting the selected receiver and a range of its chunks](media/downloads/inspect.png)
+[![Inspect a relay and its range of verified chunks](media/walkthroughs/c06.png)](walkthroughs/transfers.md#c06)
 
 - **Finding metadata** means the initiating device is looking for a peer
   with the file list. If lookup times out, check connectivity and press **r**.
 - **Received** includes swarm bytes that may still need piece checks. The
   percentage counts only verified GoSync bytes on that device. An unknown
   total shows bytes until the source reaches the end.
-- **Caught up** means a receiver has all the verified bytes currently
-  available from the source. **Local complete** means another reported
-  device has yet to finish. Disconnected peers retain their last progress
-  while the host is running.
+- **Caught up** means a receiver has all the chunks currently available from the source. More data can still arrive.
+- **Local complete** means the file finished on this computer. Other copies may still be pending, offline or unconfirmed. **All copies ready** describes the reported participants in that transfer. A missing receiver can rejoin later.
+- **Verified on Studio** means Studio confirmed a verified, published service copy. For a requested destination, the move also has to finish. **Pending** counts receivers still working or waiting. **Offline** counts unreachable participants and offline selected targets.
+- **Removed locally** means a published file is missing from its recorded location. **Unavailable** can mean a changed drive or unreadable path. Other devices keep their own copies.
 - **Offered** waits for manual approval. With the job selected in Transfers,
   press **a** to accept it. Canceling a local download discards its partial data.
   Use **p** to pause and keep progress. Other devices keep their own jobs.
@@ -192,6 +204,30 @@ holder. With **u** you can restrict the next job to specific known peers.
 Select **All** for the default behavior. A restricted job can use only the
 selected devices as relays. A device reachable only through another device
 needs that intermediate device to participate.
+
+## When can I close the laptop?
+
+Use **Ctrl+C** in the terminal so GoSync can check before leaving. Closing a laptop lid, killing the process or shutting a terminal window can bypass that check.
+
+| What you see | What to do |
+| --- | --- |
+| [Safe to disconnect](walkthroughs/transfers.md#c31) | Every shared download in this session has a verified service copy and the local work is finished. Leave that service running. It can supply pending receivers. |
+| [Local only](walkthroughs/startup.md#a25) | There is no confirmed copy on a service. A completed solo download needs no exit confirmation. Keep the local file if you need it. To keep a job private, use a local-only profile from the start. |
+| [Service copy unconfirmed](walkthroughs/transfers.md#c32) | Keep the sender online. Check for a paused or manual receiver, a missing drive, an incomplete move or an older service. A reported 100% by itself is insufficient. |
+| [Keep running](walkthroughs/transfers.md#c27) | Press **Enter** or **Esc** to stay. This is the default for unfinished work, a missing confirmation or a failed check. |
+| [Quit and resume later](walkthroughs/transfers.md#c28) | Choose **↓** then **Enter**. Other receivers may need this sender to finish. Reopen the same profile, press **Esc**, **3**, select the job with **[** or **]**, then press **p** to resume. |
+| [Completed file awaiting delivery](walkthroughs/transfers.md#c29) | After reopening, keep the original file at its saved path. Select the job in Transfers, open **F2** and choose **Retry delivery** or press **r**. It reuses that file and its original targets without fetching it again. |
+| [Connected to service](walkthroughs/startup.md#a17) | Closing this terminal only detaches. The host keeps working. To turn a temporary peer into a service during a download, run [`gosync --service` in another shell](walkthroughs/startup.md#a26). This also enables the profile’s saved receiving policy. |
+
+[Two temporary terminals](walkthroughs/startup.md#a27) share a host. Only the last one needs to check before closing. Below 72 × 20 cells, [the compact warning](walkthroughs/transfers.md#c33) uses **q** to confirm and **Esc** to stay.
+
+**What the check proves.** The sender asks an eligible service directly for a fresh signed response covering the job, generation, final SHA-256 digest and a new random challenge. It checks the response against the connected service’s certificate. A relay’s report about a third device cannot substitute for that device’s own confirmation. The live display can briefly cache a confirmation. The exit check repeats it. This establishes availability at that time. It cannot guarantee that a disk will stay accessible or a service will keep running. Keep independent backups of important data.
+
+### Can I remove the laptop copy?
+
+Yes, after checking the saved copy on the service you intend to keep. With multiple jobs, check each one. [Move or delete the local download](walkthroughs/transfers.md#c30) through your file manager. The other computers keep their files. A later send-only launch leaves the old file absent. **Forget** clears that history entry and stops sharing the job from this device. It leaves finished files on disk.
+
+Keep the inbox and final location outside [permanently synchronized folders](GUIDE.md). Inside such a folder the sync engine can propagate a deletion independently of Downloads.
 
 ## Search sources
 
@@ -241,12 +277,15 @@ on macOS and `$XDG_CONFIG_HOME/gosync/cascade` on Linux, falling back to
 `host.log`. Keep the profile private and separate from download and sync
 directories. The originating device retains its input locally for resumption.
 
+**For scripts**, `gosync --status --json` reads the selected peer without starting it. Check `running` first, then `role` (`interactive` or `service`), `owner`, `terminals` and `downloads.jobs`. A stopped profile with `manually_stopped` set needs an explicit service start. Job actions and `downloads list` can start a persistent host when no host is running. On a send-only laptop use the interactive terminal and `--status` for inspection.
+
 ```sh
+gosync --service
 gosync downloads --help
 gosync downloads search "field recordings"
 gosync downloads add "$HOME/recordings.zip"
 gosync downloads list --json
-gosync peer status
+gosync --status --json
 ```
 
 Search and list print a summary in a terminal and JSON when piped or requested with `--json`. Put options after the command and its input.
@@ -267,12 +306,12 @@ gosync downloads move "$job" --folder "$HOME/Archive" --confirm
 
 `--destination` specifies a location. To limit distribution, also name each allowed `--peer`. Use `DEVICE=default` to override a remembered choice once. Use `--confirm` only for a verified local copy you intend to move. The source cannot relocate a finished copy on someone else's computer.
 
-For a supervised receiver, run `gosync downloads host --profile DIR` in the
-foreground. For a detached receiver, use `--mode=background`.
+For Docker or a supervisor, run `gosync --service --foreground`. The [two Linux Compose examples](DOCKER.md) cover discovery and direct addresses. For a detached receiver use `gosync --service`. The previous `downloads host` and `--mode=background` forms still work. A service normally resumes interrupted jobs on restart.
+
 Stop a running standalone host before changing startup flags. Successful startup saves these choices in `host-options.json`. Use `gosync peer stop` for a normal stop. Review active work before using `--force`. See [what stays running](INSTALLING.md#what-stays-running).
 
 ```sh
-gosync --mode=background --name Studio --folder "$HOME/Downloads/GoSync" --receive-mode automatic
+gosync --service --name Studio --folder "$HOME/Downloads/GoSync" --receive-mode automatic
 ```
 
 - `--receive-mode automatic|manual|off` sets the standalone host's incoming policy. Use `gosync destinations mode` to change only download mirroring while running. `--incoming-folder` can keep [temporary transfers separate](walkthroughs/peers-cli.md#f91).
@@ -292,13 +331,16 @@ gosync --mode=background --name Studio --folder "$HOME/Downloads/GoSync" --recei
 | --- | --- |
 | No devices appear | Run `gosync peer status` on both devices. Check local network permission, multicast, the LAN mode and the shared phrase or group. Guest Wi-Fi can isolate clients. A local-only peer cannot mirror. |
 | Multicast is blocked | Use an invitation-only group and [add a direct address](walkthroughs/startup.md#a14). |
+| My laptop is receiving old files | Check for **Connected to service**. The running service retains its policy. For separate send-only work use a fresh `gosync --mode=terminal --profile "$HOME/.gosync-laptop"` on a trusted LAN. Include `--network -` at first launch on a named network. |
+| Receiving and Destinations are missing | This terminal is send only. Run `gosync` on the service you intend to configure, then **F2 → Settings**. |
+| I closed early | Reopen the same profile. Press **p** on the paused job or **r** on a retained file eligible for [Retry delivery](walkthroughs/transfers.md#c29). |
 | A peer appears but receives nothing | Check Receiving and the selected devices. Try a new download. Open LAN does not broadcast your entire history to new participants. |
 | Search is empty | Try **s** and enable the desired sources. [A provider can be unavailable](walkthroughs/search.md#b14) even if direct links still work. |
 | Magnet is waiting for metadata | Check for reachable swarm peers. A bare hash has no tracker list. [Retry](walkthroughs/search.md#b21) once connectivity returns. |
 | **Needs destination** before the download starts | Review the location on the source with **u**. A renamed, revoked or unavailable choice may need a new reservation. Check remembered choices for later jobs too. |
 | **Needs folder** on one copy | [Reconnect the same drive](walkthroughs/receiving.md#d19), check write access and free space, then press **r**. A different drive at the same path can be rejected. The receiver can use **m** to choose another local folder. Leave private staging data intact. |
 | Transfer is finished but a file seems missing | Press **f** on the device holding the copy. Check the chosen folder and look for a [numbered sibling](walkthroughs/receiving.md#d20). A remote move request may have been overridden locally. |
-| Tray or terminal reports a stopped profile | Use **Start GoSync** or its owning supervisor. Check `gosync peer status` for the selected state directory. |
+| Tray or terminal reports a stopped profile | Use `gosync --service`, **Start GoSync** or its owning supervisor. Check `gosync --status` for the selected state directory. |
 
 ## Data path and limits
 
@@ -323,5 +365,5 @@ Limits per host include 256 retained jobs. A job supports up to 1 TiB,
 **x** to clear finished jobs that no longer need to be available for peers.
 Downloads currently uses the local control socket on macOS and Linux.
 
-See the [verification record](results/DOWNLOADS.md) for the test setup,
+See the [peer role and handoff tests](results/PEER_ROLES.md) and the [engine verification record](results/DOWNLOADS.md) for the test setup,
 reference implementations and remaining platform checks.

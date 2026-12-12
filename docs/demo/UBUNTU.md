@@ -4,6 +4,8 @@ These are recordings of the installed Linux package, its StatusNotifier menus, G
 
 **Use a throwaway guest only.** This suite replaces the guest desktop preferences, installs a package, controls the pointer and keyboard, creates trust groups and changes the logged-in account’s services. Keep the guest isolated from real peers. Start from an image with no GoSync data. Never copy the guest’s home, trust material or state to the repository.
 
+For the physical LAN run follow the [two-day handoff check](ROLE_LAB.md) in addition to these guest recordings.
+
 ## Provision the guest
 
 1. Create an Ubuntu 24.04 KVM VM named `mirror`. Use a private host link for provisioning. The captures need only loopback and SSH to this guest. Create `tester` (UID 1000, package installation rights in this guest) and `studio` (UID 1001, no sudo). Keep lingering off. Use SSH with PAM and an actual logind session, so `systemctl --user` works. There is no need to share a host session bus.
@@ -89,7 +91,7 @@ The importer decodes each GIF, checks its still, build stamp, timings, size and 
 
 Use two **independent** recording guests with separate blank tester accounts, network addresses and GoSync identities. Keep each guest hostname `mirror` for the safety check. Give each a second virtual Ethernet adapter. Connect only those two adapters to a private multicast network, with distinct IP addresses on the same subnet. Keep management access separate. Set up each desktop as above and install matching native packages.
 
-[Create one group and join the second device](../DOWNLOADS.md#connect-your-computers). Give the hosts distinct names. Leave automatic receipt enabled, skip permanent sync and let multicast find the other device. Use one shell on each guest over its management link. Leave the display clear of unrelated terminals. The two roles drive the installed tray, Activity and GNOME Terminal.
+On a private test LAN, use [Open LAN or the same network profile](../DOWNLOADS.md#connect-your-computers) on both devices. Give the hosts distinct names. Leave automatic receipt enabled, skip permanent sync and let multicast find the other device. Use one shell on each guest over its management link. Leave the display clear of unrelated terminals. The two roles drive the installed tray, Activity and GNOME Terminal.
 
 ```sh
 cd "$HOME"

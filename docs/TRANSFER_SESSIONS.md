@@ -4,7 +4,7 @@
 
 **For a browser, camera or another downloader writing into a directory**, start a session to follow its output. If GoSync itself starts the download, [automatic mirroring](DOWNLOADS.md) already handles it. You can skip these steps.
 
-For standalone folder sessions, use an [invitation-only profile](DOWNLOADS.md#invitation-only-groups) on each device or an existing folder workspace. Open LAN and Named LAN downloads profiles exchange download jobs only. They cannot send or receive watched folders.
+For standalone folder sessions, start `gosync --service` with an [invitation-only profile](DOWNLOADS.md#invitation-only-groups) on each device or use an existing managed workspace. A temporary send-only terminal does not accept incoming folder offers. Open LAN and Named LAN downloads profiles exchange download jobs only. They cannot send or receive watched folders.
 
 Transfer sessions copy a watched folder to selected computers without creating
 another daemon or changing a permanent synchronization profile. The source folder
@@ -12,7 +12,7 @@ can be empty when the session starts. Files already present and later creations,
 growing downloads, edits, subfolders, and renames belong to the session.
 
 The sender is authoritative. Receiver edits are preserved and reported as an
-attention item; they do not become changes on the sender. Source files remain in
+attention item. They do not become changes on the sender. Source files remain in
 place. This mode is a one-way copy, not a move or a bidirectional shared folder.
 
 ## Desktop and terminal workflow
@@ -38,7 +38,7 @@ receiving folder is selected by the receiver's saved policy; paths inside each
 session remain relative to that folder. Per-file naming rules are separate from
 this folder-based workflow.
 
-Closing the transfer manager, its terminal, or the tray detaches that interface.
+Closing the transfer manager, an attached service terminal or the tray detaches that interface.
 Transfers continue in the daemon. **Cancel session** is a separate action that
 stops that session's work while preserving user files and resumable state.
 When the sender cancels, accepted receivers show `interrupted` and await its

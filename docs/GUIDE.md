@@ -2,7 +2,9 @@
 
 [GoSync](../readme.md) · [Launch modes](INSTALLING.md#start-a-peer) · [Permanent sync and recovery examples](walkthroughs/maintenance-cli.md)
 
-**This guide covers permanent folders.** For an ordinary download, open [Downloads](DOWNLOADS.md) with `gosync --mode=terminal`. The other devices can receive and relay while the source downloads. A [temporary folder transfer](TRANSFER_SESSIONS.md) follows changes made by a different program. All three can share one running peer.
+**This guide covers permanent folders.** Use this mode to keep a shared directory synchronized across computers, including edits and deletions. A saved default workspace still starts with `gosync`.
+
+For downloads that should stay on the NAS after the laptop copy is gone, start `gosync --service` on the NAS and open [Downloads](DOWNLOADS.md) with `gosync --mode=terminal` on the laptop. Look for **Send only** and [check the handoff before leaving](DOWNLOADS.md#when-can-i-close-the-laptop). Keep the inbox and final location outside any synchronized folder. For an unattended Plex server use [the download-specific Compose example](DOCKER.md). A [temporary folder transfer](TRANSFER_SESSIONS.md) follows changes made by a different program.
 
 GoSync is a Go service that mirrors a directory between peers. Automatic LAN
 setup needs only a folder selection; mutual TLS is available for authenticated,
@@ -49,7 +51,7 @@ interruption/restart, and independent permanent synchronization.
 
 ## Temporary download transfers
 
-To follow an external writer, use **Send a Folder…** in the tray or **F2 → 2** in the terminal. Choose the source folder and receivers. Each Automatic receiver creates a separate directory in its incoming folder. Manual receivers choose an empty destination for the offer. The source may be empty before a download begins. Existing contents are included too.
+On a managed workspace or invitation-only service, follow an external writer with **Send a Folder…** in the tray or **F2 → 2** in the terminal. Choose the source folder and receivers. Each Automatic receiver creates a separate directory in its incoming folder. Manual receivers choose an empty destination for the offer. The source may be empty before a download begins. Existing contents are included too.
 Temporary sessions share the running daemon and its transfer limits. Use
 **Finish and Verify** after writing ends to require verified receipts from every
 selected receiver. Closing the menu keeps transfers running.
@@ -57,7 +59,7 @@ selected receiver. Closing the menu keeps transfers running.
 The [transfer session guide](TRANSFER_SESSIONS.md) covers terminal controls,
 the scripting API, destination ownership, security, cancellation, restart, and
 the first version's direct-transfer limits. `gosync session permanent-stop`
-stops only the configured permanent folder job; stopping the OS service stops
+stops only the configured permanent folder job. Stopping the OS service stops
 the entire daemon and interrupts its sessions as well.
 
 ## Simple LAN startup

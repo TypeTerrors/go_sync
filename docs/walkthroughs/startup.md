@@ -9,7 +9,7 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Download once and watch both copies grow](#a01)
 - [Install the Ubuntu desktop package](#a03-ubuntu) · Ubuntu
 - [Start the desktop controls on Ubuntu](#a04-ubuntu) · Ubuntu
-- [Start a peer from the terminal](#a05)
+- [Start a send-only terminal](#a05)
 - [Run in the background and attach to it](#a06)
 - [Run under a foreground supervisor](#a07)
 - [Create a trusted group](#a08)
@@ -28,6 +28,11 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Leave first launch without enrolling](#a22)
 - [Discover download peers automatically](#a23)
 - [Use a shared LAN phrase](#a24)
+- [Download without a receiver](#a25)
+- [Keep a live download running in the background](#a26)
+- [Share one temporary peer between terminals](#a27)
+- [Open the laptop again tomorrow](#a28)
+- [Check the role of each computer](#a29)
 
 <a id="a01"></a>
 
@@ -35,17 +40,17 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 
 [Play 16 s GIF](../media/walkthroughs/a01.gif) · [Full-size still](../media/walkthroughs/a01.png)
 
-Start GoSync on two devices on a trusted LAN. Leave Receiving set to Automatic.
+On a trusted LAN, run `gosync --service` on Studio, then `gosync` on Atlas. Leave Studio on Automatic.
 
 [![Download once and watch both copies grow](../media/walkthroughs/a01.png)](../media/walkthroughs/a01.gif)
 
-1. **Start** · Atlas found one peer. Search is ready for input.
+1. **Start** · Atlas is send only. Search is ready and Studio is online.
 2. **Type** · Search by title. You can also paste a link or a hash.
 3. **Enter** · Read the matches and check the highlighted title.
 4. **d** · Start the selected result. Studio joins automatically.
 5. **3** · Expand Transfers. Studio already has verified chunks.
 6. **Watch** · Follow the two progress bars as the source keeps downloading.
-7. **Ready** · Both devices have finished checking their files.
+7. **Ready** · Studio confirmed a verified file. It’s safe to close Atlas.
 
 The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.
 
@@ -110,13 +115,13 @@ Desktop mode attached to the same peer. A sync folder is optional.
 
 <a id="a05"></a>
 
-## Start a peer from the terminal
+## Start a send-only terminal
 
 [Play 14 s GIF](../media/walkthroughs/a05.gif) · [Full-size still](../media/walkthroughs/a05.png)
 
 Atlas and Studio have already been paired.
 
-[![Start a peer from the terminal](../media/walkthroughs/a05.png)](../media/walkthroughs/a05.gif)
+[![Start a send-only terminal](../media/walkthroughs/a05.png)](../media/walkthroughs/a05.gif)
 
 1. **Run** · Start from an idle profile with no process.
 
@@ -124,18 +129,18 @@ Atlas and Studio have already been paired.
    gosync peer status
    ```
 
-2. **Type** · Open Downloads. The shorter alias is gosync downloads.
+2. **Type** · Start Downloads without a background service.
 
    ```sh
-   gosync --mode=terminal
+   gosync
    ```
 
-3. **Enter** · GoSync starts the peer and focuses search.
+3. **Enter** · Check Send only. Search already has focus.
 4. **Online** · Studio appears without opening a second window.
 5. **Type** · Type immediately. Search already has focus.
 6. **Enter** · Read the matching results while the peer stays online.
 
-One background host is running and its terminal is ready to download.
+Closing the last terminal ends this session. Downloads started elsewhere stay on the other devices.
 
 <a id="a06"></a>
 
@@ -150,23 +155,23 @@ Atlas and Studio have already been paired.
 1. **Type** · Run a peer without opening either interface.
 
    ```sh
-   gosync --mode=background
+   gosync --service
    ```
 
 2. **Enter** · Read the process ID and owner on the first line.
 3. **Run** · The same process is online. Check the matching PID.
 
    ```sh
-   gosync peer status
+   gosync --status
    ```
 
 4. **Type** · Attach to this peer from your shell.
 
    ```sh
-   gosync --mode=terminal
+   gosync
    ```
 
-5. **Enter** · Search is ready on the connected peer.
+5. **Enter** · Connected to service means this peer can receive.
 
 Both commands used a single peer. The detached host stays up when you close the interface.
 
@@ -183,7 +188,7 @@ Use two shells. A supervisor such as a service manager can own the first command
 1. **Type** · Run the standalone peer in the foreground on this shell.
 
    ```sh
-   gosync downloads host --name Atlas --no-mdns
+   gosync --service --foreground --name Atlas --no-mdns
    ```
 
 2. **Enter** · Leave this process running. Open a second shell.
@@ -223,7 +228,7 @@ Run `gosync --mode=terminal --setup` on a new profile.
 2. **↓** · Highlight Create a group.
 3. **Enter** · Create the group on this device and open Downloads.
 4. **F2** · Open the menu to find Settings.
-5. **4** · Open Settings. Check the device name.
+5. **4** · Open Settings on the send-only terminal.
 6. **↑** · Highlight Connection details.
 7. **Enter** · Check the security method and trust group.
 
@@ -382,7 +387,7 @@ Pair both devices first. The local example uses loopback. Substitute the other d
 1. **Type** · Enter the known address of the other peer.
 
    ```sh
-   gosync --mode=background --no-mdns --peers 127.0.0.1:48337
+   gosync --mode=background --no-mdns --peers 127.0.0.1:52939
    ```
 
 2. **Enter** · Start Studio with direct connections only.
@@ -453,13 +458,13 @@ Atlas and Studio have already been paired.
 1. **Run** · Start a background peer and check its PID.
 
    ```sh
-   gosync --mode=background
+   gosync --service
    ```
 
 2. **Run** · Attach while the original download is still running.
 
    ```sh
-   gosync --mode=terminal
+   gosync
    ```
 
 3. **Esc** · Leave the search field to use navigation keys.
@@ -474,7 +479,7 @@ Atlas and Studio have already been paired.
 7. **Run** · Reopen the same job. Both devices have more data.
 
    ```sh
-   gosync --mode=terminal
+   gosync
    ```
 
 8. **Ready** · Wait until both copies have been checked.
@@ -494,7 +499,7 @@ Atlas and Studio have already been paired.
 1. **Type** · Check the selected profile. This command is read-only.
 
    ```sh
-   gosync peer status
+   gosync --status
    ```
 
 2. **Enter** · Stopped means there is no host for this profile.
@@ -520,7 +525,7 @@ Atlas and Studio have already been paired.
 1. **Run** · Start a background peer and check its PID.
 
    ```sh
-   gosync --mode=background
+   gosync --service
    ```
 
 2. **Run** · Review the active job before stopping this profile.
@@ -643,18 +648,23 @@ No identity or profile choice was created. Reopen GoSync when you have the priva
 
 [Play 20 s GIF](../media/walkthroughs/a23.gif) · [Full-size still](../media/walkthroughs/a23.png)
 
-Use a trusted private LAN. Studio is running `gosync --mode=background`. Both devices have fresh profiles.
+Use a trusted private LAN. Studio is running `gosync --service`. Both devices have fresh profiles.
 
 [![Discover download peers automatically](../media/walkthroughs/a23.png)](../media/walkthroughs/a23.gif)
 
-1. **Type** · Start GoSync on the second computer.
+1. **Run** · Start a receiving service on Atlas.
 
    ```sh
-   gosync --mode=terminal
+   gosync --service --name Atlas
    ```
 
-2. **Enter** · Open LAN lets nearby peers send and receive downloads.
-3. **Online** · The header counts the other computer automatically.
+2. **Type** · Attach to the same service from this shell.
+
+   ```sh
+   gosync
+   ```
+
+3. **Enter** · The header shows Open LAN and one other computer.
 4. **F2** · Open the menu to find Peers.
 5. **3** · Find Studio in Peers. No invitation was needed.
 6. **Esc** · Return to Downloads while Studio is downloading.
@@ -670,7 +680,7 @@ Atlas automatically received a download started on Studio. Both copies match and
 
 [Play 14 s GIF](../media/walkthroughs/a24.gif) · [Full-size still](../media/walkthroughs/a24.png)
 
-Start Studio with `gosync --mode=background --network -`. Pick a long, random phrase. Use the same phrase on Atlas.
+Start Studio with `gosync --service --network -`. Pick a long, random phrase. Use the same phrase on Atlas.
 
 [![Use a shared LAN phrase](../media/walkthroughs/a24.png)](../media/walkthroughs/a24.gif)
 
@@ -687,3 +697,165 @@ Start Studio with `gosync --mode=background --network -`. Pick a long, random ph
 6. **3** · Check the other computer in Peers.
 
 The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.
+
+<a id="a25"></a>
+
+## Download without a receiver
+
+[Play 16 s GIF](../media/walkthroughs/a25.gif) · [Full-size still](../media/walkthroughs/a25.png)
+
+No service is online. This example uses a fresh profile on a trusted LAN.
+
+[![Download without a receiver](../media/walkthroughs/a25.png)](../media/walkthroughs/a25.gif)
+
+1. **Run** · Check Send only and the peer count.
+
+   ```sh
+   gosync
+   ```
+
+2. **Type** · Search for the title as usual.
+3. **Enter** · Select the title you want.
+4. **d** · Start a download on this computer.
+5. **3** · Local only means this is your only copy.
+6. **Ctrl+C** · Close the temporary peer. Keep the file.
+7. **Run** · Confirm that no service stayed behind.
+
+   ```sh
+   gosync --status
+   ```
+
+
+The local file stays in the inbox. There is no confirmed backup on another computer.
+
+<a id="a26"></a>
+
+## Keep a live download running in the background
+
+[Play 20 s GIF](../media/walkthroughs/a26.gif) · [Full-size still](../media/walkthroughs/a26.png)
+
+Open two shells on Atlas. A service can also receive files. Use a trusted network.
+
+[![Keep a live download running in the background](../media/walkthroughs/a26.png)](../media/walkthroughs/a26.gif)
+
+1. **Run** · Start in the first shell. Check Send only.
+
+   ```sh
+   gosync
+   ```
+
+2. **Search** · Search for coast and highlight the first match.
+3. **d** · Start the selected search result.
+4. **Run** · In the second shell, note the PID and temporary role.
+
+   ```sh
+   gosync --status
+   ```
+
+5. **Type** · Ask this same profile to stay up and receive files.
+
+   ```sh
+   gosync --service
+   ```
+
+6. **Enter** · The role changed. The PID stayed the same.
+7. **Return** · Check Connected to service in the first shell.
+8. **Ctrl+C** · Close the interface. The service stays up.
+9. **Run** · The original process finished the download.
+
+   ```sh
+   gosync --status
+   ```
+
+
+Atlas kept the same job and identity. Reopen with gosync. Use gosync peer stop to stop the service.
+
+<a id="a27"></a>
+
+## Share one temporary peer between terminals
+
+[Play 18 s GIF](../media/walkthroughs/a27.gif) · [Full-size still](../media/walkthroughs/a27.png)
+
+Use two terminals with the same profile and no running service.
+
+[![Share one temporary peer between terminals](../media/walkthroughs/a27.png)](../media/walkthroughs/a27.gif)
+
+1. **Run** · Open Downloads in the first shell.
+
+   ```sh
+   gosync
+   ```
+
+2. **Run** · Open another view in a second shell.
+
+   ```sh
+   gosync
+   ```
+
+3. **Esc** · With two windows open, the footer offers Detach.
+4. **Ctrl+C** · Close only the second view.
+5. **Run** · One terminal still owns the temporary peer.
+
+   ```sh
+   gosync --status
+   ```
+
+6. **Esc** · Go back to the first shell. The footer now offers Quit.
+7. **Ctrl+C** · Close the last view. There is no pending work.
+8. **Run** · The temporary peer has stopped.
+
+   ```sh
+   gosync --status
+   ```
+
+
+Both windows used one process. Only the final close ended this session.
+
+<a id="a28"></a>
+
+## Open the laptop again tomorrow
+
+[Play 23 s GIF](../media/walkthroughs/a28.gif) · [Full-size still](../media/walkthroughs/a28.png)
+
+Atlas already sent Harbor to Studio and moved its local copy away. Studio downloaded Evening while Atlas was off.
+
+[![Open the laptop again tomorrow](../media/walkthroughs/a28.png)](../media/walkthroughs/a28.gif)
+
+1. **Run** · Open Atlas again. It starts in Send only.
+
+   ```sh
+   gosync
+   ```
+
+2. **History** · The old file is listed as removed. It stays off Atlas.
+3. **Esc** · Leave the search field.
+4. **j** · Check Jobs. Studio’s Evening file is absent.
+5. **Esc** · Return to the main view.
+6. **/** · Focus Search for a new download.
+7. **Type** · Search for today’s title.
+8. **Enter** · Review the matching title.
+9. **d** · Send the new download to Studio.
+10. **Ready** · The new copy is verified on Studio.
+
+Atlas sent today’s file without importing Studio’s files or restoring yesterday’s local copy.
+
+<a id="a29"></a>
+
+## Check the role of each computer
+
+[Play 18 s GIF](../media/walkthroughs/a29.gif) · [Full-size still](../media/walkthroughs/a29.png)
+
+Atlas is a temporary sender. Studio is running gosync --service.
+
+[![Check the role of each computer](../media/walkthroughs/a29.png)](../media/walkthroughs/a29.gif)
+
+1. **Start** · Read the role beside the LAN name.
+2. **F2** · Find Peers in the menu.
+3. **3** · Studio is a service with automatic receiving.
+4. **Esc** · Return to Downloads.
+5. **F2** · Find Settings for this device.
+6. **4** · Atlas can choose search sources and check its connection.
+7. **↓** · Highlight Connection details.
+8. **Enter** · Check Atlas’s role and trust mode together.
+
+Only a receiving service shows Receiving and Destinations. Open gosync on that computer to change them.

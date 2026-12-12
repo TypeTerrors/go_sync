@@ -30,6 +30,13 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Open Sources from Settings](#c24)
 - [Page through a long download history](#c25)
 - [Download using the menu](#c26)
+- [Stay online when work is unfinished](#c27)
+- [Quit now and resume from a saved chunk](#c28)
+- [Retry delivery from a completed local file](#c29)
+- [Move a local file and keep the server copy](#c30)
+- [Disconnect with another receiver still pending](#c31)
+- [Recover when the service copy disappears](#c32)
+- [Read an exit warning in a very small window](#c33)
 
 <a id="c01"></a>
 
@@ -526,3 +533,173 @@ Atlas and Studio are connected. This example uses a private test catalog.
 9. **Ready** · Both computers have a verified copy.
 
 The menu and the d shortcut start the same download. Studio received chunks while Atlas was still downloading.
+
+<a id="c27"></a>
+
+## Stay online when work is unfinished
+
+[Play 15 s GIF](../media/walkthroughs/c27.gif) · [Full-size still](../media/walkthroughs/c27.png)
+
+Open Transfers during a download from a send-only terminal.
+
+[![Stay online when work is unfinished](../media/walkthroughs/c27.png)](../media/walkthroughs/c27.gif)
+
+1. **Start** · Studio has only part of the file.
+2. **Ctrl+C** · Check the warning. Keep running is selected.
+3. **↓** · Compare the option to save progress and leave.
+4. **↑** · Go back to Keep running.
+5. **Enter** · Continue sending the current file to Studio.
+6. **Ready** · Studio confirmed its saved file. It’s safe to close.
+
+Keep running returned to the same transfer. Escape also dismisses the warning.
+
+<a id="c28"></a>
+
+## Quit now and resume from a saved chunk
+
+[Play 21 s GIF](../media/walkthroughs/c28.gif) · [Full-size still](../media/walkthroughs/c28.png)
+
+A partial download is open in Transfers. Studio is still online.
+
+[![Quit now and resume from a saved chunk](../media/walkthroughs/c28.png)](../media/walkthroughs/c28.gif)
+
+1. **Start** · Atlas has received only part of Harbor.
+2. **Ctrl+C** · Review the unfinished download.
+3. **Tab** · Choose Quit and resume later.
+4. **Enter** · Close the last terminal and keep its checkpoint.
+5. **Run** · Reopen GoSync. The old job is paused.
+
+   ```sh
+   gosync
+   ```
+
+6. **Esc** · Leave the search field.
+7. **3** · Open Transfers for Harbor.
+8. **p** · Resume from the verified partial file.
+9. **Ready** · Studio now has a verified copy.
+
+The second request resumed from a verified offset. Both completed files match.
+
+<a id="c29"></a>
+
+## Retry delivery from a completed local file
+
+[Play 23 s GIF](../media/walkthroughs/c29.gif) · [Full-size still](../media/walkthroughs/c29.png)
+
+Studio uses Manual and has not accepted Waves yet. Keep the local file on Atlas.
+
+[![Retry delivery from a completed local file](../media/walkthroughs/c29.png)](../media/walkthroughs/c29.gif)
+
+1. **Check** · Atlas has finished. Studio has no verified copy yet.
+2. **Ctrl+C** · Leaving now may interrupt the transfer to Studio.
+3. **↓** · Choose Quit and resume later only if you need to leave.
+4. **Enter** · Keep the local file so you can send it later.
+5. **Run** · Studio has since accepted. Reopen GoSync on Atlas.
+
+   ```sh
+   gosync
+   ```
+
+6. **Esc** · Leave Search to navigate.
+7. **3** · Select the completed local file in Transfers.
+8. **F2** · Find Retry delivery under Actions.
+9. **r** · Send the saved file to the original receiver.
+10. **Ready** · Studio confirmed a verified copy.
+
+Retry delivery reused the local file and its original target. Atlas fetched the source only once.
+
+<a id="c30"></a>
+
+## Move a local file and keep the server copy
+
+[Play 14 s GIF](../media/walkthroughs/c30.gif) · [Full-size still](../media/walkthroughs/c30.png)
+
+Use an ordinary download outside any synchronized folder. Check Studio’s verified copy before moving the file.
+
+[![Move a local file and keep the server copy](../media/walkthroughs/c30.png)](../media/walkthroughs/c30.gif)
+
+1. **Check** · Harbor is verified on Studio.
+2. **Run** · In another shell on Atlas, locate the finished file.
+
+   ```sh
+   ls ~/Downloads/GoSync
+   ```
+
+3. **Run** · Move only the local file to a new name in your home folder.
+
+   ```sh
+   mv ~/Downloads/GoSync/Harbor.bin ~/Moved-Harbor.bin
+   ```
+
+4. **Return** · GoSync marks the old path Removed locally.
+5. **↓** · Inspect Studio’s row on the server branch.
+6. **Run** · On Studio, the original file is still present.
+
+   ```sh
+   ls ~/Downloads/GoSync
+   ```
+
+
+Moving or deleting a standalone download stays local. Permanent folder sync has separate deletion rules.
+
+<a id="c31"></a>
+
+## Disconnect with another receiver still pending
+
+[Play 14 s GIF](../media/walkthroughs/c31.gif) · [Full-size still](../media/walkthroughs/c31.png)
+
+Atlas is sending to two services. Mini has paused its copy. Leave Studio online to supply the rest.
+
+[![Disconnect with another receiver still pending](../media/walkthroughs/c31.png)](../media/walkthroughs/c31.gif)
+
+1. **Start** · Both services received chunks before the download finished.
+2. **Check** · Verified on Studio is enough for a handoff.
+3. **Ctrl+C** · Close Atlas. Studio still has a complete file.
+4. **Switch** · Open Transfers on Mini. Its copy is still paused.
+5. **p** · Resume the remaining chunks from Studio.
+6. **Ready** · Mini has finished while Atlas is offline.
+
+A confirmed service can continue the cascade. Safe to disconnect does not mean every receiver has finished.
+
+<a id="c32"></a>
+
+## Recover when the service copy disappears
+
+[Play 13 s GIF](../media/walkthroughs/c32.gif) · [Full-size still](../media/walkthroughs/c32.png)
+
+Studio’s saved file moves out of reach after handoff. Atlas still has the original download.
+
+[![Recover when the service copy disappears](../media/walkthroughs/c32.png)](../media/walkthroughs/c32.gif)
+
+1. **Start** · Studio has confirmed its copy.
+2. **Ctrl+C** · Exit checks again. Studio can no longer verify the file.
+3. **Shift+Tab** · Review Quit and resume later.
+4. **Esc** · Stay online. Keep the local file on Atlas.
+5. **Restore** · Restore the original file on Studio and wait for verification.
+
+The last exit check asks the service for fresh proof. The warning cleared once the original copy was verified again.
+
+<a id="c33"></a>
+
+## Read an exit warning in a very small window
+
+[Play 16 s GIF](../media/walkthroughs/c33.gif) · [Full-size still](../media/walkthroughs/c33.png)
+
+This temporary sender is still working. The normal minimum size is 72 × 20 cells.
+
+[![Read an exit warning in a very small window](../media/walkthroughs/c33.png)](../media/walkthroughs/c33.gif)
+
+1. **Start** · Check the unfinished download before resizing.
+2. **68 × 18** · Make more room to see the full transfer view.
+3. **Ctrl+C** · At this width, read the short warning.
+4. **Esc** · Stay online to continue the download.
+5. **Ctrl+C** · Check again if you have to leave.
+6. **q** · After q, confirm that the temporary peer stopped.
+
+   ```sh
+   gosync --status
+   ```
+
+7. **Return** · Reopen in a larger window. The checkpoint is paused.
+
+In a narrow exit prompt, q confirms and Escape stays. In a full window choose a row and press Enter.

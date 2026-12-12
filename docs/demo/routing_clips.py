@@ -306,7 +306,7 @@ def manage(lab, topic, screen):
             prerequisite="Open **F2 → 4 Settings** on the receiver."
             + (" This example already has a shared location called Media." if location else ""),
         )
-        c.show("Settings", "Make sure Studio is the selected device.", "Mutual TLS")
+        c.show("Settings", "Make sure Studio is the selected device.", "Invitation group")
         c.press("d", "Open the receiving controls.", "Default inbox")
         if not location:
             automatic = topic == "D30"
@@ -315,7 +315,7 @@ def manage(lab, topic, screen):
             c.press("↑" if automatic else "↓", "Highlight " + mode.title() + ".")
             c.press("Enter", "Use this policy for future incoming downloads.", "updated policy")
             assert book(lab)["device"]["mode"] == mode
-            c.press("Esc", "Go back to Settings and check the Receiving row.", mode)
+            c.press("Esc", "Go back to Settings and check the Receiving row.", mode.title())
             c.press("Esc", "Return to Downloads before another device starts a job.", "Search or paste")
             job = add(lab, "Northern Lights")
             if automatic:

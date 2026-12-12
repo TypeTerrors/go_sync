@@ -2,7 +2,9 @@
 
 [Install](INSTALLING.md) · [All desktop walkthroughs](walkthroughs/desktop.md) · [Downloads](DOWNLOADS.md) · [Folder transfers](TRANSFER_SESSIONS.md)
 
-Open **GoSync** from Applications. To start the same controller from a shell, use `gosync --mode=desktop` with the matching desktop package. The tray, terminal and background service all use one selected peer. You can start with just downloads.
+Open **GoSync** from Applications or run `gosync --tray` with the matching desktop package. The tray manages a persistent peer. To use a laptop only for sending, launch [`gosync` in a terminal](walkthroughs/startup.md#a05) without starting the tray or a login service.
+
+[Open the tray during a temporary download](walkthroughs/startup.md#a16-ubuntu) to keep that peer running. The process, identity and job stay the same. Its saved receiving policy now applies. A terminal on this profile shows **Connected to service**. You can [close that terminal](walkthroughs/startup.md#a17) and follow progress in Activity.
 
 **Quit Tray · keep peer running** leaves transfers running. **Stop GoSync** interrupts the peer’s work. To pause only a shared folder, use **Folder Sync → Pause or Resume Sync**. [See the lifecycle table](INSTALLING.md#what-stays-running).
 
@@ -41,11 +43,11 @@ Use GNOME Terminal, Konsole, Xfce Terminal or xterm. If launching a terminal fai
 
 ## First launch
 
-Opening the desktop app starts a downloads peer on a fresh profile. The tray and terminal share it. [Open LAN](DOWNLOADS.md#connect-your-computers) allows compatible nearby devices to exchange downloads automatically. It gives them no access to your sync folders. Only use it where you trust every connected network.
+Opening the desktop app starts a receiving service on a fresh profile. The tray and terminal share it. [Open LAN](DOWNLOADS.md#connect-your-computers) allows compatible nearby devices to exchange downloads automatically. It gives them no access to your sync folders. Only use it where you trust every connected network.
 
-To restrict membership, run `gosync --mode=desktop --network -` in a terminal on each new device and enter the same long, random phrase. The profile remembers a derived key. Later you can launch from Applications.
+To restrict membership, run `gosync --tray --network -` in a terminal on each new device and enter the same long, random phrase. The profile remembers a derived key. Later you can launch from Applications.
 
-For the optional choices below, run `gosync --mode=desktop --setup` on a new profile. Older Ubuntu recordings show this dialog opening directly.
+For the optional choices below, run `gosync --tray --setup` on a new profile. Regular launches skip this dialog.
 
 | Choose | Result |
 | --- | --- |
@@ -89,7 +91,7 @@ To let a particular sender request an automatic final move, [add a named folder]
 
 ### Temporary transfers
 
-Use an [invitation-only profile](DOWNLOADS.md#invitation-only-groups) or a managed folder workspace for temporary transfers. For a directory that changes over time, use **Send a Folder…**. Start with a populated or empty directory. Select receiving peers with **Space**, review and start. Once the other program has finished writing, choose **Finish and Verify**. [See the folder steps](walkthroughs/folders.md).
+Use an [invitation-only service](DOWNLOADS.md#invitation-only-groups) or a managed folder workspace for temporary transfers. For a directory that changes over time, use **Send a Folder…**. Start with a populated or empty directory. Select receiving peers with **Space**, review and start. Once the other program has finished writing, choose **Finish and Verify**. [See the folder steps](walkthroughs/folders.md).
 
 Use **Open Incoming Folder** for the [temporary session inbox](walkthroughs/desktop.md#e18-ubuntu). To change it, stop the peer first and use **[Choose Incoming Folder…](walkthroughs/desktop.md#e17-ubuntu)**. Older sessions keep their destinations. The [temporary transfer policy](TRANSFER_SESSIONS.md#receiving-policies) is independent of download destination rules.
 
@@ -103,7 +105,7 @@ The app manages one login service per user. Ubuntu can adopt the original unmodi
 
 ## Background lifecycle and removal
 
-Enable **Start peer at login** for [unattended receiving](walkthroughs/desktop.md#e54-ubuntu). Enable only **Show tray app** or **Show menu bar app** for [an idle indicator](walkthroughs/desktop.md#e53-ubuntu). You can [disable startup](walkthroughs/desktop.md#e40-ubuntu) or [hide the icon](walkthroughs/desktop.md#e41-ubuntu) independently. The tray entry uses `--login` to observe the selected profile without launching a peer. Manually opening the app can start a paired standalone peer.
+Enable **Start peer at login** for [unattended receiving](walkthroughs/desktop.md#e54-ubuntu). Enable only **Show tray app** or **Show menu bar app** for [an idle indicator](walkthroughs/desktop.md#e53-ubuntu). You can [disable startup](walkthroughs/desktop.md#e40-ubuntu) or [hide the icon](walkthroughs/desktop.md#e41-ubuntu) independently. The tray entry uses `--login` to observe the selected profile without launching a peer. Manually opening the app can start an idle standalone peer. If you explicitly stopped it, choose **Start GoSync** when ready.
 
 - Ubuntu uses the systemd user unit `gosync.service` and journald. The graphical tray uses XDG autostart. A user service can survive logout depending on lingering and session policy.
 - macOS uses `~/Library/LaunchAgents/com.typeterrors.gosync.plist` and `~/Library/Logs/GoSync/daemon.log`. Its per-user service ends at logout. The optional tray agent is `com.typeterrors.gosync.tray.plist`.

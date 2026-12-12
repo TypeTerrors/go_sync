@@ -24,9 +24,9 @@ Use the same binary on every machine. On a laptop, run `gosync` in a terminal. O
 
 | Start from | What happens |
 | --- | --- |
-| `gosync` in a fresh interactive terminal | [Search opens](walkthroughs/startup.md#a05) on a temporary **Send only** peer. It [discovers services](walkthroughs/startup.md#a23) and sends what you start here. Files from elsewhere stay off this device. |
+| `gosync` in a fresh interactive terminal | [Search opens](walkthroughs/startup.md#a05) on a temporary **Send only** peer. It [discovers services](walkthroughs/startup.md#a29) and sends what you start here. Files from elsewhere stay off this device. |
 | `gosync` on a running downloads service | **Connected to service** means the terminal controls the existing host and keeps its receiving policy. Closing the terminal leaves the service running. |
-| `gosync --service` | [Start or reuse a persistent peer](walkthroughs/startup.md#a06). A fresh profile receives automatically. Starting it while a temporary download runs keeps the same process, identity and transfer. |
+| `gosync --service` | [Start or reuse a persistent peer](walkthroughs/startup.md#a06). A fresh profile receives automatically. [Starting it mid-download](walkthroughs/startup.md#a26) keeps the same process, identity and transfer. |
 | `gosync --service --foreground` | [Run under a supervisor](walkthroughs/startup.md#a07) or Docker. Use that supervisor to stop it. |
 | **GoSync** in Applications or `gosync --tray` | Open [desktop controls](walkthroughs/startup.md#a04-ubuntu) for a persistent peer. **Search & Download…** opens the terminal on it. |
 | `gosync --status` | [Check without starting](walkthroughs/startup.md#a18). Add `--json` for the role, process owner and delivery details. |
@@ -36,9 +36,9 @@ Use the same binary on every machine. On a laptop, run `gosync` in a terminal. O
 
 The original commands still work. `downloads` and `--mode=terminal` open the terminal, `--mode=desktop` opens the tray, and `--mode=background` or `peer start` starts a service. `downloads host` runs in the foreground. `peer status` is read-only. `peer attach` can start a service.
 
-**For a receiver that needs no attention**, [start the peer](DOWNLOADS.md#connect-your-computers) and enable **Start peer at login** in Settings. Leave receiving on **Automatic**. You can keep the tray hidden. For one session, `gosync --mode=background` is sufficient.
+**For a receiver that needs no attention**, [start the peer](DOWNLOADS.md#connect-your-computers) and enable **Start peer at login** in Settings. Leave receiving on **Automatic**. You can keep the tray hidden. To leave it running in this login session, `gosync --service` is sufficient. [A returning service can recover missed files](walkthroughs/receiving.md#d39) from a service that retained them.
 
-A deliberate stop stays in effect when you reopen the tray or terminal. Use **Start GoSync** or `gosync --mode=background` to restart a downloads profile. A stopped permanent workspace needs **Start GoSync** or its original supervisor. Opening the terminal does not silently start syncing shared folders.
+A deliberate stop stays in effect when you reopen the tray or terminal. Use **Start GoSync** or `gosync --service` to restart a downloads profile. `gosync --status --json` reports `manually_stopped` after an explicit stop. [Closing a send-only terminal normally](walkthroughs/startup.md#a27) leaves no stop marker. A stopped permanent workspace needs **Start GoSync** or its original supervisor. Opening the terminal does not silently start syncing shared folders.
 
 If you have several saved setups, select one in the startup chooser. From a shell use `gosync peer select --profile DIR` for an initialized downloads profile or `gosync peer select --config FILE` for a workspace. A one-off `--state-dir DIR` connects to an existing daemon. Check the exact state path and process ID in `peer status` before changing a selection. Other running profiles keep their jobs.
 
@@ -89,9 +89,9 @@ If `curl` is missing, install it with Ubuntu's package manager first.
 
 ## Updating an existing installation
 
-**Changed terminal lifetime.** Earlier versions left a downloads host running after the last window closed. A new standalone terminal now ends with its last window. For unattended receiving or relay, start `gosync --service` or use the login service. Existing background hosts continue until stopped. Older receivers can transfer data but cannot prove a saved copy to the new sender. Upgrade the receiving services before depending on **Safe to disconnect**.
+**Changed terminal lifetime.** Earlier versions left the downloads host running after the last window closed. The [last standalone terminal](walkthroughs/startup.md#a27) now ends the temporary peer. Previously accepted incoming jobs wait for a service. A local interrupted job waits for [Resume](walkthroughs/transfers.md#c28). A [returning laptop](walkthroughs/startup.md#a28) can send another file without downloading old jobs. For unattended receiving or relay, start `gosync --service` or use the login service. Existing background hosts continue until stopped. Older receivers can transfer data but cannot prove a saved copy to the new sender. Upgrade the receiving services before depending on [**Safe to disconnect**](DOWNLOADS.md#when-can-i-close-the-laptop). If a receiver finished on an older version, keep the file on the source, restart that same receiver with its existing identity and use [Retry delivery](walkthroughs/transfers.md#c29) from the source's retained history.
 
-1. Check `gosync peer status` and finish active moves. Choose **Stop GoSync**, then **Quit Tray**. Stop any separate CLI daemon through its owner.
+1. Check `gosync --status` (or `gosync peer status` on older versions) and finish active moves. Choose **Stop GoSync**, then **Quit Tray**. Stop any separate CLI daemon through its owner.
 2. Keep the previous binaries. Back up the stopped profile including identity, private state, configuration and any data you need to restore. Keep this backup private and separate from synchronized folders.
 3. Install the matching package. Use the same release installer only when updating to a published release.
 4. Open GoSync. Check the selected profile before choosing **Start GoSync**. Compare the device and group, inbox, policy, login settings and history with your previous setup. Try a small test transfer.

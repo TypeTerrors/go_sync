@@ -125,7 +125,11 @@ def sources(binary, topic):
 
 
 def record(binary, topic):
-    if topic in ("A01", "C06", "D14"):
+    if topic in ("A25", "A26", "A27", "A28", "A29", "C27", "C28", "C29",
+                 "C30", "C31", "C32", "C33", "D39", "D40"):
+        from roles_clips import roles
+        roles(binary, topic)
+    elif topic in ("A01", "C06", "D14"):
         from first import first
         first(binary, topic, ready, screen)
     elif topic in ("B15","B16","B21","C07"):

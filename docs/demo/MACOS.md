@@ -2,6 +2,8 @@
 
 Use a logged-in test account on macOS 12+ and an isolated [Ubuntu desktop](UBUNTU.md) on the same private multicast LAN. Keep personal files, accounts, notifications and live groups out of both sessions. Reserve a blank removable drive for storage tests. Record OS, architecture, display scale, network arrangement and build ID for each machine. Keep private logs and invitations outside the checkout.
 
+Also run the [two-day handoff check](ROLE_LAB.md) in a separate test account without a running service on the laptop.
+
 ## Prepare the app
 
 Install Xcode command line tools, Go and the [recording dependencies](README.md#recording-environment). Start with a clean checkout. The mesh and fault tests require Docker. Record any unavailable prerequisites separately.
@@ -32,7 +34,7 @@ Require both versions to identify the tested commit. The Terminal test opens dis
 
 ## Repeat the first download in both directions
 
-Repeat the following steps with fresh test profiles for each mode. First launch the app on both devices and require **Open LAN** without a setup prompt. Then use `gosync --mode=desktop --network -` with the same test phrase for **Named LAN**. Confirm that a third device with a different phrase receives no metadata or file. For the invitation-only run, use `gosync --mode=desktop --setup` and [create a group and join it](../DOWNLOADS.md#invitation-only-groups). Stop both peers between runs.
+Repeat the following steps with fresh test profiles for each mode. First launch the app on both devices and require **Open LAN** without a setup prompt. Then use `gosync --tray --network -` with the same test phrase for **Named LAN**. Confirm that a third device with a different phrase receives no metadata or file. For the invitation-only run, use `gosync --tray --setup` and [create a group and join it](../DOWNLOADS.md#invitation-only-groups). Stop both peers between runs.
 
 1. Start without permanent folders and with separate test identities. Leave both on **Automatic**. Wait for mutual discovery in Activity. Save the two device IDs and PIDs privately with `gosync peer status --json`. Opening the tray and terminal in either order should keep one host per profile.
 2. In a separate shell on the source run `python3 integration/peer_demo.py`. Paste its loopback URL into GoSync on that machine and press **Enter**. Keep the fixture shell open. Only the source can reach that server.

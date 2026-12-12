@@ -26,11 +26,11 @@ def automatic(binary, topic, ready):
         for name in ("Atlas", "Studio"):
             lab.setup([name])  # Keep independent identities. No invitations.
         args = ["--network", phrase] if named else []
-        lab.command("Studio", "--mode=background", "--name", "Studio", *args)
+        lab.command("Studio", "--service", "--name", "Studio", *args)
         with shell(lab) as term:
             if named:
                 c = Clip(binary, topic, "Use a shared LAN phrase", term,
-                         prerequisite="Start Studio with `gosync --mode=background --network -`. Pick a long, random phrase. Use the same phrase on Atlas.")
+                         prerequisite="Start Studio with `gosync --service --network -`. Pick a long, random phrase. Use the same phrase on Atlas.")
                 prompt(c, "gosync --mode=terminal --network -", "Use a dash to keep the phrase out of shell history.")
                 c.press("Enter", "Type the shared phrase. The terminal hides your input.", "Shared network phrase")
                 term.send(phrase+"\r", .1)
@@ -43,11 +43,12 @@ def automatic(binary, topic, ready):
                 c.finish("The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.")
             else:
                 c = Clip(binary, topic, "Discover download peers automatically", term,
-                         prerequisite="Use a trusted private LAN. Studio is running `gosync --mode=background`. Both devices have fresh profiles.")
-                prompt(c, "gosync --mode=terminal", "Start GoSync on the second computer.")
-                c.press("Enter", "Open LAN lets nearby peers send and receive downloads.", "Open LAN")
+                         prerequisite="Use a trusted private LAN. Studio is running `gosync --service`. Both devices have fresh profiles.")
+                line(c, "gosync --service --name Atlas", "Start a receiving service on Atlas.", "Running  ·  PID")
                 ready(lab)
-                c.show("Online", "The header counts the other computer automatically.", "1 peer")
+                prompt(c, "gosync", "Attach to the same service from this shell.")
+                c.press("Enter", "The header shows Open LAN and one other computer.", "1 peer")
+                assert "Open LAN" in term.text()
                 c.press("F2", "Open the menu to find Peers.", "Folder Transfers")
                 c.press("3", "Find Studio in Peers. No invitation was needed.", "Studio")
                 lab.feed.limit = 3*MIB
@@ -66,7 +67,7 @@ def automatic(binary, topic, ready):
 def startup(binary, topic, ready, screen):
     if topic in ("A23", "A24"):
         return automatic(binary, topic, ready)
-    title = {"A05": "Start a peer from the terminal",
+    title = {"A05": "Start a send-only terminal",
              "A06": "Run in the background and attach to it",
              "A07": "Run under a foreground supervisor",
              "A08": "Create a trusted group",
@@ -89,7 +90,7 @@ def startup(binary, topic, ready, screen):
         with shell(lab) as term:
             c = Clip(binary, topic, title, term, prerequisite="Atlas and Studio have already been paired.")
             if topic == "A18":
-                prompt(c,"gosync peer status","Check the selected profile. This command is read-only.")
+                prompt(c,"gosync --status","Check the selected profile. This command is read-only.")
                 c.press("Enter","Stopped means there is no host for this profile.","Stopped")
                 assert not status()["running"]
                 line(c, "gosync peer status","Check again. The status check has left it stopped.",
@@ -99,42 +100,42 @@ def startup(binary, topic, ready, screen):
                 return
             if topic == "A05":
                 line(c, "gosync peer status", "Start from an idle profile with no process.", "Stopped")
-                prompt(c,"gosync --mode=terminal","Open Downloads. The shorter alias is gosync downloads.")
-                c.press("Enter","GoSync starts the peer and focuses search.", "Search or paste")
+                prompt(c,"gosync","Start Downloads without a background service.")
+                c.press("Enter","Check Send only. Search already has focus.", "Send only")
                 ready(lab)
                 c.show("Online","Studio appears without opening a second window.", "1 peer online")
                 c.type("coast","Type immediately. Search already has focus.")
                 c.press("Enter","Read the matching results while the peer stays online.", "Coastline After Dark")
-                assert status()["running"]
-                c.finish("One background host is running and its terminal is ready to download.",poster=3)
+                assert status()["role"]=="interactive"
+                c.finish("Closing the last terminal ends this session. Downloads started elsewhere stay on the other devices.",poster=3)
                 return
             if topic == "A06":
-                prompt(c,"gosync --mode=background","Run a peer without opening either interface.")
+                prompt(c,"gosync --service","Run a peer without opening either interface.")
                 c.press("Enter","Read the process ID and owner on the first line.", "Running  ·  PID")
                 ready(lab)
                 first=status()["pid"]
-                line(c,"gosync peer status","The same process is online. Check the matching PID.",
+                line(c,"gosync --status","The same process is online. Check the matching PID.",
                      lambda s: s.count(f"PID {first}") == 2)
-                prompt(c,"gosync --mode=terminal","Attach to this peer from your shell.")
-                c.press("Enter","Search is ready on the connected peer.", "1 peer online")
+                prompt(c,"gosync","Attach to this peer from your shell.")
+                c.press("Enter","Connected to service means this peer can receive.", "Connected to service")
                 assert status()["pid"]==first
                 c.finish("Both commands used a single peer. The detached host stays up when you close the interface.",poster=2)
                 return
-            line(c, "gosync --mode=background", "Start a background peer and check its PID.", "Running  ·  PID")
+            line(c, "gosync --service", "Start a background peer and check its PID.", "Running  ·  PID")
             ready(lab)
             first=status()["pid"]
             lab.feed.limit=6*MIB
             job=lab.downloads("Atlas","add",lab.feed.url("Coastline"))["id"]
             until("receiver",lambda:lab.job("Studio",job,minimum=5*MIB))
             if topic=="A17":
-                line(c,"gosync --mode=terminal","Attach while the original download is still running.","Coastline.bin")
+                line(c,"gosync","Attach while the original download is still running.","Coastline.bin")
                 c.press("Esc","Leave the search field to use navigation keys.")
                 c.press("3","Check the progress on both devices before closing.", "Studio")
                 c.press("Ctrl+C","Detach the interface. The background peer keeps running.","Atlas $")
                 lab.feed.limit=20*MIB
                 until("detached progress",lambda:lab.job("Studio",job,minimum=18*MIB))
                 line(c,"gosync peer status","The PID is unchanged and the file has grown.","20 MiB")
-                line(c,"gosync --mode=terminal","Reopen the same job. Both devices have more data.","Coastline.bin")
+                line(c,"gosync","Reopen the same job. Both devices have more data.","Coastline.bin")
                 assert first==status()["pid"]
                 lab.feed.limit=lab.feed.size
                 lab.verify(job,"Atlas","Studio")
@@ -220,7 +221,7 @@ def identity(lab, topic, title, ready, screen):
             c.press("↓","Highlight Create a group.")
             c.press("Enter","Create the group on this device and open Downloads.", "Search or paste")
             c.press("F2","Open the menu to find Settings.","Folder Transfers")
-            c.press("4","Open Settings. Check the device name.","› Receiving")
+            c.press("4","Open Settings on the send-only terminal.","› Search sources")
             c.press("↑","Highlight Connection details.","› Connection details")
             c.press("Enter","Check the security method and trust group.","Trust group")
             assert "Mutual TLS" in term.text()
@@ -262,7 +263,7 @@ def profiles(lab, topic, title, ready, screen):
     if topic=="A07":
         with shell(lab) as term:
             c=Clip(lab.binary,topic,title,term,prerequisite="Use two shells. A supervisor such as a service manager can own the first command.")
-            prompt(c,"gosync downloads host --name Atlas --no-mdns","Run the standalone peer in the foreground on this shell.")
+            prompt(c,"gosync --service --foreground --name Atlas --no-mdns","Run the standalone peer in the foreground on this shell.")
             c.press("Enter","Leave this process running. Open a second shell.","listening")
             with shell(lab) as other:
                 c.ui=other

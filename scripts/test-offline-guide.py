@@ -46,6 +46,11 @@ def test(page, screenshots):
 
     def capture(name):
         if screenshots:
+            # DOM state and image dimensions can change before GTK paints the
+            # new frame. Let WebKit render and present it before reading pixels.
+            presented = []
+            GLib.timeout_add(250, lambda: presented.append(True))
+            wait_for(lambda: presented)
             screen = window.get_window()
             image = Gdk.pixbuf_get_from_window(screen, 0, 0, screen.get_width(), screen.get_height())
             image.savev(str(screenshots / (name + ".png")), "png", [], [])

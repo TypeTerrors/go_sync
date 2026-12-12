@@ -388,7 +388,7 @@ Stop the workspace’s service and confirm the paths first. These examples use a
 3. **ID** · Use the ID of the conflict you plan to inspect.
 
    ```sh
-   id=89b3e4fdd3634f5c27f3a0204e3f3e8d
+   id=1872476461c26db363fd94a1ad2beddf
    ```
 
 4. **Run** · Check the original path and confirm a file edit.

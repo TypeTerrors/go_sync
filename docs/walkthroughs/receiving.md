@@ -44,6 +44,8 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Discard an unsaved receiver change](#d36)
 - [Back out of a batch before it starts](#d37)
 - [Use the current directory as the inbox](#d38)
+- [Catch up after a service returns](#d39)
+- [Add a new receiver on Open LAN](#d40)
 
 <a id="d01"></a>
 
@@ -111,7 +113,7 @@ The download had no receiver restriction. All three files matched.
 
 [Play 20 s GIF](../media/walkthroughs/d04.gif) · [Full-size still](../media/walkthroughs/d04.png)
 
-On the receiver, open **F2 → 4 Settings**. Both devices are paired.
+On the receiver, open **F2 → Settings**. Both devices are connected.
 
 [![Receive automatically in your chosen inbox](../media/walkthroughs/d04.png)](../media/walkthroughs/d04.gif)
 
@@ -194,7 +196,7 @@ Studio skipped the incoming job and completed its own. Atlas received Studio’s
 
 [Play 14 s GIF](../media/walkthroughs/d08.gif) · [Full-size still](../media/walkthroughs/d08.png)
 
-On the receiver, open **F2 → 4 Settings**. Both devices are paired.
+On the receiver, open **F2 → Settings**. Both devices are connected.
 
 [![Add a destination with the folder picker](../media/walkthroughs/d08.png)](../media/walkthroughs/d08.gif)
 
@@ -264,7 +266,7 @@ Start a background peer. Use an empty directory owned by the receiver. This exam
 5. **Run** · Remove by ID. Existing files stay where they are.
 
    ```sh
-   gosync destinations remove ab071cb46f829095be4ef43f3a216d06
+   gosync destinations remove 1bcf501bcf2bfdc57da9eec6cac9ac0b
    ```
 
 6. **Run** · Verify that the default inbox remains.
@@ -282,7 +284,7 @@ The named location is gone. The folder still exists and the inbox is unchanged.
 
 [Play 16 s GIF](../media/walkthroughs/d11.gif) · [Full-size still](../media/walkthroughs/d11.png)
 
-On the receiver, open **F2 → 4 Settings**. Both devices are paired.
+On the receiver, open **F2 → Settings**. Both devices are connected.
 
 [![Rename a destination](../media/walkthroughs/d11.png)](../media/walkthroughs/d11.gif)
 
@@ -302,7 +304,7 @@ The name changed to Films. The folder and its ID are unchanged.
 
 [Play 16 s GIF](../media/walkthroughs/d12.gif) · [Full-size still](../media/walkthroughs/d12.png)
 
-On the receiver, open **F2 → 4 Settings**. Both devices are paired.
+On the receiver, open **F2 → Settings**. Both devices are connected.
 
 [![Allow a sender and show a folder hint](../media/walkthroughs/d12.png)](../media/walkthroughs/d12.gif)
 
@@ -912,7 +914,7 @@ No payload was requested or mirrored. Return to the results to adjust the select
 
 [Play 20 s GIF](../media/walkthroughs/d38.gif) · [Full-size still](../media/walkthroughs/d38.png)
 
-On the receiver, open **F2 → 4 Settings**. Both devices are paired.
+On the receiver, open **F2 → Settings**. Both devices are connected.
 
 [![Use the current directory as the inbox](../media/walkthroughs/d38.png)](../media/walkthroughs/d38.gif)
 
@@ -927,3 +929,66 @@ On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 9. **f** · Check the final path on Studio.
 
 Studio stored the verified file in Cinema. The Rushes subfolder remained empty.
+
+<a id="d39"></a>
+
+## Catch up after a service returns
+
+[Play 14 s GIF](../media/walkthroughs/d39.gif) · [Full-size still](../media/walkthroughs/d39.png)
+
+Atlas was a known automatic receiver before it went offline. Studio sent Tide to Mini in the meantime. Only Mini remains online.
+
+[![Catch up after a service returns](../media/walkthroughs/d39.png)](../media/walkthroughs/d39.gif)
+
+1. **Run** · Atlas was stopped during the download.
+
+   ```sh
+   gosync --status
+   ```
+
+2. **Type** · Start the same service with its saved identity.
+
+   ```sh
+   gosync --service
+   ```
+
+3. **Enter** · Check Automatic and the service role.
+4. **Run** · Open the service. Tide arrived from Mini.
+
+   ```sh
+   gosync
+   ```
+
+5. **Esc** · Leave Search and keep the restored transfer selected.
+6. **3** · Inspect the copy on Atlas and its supplier.
+
+A known service received a missed download from another service. The original sender stayed offline.
+
+<a id="d40"></a>
+
+## Add a new receiver on Open LAN
+
+[Play 14 s GIF](../media/walkthroughs/d40.gif) · [Full-size still](../media/walkthroughs/d40.png)
+
+Studio and Mini finished Tide before the new computer joined. Both are online on a private Open LAN.
+
+[![Add a new receiver on Open LAN](../media/walkthroughs/d40.png)](../media/walkthroughs/d40.gif)
+
+1. **Run** · Start a new receiving service on Atlas.
+
+   ```sh
+   gosync --service
+   ```
+
+2. **Run** · Open the interface. Both services are visible.
+
+   ```sh
+   gosync
+   ```
+
+3. **F2** · Open the menu to inspect the network.
+4. **3** · Find Studio and Mini on this LAN.
+5. **Esc** · A new Studio download arrives at once.
+6. **Ready** · Atlas now has Morning. The old download is absent.
+
+Open LAN accepts new downloads automatically. A brand-new service cannot fetch the old archive after the discovery window.

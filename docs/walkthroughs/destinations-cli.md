@@ -117,7 +117,7 @@ Run on the receiver. Check the identity of a sender before granting permission.
 3. **ID** · Verify the identity and copy the sender ID.
 
    ```sh
-   sender=be373e389371772a0b6fbe2403c32472
+   sender=2631b0dd599e49397d664de1bf40a6ad
    ```
 
 4. **Run** · Prepare the local folder.
@@ -154,7 +154,7 @@ Run on the receiver. Check the identity of a sender before granting permission.
 2. **ID** · Copy Media’s full local destination ID.
 
    ```sh
-   loc=f4fa8a0d8e06edc36e13e832ae02356f
+   loc=744cb7ce4fdb303780ae6aec8ea4f1a7
    ```
 
 3. **Run** · Change only the display name.
@@ -197,13 +197,13 @@ Run on the receiver. Check the identity of a sender before granting permission.
 3. **ID** · Verify the identity and copy the sender ID.
 
    ```sh
-   sender=d57ef4a01f52cb800391458bf2804953
+   sender=3645dfb394088dc4aeb36b5019b237ca
    ```
 
 4. **ID** · Copy Media’s full local destination ID.
 
    ```sh
-   loc=d2cbb5577186bf84a99426b3ad5d8d3c
+   loc=9eea1ea4ad6f0dd5dc31bec6aca68b41
    ```
 
 5. **Run** · Grant this sender access to the selected location.
@@ -240,13 +240,13 @@ Run on the receiver. Check the identity of a sender before granting permission.
 3. **ID** · Verify the identity and copy the sender ID.
 
    ```sh
-   sender=e881f6ee8b22ba97d1510b82ef6ce507
+   sender=c015e35dc5b495237ff7e50babd0142f
    ```
 
 4. **ID** · Copy Media’s full local destination ID.
 
    ```sh
-   loc=4580aec1320a1f3e0262d4fcbc819023
+   loc=a6aaac4e97049f952ba3d82138624ad7
    ```
 
 5. **Run** · Withdraw the sender’s permission to request Media.
@@ -277,7 +277,7 @@ Run on the receiver. Check the identity of a sender before granting permission.
 2. **ID** · Copy Media’s full local destination ID.
 
    ```sh
-   loc=5f70ad0422148c7c6f28294f82983c78
+   loc=deca24ee47da6a7e0f79da859e2e370a
    ```
 
 3. **Run** · Share only the last folder name with authorized senders.
@@ -289,7 +289,7 @@ Run on the receiver. Check the identity of a sender before granting permission.
 4. **Run** · Atlas can now see the hint Archive beside Media.
 
    ```sh
-   gosync destinations list --peer 27da364e05a2704d6902469a4b495bd4
+   gosync destinations list --peer cf1f93f22002a755467365506ef88d37
    ```
 
 5. **Run** · Stop sharing the hint from Studio.
@@ -301,7 +301,7 @@ Run on the receiver. Check the identity of a sender before granting permission.
 6. **Run** · Read the label again. The new response omits Archive.
 
    ```sh
-   gosync destinations list --peer 27da364e05a2704d6902469a4b495bd4
+   gosync destinations list --peer cf1f93f22002a755467365506ef88d37
    ```
 
 
@@ -326,7 +326,7 @@ Run on Atlas. Studio is a directly connected paired device that has granted acce
 2. **ID** · Use Studio’s full ID.
 
    ```sh
-   peer=01c0d7bd86be5e1d780186181fcfbdd5
+   peer=23edb3a4a5e075210c7233d8ff80bc9d
    ```
 
 3. **Run** · Read Media’s location ID and revision.
@@ -363,7 +363,7 @@ Run on Atlas. Studio is a directly connected paired device that has granted acce
 2. **ID** · Use Studio’s device ID from the peer list.
 
    ```sh
-   peer=1027e8498c0072c828291105e02e4461
+   peer=770dab14414f6a4b39369745eb648d68
    ```
 
 3. **Run** · Read the approved labels and current revision.
@@ -375,7 +375,7 @@ Run on Atlas. Studio is a directly connected paired device that has granted acce
 4. **ID** · Combine Media’s destination ID and revision as ID@REVISION.
 
    ```sh
-   ref=d113cb6142b2c78667aa18d18100d1fd@1
+   ref=913773bf14f745893c94182c1912f92f@1
    ```
 
 5. **Run** · Save this preference for future downloads from Atlas.
@@ -412,7 +412,7 @@ Run on Atlas. Studio is a directly connected paired device that has granted acce
 2. **ID** · Set the receiver ID you want to reset.
 
    ```sh
-   peer=28ef0d8053b5421d566056c66d7c72b8
+   peer=19dc5783ed8ae63cd8715030e50ab5f7
    ```
 
 3. **Run** · Review the remembered folder on the source.
@@ -455,7 +455,7 @@ Run on the receiver. Check the identity of a sender before granting permission.
 2. **ID** · Copy Media’s full local destination ID.
 
    ```sh
-   loc=bc5aeb871ddb32ecfca1f6edf305dee0
+   loc=805dec0eb3e7ab62a10bd04e307b8271
    ```
 
 3. **Run** · Remove this location from the receiver’s list.

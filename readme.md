@@ -1,56 +1,44 @@
 # GoSync
 
-Start a download on any of your computers. The others can start receiving verified chunks **while the first computer is still downloading**. A receiver can pass those chunks on to another device. With no peers online, the download continues locally.
+Start a download on a laptop. Your NAS can verify the first chunks and relay them to your media server **while the laptop is still downloading**. Once a service confirms a saved copy, the laptop can leave. Reopening GoSync tomorrow won't pull the server's files back onto a send-only laptop.
 
-[Install](docs/INSTALLING.md) · [Connect devices](docs/DOWNLOADS.md#connect-your-computers) · [All walkthroughs](docs/walkthroughs/README.md) · [Test results](docs/results/README.md) · [Apache 2.0](LICENSE)
+[Install](docs/INSTALLING.md) · [Connect devices](docs/DOWNLOADS.md#connect-your-computers) · [All walkthroughs](docs/walkthroughs/README.md) · [Test results](docs/results/PEER_ROLES.md) · [Apache 2.0](LICENSE)
 
-[![Atlas is 33% through a download. Studio has already verified the first chunks. Select the picture to play the demonstration.](docs/media/walkthroughs/a01.png)](docs/media/walkthroughs/a01.gif)
+[![Atlas is sending verified chunks to Studio while the download continues. Play the first download.](docs/media/walkthroughs/a01.png)](docs/media/walkthroughs/a01.gif)
 
-[Play the first download · 16 s](docs/media/walkthroughs/a01.gif) · [Read the steps](docs/walkthroughs/startup.md#a01)
-
-[Read the guide offline](docs/INSTALLING.md#read-the-guide-offline) with the desktop app or download the separate walkthrough archive for animations.
+[Play the first download · 16 s](docs/media/walkthroughs/a01.gif) · [Read the steps](docs/walkthroughs/startup.md#a01) · [Offline guide](docs/INSTALLING.md#read-the-guide-offline)
 
 ## Start here
 
-**Development build for macOS and Linux.** The public installer follows published releases. To try the features on this branch, use its matching desktop package or build from this checkout with Go 1.25.1 or newer.
+This development branch targets macOS and Linux. The public installer follows published releases. Use a matching desktop package or build the CLI with Go 1.25.1 or newer using `go build -o gosync ./cmd/server`. For a local build use `./gosync` in place of `gosync` below.
 
-**Use Open LAN only on a network you trust.** New profiles automatically exchange downloads with any compatible GoSync peer on the reachable private LAN. To restrict access, start each device with [`./gosync --mode=terminal --network -`](docs/walkthroughs/startup.md#a24) and enter the same strong, private phrase once.
+**Open LAN is for trusted networks.** Fresh profiles discover one another with mDNS. Any compatible nearby service can receive your new downloads. To limit access, [use the same strong private phrase](docs/walkthroughs/startup.md#a24) on each device from the start.
 
-```sh
-go build -o gosync ./cmd/server
-./gosync --mode=terminal
-```
+1. **On each receiver**, run [`gosync --service`](docs/walkthroughs/startup.md#a06). A new service receives automatically in `~/Downloads/GoSync`. No invitation or destination picker is required. For a Plex server, see [Docker on Linux](docs/DOCKER.md).
+2. **On the laptop**, run [`gosync`](docs/walkthroughs/startup.md#a05) in a terminal. **Send only** means this session sends the files you start here. **Connected to service** means a service already manages this profile and keeps its receiving policy. [Check the roles](docs/walkthroughs/startup.md#a29).
+3. **Find a download.** Paste a magnet, info hash, HTTP(S) file URL or local path and press **Enter**. Or search for a title, press **Enter**, highlight a result and press **d**. [F2 opens the menu](docs/walkthroughs/transfers.md#c26), even while typing. Try **Fn + F2** on a Mac.
+4. **Watch the handoff.** Leave the search field with **Esc**, then press **3** for the transfer tree. Wait for [**Safe to disconnect**](docs/walkthroughs/transfers.md#c31) before closing with **Ctrl+C**. That check covers every shared job. Other receivers may still be finishing.
 
-1. [Start GoSync on each device](docs/walkthroughs/startup.md#a23). For an unattended receiver use `./gosync --mode=background`. New profiles discover each other without invitations.
-2. Press **F2** for the menu. Use **↑↓** to choose an item, **Enter** to open it and **Esc** to go back. On a Mac, try **Fn + F2** if the key changes screen brightness.
-3. Paste a magnet, info hash, file URL or local path and press **Enter**. To search, type a title, press **Enter**, select a result and choose [**F2 → Download selection**](docs/walkthroughs/transfers.md#c26) or press **d**.
-4. If Search has focus, press **Esc**. Press **3** for the transfer tree. Select a device and press **Enter** to inspect its chunks. Open **F2 → Settings** for [Receiving](docs/walkthroughs/receiving.md#d07), Destinations, [Search sources](docs/walkthroughs/transfers.md#c24) and [Connection details](docs/walkthroughs/transfers.md#c23).
+The initiating computer contacts the original source. Magnets use the embedded Go torrent client there. GoSync verifies chunks and uses mutual TLS for transfers between your devices. Use only files and sources you have permission to access and share.
 
-For local-only use or an invitation-only group, run `./gosync --mode=terminal --setup` on a fresh profile. [Existing setups keep their settings](docs/DOWNLOADS.md#connect-your-computers).
+## Where do the files go?
 
-The source fetches the original. GoSync encrypts each hop between devices with mutual TLS. Magnets use the embedded Go torrent client on the source. Use sources and files you have permission to access and share.
+Each receiver verifies its own copy. To use another drive, [approve a location once](docs/walkthroughs/receiving.md#d12) on the service. On the sender, press **Esc**, **u**, select a device and press **→**. Choose the location or press **s** to remember it. During a transfer, press **m** on a receiver to [change where it will finish](docs/walkthroughs/receiving.md#d16). The service performs the move after verification.
 
-## Where will the copy go?
-
-A new downloads profile receives automatically in **`~/Downloads/GoSync`**. Each receiver verifies its own copy before publishing it. You can skip the receiver menu entirely.
-
-To file downloads elsewhere, [approve a location once on the receiver](docs/walkthroughs/receiving.md#d12). On the source, press **Esc**, **u**, select a peer and press **→**. Choose the final location or press **s** to remember it. During a transfer, select the receiver and press **m** to [change the final location](docs/walkthroughs/receiving.md#d16). The receiver performs the move after verification. A missing drive leaves a recoverable copy and a visible warning.
+[Moving or deleting a standalone download](docs/walkthroughs/transfers.md#c30) affects that computer alone. Keep one verified copy on a service you trust before removing the laptop file. **Permanent folder sync propagates edits and deletions.** Keep standalone downloads outside synced folders.
 
 ## One peer, several ways to use it
 
 | What you want | How to do it |
 | --- | --- |
-| [Start or attach from a terminal](docs/walkthroughs/startup.md#a05) | `gosync --mode=terminal` opens Search and Transfers. |
-| [Receive without an open window](docs/walkthroughs/startup.md#a06) | `gosync --mode=background` starts the selected downloads profile. `gosync peer status` checks it. |
-| [Use desktop controls](docs/DESKTOP.md) | Open GoSync from Applications or run `gosync --mode=desktop` with the native package. |
-| [Search and download](docs/DOWNLOADS.md) | Browse, filter, choose search sources and start a batch. |
-| [Receive or route a copy](docs/DOWNLOADS.md#receiving-and-final-locations) | Use the inbox, approve each offer, turn receiving off or remember a destination per peer. |
-| [Send a folder](docs/TRANSFER_SESSIONS.md) | Mirror a folder that another app is writing to. Choose **Finish and Verify** when it finishes. |
-| [Sync folders](docs/GUIDE.md) | Keep a permanent shared folder on multiple devices. Edits and deletions propagate. Keep a separate backup. |
-| [Troubleshoot](docs/DOWNLOADS.md#troubleshooting) | Check connectivity, metadata, blocked destinations and storage. |
+| [Download on this device](docs/walkthroughs/startup.md#a25) | A fresh terminal works without receivers. **Local only** means there is no confirmed service copy. |
+| [Leave during a transfer](docs/walkthroughs/startup.md#a26) | Run `gosync --service` in a second shell to keep the same job running here. Or [quit and resume later](docs/walkthroughs/transfers.md#c28). |
+| [Check progress](docs/walkthroughs/startup.md#a18) | `gosync --status` reads the role, activity and delivery indicators without starting anything. |
+| [Use desktop controls](docs/DESKTOP.md) | Open GoSync from Applications or run `gosync --tray` with the native package. [Choose what starts at login](docs/INSTALLING.md#what-stays-running). |
+| [Control receiving](docs/DOWNLOADS.md#receiving-and-final-locations) | In a terminal attached to a service, open **F2 → Settings** for Automatic, Manual or Off and approved destinations. |
+| [Choose who can join](docs/DOWNLOADS.md#connect-your-computers) | Use Open LAN, a shared phrase or optional invitations. For local-only setup run `gosync --mode=terminal --setup` on a fresh profile. |
+| [Send a folder](docs/TRANSFER_SESSIONS.md) | Follow files written by another app. Choose **Finish and Verify** after writing ends. |
+| [Keep folders synchronized](docs/GUIDE.md) | Bare `gosync` still starts a saved permanent workspace. Use `gosync --mode=terminal` to open Downloads explicitly. |
+| [Troubleshoot a transfer](docs/DOWNLOADS.md#troubleshooting) | Check connectivity, metadata, blocked destinations and delivery. |
 
-Closing the terminal or quitting the tray leaves the peer running. **Stop GoSync** stops it. [What stays running after logout?](docs/INSTALLING.md#what-stays-running)
-
-Already using GoSync for permanent sync? The bare `gosync` command still starts your saved workspace. Read the [upgrade instructions](docs/INSTALLING.md#updating-an-existing-installation) before changing versions.
-
-[Shell examples](docs/walkthroughs/downloads-cli.md) · [Desktop dependencies](docs/DESKTOP_DEPENDENCIES.md) · [Performance](docs/PERFORMANCE.md) · [Record a walkthrough](docs/demo/README.md) · [Release process](docs/RELEASING.md)
+[Upgrade notes](docs/INSTALLING.md#updating-an-existing-installation) · [Shell examples](docs/walkthroughs/downloads-cli.md) · [Desktop dependencies](docs/DESKTOP_DEPENDENCIES.md) · [Performance](docs/PERFORMANCE.md) · [Recording](docs/demo/README.md) · [Release process](docs/RELEASING.md)

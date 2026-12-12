@@ -240,7 +240,7 @@ def stale(lab, screen, topic, aid, d):
                     receiver,
                     prerequisite="Atlas is reviewing a request for Media. On Studio open **F2 → 4 Settings**.",
                 )
-                c.show("Studio", "Check that you are on the receiving device.", "Mutual TLS")
+                c.show("Studio", "Check that you are on the receiving device.", "Invitation group")
                 c.press("d", "Open Receiving.", "Default inbox")
                 c.press("↓", "Highlight the shared location.", "1 sender")
                 c.press("Enter", "Check the identity of the trusted sender.", "Trusted senders")

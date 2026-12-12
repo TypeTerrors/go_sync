@@ -147,7 +147,7 @@ def views(lab, topic, screen, job, names):
                 ui.resize(80, 24)
                 # pyte trims the top of the old screen immediately. Wait for
                 # Bubble Tea to repaint both the header and the compact body.
-                ui.wait(lambda s: "GOSYNC" in s.splitlines()[0] and "PEERS" not in s
+                ui.wait(lambda s: "Connected to service" in s.splitlines()[0] and "PEERS" not in s
                         and "Studio   ←" in s and "chunks verified" in s and "Tab" in s)
                 c.show("80 × 24", "The sidebar folds. The selected copy stays visible.")
                 assert "Studio   ←" in ui.text()

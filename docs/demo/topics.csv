@@ -23,6 +23,11 @@ A21,macOS login and logout,macOS
 A22,Back out of first launch,shared
 A23,Discover download peers automatically,shared
 A24,Use a shared LAN phrase,shared
+A25,Download without a receiver,shared
+A26,Keep a live download running,shared
+A27,Share one temporary peer,shared
+A28,Return the next day,shared
+A29,Check each peer’s role,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared
@@ -71,6 +76,13 @@ C23,This device,shared
 C24,Sources from Settings,shared
 C25,Page through a long history,shared
 C26,Download using the menu,shared
+C27,Keep running,shared
+C28,Quit and resume later,shared
+C29,Retry delivery,shared
+C30,Move the local copy away,shared
+C31,Disconnect with a receiver pending,shared
+C32,Recover a missing service copy,shared
+C33,Exit in a narrow window,shared
 D01,All eligible,shared
 D02,Restrict receivers,shared
 D03,Restore all,shared
@@ -109,6 +121,8 @@ D35,Undo an active move request,shared
 D36,Discard a receiver edit,shared
 D37,Cancel a batch review,shared
 D38,Choose the current folder,shared
+D39,Return a known service,shared
+D40,Add a new Open LAN receiver,shared
 E01,Open dashboard,macOS + Ubuntu
 E02,Search & Download,macOS + Ubuntu
 E03,Activity,macOS + Ubuntu

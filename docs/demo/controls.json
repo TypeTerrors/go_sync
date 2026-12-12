@@ -32,13 +32,22 @@
     "Transfers": "E05 E29"
   },
   "cascade/Update": {
-    "ctrl+c": "A17",
+    "ctrl+c": "A17 A25 A26 C27 C28 C29 C31 C32 C33",
     "ctrl+d": "B18",
     "ctrl+o": "B19",
     "enter": "B02",
     "esc": "C04",
     "f2": "C16",
     "tab": "C04"
+  },
+  "cascade/exitKey": {
+    "down": "C27 C29",
+    "enter": "C27 C28 C29",
+    "esc": "C32 C33",
+    "q": "C33",
+    "shift+tab": "C32",
+    "tab": "C28",
+    "up": "C27"
   },
   "cascade/historyKey": {
     "down": "C08",
@@ -56,8 +65,8 @@
     "a": "D31",
     "c": "C13 D06",
     "m": "D05 D16 D18 D34",
-    "p": "C10 C11",
-    "r": "C12",
+    "p": "C10 C11 C28 C31",
+    "r": "C12 C29",
     "x": "C14"
   },
   "cascade/key": {
@@ -84,11 +93,11 @@
     "left": "B03 C06",
     "m": "D16 D18",
     "o": "B04",
-    "p": "C10 C11",
+    "p": "C10 C11 C28 C31",
     "pgdown": "C07",
     "pgup": "C07",
     "q": "A17",
-    "r": "C12",
+    "r": "C12 C29",
     "right": "B03 C06",
     "s": "B09",
     "space": "B07",
@@ -165,8 +174,8 @@
   "cascade/tabs": {
     "Downloads": "C16",
     "Folder Transfers": "C16 F01",
-    "Peers": "C22",
-    "Settings": "C23"
+    "Peers": "A29 C22 D40",
+    "Settings": "A29 C23"
   },
   "cascade/targetKey": {
     "down": "D02",
@@ -203,7 +212,10 @@
     "YTS": "B09 B10"
   },
   "cli": {
-    "--mode": "A04 A05 A06",
+    "--mode": "A08 A14 A19 A24",
+    "--service": "A06 A07 A23 A26 D39 D40",
+    "--status": "A06 A18 A25 A26 A27 C33 D39",
+    "--tray": "A04 A16",
     "--version": "F68",
     "-version": "F68",
     "complete": "F81",
@@ -287,6 +299,7 @@
     "folder": "F15",
     "folder-id": "F71",
     "force": "A19",
+    "foreground": "A07",
     "identity": "F65",
     "incoming-folder": "F91",
     "insecure": "A13",
@@ -336,9 +349,9 @@
     "help": "F86 F68"
   },
   "cli/mode": {
-    "background": "A06",
+    "background": "A14 A19",
     "desktop": "A04",
-    "terminal": "A05"
+    "terminal": "A08 A14 A24"
   },
   "cli/peer": {
     "attach": "F60",

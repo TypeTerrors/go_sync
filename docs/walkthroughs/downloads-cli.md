@@ -73,7 +73,7 @@ Use a trusted file URL and a paired receiver. The example address exists only in
 2. **ID** · Copy the entire ID of the intended receiver.
 
    ```sh
-   peer=6fc64c38475810022dc171a6634d58cb
+   peer=8890046ed867d7adc33821bd283a21b3
    ```
 
 3. **Run** · Prepare a local folder for Atlas.
@@ -85,7 +85,7 @@ Use a trusted file URL and a paired receiver. The example address exists only in
 4. **URL** · Use the URL of a file you can download.
 
    ```sh
-   url=http://127.0.0.1:44067/Coastline.bin
+   url=http://127.0.0.1:43381/Coastline.bin
    ```
 
 5. **Run** · Queue the file and save the returned job ID.
@@ -128,7 +128,7 @@ Start with Coastline downloading on Atlas and Studio receiving a copy.
 2. **ID** · Copy the complete ID of the download you want to inspect.
 
    ```sh
-   job=5e241b31dd192680b8475f3be8fc762f
+   job=770e5f9c71f5cf6c38c82aefabf7b276
    ```
 
 3. **Run** · Pause only this local job.
@@ -165,7 +165,7 @@ Use a running GoSync peer with this download in the list.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=7281d663aee99c252238238432e4b3ba
+   job=f89d49344959239bf4d1fd44e4c8e72f
    ```
 
 3. **Run** · Pause the selected copy only.
@@ -202,7 +202,7 @@ Use a running GoSync peer with this download in the list.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=ac0ce6b74c747524057234df569107c6
+   job=5f4b8f440d28224dde7429e2141e66c6
    ```
 
 3. **Run** · Continue the paused job with its saved data.
@@ -239,7 +239,7 @@ The same Archive directory will be reconnected before retrying.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=0a6fa168bf64bbe20634859de384f8f4
+   job=8fac45e6f3fb3f986fde0217f485b417
    ```
 
 3. **Run** · Reconnect the same storage and check the path.
@@ -282,7 +282,7 @@ On Studio only, cancel a disposable incoming copy. This command removes its part
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=6ddd8cab84399c960298d349b386e5ed
+   job=9fe79ff7dcfde223309f685526f1e0d2
    ```
 
 3. **Run** · Cancel this partial copy. The sender keeps its own file.
@@ -319,7 +319,7 @@ Forgetting a finished job immediately stops sharing it here. Keep the file’s p
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=0229b37860c24842b29f6e8b7de6fb5f
+   job=96a2aa0bdd937e48287c94f75399fe7e
    ```
 
 3. **Run** · Remove this history entry and stop serving this file.
@@ -362,7 +362,7 @@ The receiving peer is set to Manual.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=70fc4928cea856658d14176f30733fc9
+   job=34c15c608b4af3fe82e81184cf7258ab
    ```
 
 3. **Run** · Accept this specific offer on Studio.
@@ -399,7 +399,7 @@ The receiving peer is set to Manual. Use a folder you own on this device.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=58ec66fc2255edb0d11ef88f07a3bff0
+   job=9207344e72085ab8816a38f9c33417c0
    ```
 
 3. **Run** · Create a local destination for this incoming file.
@@ -442,7 +442,7 @@ Run these commands on Studio, which owns the copy you want to move.
 2. **ID** · Copy the job ID from Coastline.bin.
 
    ```sh
-   job=0e78bd515666ef6df0e281473e525f9e
+   job=6c5a3c9a7b582fc67c7a1784c41341dc
    ```
 
 3. **Run** · Prepare an empty directory.
@@ -491,7 +491,7 @@ Run these commands on Studio, which owns the copy you want to move.
 2. **ID** · Copy the job ID from Coastline.bin.
 
    ```sh
-   job=adcb5f0b9aaaf8c5edb9aa43667e83ac
+   job=0bbe4cb752c61439df94365473f2e430
    ```
 
 3. **Run** · Prepare an empty directory.
@@ -540,13 +540,13 @@ Studio has shared Media with Atlas. Supply your own trusted URL when adding a jo
 2. **ID** · Copy the job ID from Coastline.bin.
 
    ```sh
-   job=920eb16355e1221959ddaa90718af10c
+   job=368b12b489678b5fe7a1d29333adece4
    ```
 
 3. **ID** · Use Studio’s device ID from the peer list.
 
    ```sh
-   peer=af64f4361c743e0ef2da29381bfcee4c
+   peer=f2ac597908a65e890921389e79e00bab
    ```
 
 4. **Run** · Read the approved labels and current revision.
@@ -558,7 +558,7 @@ Studio has shared Media with Atlas. Supply your own trusted URL when adding a jo
 5. **ID** · Combine Media’s destination ID and revision as ID@REVISION.
 
    ```sh
-   ref=2418e2e2fe14359cd50176153ef22672@1
+   ref=1cc9e1a8d27edf91a8cb34581774270e@1
    ```
 
 6. **Run** · Ask Studio to use Media for this active copy.
@@ -595,7 +595,7 @@ Studio has shared Media with Atlas. Supply your own trusted URL when adding a jo
 2. **ID** · Use Studio’s device ID from the peer list.
 
    ```sh
-   peer=31a7665e8006abd3ad80a02c11260a81
+   peer=6a4f2da54ba0ef0c4fb9122249ab37d2
    ```
 
 3. **Run** · Read the approved labels and current revision.
@@ -607,13 +607,13 @@ Studio has shared Media with Atlas. Supply your own trusted URL when adding a jo
 4. **ID** · Combine Media’s destination ID and revision as ID@REVISION.
 
    ```sh
-   ref=7f7efbe2c328ba908b75dfaacd4b1963@1
+   ref=5a9298f6a65aed8591d73abec63944b0@1
    ```
 
 5. **URL** · For this example, set the URL of the lab download.
 
    ```sh
-   url=http://127.0.0.1:36289/Coastline.bin
+   url=http://127.0.0.1:37695/Coastline.bin
    ```
 
 6. **Run** · Reserve Media for Studio before starting the file.
@@ -681,13 +681,13 @@ Start with Coastline downloading on Atlas and Studio receiving a copy.
 2. **ID** · Copy the complete ID of the download you want to inspect.
 
    ```sh
-   job=0143b9c3414a18abc14d0fbb12a93b0f
+   job=423038b9cb08f1d680a75cc789fcc4a0
    ```
 
 3. **ID** · Copy the device ID of the receiving peer.
 
    ```sh
-   peer=112d075abaab04edb2985ac34466e553
+   peer=0e549261f3fdd0de41c971f9883f38c8
    ```
 
 4. **Type** · Select a job and a specific device together.

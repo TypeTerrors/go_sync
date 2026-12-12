@@ -14,9 +14,7 @@ def first(binary, topic, ready, screen):
                 raise RuntimeError("Use docs/demo/isolated.sh for this recording")
             for name in names:
                 lab.setup([name])
-                lab.command(name, "--mode=background", "--name", name)
-            for name in names:
-                ready(lab, name)
+            lab.command("Studio", "--service", "--name", "Studio")
         else:
             lab.setup(names)
             destinations(lab, {"Studio": "Media"} if topic == "D14" else {"Studio": "Archive"})
@@ -28,9 +26,12 @@ def first(binary, topic, ready, screen):
         lab.feed.limit = 12*MIB
         with screen(lab) as ui:
             if topic == "A01":
+                ready(lab)
+                ready(lab, "Studio")
+                ui.wait("1 peer")
                 c = Clip(binary, topic, "Download once and watch both copies grow", ui,
-                         prerequisite="Start GoSync on two devices on a trusted LAN. Leave Receiving set to Automatic.")
-                c.show("Start", "Atlas found one peer. Search is ready for input.")
+                         prerequisite="On a trusted LAN, run `gosync --service` on Studio, then `gosync` on Atlas. Leave Studio on Automatic.")
+                c.show("Start", "Atlas is send only. Search is ready and Studio is online.")
                 c.type("coast", "Search by title. You can also paste a link or a hash.")
                 c.press("Enter", "Read the matches and check the highlighted title.", "Coastline After Dark")
                 c.press("d", "Start the selected result. Studio joins automatically.", "Coastline.bin")
@@ -60,11 +61,12 @@ def first(binary, topic, ready, screen):
                 lab.feed.limit = lab.feed.size
             lab.verify(job, *names)
             assert sum(lab.feed.hits.values()) == 1
-            c.show("Ready", "Both devices have finished checking their files.", "All copies ready")
             if topic == "D14":
+                c.show("Ready", "Both devices have finished checking their files.", "All copies ready")
                 assert lab.job("Studio", job)["path"].endswith("/Media/Coastline.bin")
                 c.finish("Studio staged the file in its inbox, then moved the verified copy to Media.", poster=7)
             else:
+                c.show("Ready", "Studio confirmed a verified file. It’s safe to close Atlas.", "Safe to disconnect")
                 c.finish("The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.", poster=poster)
 
 

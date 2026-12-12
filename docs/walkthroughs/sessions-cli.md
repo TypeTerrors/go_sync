@@ -102,7 +102,7 @@ Both peers belong to one group. Use the actual address and listening port of you
 2. **Run** · Connect to the other peer’s listening address.
 
    ```sh
-   gosync session add-peer 127.0.0.1:41651
+   gosync session add-peer 127.0.0.1:41363
    ```
 
 3. **Run** · Check the device ID and receive mode before sending.
@@ -139,7 +139,7 @@ Create a source folder called Clips. Existing files and future changes will be s
 2. **ID** · Use the folder peer ID for Studio.
 
    ```sh
-   peer=50c8ea4774a702cf7fa9a52f1c5a9904
+   peer=d22127164c64bd39a8fe3c3ea9c1d922
    ```
 
 3. **Run** · Start a one-way transfer. Keep the returned session ID.
@@ -176,7 +176,7 @@ Start the paired host before attaching to its folder controls.
 2. **ID** · Copy the full session ID.
 
    ```sh
-   sid=9c9af0aed4d30aeb0d080df336454b69
+   sid=97d71fdd0cf59f881d77b41b9beb9e43
    ```
 
 3. **Run** · Read the current path and tracked bytes.
@@ -213,7 +213,7 @@ Studio has a pending folder offer in Manual mode. Use a new, empty directory on 
 2. **ID** · Copy the full session ID.
 
    ```sh
-   sid=0840fc12fb9435c885cd223dc6197322
+   sid=811b867b9c57f4947f218fb746518fdf
    ```
 
 3. **Run** · Prepare an empty directory exclusively for Clips.
@@ -256,7 +256,7 @@ Run on the source after closing the external writer.
 2. **ID** · Copy the full session ID.
 
    ```sh
-   sid=c6856ea9cf7eb6b2452602335fc7419a
+   sid=dc7f5189b803eb19de26b62861100f13
    ```
 
 3. **Run** · Start verification only after the last write.
@@ -293,7 +293,7 @@ This command cancels immediately. Check the session ID first.
 2. **ID** · Copy the full session ID.
 
    ```sh
-   sid=1dec14a63938b5b3378b6c44fb6c4b69
+   sid=378416fbe830d9017ffadcfa726c9d2f
    ```
 
 3. **Run** · Stop watching only the chosen session.
@@ -330,7 +330,7 @@ The source changed while the session was canceled. Studio kept its earlier copy.
 2. **ID** · Copy the full session ID.
 
    ```sh
-   sid=b0f2aad8b975010399aca463a144f133
+   sid=d55e4c81c48f63ce65e90c906070ba9d
    ```
 
 3. **Run** · Resume using the same retained session ID.
@@ -482,7 +482,7 @@ Start the paired host before attaching to its folder controls.
 2. **ID** · Copy its full ID.
 
    ```sh
-   sid=83bd4eb081ca133ae40a9a55734fc714
+   sid=5f1d563f688af96187f6676d5452bb87
    ```
 
 3. **Type** · Use the folder manager’s direct entry point.

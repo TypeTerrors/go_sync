@@ -114,3 +114,11 @@ The receiver had DHT disabled, received 30 nested tracks through GoSync on each 
 Two temporary terminals with one stalled download could previously close together and skip the final warning. On build `e6bf0ef` both windows exited when sent Ctrl+C together. With the fix, all twelve simultaneous trials (six pairs and six trios) retained exactly one terminal with **Keep running** selected. The remaining terminal could dismiss the warning, finish the job and exit normally. Each connection has a private lease. When deciding which exit requires a check, the host excludes leases that have already requested a detach.
 
 The repeatable three-terminal test is in `integration/peer_roles.py`. The race suite `go test -race ./internal/peerprofile ./internal/control ./internal/downloads ./cmd/server` passed, including competing leases, promotion, duplicate release and unknown lease IDs.
+
+## Guide and deployment checks
+
+The production Compose and fixed-address examples both accept `GOSYNC_FANOUT`. The eight Compose scenarios passed again on Ubuntu ARM64 with a single preferred child. The default stays at two. The [physical test procedure](../demo/ROLE_LAB.md) covers the laptop, NAS, Plex, a returning desktop and a new service.
+
+Captured from build `3b2aa32` using 96 × 28 terminals and a separate Ubuntu ARM64 desktop guest, the guide has 209 shared and 55 Linux recordings, each with a still. This includes new send-only, service promotion, handoff, exit, local removal and resumed delivery sequences. The terminal GIFs measure 904 × 664. The inventory has 271 topics. 211 are verified, 53 have their Ubuntu variant and seven require only a Mac. All 60 macOS variants remain open.
+
+`make guide` checked the 264 recordings, step sequences, local links, eight generator tests and 443 controls across 68 files. The media ZIP and desktop text export each passed `scripts/test-offline-guide.py` under WebKitGTK 4.1 on Ubuntu. The checks cover search, keyboard navigation, history, wide and narrow layouts, local requests and media playback where included. Reviewed screenshots at 1260 × 970 and 390 × 820.
