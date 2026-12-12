@@ -230,6 +230,9 @@ func (j *job) requestChoice(ctx context.Context, receiver string, d dm.Choice, c
 		case codes.PermissionDenied:
 			return nil, errors.New("permission changed, choose again")
 		case codes.FailedPrecondition:
+			if change {
+				return nil, errors.New("move not applied, check the receiver’s choice or folder")
+			}
 			return nil, errors.New("location unavailable or copy already handled")
 		case codes.AlreadyExists:
 			return nil, errors.New("different location already reserved")

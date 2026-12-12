@@ -83,6 +83,18 @@ def exercise(binary):
             lab.verify(again,"Studio")
         print("PASS · receiver-only confirmation, escape preserves file and y moves it")
 
+        lab.feed.limit = 3*MIB
+        running = lab.downloads("Atlas", "add", lab.feed.url("Waves"))["id"]
+        until("active destination", lambda: lab.job("Studio", running, minimum=2*MIB))
+        lab.downloads("Studio", "move", running, "--folder", local)
+        result = lab.run("Atlas", "downloads", "move", running, "--destination", studio+"=default", check=False)
+        assert result.returncode and "move not applied" in result.stderr and str(local) not in result.stderr
+        assert str(local) not in str(lab.job("Atlas", running))
+        lab.feed.limit = lab.feed.size
+        lab.verify(running, "Studio", "Atlas")
+        assert Path(lab.job("Studio", running)["path"]).parent == local
+        print("PASS · receiver override rejected a later source change without revealing a local path")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
