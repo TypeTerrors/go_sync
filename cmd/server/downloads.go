@@ -23,6 +23,7 @@ import (
 )
 
 type downloadOptions struct {
+	asJSON                                       bool
 	routes                                       map[string]dm.Choice
 	incoming                                     string
 	resetMode, resetFolder, confirm              bool
@@ -54,6 +55,7 @@ gosync downloads host                  Run the standalone host in the foreground
 gosync downloads invite --name NAME --out NEW_DIR
 gosync downloads join --identity DIR   Enroll a fresh profile with an invitation
 
+Use --json with search, list or start for full details. Pipes use JSON automatically.
 Put options after the command and its input. Quote magnets and URLs.
 `
 
@@ -78,6 +80,10 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	flags := flag.NewFlagSet("downloads "+o.action, flag.ContinueOnError)
 	flags.Usage = func() { fmt.Fprint(flags.Output(), downloadsUsage); flags.PrintDefaults() }
 	profile := flags.String("profile", "", "Standalone profile directory (default: user config / gosync / cascade)")
+	switch o.action {
+	case "status", "attach", "shutdown", "background", "list", "start", "search":
+		flags.BoolVar(&o.asJSON, "json", !isatty.IsTerminal(os.Stdout.Fd()), "Print full results as JSON")
+	}
 	switch o.action {
 	case "invite":
 		flags.StringVar(&o.out, "out", "", "New private output directory")
@@ -188,7 +194,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	}
 	if o.action == "start" || o.action == "background" {
 		flags.Visit(func(f *flag.Flag) {
-			if f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" {
+			if f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" && f.Name != "json" {
 				o.hostFlags = append(o.hostFlags, "--"+f.Name+"="+f.Value.String())
 			}
 		})
@@ -264,7 +270,12 @@ func downloadsCommand(args []string) error {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			return json.NewEncoder(os.Stdout).Encode(catalog.Merge(results, catalog.BySeeds))
+			results = catalog.Merge(results, catalog.BySeeds)
+			if !o.asJSON {
+				fmt.Print(searchSummary(results))
+				return nil
+			}
+			return json.NewEncoder(os.Stdout).Encode(results)
 		}
 		if !isatty.IsTerminal(os.Stdin.Fd()) || !isatty.IsTerminal(os.Stdout.Fd()) {
 			return errors.New("open downloads in a terminal, or use gosync downloads list")
@@ -309,6 +320,10 @@ func downloadsCommand(args []string) error {
 		}
 		if err != nil {
 			return err
+		}
+		if !o.asJSON {
+			fmt.Print(downloadSummary(snapshot))
+			return nil
 		}
 		return json.NewEncoder(os.Stdout).Encode(snapshot)
 	}

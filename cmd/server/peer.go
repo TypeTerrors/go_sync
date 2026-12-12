@@ -22,7 +22,8 @@ import (
 const peerUsage = `gosync --mode=terminal       Open search and transfers on this peer
 gosync --mode=desktop        Open the installed native tray
 gosync --mode=background     Start this peer or return its current status
-gosync peer status           Inspect without starting anything
+gosync peer status [--json]  Inspect without starting anything
+gosync peer attach           Connect or start and show the current status
 gosync peer stop [--force]   Stop the selected local background peer
 gosync peer select --profile DIR | --config FILE
                              Remember a previously initialized peer
@@ -423,6 +424,10 @@ func (o downloadOptions) peerCommand(ctx context.Context) error {
 		if s.Running {
 			return errors.New("peer has been restarted by its supervisor")
 		}
+	}
+	if !o.asJSON {
+		fmt.Print(peerSummary(s))
+		return nil
 	}
 	return json.NewEncoder(os.Stdout).Encode(s)
 }
