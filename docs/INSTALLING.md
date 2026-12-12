@@ -12,6 +12,12 @@ The download, destination and shared peer controls in these guides require a **m
 
 You can build the native desktop package with `make desktop` on each supported system. See [build dependencies](DESKTOP.md#building-and-validation). An Apple Silicon CLI by itself contains no menu-bar app.
 
+## Read the guide offline
+
+The development desktop package includes searchable steps, commands and results. Open `/usr/share/doc/gosync-desktop/Walkthroughs.html` on Ubuntu. On macOS, choose **Show Package Contents** on GoSync.app and open `Contents/Resources/Walkthroughs.html`.
+
+For the animations, extract the separate `gosync-walkthroughs.zip` with its media folder intact and open `GoSync/index.html`. Press **/** to find a key, command or task, **Enter** to open the first match and **Esc** to clear the search. Select **Play GIF** when you want motion. The [recording guide](demo/README.md#export-an-offline-guide) explains how to build this archive from the checkout.
+
 ## Start a peer
 
 Pick a starting point. The terminal and tray control the same selected profile. They can stay open together.

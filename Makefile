@@ -47,6 +47,10 @@ check-guides:
 	$(GUIDE_PYTHON) docs/demo/links.py
 	$(GUIDE_PYTHON) -m unittest discover -s docs/demo -p 'test_*.py'
 
+.PHONY: guide
+guide: check-guides
+	$(GUIDE_PYTHON) docs/demo/offline.py --zip dist/gosync-walkthroughs.zip
+
 .PHONY: qualification
 qualification: test integration
 	python3 integration/operations.py

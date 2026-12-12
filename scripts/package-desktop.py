@@ -22,6 +22,10 @@ def copy_build_info(destination):
     (destination / "build-info.json").write_text(json.dumps(build, indent=2, sort_keys=True) + "\n")
 
 
+def copy_manuals(destination):
+    subprocess.run([sys.executable, "docs/demo/offline.py", "--desktop", destination], check=True)
+
+
 def copy_licenses(destination):
     """Ship upstream notices with the binaries, including transitive modules."""
     destination.mkdir(parents=True, exist_ok=True)
@@ -52,11 +56,8 @@ if system == "linux":
         (package / "usr/bin" / name).symlink_to("../lib/gosync/" + name)
     shutil.copy2("deploy/linux/gosync-desktop.desktop", package / "usr/share/applications")
     shutil.copy2("assets/icons/gosync.png", package / "usr/share/icons/hicolor/512x512/apps")
-    shutil.copy2("docs/DESKTOP.md", package / "usr/share/doc/gosync-desktop")
-    shutil.copy2("docs/DESKTOP_DEPENDENCIES.md", package / "usr/share/doc/gosync-desktop")
+    copy_manuals(package / "usr/share/doc/gosync-desktop")
     shutil.copy2("LICENSE", package / "usr/share/doc/gosync-desktop/copyright")
-    shutil.copy2("docs/INSTALLING.md", package / "usr/share/doc/gosync-desktop")
-    shutil.copy2("docs/TRANSFER_SESSIONS.md", package / "usr/share/doc/gosync-desktop")
     copy_licenses(package / "usr/share/doc/gosync-desktop/third-party")
     copy_build_info(package / "usr/share/doc/gosync-desktop")
     version_prefix = "0.1.0" if build["release"] else "0.1.0~dev"
@@ -108,8 +109,7 @@ elif system == "darwin":
                            stdout=subprocess.DEVNULL)
     subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(resources / "GoSync.icns")], check=True)
     shutil.copy2("LICENSE", resources / "LICENSE")
-    for doc in ["DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md", "TRANSFER_SESSIONS.md"]:
-        shutil.copy2("docs/" + doc, resources)
+    copy_manuals(resources)
     copy_licenses(resources / "third-party")
     copy_build_info(resources)
     # Ad-hoc signatures enable native execution; these are NOT Developer ID

@@ -8,6 +8,8 @@ Start a download on any of your computers. The others can start receiving verifi
 
 [Play the first download · 16 s](docs/media/walkthroughs/a01.gif) · [Read the steps](docs/walkthroughs/startup.md#a01)
 
+[Read the guide offline](docs/INSTALLING.md#read-the-guide-offline) with the desktop app or download the separate walkthrough archive for animations.
+
 ## Start here
 
 **Development build for macOS and Linux.** The public installer follows published releases. To try the features on this branch, use its matching desktop package or build from this checkout with Go 1.25.1 or newer.

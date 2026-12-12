@@ -53,6 +53,19 @@ make check-guides
 
 If the project has an external progress tracker, add `--tracker ../walkthroughs/progress.csv` to the guide update. A native topic stays partially recorded until every required variant is present. Keep raw native captures, invitation directories, logs and temporary accounts private. Use the platform-specific import commands to add only finished GIFs, stills and results.
 
+## Export an offline guide
+
+Use `make guide` with the Python environment active to run the audit and build `dist/gosync-walkthroughs.zip`. Unzip the entire directory and open `GoSync/index.html` in a browser. All media is local. A plain browser without scripts shows the full list of instructions and links. Desktop builds include a smaller `Walkthroughs.html` with the same instructions and search. Packaging the desktop needs only the Python standard library for this part.
+
+To test the local files on Linux, use a disposable display with WebKitGTK 4.1, GTK 3, PyGObject and Xvfb. The test opens an ephemeral WebKit context and checks navigation, playback, keyboard controls, request URLs and both desktop and narrow layouts.
+
+```sh
+unzip dist/gosync-walkthroughs.zip -d "$work"
+python3 docs/demo/offline.py --desktop "$work/package"
+xvfb-run -a -s '-screen 0 1440x1080x24' /usr/bin/python3 scripts/test-offline-guide.py "$work/GoSync/index.html"
+xvfb-run -a -s '-screen 0 1440x1080x24' /usr/bin/python3 scripts/test-offline-guide.py "$work/package/Walkthroughs.html"
+```
+
 ## Original README demo
 
 [← Back to GoSync](../../readme.md)
