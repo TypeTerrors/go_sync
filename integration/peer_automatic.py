@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import secrets
 import stat
+import time
 
 from peer_lab import Lab, MIB, until
 
@@ -82,6 +83,34 @@ def policies(binary):
         assert not lab.downloads("Mini", "list")["jobs"]
         assert sum(lab.feed.hits.values()) == 1
         print("PASS · auto discovery respects Manual before approval and Off throughout")
+
+
+def late_peers(binary):
+    """A newly discovered stranger and a returning private network have different access."""
+    with Lab(binary, size=6*MIB, delay=.002) as lab:
+        private = ["--network", secrets.token_hex(20)]
+        for name in ("Atlas", "Studio", "Left", "Right"):
+            lab.setup([name])
+        jobs = {}
+        for source, args in (("Atlas", []), ("Left", private)):
+            lab.command(source, "--mode=background", *args)
+            assert not online(lab, source)
+            job = lab.downloads(source, "add", lab.feed.url(source))["id"]
+            lab.verify(job, source)
+            jobs[source] = job
+
+        # Let the 15-second discovery window for small completed jobs expire.
+        time.sleep(16)
+        lab.command("Studio", "--mode=background")
+        lab.command("Right", "--mode=background", *private)
+        connected(lab, "Atlas", "Studio")
+        connected(lab, "Left", "Right")
+        lab.verify(jobs["Left"], "Right")
+        fresh = mirror(lab, "New", "Atlas", "Studio", ["Left", "Right"])
+        assert {r["id"] for r in lab.downloads("Studio", "list")["jobs"]} == {fresh}
+        assert {r["id"] for r in lab.downloads("Right", "list")["jobs"]} == {jobs["Left"]}
+        assert sum(lab.feed.hits.values()) == 3
+        print("PASS · solo downloads, named late catch-up and open history hidden from a new peer")
 
 
 def automatic(binary):
@@ -176,3 +205,4 @@ if __name__ == "__main__":
     automatic(args.binary)
     launch_conflict(args.binary)
     policies(args.binary)
+    late_peers(args.binary)
