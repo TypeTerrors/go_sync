@@ -23,6 +23,7 @@ services:
       - --name=${GOSYNC_NAME:-Plex}
       - --port=${GOSYNC_PORT:-50052}
       - --folder=/downloads
+      - --fanout=${GOSYNC_FANOUT:-2}
     volumes:
       - type: bind
         source: "${GOSYNC_PROFILE:?set GOSYNC_PROFILE}"

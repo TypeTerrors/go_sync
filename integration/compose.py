@@ -42,6 +42,7 @@ class Peer:
                         GOSYNC_PROFILE=str(self.profile), GOSYNC_DOWNLOADS=str(self.media),
                         GOSYNC_IDENTITY=str(self.directory / "identity"), GOSYNC_FILES=str(self.media),
                         GOSYNC_STATE=str(self.profile), GOSYNC_CONFIG=str(self.directory / "peer.json"))
+        self.env.pop("GOSYNC_FANOUT", None)
         project = root.name.replace("_", "0") + "-" + name.lower()
         self.args = ["docker", "compose", "-p", project, "-f", str(ROOT / "deploy" / filename)]
         if permanent:
@@ -53,6 +54,7 @@ class Peer:
         assert config["network_mode"] == "host" and config["user"] == UID
         if not permanent:
             assert config["read_only"] and config["command"][:2] == ["--service", "--foreground"]
+            assert "--fanout=2" in config["command"]
             assert all(not v["bind"].get("create_host_path") for v in config["volumes"])
 
     def call(self, *args):
@@ -74,6 +76,7 @@ class Peer:
         assert s["role"] == "service" and s["discovery"] == bool(lan)
         assert s.get("lan", "") == lan
         assert s["downloads"]["folder"] == "/downloads"
+        assert s["fanout"] == int(self.env.get("GOSYNC_FANOUT", "2"))
         return s["downloads"]["device"]["id"]
 
     def stop(self, kill=False):
@@ -106,6 +109,11 @@ class Peer:
 def downloads(root, image, stack):
     a = Peer(root, "Plex", 50052, image, stack)
     b = Peer(root, "NAS", 50053, image, stack)
+    invalid = run(*a.args, "run", "--rm", "-T", a.name,
+                  env=dict(a.env, GOSYNC_FANOUT="33"), check=False)
+    assert invalid.returncode and "fanout must be" in invalid.stderr
+    assert not list(a.profile.iterdir()), "invalid settings initialized a device"
+    b.env["GOSYNC_FANOUT"] = "1"
     a.media.rmdir()
     missing = run(*a.args, "run", "--rm", "-T", a.name, "--version", env=a.env, check=False)
     assert missing.returncode and not a.media.exists(), missing.stderr
@@ -135,6 +143,7 @@ def downloads(root, image, stack):
     bid = b.start()
     assert aid != bid
     until("mDNS", lambda: any(x["id"] == bid and x["online"] for x in a.listing().get("peers") or []), 30)
+    print("PASS · default fanout, single-child preference and invalid fanout rejection")
     print("PASS · offline start, TLS roots, PID 1, non-root host networking, restart and private multicast")
 
     feed = Feed(size=12*MIB, delay=.002)
@@ -204,6 +213,7 @@ def addresses(root, image, stack):
     bundle.mkdir(mode=0o700)
     for p, remote in ((a, 50057), (b, 50056)):
         p.env["GOSYNC_PEERS"] = f"127.0.0.1:{remote}"
+        p.env["GOSYNC_FANOUT"] = "0"
         p.args.extend(["-f", str(ROOT / "deploy/compose.addresses.yaml")])
     mount = str(bundle) + ":/enroll"
     a.call("run", "--rm", "-T", "-v", mount, a.name, "downloads", "invite",

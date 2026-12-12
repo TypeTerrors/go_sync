@@ -30,7 +30,9 @@ From a GoSync source checkout, use Docker Engine and the Compose plugin on Linux
 
    Expect a running **service**, foreground ownership, PID 1 and inbox `/downloads`. Only `/config` and `/downloads` persist. The image includes HTTPS roots. Its read-only filesystem uses a small temporary filesystem at `/tmp`. No shell, tray or init service is needed inside the image.
 
-3. On the Mac open `gosync` in a fresh terminal. If a saved permanent workspace takes precedence, open `gosync --mode=terminal`. Wait for Plex in **F2 → Peers**. Paste a URL, magnet or info hash and press Enter. Check **3 Transfers** for verified bytes and the name of a service holding the finished copy. No destination setup is required.
+3. **Optional relay preference.** Each receiver prefers a tree with two children per supplier. To exercise a chain with three computers, set `export GOSYNC_FANOUT=1` on both receiving hosts before starting Compose. Use `0` for a full mesh. Valid values are 0 through 32. A receiver can fall back to another supplier if its preferred relay disappears. The sender needs no special flags. [Watch a pending service finish after the laptop leaves](walkthroughs/transfers.md#c31).
+
+On the Mac open `gosync` in a fresh terminal. If a saved permanent workspace takes precedence, open `gosync --mode=terminal`. Wait for Plex in **F2 → Peers**. Confirm that the header says **Send only** if this computer should never collect the servers’ downloads. Paste a URL, magnet or info hash and press Enter. Check **3 Transfers** for verified bytes and the name of a service holding the finished copy. No destination setup is required.
 
 **Open LAN** lets nearby GoSync installations receive what you share and send downloads to the service. Only use it on a network you trust. The device name is a display label. GoSync checks keys, independently of device names, SSIDs and release versions. Allow mDNS over UDP 5353 and the selected TCP port between participating machines. Avoid router port forwarding. Linux host networking makes the process listen on the host and lets it reach host-local services, so keep the firewall scoped to trusted interfaces.
 
