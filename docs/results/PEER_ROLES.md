@@ -40,3 +40,9 @@ Roster expiry, opt-out, identity rotation, bounded membership and archive relay 
 docs/demo/isolated.sh python3 integration/peer_roles.py /path/to/gosync
 docs/demo/isolated.sh env GOSYNC_TEST_MDNS=1 go test ./cmd/server -run '^TestDownloads(Automatic)?LAN$' -count=1 -timeout=6m
 ```
+
+## Delivery confirmation
+
+Both two-day trials now require a fresh direct NAS confirmation with Plex paused and another confirmation for the second Mac download. The controller check returned one delivered job, then one unconfirmed job immediately after changing the NAS copy. The fixture for a 12 MiB filesystem also requires zero confirmed holders when a move fails and a positive answer only after publication at the requested destination. Cross-volume interruption and restart passed.
+
+The RPC authenticates the origin and signs a fresh challenge with the holder's device key. Dedicated race tests cover stale and relayed progress, older clients, wrong challenges, jobs, generations, digests and devices, modified contents with restored mtime, replacement, removal, different directory identity, bad proofs, missing state, incomplete jobs and pending moves. Run `go test -race ./internal/downloads -run 'TestConfirmation|TestForwardedLegacy' -count=3`. These checks ran on disposable data. An authenticated peer attests to its local state at the instant of the check. Later loss of a drive or a dishonest peer remains possible.

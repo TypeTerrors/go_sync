@@ -4,6 +4,7 @@ package downloads
 
 import (
 	"context"
+	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
@@ -32,6 +33,7 @@ import (
 const maxJobs = 256
 
 type Config struct {
+	Signer                 *ecdsa.PrivateKey
 	Lifetime               *peerprofile.Lifetime
 	LAN                    *autolan.Network
 	ResetMode, ResetFolder bool
@@ -54,6 +56,8 @@ type Config struct {
 // Registry and endpoint changes use mu. Each job owns its writer, progress
 // and cancellation independently, even when two jobs come from the same peer.
 type Manager struct {
+	verifiers    chan struct{}
+	probes       chan struct{}
 	roster       membership
 	cfg          Config
 	policyMu     sync.RWMutex
@@ -83,7 +87,7 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(parent)
-	m := &Manager{cfg: cfg, ctx: ctx, cancel: cancel, jobs: map[string]*job{}, dormant: map[string]*job{}, links: map[string]*link{}}
+	m := &Manager{verifiers: make(chan struct{}, 2), probes: make(chan struct{}, 4), cfg: cfg, ctx: ctx, cancel: cancel, jobs: map[string]*job{}, dormant: map[string]*job{}, links: map[string]*link{}}
 	if err := m.loadRoster(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("read service membership: %w", err)
@@ -136,6 +140,7 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 		}
 	}
 	if cfg.Addresses != nil {
+		m.network.Go(m.monitorDeliveries)
 		m.network.Add(1)
 		go m.discover()
 	}
@@ -467,7 +472,7 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 	if req.Folder == "" {
 		assignment = m.current().Inbox
 	}
-	rec := record{CatchUp: m.catchUpSet(h), Routes: routes, Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
+	rec := record{Shared: m.intendsToShare(h, routes), CatchUp: m.catchUpSet(h), Routes: routes, Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
 	j := m.newJob(rec)
 	m.mu.Lock()
 	defer m.mu.Unlock()

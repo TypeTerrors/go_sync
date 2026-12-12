@@ -15,17 +15,18 @@ type Activity struct {
 }
 
 type ActivityJob struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	State     string `json:"state"`
-	Origin    string `json:"origin"`
-	Total     int64  `json:"total"`
-	Bytes     int64  `json:"verified_bytes"`
-	Copies    int    `json:"copies,omitempty"`
-	Ready     int    `json:"ready,omitempty"`
-	Offline   int    `json:"offline,omitempty"`
-	Pending   int    `json:"pending,omitempty"`
-	Mirroring int    `json:"mirroring,omitempty"`
+	Delivery  Delivery `json:"delivery,omitzero"`
+	ID        string   `json:"id"`
+	Name      string   `json:"name"`
+	State     string   `json:"state"`
+	Origin    string   `json:"origin"`
+	Total     int64    `json:"total"`
+	Bytes     int64    `json:"verified_bytes"`
+	Copies    int      `json:"copies,omitempty"`
+	Ready     int      `json:"ready,omitempty"`
+	Offline   int      `json:"offline,omitempty"`
+	Pending   int      `json:"pending,omitempty"`
+	Mirroring int      `json:"mirroring,omitempty"`
 }
 
 func Active(state string) bool {

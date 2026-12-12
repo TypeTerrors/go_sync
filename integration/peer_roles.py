@@ -216,6 +216,11 @@ def resume_origin(binary):
         print("PASS · solo job checkpoint after terminal crash, explicit resume from verified offset")
 
 
+def confirmed(lab, source, job, holder_id):
+    return until("signed delivery proof", lambda: holder_id in
+                 lab.job(source, job).get("delivery", {}).get("holders", []), 20)
+
+
 def two_days(binary, named=False):
     """Run in real time past the Open LAN discovery window, with actual host restarts."""
     from peer_automatic import connected
@@ -256,6 +261,8 @@ def two_days(binary, named=False):
             lab.downloads(plex, "pause", a)
             lab.feed.limit = lab.feed.size
             lab.verify(a, mac, nas)
+            confirmed(lab, mac, a, ids[nas])
+            assert lab.job(mac, a)["delivery"].get("pending") == 1
             local = Path(lab.job(mac, a)["path"])
             assert local.resolve().is_relative_to(lab.home(mac))
             assert lab.job(plex, a, "paused")
@@ -291,6 +298,7 @@ def two_days(binary, named=False):
             assert not (lab.profile(mac)/"state/downloads/reservations.json").exists()
             c = send("Tomorrow")
             lab.verify(c, mac, *present)
+            confirmed(lab, mac, c, ids[nas])
             assert {r["id"] for r in lab.downloads(mac, "list")["jobs"]} == {a, c}
             assert not local.exists()
         stopped(lab, mac)

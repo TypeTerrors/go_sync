@@ -86,12 +86,17 @@ def small_volume(binary, root):
         lab.verify(job, "Atlas")
         failed = until("full drive", lambda: lab.job("Studio", job, "needs folder"))
         assert "space" in failed["error"] and not list(target.iterdir())
+        until("failed move visible to sender", lambda: any(p["id"] == receiver and p["state"] == "needs folder"
+              for p in lab.job("Atlas", job)["progress"]))
+        assert not lab.job("Atlas", job).get("delivery", {}).get("holders")
         source, = inbox.glob(".gosync-local-*")
         assert digest(source) == lab.feed.digest()
         filler.unlink()
         lab.downloads("Studio", "retry", job)
         lab.verify(job, "Studio")
         until("cleanup", lambda: not source.exists())
+        until("recipient confirms final publication", lambda: receiver in
+              lab.job("Atlas", job).get("delivery", {}).get("holders", []))
         assert digest(target/"Coastline.bin") == lab.feed.digest()
         assert not lab.run("Atlas", "downloads", "move", job, "--destination", route, check=False).returncode == 0
         assert sum(lab.feed.hits.values()) == 1

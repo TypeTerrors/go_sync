@@ -27,6 +27,8 @@ import (
 // Only Header and Signature cross the network. The original URL, validators,
 // device-local paths and signing key stay in the private state directory.
 type record struct {
+	Shared                    bool                 `json:",omitempty"`
+	PublishedID               diskID               `json:",omitzero"`
 	CatchUp                   map[string]string    `json:",omitempty"`
 	Archive                   bool                 `json:",omitempty"`
 	Move                      *moveIntent          `json:",omitempty"`
@@ -64,8 +66,15 @@ type signedHeader struct {
 }
 
 type job struct {
-	host *Manager
-	id   string
+	validationMu  sync.Mutex
+	validation    [sha256.Size]byte    // fingerprint of last verified published bytes and proofs
+	confirmations map[string]time.Time // guarded by mu
+	lastProbe     time.Time
+	probing       bool
+	loaded        bool
+	issue         string
+	host          *Manager
+	id            string
 	// Control operations are serialized separately from snapshots. Exactly
 	// one worker writes the payload and transitions its generation at a time.
 	control sync.Mutex
@@ -137,6 +146,7 @@ func (m *Manager) load(id string) (*job, error) {
 		return nil, err
 	}
 	j := m.newJob(r)
+	j.loaded = !dm.Active(r.State)
 	j.local.Parent = r.Parent
 	if p := r.Checkpoint; p != nil && (r.State == dm.Paused || r.State == dm.Failed || r.State == dm.NeedsFolder) {
 		j.local.Verified, j.local.Bytes, j.swarmBytes = slices.Clone(p.Verified), p.Bytes, p.SwarmBytes
@@ -189,6 +199,7 @@ func (j *job) view(detail bool) dm.Job {
 	r, h := j.rec, j.rec.Header
 	s := dm.Job{History: j.history, ID: j.id, Name: h.Name, Origin: h.Origin, Kind: h.Kind, Total: h.Total, State: r.State, Error: r.Error, Created: r.Created,
 		SwarmPeers: j.swarmPeers, Digest: hex.EncodeToString(h.Digest)}
+	s.Delivery = j.deliveryLocked(time.Now())
 	s.Folder = r.destination().Folder
 	s.ReceiverChoice = r.OwnerChoice
 	if r.Move != nil {
@@ -350,6 +361,7 @@ func (j *job) action(req dm.Request) error {
 	}
 	if next == dm.Queued {
 		j.history = false
+		j.loaded = false
 		j.start()
 	}
 	if next == dm.Canceled && state != dm.Offered {
@@ -494,6 +506,8 @@ func (j *job) prepare(h manifest, signature []byte, validator string) error {
 		j.rec.Stage = ".gosync-local-" + rand.Text()
 		j.local = dm.Progress{Peer: j.host.cfg.Device}
 		j.remote = map[string]report{}
+		j.confirmations = nil
+		j.rec.PublishedID = diskID{}
 	}
 	j.rec.Header = h
 	j.rec.Signature = signature
@@ -528,6 +542,10 @@ func (j *job) restore(ctx context.Context) error {
 			defer j.mu.Unlock()
 			j.payload = published
 			j.rec.State = dm.Complete
+			j.rec.PublishedID, err = published.stamp()
+			if err != nil {
+				return err
+			}
 			j.local.Bytes = h.Total
 			for i := 0; h.chunkLength(i) > 0; i++ {
 				j.local.Verified.Set(i)
@@ -672,6 +690,10 @@ func (j *job) finish(ctx context.Context) error {
 			return err
 		}
 		j.payload = j.storage(name)
+		j.rec.PublishedID, err = j.payload.stamp()
+		if err != nil {
+			return folderError(err)
+		}
 		j.rec.State = dm.Complete
 		if err = j.saveLocked(); err != nil {
 			return err

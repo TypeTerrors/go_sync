@@ -75,6 +75,9 @@ func peerSummary(s peerStatus) string {
 	fmt.Fprintf(&b, "Downloads    %d active  ·  %d mirroring  ·  %d need attention\n", a.Active, a.Mirroring, a.Attention)
 	for _, j := range a.Jobs[:min(4, len(a.Jobs))] {
 		fmt.Fprintf(&b, "  %-30s  %-17s  %s\n", shortText(j.Name, 30), catalog.Clean(j.State), displayBytes(j.Bytes))
+		if j.Delivery.Shared {
+			fmt.Fprintf(&b, "    Verified on %d services · %d pending · %d offline\n", len(j.Delivery.Holders), j.Delivery.Pending, j.Delivery.Offline)
+		}
 	}
 	sync := "unconfigured"
 	if s.Permanent != nil && s.Permanent.Configured {

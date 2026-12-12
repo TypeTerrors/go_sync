@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/ecdsa"
 	"crypto/sha256"
 	"crypto/tls"
 	"fmt"
@@ -96,6 +97,7 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 		if err != nil {
 			return nil, err
 		}
+		opts.Signer, _ = cert.PrivateKey.(*ecdsa.PrivateKey)
 		sum := sha256.Sum256(cert.Certificate[0])
 		opts.Device.ID = fmt.Sprintf("%x", sum[:16])
 		if cfg.LocalOnly {

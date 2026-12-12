@@ -11,3 +11,5 @@ func identityOfEntry(os.FileInfo) (diskID, error) { return diskID{}, os.ErrInval
 func identity(os.FileInfo) (diskID, error)        { return diskID{}, os.ErrInvalid }
 func privateFile(os.FileInfo) bool                { return false }
 func capacity(*os.File, int64) error              { return os.ErrInvalid }
+
+func changed(os.FileInfo) int64 { return 0 }

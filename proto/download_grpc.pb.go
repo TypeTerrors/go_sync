@@ -22,6 +22,7 @@ const (
 	DownloadService_List_FullMethodName         = "/DownloadService/List"
 	DownloadService_Describe_FullMethodName     = "/DownloadService/Describe"
 	DownloadService_ReadChunk_FullMethodName    = "/DownloadService/ReadChunk"
+	DownloadService_Confirm_FullMethodName      = "/DownloadService/Confirm"
 	DownloadService_Destinations_FullMethodName = "/DownloadService/Destinations"
 	DownloadService_Reserve_FullMethodName      = "/DownloadService/Reserve"
 )
@@ -37,6 +38,7 @@ type DownloadServiceClient interface {
 	Describe(ctx context.Context, in *DownloadRef, opts ...grpc.CallOption) (*DownloadDescriptor, error)
 	ReadChunk(ctx context.Context, in *DownloadRef, opts ...grpc.CallOption) (*DownloadChunk, error)
 	// Direct, certificate-bound calls. No destination data is forwarded.
+	Confirm(ctx context.Context, in *DeliveryChallenge, opts ...grpc.CallOption) (*DeliveryProof, error)
 	Destinations(ctx context.Context, in *DestinationQuery, opts ...grpc.CallOption) (*DestinationMenu, error)
 	Reserve(ctx context.Context, in *DownloadReservation, opts ...grpc.CallOption) (*DestinationAck, error)
 }
@@ -88,6 +90,16 @@ func (c *downloadServiceClient) ReadChunk(ctx context.Context, in *DownloadRef, 
 	return out, nil
 }
 
+func (c *downloadServiceClient) Confirm(ctx context.Context, in *DeliveryChallenge, opts ...grpc.CallOption) (*DeliveryProof, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeliveryProof)
+	err := c.cc.Invoke(ctx, DownloadService_Confirm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *downloadServiceClient) Destinations(ctx context.Context, in *DestinationQuery, opts ...grpc.CallOption) (*DestinationMenu, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DestinationMenu)
@@ -119,6 +131,7 @@ type DownloadServiceServer interface {
 	Describe(context.Context, *DownloadRef) (*DownloadDescriptor, error)
 	ReadChunk(context.Context, *DownloadRef) (*DownloadChunk, error)
 	// Direct, certificate-bound calls. No destination data is forwarded.
+	Confirm(context.Context, *DeliveryChallenge) (*DeliveryProof, error)
 	Destinations(context.Context, *DestinationQuery) (*DestinationMenu, error)
 	Reserve(context.Context, *DownloadReservation) (*DestinationAck, error)
 	mustEmbedUnimplementedDownloadServiceServer()
@@ -139,6 +152,9 @@ func (UnimplementedDownloadServiceServer) Describe(context.Context, *DownloadRef
 }
 func (UnimplementedDownloadServiceServer) ReadChunk(context.Context, *DownloadRef) (*DownloadChunk, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadChunk not implemented")
+}
+func (UnimplementedDownloadServiceServer) Confirm(context.Context, *DeliveryChallenge) (*DeliveryProof, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Confirm not implemented")
 }
 func (UnimplementedDownloadServiceServer) Destinations(context.Context, *DestinationQuery) (*DestinationMenu, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Destinations not implemented")
@@ -214,6 +230,24 @@ func _DownloadService_ReadChunk_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DownloadService_Confirm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeliveryChallenge)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).Confirm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_Confirm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).Confirm(ctx, req.(*DeliveryChallenge))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _DownloadService_Destinations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DestinationQuery)
 	if err := dec(in); err != nil {
@@ -264,6 +298,10 @@ var DownloadService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReadChunk",
 			Handler:    _DownloadService_ReadChunk_Handler,
+		},
+		{
+			MethodName: "Confirm",
+			Handler:    _DownloadService_Confirm_Handler,
 		},
 		{
 			MethodName: "Destinations",

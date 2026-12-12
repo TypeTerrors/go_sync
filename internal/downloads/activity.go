@@ -19,6 +19,7 @@ func (m *Manager) Activity() dm.Activity {
 		j.mu.Lock()
 		h := j.rec.Header
 		row := dm.ActivityJob{ID: j.id, Name: h.Name, Origin: h.Origin, State: j.rec.State, Bytes: j.local.Bytes, Total: h.Total}
+		row.Delivery = j.deliveryLocked(time.Now())
 		created[j.id] = j.rec.Created
 		if dm.Active(row.State) {
 			a.Active++

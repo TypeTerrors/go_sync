@@ -363,8 +363,15 @@ func (j *job) note(l *link, offer *pb.DownloadListing) {
 			continue
 		}
 		progress := dm.Progress{Peer: dm.Peer{ID: p.Id, Name: p.Name, LastSeen: now, Online: true}, Parent: p.Parent, State: p.State, Bytes: p.VerifiedBytes, Verified: p.Verified, Receiving: p.Receiving, Rate: p.Rate}
+		if i == 0 {
+			progress.Role = l.device.Role
+			progress.Handoff = l.device.Handoff
+		}
 		if i == 0 && h.Origin == j.host.cfg.Device.ID && len(p.DestinationLabel) <= 160 {
 			progress.Destination = p.DestinationLabel
+		}
+		if old.direct != direct || now.Sub(old.seen) >= offlineAfter || progress.State != dm.Complete || !progress.Handoff {
+			delete(j.confirmations, p.Id)
 		}
 		j.remote[p.Id] = report{progress: progress, direct: direct, seen: now, sequence: p.UpdatedMs}
 	}

@@ -42,7 +42,11 @@ func remoteID(ctx context.Context) (string, error) {
 }
 
 func (m *Manager) hello() *pb.DownloadHello {
-	return &pb.DownloadHello{Role: m.cfg.Lifetime.Role(), Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), DestinationsVersion: 1, ReceiveMode: m.current().Mode}
+	h := &pb.DownloadHello{Role: m.cfg.Lifetime.Role(), Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), DestinationsVersion: 1, ReceiveMode: m.current().Mode}
+	if !m.cfg.Lifetime.Temporary() && m.cfg.Signer != nil {
+		h.HandoffVersion = 1
+	}
+	return h
 }
 
 func (m *Manager) subscriptions() *pb.DownloadHello {
@@ -103,7 +107,7 @@ func (j *job) listing(id string, direct map[string]bool, hello *pb.DownloadHello
 	if hello.GetRole() == peerprofile.Interactive && h.Origin != id {
 		return nil
 	}
-	if j.history || j.rec.Private || !j.host.sameNetwork(h) || !h.eligible(id) || len(j.rec.Signature) == 0 {
+	if j.history || j.issue != "" || j.rec.Private || !j.host.sameNetwork(h) || !h.eligible(id) || len(j.rec.Signature) == 0 {
 		return nil
 	}
 	// Report an unaccepted or canceled copy only to devices already
@@ -116,6 +120,13 @@ func (j *job) listing(id string, direct map[string]bool, hello *pb.DownloadHello
 	archived := j.host.openLAN() && !j.rec.live()
 	if !j.allowListing(id, hello, archived) {
 		return nil
+	}
+	if !j.rec.Shared && len(j.rec.Key) > 0 && hello.GetReceiveMode() != "off" {
+		j.rec.Shared = true
+		if err := j.saveLocked(); err != nil {
+			j.rec.Shared = false
+			return nil
+		}
 	}
 	rev := sha256.Sum256(j.rec.Signature)
 	result := &pb.DownloadListing{Archive: archived, Job: j.id, Generation: h.Generation, Revision: rev[:], Progress: []*pb.DownloadProgress{progressMessage(j.localLocked())}}
@@ -187,7 +198,7 @@ func (s *service) access(ctx context.Context, ref *pb.DownloadRef) (record, *pay
 		j.mu.Lock()
 		defer j.mu.Unlock()
 		r := j.rec
-		if !j.history && !r.Private && s.host.sameNetwork(r.Header) && r.participant(id) && r.Header.eligible(id) && r.Header.Generation == ref.Generation && len(r.Signature) > 0 && r.State != dm.Canceled && r.State != dm.Offered {
+		if !j.history && j.issue == "" && !r.Private && s.host.sameNetwork(r.Header) && r.participant(id) && r.Header.eligible(id) && r.Header.Generation == ref.Generation && len(r.Signature) > 0 && r.State != dm.Canceled && r.State != dm.Offered {
 			if r.State == dm.Paused || r.State == dm.Failed || !j.local.Verified.Has(int(ref.Index)) {
 				return r, nil, nil
 			}

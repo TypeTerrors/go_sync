@@ -115,6 +115,16 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 		var result any
 		var err error
 		switch req.Action {
+		case "check-exit":
+			if len(downloads) == 0 {
+				err = errors.New("no download host")
+			} else if host, ok := downloads[0].(interface {
+				CheckExit(context.Context) (dm.ExitReport, error)
+			}); ok {
+				result, err = host.CheckExit(r.Context())
+			} else {
+				err = errors.New("update GoSync to check delivery")
+			}
 		case "start-service":
 			if host, ok := controller.(terminalHost); ok {
 				err = host.StartService()
@@ -258,6 +268,12 @@ func (c *Client) Snapshot(ctx context.Context) (sessions.Snapshot, error) {
 		err = fmt.Errorf("incompatible local control protocol %d", out.Protocol)
 	}
 	return out, err
+}
+
+func (c *Client) CheckExit(ctx context.Context) (dm.ExitReport, error) {
+	var report dm.ExitReport
+	err := c.call(ctx, &request{Action: "check-exit"}, &report)
+	return report, err
 }
 
 func (c *Client) Downloads(ctx context.Context) (dm.Snapshot, error) {

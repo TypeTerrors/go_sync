@@ -289,6 +289,7 @@ func (j *job) adopt(ctx context.Context, mv moveIntent) error {
 	}
 	j.rec.Assigned, j.rec.Folder = mv.Target, mv.Target.Folder
 	j.rec.FinalName, j.rec.Move = mv.Candidate, nil
+	j.rec.PublishedID = mv.Token
 	j.rec.State, j.rec.Error = dm.Complete, ""
 	if err := j.saveLocked(); err != nil {
 		j.rec = old
