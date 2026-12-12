@@ -20,7 +20,11 @@ For the animations, extract the separate `gosync-walkthroughs.zip` with its medi
 
 ## Start a peer
 
-Use the same binary on every machine. On a laptop, run `gosync` in a terminal. On each machine that should receive and keep files, run `gosync --service`. A trusted LAN needs no invitation or folder selection. For Docker on a Plex server, follow the [Linux container guide](DOCKER.md).
+For [a torrent on this computer](walkthroughs/startup.md#a32), run `gosync` and paste a magnet or search for a title. Press **F1** for the optional tour. New profiles share automatically on Open LAN. Use it only on a trusted network.
+
+For [a copy on another computer](walkthroughs/startup.md#a33), also run `gosync --service` on that computer or [use Docker](DOCKER.md). It can join after you open the laptop. **Ctrl+P** shows receivers and optional folders.
+
+For edits in both directions, [set up permanent project sync](PROJECTS.md). For an independent archive, [back up a stopped replica](RECOVERY.md).
 
 | Start from | What happens |
 | --- | --- |

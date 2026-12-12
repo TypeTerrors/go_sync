@@ -33,6 +33,10 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Share one temporary peer between terminals](#a27)
 - [Open the laptop again tomorrow](#a28)
 - [Check the role of each computer](#a29)
+- [Take the quick tour](#a30)
+- [Add a receiver during a download](#a31)
+- [Download a torrent on this computer](#a32)
+- [Send a torrent to another computer as it downloads](#a33)
 
 <a id="a01"></a>
 
@@ -119,7 +123,7 @@ Desktop mode attached to the same peer. A sync folder is optional.
 
 [Play 14 s GIF](../media/walkthroughs/a05.gif) · [Full-size still](../media/walkthroughs/a05.png)
 
-Atlas and Studio have already been paired.
+Studio is running `gosync --service` on this trusted LAN.
 
 [![Start a send-only terminal](../media/walkthroughs/a05.png)](../media/walkthroughs/a05.gif)
 
@@ -146,9 +150,9 @@ Closing the last terminal ends this session. Downloads started elsewhere stay on
 
 ## Run in the background and attach to it
 
-[Play 12 s GIF](../media/walkthroughs/a06.gif) · [Full-size still](../media/walkthroughs/a06.png)
+[Play 14 s GIF](../media/walkthroughs/a06.gif) · [Full-size still](../media/walkthroughs/a06.png)
 
-Atlas and Studio have already been paired.
+Use a terminal on the computer that should receive files. Choose a trusted LAN.
 
 [![Run in the background and attach to it](../media/walkthroughs/a06.png)](../media/walkthroughs/a06.gif)
 
@@ -158,7 +162,7 @@ Atlas and Studio have already been paired.
    gosync --service
    ```
 
-2. **Enter** · Read the process ID and owner on the first line.
+2. **Enter** · This computer now accepts new downloads in the background.
 3. **Run** · The same process is online. Check the matching PID.
 
    ```sh
@@ -172,6 +176,7 @@ Atlas and Studio have already been paired.
    ```
 
 5. **Enter** · Connected to service means this peer can receive.
+6. **Ctrl+C** · Close this view. The service keeps running.
 
 Both commands used a single peer. The detached host stays up when you close the interface.
 
@@ -387,7 +392,7 @@ Pair both devices first. The local example uses loopback. Substitute the other d
 1. **Type** · Enter the known address of the other peer.
 
    ```sh
-   gosync --mode=background --no-mdns --peers 127.0.0.1:52939
+   gosync --mode=background --no-mdns --peers 127.0.0.1:34039
    ```
 
 2. **Enter** · Start Studio with direct connections only.
@@ -702,13 +707,13 @@ The profile remembers a derived key. Future launches can omit `--network`. A dif
 
 ## Download without a receiver
 
-[Play 16 s GIF](../media/walkthroughs/a25.gif) · [Full-size still](../media/walkthroughs/a25.png)
+[Play 14 s GIF](../media/walkthroughs/a25.gif) · [Full-size still](../media/walkthroughs/a25.png)
 
 No service is online. This example uses a fresh profile on a trusted LAN.
 
 [![Download without a receiver](../media/walkthroughs/a25.png)](../media/walkthroughs/a25.gif)
 
-1. **Run** · Check Send only and the peer count.
+1. **Run** · Start with gosync. The search field is ready.
 
    ```sh
    gosync
@@ -719,14 +724,8 @@ No service is online. This example uses a fresh profile on a trusted LAN.
 4. **d** · Start a download on this computer.
 5. **3** · Local only means this is your only copy.
 6. **Ctrl+C** · Close the temporary peer. Keep the file.
-7. **Run** · Confirm that no service stayed behind.
 
-   ```sh
-   gosync --status
-   ```
-
-
-The local file stays in the inbox. There is no confirmed backup on another computer.
+The local file stays in the inbox. No other computer has confirmed a copy.
 
 <a id="a26"></a>
 
@@ -865,3 +864,107 @@ Atlas is a temporary sender. Studio is running gosync --service.
 8. **Enter** · Check Atlas’s role and trust mode together.
 
 Only a receiving service shows Receiving and Destinations. Open gosync on that computer to change them.
+
+<a id="a30"></a>
+
+## Take the quick tour
+
+[Play 23 s GIF](../media/walkthroughs/a30.gif) · [Full-size still](../media/walkthroughs/a30.png)
+
+Start with a fresh profile on a trusted network.
+
+[![Take the quick tour](../media/walkthroughs/a30.png)](../media/walkthroughs/a30.gif)
+
+1. **Run** · Search is ready. The tour is optional.
+
+   ```sh
+   gosync
+   ```
+
+2. **F1** · The origin is the computer that starts a download.
+3. **Enter** · A second computer can save and forward verified chunks.
+4. **Enter** · In a shared project, edits and deletions go both ways.
+5. **Enter** · Keep an independent backup so you can undo a deletion.
+6. **Enter** · Return to Search. You can also leave at any time with Esc.
+
+The tour leaves your settings alone. Open it again with F1.
+
+<a id="a31"></a>
+
+## Add a receiver during a download
+
+[Play 19 s GIF](../media/walkthroughs/a31.gif) · [Full-size still](../media/walkthroughs/a31.png)
+
+Run `gosync` on Atlas. Both computers are on the same trusted LAN.
+
+[![Add a receiver during a download](../media/walkthroughs/a31.png)](../media/walkthroughs/a31.gif)
+
+1. **Atlas** · Start a download even if the other computer is off.
+2. **Type** · Type a title on Atlas.
+3. **Enter** · Select a result.
+4. **d** · Start downloading here.
+5. **Run** · On the second computer, start the receiving service.
+
+   ```sh
+   gosync --service --name Plex
+   ```
+
+6. **3** · Back on Atlas, see Plex copying the first half automatically.
+7. **Ready** · Wait for Safe to disconnect before leaving Atlas.
+
+Both computers have matching files. Plex received its copy without a second source download.
+
+<a id="a32"></a>
+
+## Download a torrent on this computer
+
+[Play 19 s GIF](../media/walkthroughs/a32.gif) · [Full-size still](../media/walkthroughs/a32.png)
+
+Use a magnet you have permission to download and share. This example uses a private test swarm on a trusted LAN with no GoSync receivers.
+
+[![Download a torrent on this computer](../media/walkthroughs/a32.png)](../media/walkthroughs/a32.gif)
+
+1. **Run** · Start GoSync. The search field is ready for a link.
+
+   ```sh
+   gosync
+   ```
+
+2. **Paste** · Paste a magnet link. A bare info hash works too.
+3. **Enter** · Start downloading. GoSync asks the swarm for the title.
+4. **f** · Check the file list and the local save folder.
+5. **Esc** · Return to the download. All 30 files have been verified.
+6. **3** · Local only means there is no confirmed GoSync service copy.
+7. **Ctrl+C** · Close GoSync. The downloaded files stay on this computer.
+
+The torrent finished on Atlas without a second computer. Its files are in ~/Downloads/GoSync.
+
+<a id="a33"></a>
+
+## Send a torrent to another computer as it downloads
+
+[Play 20 s GIF](../media/walkthroughs/a33.gif) · [Full-size still](../media/walkthroughs/a33.png)
+
+Use two computers on one trusted LAN. This recording uses a private torrent swarm and test files.
+
+[![Send a torrent to another computer as it downloads](../media/walkthroughs/a33.png)](../media/walkthroughs/a33.gif)
+
+1. **Run** · Start a receiver on Studio. The name is optional.
+
+   ```sh
+   gosync --service --name Studio
+   ```
+
+2. **Run** · Open GoSync on Atlas. Studio appears automatically.
+
+   ```sh
+   gosync
+   ```
+
+3. **Paste** · Paste a magnet link on Atlas.
+4. **Enter** · Only Atlas needs the link.
+5. **3** · Watch Studio receive chunks while Atlas is downloading.
+6. **Ready** · Wait for Safe to disconnect. Check Studio’s completed copy.
+7. **Ctrl+C** · Close the laptop session. Studio keeps its copy.
+
+Studio saved a separate copy of all 30 files. Start another download on Atlas whenever you like.

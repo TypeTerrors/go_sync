@@ -2,13 +2,16 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 from clips import Clip
 from peer_lab import Lab, MIB, until
 
 
 def metadata(binary, topic, ready, screen):
-    title = {"B15":"Paste a magnet and see what it contains",
+    title = {"A32":"Download a torrent on this computer",
+             "A33":"Send a torrent to another computer as it downloads",
+             "B15":"Paste a magnet and see what it contains",
              "B16":"Resolve a bare info hash",
              "B21":"Retry when metadata becomes available",
              "C07":"Read file sizes and per-file verification"}[topic]
@@ -23,6 +26,10 @@ def metadata(binary, topic, ready, screen):
                 fixture.stdin.flush()
                 return int(fixture.stdout.readline())
             with Lab(binary) as lab:
+                if topic == "A33":
+                    return send_magnet(lab, data, tell, title)
+                if topic == "A32":
+                    return solo_magnet(lab, data, tell, title)
                 # No invitations or manual addresses. Only the source can
                 # query the fixture DHT. Studio must use the LAN protocol.
                 for name in ("Atlas", "Studio"):
@@ -87,3 +94,65 @@ def metadata(binary, topic, ready, screen):
                         c.finish("Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.")
         finally:
             fixture.stdin.close()
+
+def solo_magnet(lab, data, tell, title):
+    from commands import line, shell
+    from peer_roles import stopped
+
+    lab.setup(["Atlas"])
+    with shell(lab) as ui:
+        c = Clip(lab.binary, "A32", title, ui,
+                 prerequisite="Use a magnet you have permission to download and share. This example uses a private test swarm on a trusted LAN with no GoSync receivers.")
+        line(c, "gosync", "Start GoSync. The search field is ready for a link.", "No receivers yet", ms=2900)
+        c.paste("magnet:?xt=urn:btih:" + data["hash"], "Paste a magnet link. A bare info hash works too.")
+        c.press("Enter", "Start downloading. GoSync asks the swarm for the title.", "Finding metadata", ms=2600)
+        job = lab.downloads("Atlas", "list")["jobs"][0]["id"]
+        tell("serve")
+        ui.wait("Field Recordings", 60)
+        c.press("f", "Check the file list and the local save folder.", "Track 01.raw", ms=2900)
+        done = until("solo torrent verified", lambda: lab.job("Atlas", job, "complete"), 55)
+        assert len(done["files"]) == 30 and done["total"] == data["bytes"]
+        assert done["info_hash"] == data["hash"] and not done.get("delivery", {}).get("shared")
+        original, saved = Path(data["path"]), Path(done["path"])
+        assert tell("queries") > 0 and not lab.feed.hits
+        ui.wait("SHA-256")
+        c.press("Esc", "Return to the download. All 30 files have been verified.", "Field Recordings")
+        c.press("3", "Local only means there is no confirmed GoSync service copy.", "Local only · no service copy", ms=3000)
+        c.press("Ctrl+C", "Close GoSync. The downloaded files stay on this computer.", "Atlas $")
+        stopped(lab)
+        for src in original.rglob("*.raw"):
+            assert (saved / src.relative_to(original)).read_bytes() == src.read_bytes()
+        c.finish("The torrent finished on Atlas without a second computer. Its files are in ~/Downloads/GoSync.", poster=-2)
+
+def send_magnet(lab, data, tell, title):
+    from commands import line, shell
+    from peer_automatic import connected
+
+    for name in ("Atlas", "Studio"):
+        lab.setup([name])
+    with shell(lab, "Studio") as receiver, shell(lab) as origin:
+        c = Clip(lab.binary, "A33", title, receiver,
+                 prerequisite="Use two computers on one trusted LAN. This recording uses a private torrent swarm and test files.")
+        line(c, "gosync --service --name Studio", "Start a receiver on Studio. The name is optional.", "Running  ·  PID", ms=2900)
+        c.ui = origin
+        line(c, "gosync", "Open GoSync on Atlas. Studio appears automatically.", "Automatic copies", ms=2800)
+        connected(lab, "Atlas", "Studio")
+        c.paste("magnet:?xt=urn:btih:" + data["hash"], "Paste a magnet link on Atlas.")
+        c.press("Enter", "Only Atlas needs the link.", "Finding metadata")
+        job = lab.downloads("Atlas", "list")["jobs"][0]["id"]
+        tell("serve")
+        origin.wait("Field Recordings", 60)
+        until("first verified chunk on Studio", lambda: lab.job("Studio", job, minimum=MIB))
+        assert lab.job("Atlas", job)["state"] != "complete"
+        c.press("3", "Watch Studio receive chunks while Atlas is downloading.",
+                lambda s: "Field Recordings" in s and re.search(r"Studio.*\s[1-9]\d?%", s), ms=3600)
+        source = Path(data["path"])
+        for name in ("Atlas", "Studio"):
+            done = until(name + " complete", lambda: lab.job(name, job, "complete"))
+            assert len(done["files"]) == 30 and done["total"] == data["bytes"]
+            for src in source.rglob("*.raw"):
+                assert (Path(done["path"]) / src.relative_to(source)).read_bytes() == src.read_bytes()
+        c.show("Ready", "Wait for Safe to disconnect. Check Studio’s completed copy.", "Safe to disconnect", ms=3200)
+        c.press("Ctrl+C", "Close the laptop session. Studio keeps its copy.", "Atlas $")
+        assert lab.job("Studio", job, "complete") and tell("queries") > 0
+        c.finish("Studio saved a separate copy of all 30 files. Start another download on Atlas whenever you like.", poster=-3)

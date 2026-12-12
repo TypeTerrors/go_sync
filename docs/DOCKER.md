@@ -38,9 +38,13 @@ On the Mac open `gosync` in a fresh terminal. If a saved permanent workspace tak
 
 **Open LAN** lets nearby GoSync installations receive what you share and send downloads to the service. Only use it on a network you trust. The device name is a display label. GoSync checks keys, independently of device names, SSIDs and release versions. Allow mDNS over UDP 5353 and the selected TCP port between participating machines. Avoid router port forwarding. Linux host networking makes the process listen on the host and lets it reach host-local services, so keep the firewall scoped to trusted interfaces.
 
+## Offer named folders from a service
+
+Use any labels that make sense on the origin, such as **Archive**, **Audio** or **Datasets**. In Compose, bind each existing host directory into the GoSync container and list one `Label=/container/path` per line in `GOSYNC_DESTINATIONS`. Grant access with `GOSYNC_ORIGINS`. The [example](../deploy/compose.plex.yaml) uses media folders. Change the labels, paths and bind mounts together for other uses. A destination is for a finished download. To keep later edits and deletions synchronized, follow [project setup](PROJECTS.md).
+
 ## Use your Plex libraries
 
-Keep Plex running. Give GoSync a separate inbox for partial files and mount the same two host directories Plex already reads. Once the origin chooses **Movies** or **TV Shows**, GoSync verifies the download and moves it into that library. An unassigned download stays in the inbox.
+Keep Plex running. Give GoSync a separate inbox for partial files and mount the same two host directories Plex already reads. Once the origin chooses **Movies** or **TV Shows**, GoSync verifies the download and moves it into that library. Plex sees the finished file on its next library scan. Enable automatic scanning in Plex if you want it to appear without a manual scan. An unassigned download stays in the inbox.
 
 ```text
 Origin (Mac)   ── verified chunks ──►   GoSync on the Plex server

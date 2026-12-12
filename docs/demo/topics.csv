@@ -28,6 +28,10 @@ A26,Keep a live download running,shared
 A27,Share one temporary peer,shared
 A28,Return the next day,shared
 A29,Check each peer’s role,shared
+A30,Take the quick tour,shared
+A31,Add a receiver during a download,shared
+A32,Download a torrent on this computer,shared
+A33,Send a torrent to another computer as it downloads,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared
@@ -123,6 +127,8 @@ D37,Cancel a batch review,shared
 D38,Choose the current folder,shared
 D39,Return a known service,shared
 D40,Add a new Open LAN receiver,shared
+D41,Choose a Plex folder from the origin,shared
+D42,Return a receiver to its inbox,shared
 E01,Open dashboard,macOS + Ubuntu
 E02,Search & Download,macOS + Ubuntu
 E03,Activity,macOS + Ubuntu
@@ -270,3 +276,7 @@ F90,Choose the scan intervals,shared
 F91,Keep incoming folders separate,shared
 F92,Seed an existing shared folder,shared
 F93,Join with existing files,shared
+F94,Continue a project on another computer,shared
+F95,Recover a deleted project file,shared
+F96,Create an independent backup,shared
+F97,Recover on a clean computer,shared

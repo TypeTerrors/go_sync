@@ -35,8 +35,10 @@
     "ctrl+c": "A17 A25 A26 C27 C28 C29 C31 C32 C33",
     "ctrl+d": "B18",
     "ctrl+o": "B19",
+    "ctrl+p": "D41 D42 A30",
     "enter": "B02",
     "esc": "C04",
+    "f1": "A30",
     "f2": "C16",
     "tab": "C04"
   },
@@ -88,6 +90,7 @@
     "enter": "B05 C06",
     "esc": "B05",
     "f": "C07",
+    "f1": "A30",
     "home": "C07",
     "j": "C08",
     "left": "B03 C06",
@@ -116,6 +119,7 @@
     "down": "C16 C24 C26",
     "enter": "C16 C23 C24 C26 D07",
     "esc": "C23",
+    "f1": "A30",
     "f2": "C16 C26",
     "q": "A17",
     "r": "C23",
@@ -129,6 +133,13 @@
     "left": "D21",
     "s": "D23 D25",
     "up": "D25"
+  },
+  "cascade/peersKey": {
+    "down": "C22",
+    "enter": "C22 D41",
+    "right": "D41 D42",
+    "u": "D42",
+    "up": "C22"
   },
   "cascade/receiveUpdate": {
     "a": "D08",
@@ -171,10 +182,15 @@
     "space": "B09",
     "up": "B09"
   },
+  "cascade/startKey": {
+    "ctrl+p": "D41 D42 A30",
+    "f1": "A30"
+  },
   "cascade/tabs": {
     "Downloads": "C16",
     "Folder Transfers": "C16 F01",
     "Peers": "A29 C22 D40",
+    "Quick tour": "A30",
     "Settings": "A29 C23"
   },
   "cascade/targetKey": {
@@ -185,6 +201,20 @@
     "space": "D02 D03",
     "u": "D02",
     "up": "D02"
+  },
+  "cascade/tourKey": {
+    "1": "A30",
+    "2": "A30",
+    "3": "A30",
+    "4": "A30",
+    "ctrl+p": "D41 D42 A30",
+    "down": "A30",
+    "enter": "A30",
+    "f1": "A30",
+    "left": "A30",
+    "p": "A30",
+    "right": "A30",
+    "up": "A30"
   },
   "cascade/updatePicker": {
     "ctrl+d": "B08",
@@ -218,6 +248,7 @@
     "--tray": "A04 A16",
     "--version": "F68",
     "-version": "F68",
+    "backup": "F96",
     "complete": "F81",
     "config": "F72",
     "destinations": "D10",
@@ -227,6 +258,7 @@
     "inspect": "F75",
     "peer": "A18",
     "prune": "F80",
+    "recover": "F96 F97",
     "rescan": "F74",
     "restore": "F78 F79",
     "session": "F46",
@@ -283,6 +315,7 @@
     "stop": "F64"
   },
   "cli/flags": {
+    "archive": "F96 F97",
     "authority": "F70",
     "bootstrap": "F92 F93",
     "chunk-size": "F89",
@@ -314,7 +347,7 @@
     "no-dht": "F88",
     "no-mdns": "A14",
     "older-than": "F80",
-    "out": "F69",
+    "out": "F69 F96 F97",
     "path": "F77",
     "peer": "F49",
     "peers": "A14",
@@ -327,6 +360,7 @@
     "session": "F59",
     "sessions-only": "F87",
     "setup": "A22 A08 A10 A11",
+    "sha256": "F96 F97",
     "show-path": "F42",
     "source": "F49",
     "state-dir": "F85",

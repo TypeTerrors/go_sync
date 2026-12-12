@@ -18,8 +18,15 @@ from chapters import CHAPTERS, section
 HERE = Path(__file__).resolve().parent
 MEDIA = HERE.parent / "media" / "walkthroughs"
 PLATFORMS = {"shared": "Terminal", "macOS": "macOS", "ubuntu": "Ubuntu"}
+START_HERE = {
+    "a32": "Download a torrent here",
+    "a33": "Send a torrent to another computer",
+    "f94": "Continue a project on another computer",
+    "f96": "Back up a project and test recovery",
+}
+SHARING_SETUP = ("a31", "d41", "a30", "a06", "d42")
 MANUALS = ("DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md", "TRANSFER_SESSIONS.md",
-           "DOWNLOADS.md", "GUIDE.md", "DOCKER.md")
+           "DOWNLOADS.md", "GUIDE.md", "DOCKER.md", "PROJECTS.md", "RECOVERY.md")
 
 
 def prose(value):
@@ -31,11 +38,12 @@ def prose(value):
     return re.sub(r"`([^`\n]+)`", r"<code>\1</code>", encoded)
 
 
-def topic(key, entry, media):
+def topic(key, entry, media, heading, title):
     label = PLATFORMS[entry["platform"]]
-    title = escape(entry["title"])
-    slug, heading = CHAPTERS[section(entry["id"])]
-    html = [f'<article id="{key}" tabindex="-1">',
+    recording = escape(entry["title"])
+    alias = f' data-recording="{recording}"' if recording != title else ""
+    slug, _ = CHAPTERS[section(entry["id"])]
+    html = [f'<article id="{key}" tabindex="-1"{alias}>',
             f'<div class="meta"><span>{entry["id"]}</span> {label} &nbsp;·&nbsp; {escape(heading)}</div>',
             f'<h1>{title}</h1>']
     if entry["prerequisite"]:
@@ -51,7 +59,7 @@ def topic(key, entry, media):
             f'<a class="play" href="media/{key}.gif">Play GIF · {seconds} s</a>',
             f'<a href="media/{key}.png" target="_blank" rel="noopener">Full-size still</a>',
             f'<a href="media/{key}.gif" target="_blank" rel="noopener">Open GIF</a></div>',
-            f'<img loading="lazy" src="media/{key}.png" width="{w}" height="{h}" alt="{title}">'])
+            f'<img loading="lazy" src="media/{key}.png" width="{w}" height="{h}" alt="{recording}">'])
     html.append('<ol>')
     for step in entry["steps"]:
         html.append(f'<li><kbd>{escape(step["key"])}</kbd> {prose(step["text"])}')
@@ -70,19 +78,24 @@ def render(entries, media=True):
                 or entry["id"] != key[:3].upper()
                 or entry["gif"] != key + ".gif" or entry["still"] != key + ".png"):
             raise ValueError(f"unexpected recording name {key!r}")
-        chapters[section(entry["id"])].append(key)
+        if key not in START_HERE and key not in SHARING_SETUP:
+            chapters[section(entry["id"])].append(key)
+    # Keep each recording and anchor unique, even as new walkthroughs arrive.
+    groups = [("Start here", [key for key in START_HERE if key in entries]),
+              ("Set up sharing", [key for key in SHARING_SETUP if key in entries])]
+    groups.extend((heading, chapters[group]) for group, (_, heading) in CHAPTERS.items())
     nav, body = [], []
-    for group, (_, heading) in CHAPTERS.items():
-        keys = chapters[group]
+    for heading, keys in groups:
         if not keys:
             continue
         nav.append(f'<details><summary>{escape(heading)}</summary>')
         for key in keys:
             entry = entries[key]
             platform = entry["platform"]
+            title = escape(START_HERE.get(key, entry["title"]))
             label = "" if platform == "shared" else f' <small>{PLATFORMS[platform]}</small>'
-            nav.append(f'<a href="#{key}">{escape(entry["title"])}{label}</a>')
-            body.append(topic(key, entry, media))
+            nav.append(f'<a href="#{key}">{title}{label}</a>')
+            body.append(topic(key, entry, media, heading, title))
         nav.append('</details>')
     template = (HERE / "offline.html").read_text(encoding="utf-8")
     slots = {"count": str(len(entries)), "navigation": "\n".join(nav), "content": "\n".join(body)}

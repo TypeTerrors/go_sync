@@ -125,14 +125,23 @@ def sources(binary, topic):
 
 
 def record(binary, topic):
-    if topic in ("A25", "A26", "A27", "A28", "A29", "C27", "C28", "C29",
+    if topic in ("F96", "F97"):
+        from backup_clips import backup
+        backup(binary, topic)
+    elif topic in ("F94", "F95"):
+        from project_clips import project
+        project(binary, topic)
+    elif topic in ("A30", "A31", "D41", "D42"):
+        from start_clips import start_walkthrough
+        start_walkthrough(binary, topic)
+    elif topic in ("A25", "A26", "A27", "A28", "A29", "C27", "C28", "C29",
                  "C30", "C31", "C32", "C33", "D39", "D40"):
         from roles_clips import roles
         roles(binary, topic)
     elif topic in ("A01", "C06", "D14"):
         from first import first
         first(binary, topic, ready, screen)
-    elif topic in ("B15","B16","B21","C07"):
+    elif topic in ("A32","A33","B15","B16","B21","C07"):
         from metadata import metadata
         metadata(binary, topic, ready, screen)
     elif topic.startswith("A"):

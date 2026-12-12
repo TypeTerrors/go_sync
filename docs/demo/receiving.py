@@ -7,7 +7,7 @@ from peer_lab import Lab, MIB, until
 
 def settings(ui):
     ui.send("\x1bOQ")
-    ui.wait("Folder Transfers")
+    ui.wait("4   Settings")
     ui.send("4")
     ui.wait("Destinations")
 

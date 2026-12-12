@@ -2,16 +2,23 @@
 
 [Install and start](INSTALLING.md) · [Receiving](#receiving-and-final-locations) · [Shortcuts](#keyboard-guide) · [Shell examples](#background-operation-and-scripting) · [Troubleshooting](#troubleshooting)
 
-Start the file on whichever computer you’re using. A laptop can send today's download, leave once a server confirms its copy, then start a new download tomorrow without collecting the server's library. Receivers can pass on verified chunks while the file is still arriving. Only the initiating computer needs the original URL, magnet or local file.
-
-[![A source and receiver making progress at different speeds](media/walkthroughs/a01.png)](walkthroughs/startup.md#a01)
-
 ## Start here
 
-1. On a trusted LAN run [`gosync --service`](walkthroughs/startup.md#a06) once on each receiver. Leave **Automatic** enabled. For a media server see [Docker on Linux](DOCKER.md).
-2. Run [`gosync`](walkthroughs/startup.md#a05) in an interactive terminal on the laptop. Use `./gosync` for a local build. If bare startup selects a permanent workspace, use `gosync --mode=terminal` for Downloads.
-3. Check the header. **Send only** means the temporary session can supply your new downloads and receive progress reports. **Connected to service** means this terminal controls the running service, including its existing receiving policy. [Check the role of each computer](walkthroughs/startup.md#a29).
-4. Paste an input or search and press **Enter**. On a search result press **d**. To follow the transfer, leave the search box with **Esc** and press **3**. Check [when to close the laptop](#when-can-i-close-the-laptop).
+### Download on this computer
+
+Run [`gosync`](walkthroughs/startup.md#a32) in a terminal. Use `./gosync` for a local build. Search opens immediately. Paste a magnet link or info hash and press **Enter**, or type a title, press **Enter** and press **d** on a result. Press **f** to see the files. A fresh profile saves them in `~/Downloads/GoSync`.
+
+**Open LAN** can share new downloads automatically. Only use it on a trusted network. For a computer that must never share, [choose local-only setup](walkthroughs/startup.md#a11) before the first normal launch. A saved default permanent workspace keeps its startup behavior. Use `gosync --mode=terminal` for Downloads.
+
+Press [**F1**](walkthroughs/startup.md#a30) for an optional diagram of each workflow. Use **1–4** inside the tour to jump between downloads, copies, [project sync](PROJECTS.md) and [backup](RECOVERY.md). **Esc** returns to what you were doing.
+
+### Keep another copy
+
+On the second computer, run [`gosync --service`](walkthroughs/startup.md#a06) or start the [Linux container](DOCKER.md). Start either computer first. A receiver can [join during a download](walkthroughs/startup.md#a31). Your **origin** is the computer that started this download. It uses the original link. The service can receive and relay verified chunks right away. [See both copies of one torrent](walkthroughs/startup.md#a33).
+
+**Ctrl+P** opens Peers from Search. The inbox works automatically. For a different final folder, select a receiver, press **→**, choose an [approved folder](walkthroughs/receiving.md#d41) and press **Enter**. Press **u** in Peers to restrict the next download to specific devices. In Downloads press **Esc**, then **3** for the transfer tree and [check delivery](#when-can-i-close-the-laptop).
+
+**Send only** means your laptop skips downloads from other devices. **Connected to service** means a persistent service is already running and the terminal uses its receiving policy. Closing the terminal leaves that service running. [Check the roles](walkthroughs/startup.md#a29).
 
 On a receiver, open **Search & Download…** from the tray or run `gosync` to start a download there. The other services receive that file, too. Press **F2** to open the menu, even while typing. On a Mac, use **Fn + F2** if F2 controls brightness. Use **↑↓** to choose, **Enter** to open and **Esc** to go back.
 
@@ -41,7 +48,7 @@ The seven built-in search sources start enabled. [Change sources](#search-source
 
 ## Connect your computers
 
-Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23). Skip the peer list unless you want to restrict a job. **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects. A second send-only terminal on another computer will not receive files. Start a service on each computer that should keep copies.
+Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23). Skip the peer list unless you want to restrict a job. **Ctrl+P** or **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects. A second send-only terminal on another computer will not receive files. Start a service on each computer that should keep copies.
 
 | Who can participate? | How to start |
 | --- | --- |
@@ -122,7 +129,9 @@ The sender sees a label, availability and an opaque ID with a revision. It canno
 
 ### Pick or remember the final location
 
-On the **source**, press **Esc → u**, select the receiver and press **→**. Pick an approved location.
+**Future downloads** · On the origin press **Ctrl+P**, select the receiver and press **→**. **Enter** saves the highlighted location immediately. [Default inbox](walkthroughs/receiving.md#d42) clears it. This preference belongs to the origin. Other senders, existing files and the receiver’s access policy stay unchanged. A service can also [offer folders through its deployment](DOCKER.md#use-your-plex-libraries).
+
+**One download** · From Search, press **Esc → u**, select the receiver and press **→**. Pick an approved location.
 
 - **Enter** applies it to this job. Return to Receivers and confirm with **Enter**. Review the destination when prompted.
 - **s** [remembers the location](walkthroughs/receiving.md#d23) on this source for future eligible downloads. Press **Enter** to use it now as well. The preference saves immediately.
@@ -145,7 +154,8 @@ navigation, **/** resumes editing and **?** shows help. If a download is visible
 
 | In navigation mode | Action |
 | --- | --- |
-| **F2** then **1**, **2**, **3** or **4** | Switch to Downloads, Folder Transfers, Peers or Settings. Without F2 the numbers change the download layout. |
+| **F1** · **Ctrl+P** | Open the optional tour or the list of peers from Downloads. |
+| **F2** then **1**, **2**, **3** or **4** | Open Downloads, Quick tour, Peers or Settings. On a folder-capable profile, **2** opens Folder Transfers. |
 | **1** · **2** · **3** | Expand Search, split the screen, expand Transfers |
 | **Tab** · **b** | Move between search and transfers, toggle the peer sidebar or open Peers on narrow screens |
 | **←/→** · **↑/↓** | Change category, select a result or device |

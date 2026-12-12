@@ -23,6 +23,8 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Refresh the session list](#f20)
 - [Browse up and refresh a folder](#f21)
 - [Revise the folder transfer before sending](#f22)
+- [Continue a project on another computer](#f94)
+- [Recover a deleted project file](#f95)
 
 <a id="f01"></a>
 
@@ -478,3 +480,137 @@ Select Mini and Studio and open Review transfer.
 5. **Esc** · You can still go back before starting.
 
 No peer created a session or received files while the selection changed.
+
+<a id="f94"></a>
+
+## Continue a project on another computer
+
+[Play 24 s GIF](../media/walkthroughs/f94.gif) · [Full-size still](../media/walkthroughs/f94.png)
+
+Atlas and Studio run permanent two-way sync on Shared. Both have Go 1.22 or later. The status check uses jq. Save the test and the fix in your editor. Wait for each change to arrive before switching computers.
+
+[![Continue a project on another computer](../media/walkthroughs/f94.png)](../media/walkthroughs/f94.gif)
+
+1. **Atlas** · Check GoSync is running. Atlas sees two project files and one peer.
+
+   ```sh
+   gosync status --state-dir State | jq '{running, files, peers: (.peers | length)}'
+   ```
+
+2. **Atlas** · Atlas has a price calculator with no shipping fee.
+
+   ```sh
+   cd Shared && cat price.go
+   ```
+
+3. **Atlas** · Save a test on Atlas. A $45 order should cost $50.
+
+   ```sh
+   cat price_test.go
+   ```
+
+4. **Atlas** · Run it once to see the missing fee.
+
+   ```sh
+   go test -count=1
+   ```
+
+5. **Studio** · Switch to Studio. The test has already arrived.
+
+   ```sh
+   cd Shared && cat price_test.go
+   ```
+
+6. **Studio** · Confirm the same test fails here.
+
+   ```sh
+   go test -count=1
+   ```
+
+7. **Studio** · Edit price.go on Studio to add $5 and save.
+
+   ```sh
+   cat price.go
+   ```
+
+8. **Studio** · The test now passes on Studio.
+
+   ```sh
+   go test -count=1
+   ```
+
+9. **Atlas** · Back on Atlas, run the test against Studio’s fix.
+
+   ```sh
+   cat price.go && go test -count=1
+   ```
+
+
+Atlas sent the test to Studio. Studio sent the fix back. Both computers passed a fresh test run.
+
+<a id="f95"></a>
+
+## Recover a deleted project file
+
+[Play 25 s GIF](../media/walkthroughs/f95.gif) · [Full-size still](../media/walkthroughs/f95.png)
+
+This disposable permanent workspace has Go and jq. A deletion on Atlas reaches Studio. Stop both services and back up the remaining files and private state before recovery. Use the receiving computer’s history. The computer that deleted the file may have no copy.
+
+[![Recover a deleted project file](../media/walkthroughs/f95.png)](../media/walkthroughs/f95.gif)
+
+1. **Atlas** · This file is on both computers before the accidental deletion.
+
+   ```sh
+   cat Shared/price.go
+   ```
+
+2. **Studio** · Atlas deleted price.go. It’s gone on Studio too. Stop both services.
+
+   ```sh
+   ls Shared && gosync peer status --config Sync.json --json | jq '{running}'
+   ```
+
+3. **Backup** · Save a private copy of Studio’s folder and state before restoring.
+
+   ```sh
+   mkdir -m 700 Recovery && cp -R Shared State Recovery/
+   ```
+
+4. **History** · Read Studio’s retained versions for just this file.
+
+   ```sh
+   list=$(gosync history --sync-folder Shared --state-dir State --path price.go)
+   ```
+
+5. **Review** · Review the time, size and hash. This file has one version.
+
+   ```sh
+   echo "$list" | jq .
+   ```
+
+6. **Select** · Select only a single result. Check the ID before restoring.
+
+   ```sh
+   id=$(echo "$list" | jq -er 'select(length==1) | .[0].id') && echo "$id"
+   ```
+
+7. **Restore** · Restore that version on Studio as a new edit.
+
+   ```sh
+   gosync restore --sync-folder Shared --state-dir State --path price.go --version "$id"
+   ```
+
+8. **Studio** · Verify the recovered code on Studio. Restart both services.
+
+   ```sh
+   cat Shared/price.go
+   ```
+
+9. **Atlas** · Atlas received the restored file. The test passes.
+
+   ```sh
+   cd Shared && cat price.go && go test -count=1
+   ```
+
+
+Studio retained the pre-deletion contents. Restoring there and restarting both peers brought the same bytes back to Atlas. Recovery depends on intact, unpruned history.

@@ -648,16 +648,16 @@ Moving or deleting a standalone download stays local. Permanent folder sync has 
 
 [Play 14 s GIF](../media/walkthroughs/c31.gif) · [Full-size still](../media/walkthroughs/c31.png)
 
-Atlas is sending to two services. Mini has paused its copy. Leave Studio online to supply the rest.
+Atlas is sending to two services. Studio has paused its copy. Leave Mini online to supply the rest.
 
 [![Disconnect with another receiver still pending](../media/walkthroughs/c31.png)](../media/walkthroughs/c31.gif)
 
 1. **Start** · Both services received chunks before the download finished.
-2. **Check** · Verified on Studio is enough for a handoff.
-3. **Ctrl+C** · Close Atlas. Studio still has a complete file.
-4. **Switch** · Open Transfers on Mini. Its copy is still paused.
-5. **p** · Resume the remaining chunks from Studio.
-6. **Ready** · Mini has finished while Atlas is offline.
+2. **Check** · Verified on Mini is enough for a handoff.
+3. **Ctrl+C** · Close Atlas. Mini still has a complete file.
+4. **Switch** · Open Transfers on Studio. Its copy is still paused.
+5. **p** · Resume the remaining chunks from Mini.
+6. **Ready** · Studio has finished while Atlas is offline.
 
 A confirmed service can continue the cascade. Safe to disconnect does not mean every receiver has finished.
 

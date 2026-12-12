@@ -37,7 +37,7 @@ def automatic(binary, topic, ready):
                 c.show("Enter", "Check for Named LAN at the top of Search.", "Named LAN")
                 ready(lab)
                 c.show("Online", "Studio has proved it knows the same phrase.", "1 peer")
-                c.press("F2", "Open the menu to find Peers.", "Folder Transfers")
+                c.press("F2", "Open the menu to find Peers.", "Peers")
                 c.press("3", "Check the other computer in Peers.", "Studio")
                 assert phrase.encode() not in term.raw
                 c.finish("The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.")
@@ -49,7 +49,7 @@ def automatic(binary, topic, ready):
                 prompt(c, "gosync", "Attach to the same service from this shell.")
                 c.press("Enter", "The header shows Open LAN and one other computer.", "1 peer")
                 assert "Open LAN" in term.text()
-                c.press("F2", "Open the menu to find Peers.", "Folder Transfers")
+                c.press("F2", "Open the menu to find Peers.", "Peers")
                 c.press("3", "Find Studio in Peers. No invitation was needed.", "Studio")
                 lab.feed.limit = 3*MIB
                 job = lab.downloads("Studio", "add", lab.feed.url("Harbor"))["id"]
@@ -86,9 +86,20 @@ def startup(binary, topic, ready, screen):
             return lab.command("Atlas", "peer", "status")
         if topic in ("A22","A08","A09","A10","A11","A12","A13","A14","A07"):
             return identity(lab, topic, title, ready, screen)
-        stopped_pair(lab)
+        if topic in ("A05", "A06"):
+            if os.getenv("GOSYNC_PRIVATE_LAN") != "1":
+                raise RuntimeError("Use docs/demo/isolated.sh for automatic discovery")
+            lab.setup(["Atlas"])
+            if topic == "A05":
+                lab.setup(["Studio"])
+                lab.command("Studio", "--service", "--name", "Studio")
+            before = ("Studio is running `gosync --service` on this trusted LAN." if topic == "A05"
+                      else "Use a terminal on the computer that should receive files. Choose a trusted LAN.")
+        else:
+            stopped_pair(lab)
+            before = "Atlas and Studio have already been paired."
         with shell(lab) as term:
-            c = Clip(binary, topic, title, term, prerequisite="Atlas and Studio have already been paired.")
+            c = Clip(binary, topic, title, term, prerequisite=before)
             if topic == "A18":
                 prompt(c,"gosync --status","Check the selected profile. This command is read-only.")
                 c.press("Enter","Stopped means there is no host for this profile.","Stopped")
@@ -103,7 +114,7 @@ def startup(binary, topic, ready, screen):
                 prompt(c,"gosync","Start Downloads without a background service.")
                 c.press("Enter","Check Send only. Search already has focus.", "Send only")
                 ready(lab)
-                c.show("Online","Studio appears without opening a second window.", "1 peer online")
+                c.show("Online","Studio appears without opening a second window.", "Automatic copies")
                 c.type("coast","Type immediately. Search already has focus.")
                 c.press("Enter","Read the matching results while the peer stays online.", "Coastline After Dark")
                 assert status()["role"]=="interactive"
@@ -111,13 +122,13 @@ def startup(binary, topic, ready, screen):
                 return
             if topic == "A06":
                 prompt(c,"gosync --service","Run a peer without opening either interface.")
-                c.press("Enter","Read the process ID and owner on the first line.", "Running  ·  PID")
-                ready(lab)
+                c.press("Enter","This computer now accepts new downloads in the background.", "Running  ·  PID")
                 first=status()["pid"]
                 line(c,"gosync --status","The same process is online. Check the matching PID.",
                      lambda s: s.count(f"PID {first}") == 2)
                 prompt(c,"gosync","Attach to this peer from your shell.")
                 c.press("Enter","Connected to service means this peer can receive.", "Connected to service")
+                c.press("Ctrl+C", "Close this view. The service keeps running.", "Atlas $")
                 assert status()["pid"]==first
                 c.finish("Both commands used a single peer. The detached host stays up when you close the interface.",poster=2)
                 return
@@ -220,7 +231,7 @@ def identity(lab, topic, title, ready, screen):
         if topic=="A08":
             c.press("↓","Highlight Create a group.")
             c.press("Enter","Create the group on this device and open Downloads.", "Search or paste")
-            c.press("F2","Open the menu to find Settings.","Folder Transfers")
+            c.press("F2","Open the menu to find Settings.","Peers")
             c.press("4","Open Settings on the send-only terminal.","› Search sources")
             c.press("↑","Highlight Connection details.","› Connection details")
             c.press("Enter","Check the security method and trust group.","Trust group")
@@ -304,7 +315,7 @@ def profiles(lab, topic, title, ready, screen):
                 term.wait("Search or paste")
                 c=Clip(lab.binary,topic,title,term,prerequisite="Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.")
                 c.show("Check","Open the legacy profile in a terminal.")
-                c.press("F2","Open the menu from Downloads.","Folder Transfers")
+                c.press("F2","Open the menu from Downloads.","Peers")
                 c.press("4","Check the warning and the Local downloads only setting.","Local downloads only")
                 assert lab.command(name,"peer","status","--config",old)["insecure"]
         with shell(lab) as term:
@@ -320,7 +331,7 @@ def profiles(lab, topic, title, ready, screen):
                 with lab.terminal(name,"--mode=terminal","--config","secure.json") as check:
                     check.wait("Search or paste")
                     check.send("\x1bOQ")
-                    check.wait("Folder Transfers")
+                    check.wait("Peers")
                     c.ui=check
                     c.press("4","From the menu, open Settings on the new workspace.","› Receiving")
                     c.press("↑","Highlight Connection details.","› Connection details")

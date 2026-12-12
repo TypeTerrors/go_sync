@@ -1,7 +1,7 @@
 {
   "a01": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 134581,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 153421,
     "duration_ms": 16200,
     "frames": 16,
     "gif": "a01.gif",
@@ -11,10 +11,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "49941a3e7a03a7817d9fe820bad68738d1431eedf3d6cae70cebe4bbcafad3df",
+    "poster_sha256": "aca5e700f7872d6eb2c6f56830890ecf01373eeb1cb9eb1aaa9cef4a625fe3b6",
     "prerequisite": "On a trusted LAN, run `gosync --service` on Studio, then `gosync` on Atlas. Leave Studio on Automatic.",
     "result": "The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.",
-    "sha256": "4dc7ca30e00b667e6a9f520c2b01262047bebfd6f0385eef3f07e419046c9884",
+    "sha256": "4ff83e7124c92eaeb8dedeed19d0c17939991469b13dc2c83884a56843349ba7",
     "steps": [
       {
         "key": "Start",
@@ -147,8 +147,8 @@
     "title": "Start the desktop controls on Ubuntu"
   },
   "a05": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 72305,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 95843,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "a05.gif",
@@ -158,10 +158,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "cbbcc57d3a028b7997a64d316dc772fd5c6dad6b3a9fc2e0e4be74822dcca80c",
-    "prerequisite": "Atlas and Studio have already been paired.",
+    "poster_sha256": "e38e29471165a493aaec565902693af4ae4ab12a4d3882def46351fd475d7768",
+    "prerequisite": "Studio is running `gosync --service` on this trusted LAN.",
     "result": "Closing the last terminal ends this session. Downloads started elsewhere stay on the other devices.",
-    "sha256": "c3d5291ba3bec91eff7729eef2a53d9cc9e8c3c93c7d2a75235994da9f022e4a",
+    "sha256": "89c98d5c12f2cd4ac6f4b0772ebc794c3a119084496fe11af633c499e7941c97",
     "steps": [
       {
         "command": "gosync peer status",
@@ -194,10 +194,10 @@
     "title": "Start a send-only terminal"
   },
   "a06": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 81378,
-    "duration_ms": 12000,
-    "frames": 5,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 137904,
+    "duration_ms": 13900,
+    "frames": 6,
     "gif": "a06.gif",
     "id": "A06",
     "pixels": [
@@ -205,10 +205,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "fc6a739d5de60b4a1c4c91dab2ac69854a31e324d61c3ad356aed795c2029752",
-    "prerequisite": "Atlas and Studio have already been paired.",
+    "poster_sha256": "cd5bc97fb3c33ef86ade67a1a9177c7e082d2ee5dfdd8ce3da03eaa31aa2ee33",
+    "prerequisite": "Use a terminal on the computer that should receive files. Choose a trusted LAN.",
     "result": "Both commands used a single peer. The detached host stays up when you close the interface.",
-    "sha256": "1d0a344da396659c73be2d5f2d95861040a35f72cd518a27830428e73e6a805a",
+    "sha256": "7a88ec020dda176d187b899869f20f96569df0a5d81615cdcb6552dee78daa35",
     "steps": [
       {
         "command": "gosync --service",
@@ -217,7 +217,7 @@
       },
       {
         "key": "Enter",
-        "text": "Read the process ID and owner on the first line."
+        "text": "This computer now accepts new downloads in the background."
       },
       {
         "command": "gosync --status",
@@ -232,14 +232,18 @@
       {
         "key": "Enter",
         "text": "Connected to service means this peer can receive."
+      },
+      {
+        "key": "Ctrl+C",
+        "text": "Close this view. The service keeps running."
       }
     ],
     "still": "a06.png",
     "title": "Run in the background and attach to it"
   },
   "a07": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 80947,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 80867,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "a07.gif",
@@ -249,10 +253,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "9dfce7e7ad1e9dc6a7ca24942017fa8d75f965941de4f1e1074a5bd12dccad87",
+    "poster_sha256": "d163ca8858aa056055fdf9493e03c0360b2d657108d2c4e5ecba6df20604f070",
     "prerequisite": "Use two shells. A supervisor such as a service manager can own the first command.",
     "result": "GoSync respected the external owner. The first shell controlled this host.",
-    "sha256": "2b5160982b6ce5d96656de1d2c60d84407dded0e62b82c48c62a971c8c99957c",
+    "sha256": "1e1fbfc0529432e07e9e2fe1a30b4d33d21f7c68787b0adfdebf57d056182d45",
     "steps": [
       {
         "command": "gosync --service --foreground --name Atlas --no-mdns",
@@ -287,8 +291,8 @@
     "title": "Run under a foreground supervisor"
   },
   "a08": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 113371,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 124461,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "a08.gif",
@@ -298,10 +302,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "e02ff0e6b0c96965206f1f0bc93f122970bb271f2b6fa0228d694f159979594e",
+    "poster_sha256": "12bc1e694160fd311884b427e4af0e41ef366a971ade7fbaf37afe1fcc52e0d3",
     "prerequisite": "Run `gosync --mode=terminal --setup` on a new profile.",
     "result": "Atlas now owns this group. Issue a separate invitation for each additional device.",
-    "sha256": "71d5e60a14278590e86b76f5b83be05b2f647435ed5e6fb2267d71268a60e72a",
+    "sha256": "1408c325dbcd9659c153110de91fed67b1740af4447dfab6cbb8743571bd979d",
     "steps": [
       {
         "key": "Start",
@@ -336,8 +340,8 @@
     "title": "Create a trusted group"
   },
   "a09": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 47406,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 47512,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "a09.gif",
@@ -347,10 +351,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "17eb2fa8aaac6ddd3b67e7c65ba0ccafcda5e1602a604fdcf957a6a7f09ab530",
+    "poster_sha256": "d4f41683bff5189ce0ed9fd302af96cd76d7c57543b87f96351c9566bff171ec",
     "prerequisite": "Use the computer that created the group. Each new device needs its own invitation.",
     "result": "The invitation contains a private device key. Never share it with another device or send the group authority. Remove transport copies after enrolling Studio.",
-    "sha256": "300f157306ebd02603b86e1a491aa2b7eb6f141b3ef54450e8799ef1208fd41b",
+    "sha256": "e7627bbbcfb3b27b5f75e54c069eac7282cf334fdd4d8be8fad7366b5e05b598",
     "steps": [
       {
         "command": "gosync peer status",
@@ -376,8 +380,8 @@
     "title": "Invite a device to your group"
   },
   "a10": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 98513,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 116772,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "a10.gif",
@@ -387,10 +391,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "4cf58255f08c7fd5463b81da6edcff9da5b03347b113112d4ba6e3f3f8939a78",
+    "poster_sha256": "8db948ce3e09c4f061da681f34189116b669452aeca0a984c96cd834d1c04cee",
     "prerequisite": "Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.",
     "result": "Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.",
-    "sha256": "e6b735165fe6de3b9ed406e3161cc2e50f9b7e7ad3b25f176c5031fe1341ff82",
+    "sha256": "ede4963d61d0c34323a28990aa34380cf1a92ba9a93acafece75240d4b24a1ca",
     "steps": [
       {
         "key": "Start",
@@ -433,8 +437,8 @@
     "title": "Join a group and discover its peers"
   },
   "a11": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 101990,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 114340,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "a11.gif",
@@ -444,10 +448,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "c12ffa333d2529153f9e8a6769a5668694210ea1318edb37f9bc261737acf4d5",
+    "poster_sha256": "4550939b06e0d4ccc72d95a5b2441a248641d392850481f39ee6c54dc11173d1",
     "prerequisite": "Run `gosync --mode=terminal --setup` on a new profile.",
     "result": "The verified file is in the local inbox. This profile does not advertise or mirror downloads.",
-    "sha256": "7461fe2eeb2bef0b882ad88f8e29051c661c18b953802e4e5395d59ea13e23a0",
+    "sha256": "52a5b74e41cae5debcedab096d1696d50aabe207aebe22662b824c7032eee634",
     "steps": [
       {
         "key": "Start",
@@ -478,8 +482,8 @@
     "title": "Download on this computer only"
   },
   "a12": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 95157,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 96235,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "a12.gif",
@@ -489,10 +493,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "45e53341fa13ff62eda8f396b05815c118261469fca9319e68bfbca26e46ea6e",
+    "poster_sha256": "2453b775165f8d5f5d693789b0fa0df9452d467ee285de2632f62cb9a5e90600",
     "prerequisite": "GoSync found both a folder configuration and a previously used downloads profile. This menu appears only until you choose.",
     "result": "The existing job and PID survived selection. Use gosync peer select to choose another initialized profile.",
-    "sha256": "f76d864eb48d9afc552273d9f9964cb5445577bf37788483df48036db75419e9",
+    "sha256": "b669142ce176525f0043acd166422756a5219285e4e6bd51458786fe5a01975a",
     "steps": [
       {
         "key": "Start",
@@ -519,8 +523,8 @@
     "title": "Choose an existing peer and keep its history"
   },
   "a13": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 214667,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 227774,
     "duration_ms": 24400,
     "frames": 11,
     "gif": "a13.gif",
@@ -530,10 +534,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "dbb38df81ae94fdbb1ec5edc4c5f33ac256c8f0820cb055da2abdce25791d987",
+    "poster_sha256": "8a3cfaa10e6f569d58a50be43b1c0cb7db7c4738dfd44d79b0588c5a49bc1d51",
     "prerequisite": "Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.",
     "result": "The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.",
-    "sha256": "f72b67daf81aa3af80d0fb3a6d769a514de52153bfbdfe459d1dfd793693b083",
+    "sha256": "c862e271f834c6e7334b66e80e643c412b665a9346df8501fc591c3686440e44",
     "steps": [
       {
         "key": "Check",
@@ -590,8 +594,8 @@
     "title": "Upgrade a legacy workspace deliberately"
   },
   "a14": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 105020,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 126673,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "a14.gif",
@@ -601,13 +605,13 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "4d848a4478f6869f1432a50eeb6a4dd62f7f77a4a12f87e12bcb819a0b6faa0a",
+    "poster_sha256": "cc4e9ecebf4016cfcd87a3adbb9cec1b58dc34978e5602a2f819305cb18e3213",
     "prerequisite": "Pair both devices first. The local example uses loopback. Substitute the other device’s LAN address and listening port.",
     "result": "Studio connected to the paired device by address with multicast disabled.",
-    "sha256": "8ec71dceb62e2a9e01fe4cfb86852afa380af0ec9c7f16c27c34880a962d585b",
+    "sha256": "058c100e11d4f63584a40ebe785617dfc80b91f87a983231189e1a5814bbe852",
     "steps": [
       {
-        "command": "gosync --mode=background --no-mdns --peers 127.0.0.1:52939",
+        "command": "gosync --mode=background --no-mdns --peers 127.0.0.1:34039",
         "key": "Type",
         "text": "Enter the known address of the other peer."
       },
@@ -740,8 +744,8 @@
     "title": "Open the tray after starting a download"
   },
   "a17": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 204814,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 208338,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "a17.gif",
@@ -751,10 +755,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "582b14a3b9c3cba13f66219eec7c63cbf00f0762b41ff55d2febdbb503343282",
+    "poster_sha256": "af4c906461e2d9821e2a2c4af92cfe4faf7a6d4f39a2b9e205804a3a971c64cd",
     "prerequisite": "Atlas and Studio have already been paired.",
     "result": "Both devices progressed during the detach. The job ID and process ID stayed the same.",
-    "sha256": "2ffb61d7d6589ead41b351ac5ff45dd7ad905e5afd3aa289c2ea8de5d33436cc",
+    "sha256": "edcec3582d159b777fb61764ff1780208f5a02388e10fc7d3aaf88cd6fb0823b",
     "steps": [
       {
         "command": "gosync --service",
@@ -797,8 +801,8 @@
     "title": "Close the terminal and leave a job running"
   },
   "a18": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 33157,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 33103,
     "duration_ms": 12010,
     "frames": 3,
     "gif": "a18.gif",
@@ -808,10 +812,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b94b4bd71a1633b84a523fffdfa0e89120ca82614712fbdd9085c49a91e28e2e",
+    "poster_sha256": "c76c311a2808a352e533fef5e6f1dd32036db157b8e912e4375a5ea03691033b",
     "prerequisite": "Atlas and Studio have already been paired.",
     "result": "No process or socket was created by the two status checks.",
-    "sha256": "1dec036c0ec5113b6051bf0debef3614ace0ea59396a9c2e4e1b8c978d3c9dcf",
+    "sha256": "fbd79f5099c9fbf212331e440f75c09883cfccce91eca2b3b79189d4c200adf4",
     "steps": [
       {
         "command": "gosync --status",
@@ -832,8 +836,8 @@
     "title": "Check a stopped peer without starting it"
   },
   "a19": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 147040,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 148241,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "a19.gif",
@@ -843,10 +847,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "62677efa42ef6412c9d11455a2592a0d08ce69869f1617acd3b3b5ba8b9639f0",
+    "poster_sha256": "e3598e85415c60251d5457b37dd83b034ce9f80a87953b5629e9669df492838e",
     "prerequisite": "Atlas and Studio have already been paired.",
     "result": "The stopped profile restarted under a new PID and finished the original job.",
-    "sha256": "f61e7133378ff9451dbd5977503f615d53a442f3fba578d319f1076db79c5519",
+    "sha256": "f57c95fd5526d8055957d74c94c2645f9b614a6526136419c92d0ff2e1945469",
     "steps": [
       {
         "command": "gosync --service",
@@ -938,8 +942,8 @@
     "title": "Check the Linux service across logout"
   },
   "a22": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 72254,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 72231,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "a22.gif",
@@ -952,7 +956,7 @@
     "poster_sha256": "cdc8c3b0f64b42ee01e1b61c8c051666930ce3574210fb666abd03b368cc1428",
     "prerequisite": "Use a new profile before choosing how to connect.",
     "result": "No identity or profile choice was created. Reopen GoSync when you have the private invitation.",
-    "sha256": "33c4e1ed150a061c82f9306e49ee1e403a5f4ec3063b13916688a27b51e75a66",
+    "sha256": "4e9c1e752502aa0807ac5b1b11113b8858dd7bf7917598bbb7efb727a98f7d15",
     "steps": [
       {
         "command": "gosync --mode=terminal --setup",
@@ -994,8 +998,8 @@
     "title": "Leave first launch without enrolling"
   },
   "a23": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 176684,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 197718,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "a23.gif",
@@ -1005,10 +1009,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "861db5363ce832fdb48e6727f283ee22e36febf075eaf6c80013531ba049b442",
+    "poster_sha256": "735d7b3d4a11bb74fdaa6891e7b3cc436dee69f27d4b9324cef4e052f262113e",
     "prerequisite": "Use a trusted private LAN. Studio is running `gosync --service`. Both devices have fresh profiles.",
     "result": "Atlas automatically received a download started on Studio. Both copies match and only Studio fetched the original.",
-    "sha256": "95215eae351eea0ef8aa7e4ba86a833d002221753f482975fe7cd76a10b48db9",
+    "sha256": "76d5564cedf6d12088c14134e84ec924efe209523d14a5571b962c2845334081",
     "steps": [
       {
         "command": "gosync --service --name Atlas",
@@ -1053,8 +1057,8 @@
     "title": "Discover download peers automatically"
   },
   "a24": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 80120,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 105268,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "a24.gif",
@@ -1064,10 +1068,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f8affa9d318fdb3e15aa04b52e4b7d9da3b39c380dc0103a73034980176c178b",
+    "poster_sha256": "9d4bb192f2d81ceb8cb2b38089ac36180736150165b341a9763e958195d97c2b",
     "prerequisite": "Start Studio with `gosync --service --network -`. Pick a long, random phrase. Use the same phrase on Atlas.",
     "result": "The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.",
-    "sha256": "de54fb41b26f7b2f955e68b95b65db683eae4054579f62996616bbfc989f52bc",
+    "sha256": "ddb00959789c161a760ac97c125d11369ca8430d582b21e99cebae0f860bebee",
     "steps": [
       {
         "command": "gosync --mode=terminal --network -",
@@ -1099,10 +1103,10 @@
     "title": "Use a shared LAN phrase"
   },
   "a25": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 106521,
-    "duration_ms": 16300,
-    "frames": 11,
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 118240,
+    "duration_ms": 14200,
+    "frames": 10,
     "gif": "a25.gif",
     "id": "A25",
     "pixels": [
@@ -1110,15 +1114,15 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2e0668916aac9f222014b5e216f112a05beb29160288bccdcda48891249e01cf",
+    "poster_sha256": "85fbcbabff8bffea35ffdd5a189d924a7c1e039672cb4d897ce1f959958258b7",
     "prerequisite": "No service is online. This example uses a fresh profile on a trusted LAN.",
-    "result": "The local file stays in the inbox. There is no confirmed backup on another computer.",
-    "sha256": "e04e1016e9e6d6db45362d04b0c53f8aebda706ce53b621dcb1e44f8e4d61792",
+    "result": "The local file stays in the inbox. No other computer has confirmed a copy.",
+    "sha256": "05d2ab9d83f6607e93e2c7fd996bc9b88b4b71d63599fddd17f5f94d658f0fef",
     "steps": [
       {
         "command": "gosync",
         "key": "Run",
-        "text": "Check Send only and the peer count."
+        "text": "Start with gosync. The search field is ready."
       },
       {
         "key": "Type",
@@ -1139,20 +1143,14 @@
       {
         "key": "Ctrl+C",
         "text": "Close the temporary peer. Keep the file."
-      },
-      {
-        "command": "gosync --status",
-        "exit_code": 0,
-        "key": "Run",
-        "text": "Confirm that no service stayed behind."
       }
     ],
     "still": "a25.png",
     "title": "Download without a receiver"
   },
   "a26": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 182807,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 202015,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "a26.gif",
@@ -1165,7 +1163,7 @@
     "poster_sha256": "0dbb5f40fc1daf19d35717f59c1bd6f8596e2cae7d1841a9f10c1b0e2ad666bf",
     "prerequisite": "Open two shells on Atlas. A service can also receive files. Use a trusted network.",
     "result": "Atlas kept the same job and identity. Reopen with gosync. Use gosync peer stop to stop the service.",
-    "sha256": "dbb45a94d49c0fa62c18ca6795b68a3b69660ce932ed791ab60e26622d696604",
+    "sha256": "79baae4859f238aa8cb8c66bdb255bfbd00155fb12da692f1b204ca0ede77888",
     "steps": [
       {
         "command": "gosync",
@@ -1214,8 +1212,8 @@
     "title": "Keep a live download running in the background"
   },
   "a27": {
-    "build": "GoSync dev-72d057 (commit 72d0572f30989a582b752caa8bec1a529973073f)",
-    "bytes": 125265,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 156318,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "a27.gif",
@@ -1225,10 +1223,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d9d3d074b00258e51efb0a3f8cf47007da4a10001af39b8ae4333bc312d229ea",
+    "poster_sha256": "bacef111da85dd5732ec0b31003b3d2982254ddfe6eee5888a9c0f38862cd60a",
     "prerequisite": "Use two terminals with the same profile and no running service.",
     "result": "Only the final close ended this session. Neither inspection started a receiver.",
-    "sha256": "2befaef530755b3142bf59c4050078247b335b33693a2bbe8c73298d77b0ebb7",
+    "sha256": "33e223268bb9d278c9280f46295aa280cf2d34d6a80b2fa0b236654f6635ce8a",
     "steps": [
       {
         "command": "gosync",
@@ -1279,8 +1277,8 @@
     "title": "Share one temporary peer between terminals"
   },
   "a28": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 147656,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 153212,
     "duration_ms": 22600,
     "frames": 14,
     "gif": "a28.gif",
@@ -1290,10 +1288,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "663af29ddefc1751464fc11be32df745f9875cd7ec8201e6cfdf3d5f111b268b",
+    "poster_sha256": "d64b9b583b8959991e6799e63539b1368988ee3b1732d0457d0015dadbac8db8",
     "prerequisite": "Atlas already sent Harbor to Studio and moved its local copy away. Studio downloaded Evening while Atlas was off.",
     "result": "Atlas sent today’s file without importing Studio’s files or restoring yesterday’s local copy.",
-    "sha256": "c86d97fedeef1efc4dbd31bfdd559a85b745e7701d97080aeb2548320a90a0b6",
+    "sha256": "3874594e5656c7a2b8af4e768de32d48e07a91b062f8ce6798e0d500ff01b757",
     "steps": [
       {
         "command": "gosync",
@@ -1341,8 +1339,8 @@
     "title": "Open the laptop again tomorrow"
   },
   "a29": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 154215,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 194977,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "a29.gif",
@@ -1352,10 +1350,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "addf6aa669f132d401d5cf1839ad39b16c554b3169df8ae13fe2ee8892796b82",
+    "poster_sha256": "8525ddc3f8bdd813d70e2845ea0bac12a7320344210aff8465531e296861ff20",
     "prerequisite": "Atlas is a temporary sender. Studio is running gosync --service.",
     "result": "Only a receiving service shows Receiving and Destinations. Open gosync on that computer to change them.",
-    "sha256": "4a64a6ee8fb7ac499d61fff610e4e2729a92fa54ba01ec71056b8fa3cf4b0891",
+    "sha256": "477a834700f860e8b5472201858c5cdb424d536a248b9808aa0f424a55ea2176",
     "steps": [
       {
         "key": "Start",
@@ -1393,9 +1391,206 @@
     "still": "a29.png",
     "title": "Check the role of each computer"
   },
+  "a30": {
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 184325,
+    "duration_ms": 22900,
+    "frames": 6,
+    "gif": "a30.gif",
+    "id": "A30",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "c6a55fbd3e8da90b5653f46766555c4239edcf81c6e95210ce1faded37b68229",
+    "prerequisite": "Start with a fresh profile on a trusted network.",
+    "result": "The tour leaves your settings alone. Open it again with F1.",
+    "sha256": "0574314e311b12457304c1a18b1040f3557e089d937dc105dafb3070c4af1842",
+    "steps": [
+      {
+        "command": "gosync",
+        "key": "Run",
+        "text": "Search is ready. The tour is optional."
+      },
+      {
+        "key": "F1",
+        "text": "The origin is the computer that starts a download."
+      },
+      {
+        "key": "Enter",
+        "text": "A second computer can save and forward verified chunks."
+      },
+      {
+        "key": "Enter",
+        "text": "In a shared project, edits and deletions go both ways."
+      },
+      {
+        "key": "Enter",
+        "text": "Keep an independent backup so you can undo a deletion."
+      },
+      {
+        "key": "Enter",
+        "text": "Return to Search. You can also leave at any time with Esc."
+      }
+    ],
+    "still": "a30.png",
+    "title": "Take the quick tour"
+  },
+  "a31": {
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 156597,
+    "duration_ms": 18900,
+    "frames": 11,
+    "gif": "a31.gif",
+    "id": "A31",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "fa5b7556337461c98cde1fa8c01e4295686a504b49d05364e63ab18085a21c21",
+    "prerequisite": "Run `gosync` on Atlas. Both computers are on the same trusted LAN.",
+    "result": "Both computers have matching files. Plex received its copy without a second source download.",
+    "sha256": "4fe4667d62b20e6e4661b322276caa10e352f29111eb9869e0091950297602ac",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "Start a download even if the other computer is off."
+      },
+      {
+        "key": "Type",
+        "text": "Type a title on Atlas."
+      },
+      {
+        "key": "Enter",
+        "text": "Select a result."
+      },
+      {
+        "key": "d",
+        "text": "Start downloading here."
+      },
+      {
+        "command": "gosync --service --name Plex",
+        "key": "Run",
+        "text": "On the second computer, start the receiving service."
+      },
+      {
+        "key": "3",
+        "text": "Back on Atlas, see Plex copying the first half automatically."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for Safe to disconnect before leaving Atlas."
+      }
+    ],
+    "still": "a31.png",
+    "title": "Add a receiver during a download"
+  },
+  "a32": {
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 189136,
+    "duration_ms": 18800,
+    "frames": 7,
+    "gif": "a32.gif",
+    "id": "A32",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "9ab6dea93801d8f14479d8360ef78e1ee2333055cb5e67e3d8c4fda2836eabae",
+    "prerequisite": "Use a magnet you have permission to download and share. This example uses a private test swarm on a trusted LAN with no GoSync receivers.",
+    "result": "The torrent finished on Atlas without a second computer. Its files are in ~/Downloads/GoSync.",
+    "sha256": "fcb792b589b4d89caf419c0d2b3f10bf7e57b21dea99e739425113ae93c5a6e2",
+    "steps": [
+      {
+        "command": "gosync",
+        "key": "Run",
+        "text": "Start GoSync. The search field is ready for a link."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste a magnet link. A bare info hash works too."
+      },
+      {
+        "key": "Enter",
+        "text": "Start downloading. GoSync asks the swarm for the title."
+      },
+      {
+        "key": "f",
+        "text": "Check the file list and the local save folder."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the download. All 30 files have been verified."
+      },
+      {
+        "key": "3",
+        "text": "Local only means there is no confirmed GoSync service copy."
+      },
+      {
+        "key": "Ctrl+C",
+        "text": "Close GoSync. The downloaded files stay on this computer."
+      }
+    ],
+    "still": "a32.png",
+    "title": "Download a torrent on this computer"
+  },
+  "a33": {
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 159285,
+    "duration_ms": 19900,
+    "frames": 7,
+    "gif": "a33.gif",
+    "id": "A33",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b1ba5b1345f00d2ecd8d829e1f55a39665b660109347197569884a5062849ccc",
+    "prerequisite": "Use two computers on one trusted LAN. This recording uses a private torrent swarm and test files.",
+    "result": "Studio saved a separate copy of all 30 files. Start another download on Atlas whenever you like.",
+    "sha256": "ba564ab976b0d586a5d0b273250566a88b1660f23d188e1322372a2962b87b54",
+    "steps": [
+      {
+        "command": "gosync --service --name Studio",
+        "key": "Run",
+        "text": "Start a receiver on Studio. The name is optional."
+      },
+      {
+        "command": "gosync",
+        "key": "Run",
+        "text": "Open GoSync on Atlas. Studio appears automatically."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste a magnet link on Atlas."
+      },
+      {
+        "key": "Enter",
+        "text": "Only Atlas needs the link."
+      },
+      {
+        "key": "3",
+        "text": "Watch Studio receive chunks while Atlas is downloading."
+      },
+      {
+        "key": "Ready",
+        "text": "Wait for Safe to disconnect. Check Studio’s completed copy."
+      },
+      {
+        "key": "Ctrl+C",
+        "text": "Close the laptop session. Studio keeps its copy."
+      }
+    ],
+    "still": "a33.png",
+    "title": "Send a torrent to another computer as it downloads"
+  },
   "b01": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 67725,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 81286,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "b01.gif",
@@ -1408,7 +1603,7 @@
     "poster_sha256": "2692b2c02113cff3c0a9eb0f040478d542c69a1fae71168572e83ce5c106645c",
     "prerequisite": "This example uses four local test feeds with different categories, sizes and seed counts.",
     "result": "All four sources replied. Browsing alone started no downloads.",
-    "sha256": "fb4dde7ef59f42a962d7946aed9c8e3be68097421101d7957e2dd834b01f070c",
+    "sha256": "270211989a3d117d62613ee00d33dc8e05274885b1d9dca2f7eb05984b47abb3",
     "steps": [
       {
         "key": "Start",
@@ -1435,8 +1630,8 @@
     "title": "Browse without typing a query"
   },
   "b02": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 107203,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 108159,
     "duration_ms": 16800,
     "frames": 16,
     "gif": "b02.gif",
@@ -1449,7 +1644,7 @@
     "poster_sha256": "2c654814ed487d318446bd84941591c1b330a82c551a51b6b66dcd0ae3f4893a",
     "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
     "result": "The query changed. Lighthouse kept its job ID and both copies match.",
-    "sha256": "a3258463382b586cb8dc047a9fdaf8ff77cadea21fc56c5668f6a9919b3da5cb",
+    "sha256": "1942e4b48bc138a4cfd38adf559cf4ab0483c4e3a919400a32a5fda27455e5e7",
     "steps": [
       {
         "key": "Start",
@@ -1484,7 +1679,7 @@
     "title": "Edit a search while a job is running"
   },
   "b03": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
     "bytes": 86306,
     "duration_ms": 13900,
     "frames": 6,
@@ -1529,7 +1724,7 @@
     "title": "Filter by category"
   },
   "b04": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
     "bytes": 87148,
     "duration_ms": 12000,
     "frames": 5,
@@ -1570,8 +1765,8 @@
     "title": "Change sort order and keep a title selected"
   },
   "b05": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 91770,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 91900,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "b05.gif",
@@ -1581,10 +1776,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "470b12e6a08a107462886ec94ed905c269f676522159c0e76e7a433f11a61cd2",
+    "poster_sha256": "81843e2e5b2b2969779eeab71195ed6fafeeeca1c8e5c4c7c8ebbf2ad4569620",
     "prerequisite": "This example uses four local test feeds with different categories, sizes and seed counts.",
     "result": "The preview closed without starting a job.",
-    "sha256": "de0c6993d6a508c413ceae0ef336f59992dbb33bf608e96bf3098a48ff95e611",
+    "sha256": "8ddc82b977e54943abf35ff7a58396a8b6191f601318dcd1875c6c0678c7edef",
     "steps": [
       {
         "key": "All",
@@ -1611,8 +1806,8 @@
     "title": "Inspect a result before downloading"
   },
   "b06": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 142667,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 143178,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b06.gif",
@@ -1622,10 +1817,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "1c1d913c641f5387a50c557c9ade2bccf2239ba7a08807ba4536feb2cd774c77",
+    "poster_sha256": "b840c81eb148867a98560a6086ab8af0ab0d4d99b8933c91d34caaa78602554f",
     "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
     "result": "The completed file is in the default download inbox. Studio used its own inbox.",
-    "sha256": "3bfeab7aeeb04bf90bc07a1a700ba0633b58fc99545ed8713e640cb33f1e9186",
+    "sha256": "f98cad27a7454653dbf171a50a00b037439f989b1d8f961bc3ae929b22a428bd",
     "steps": [
       {
         "key": "Select",
@@ -1660,8 +1855,8 @@
     "title": "Start a result in the default inbox"
   },
   "b07": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 133828,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 133759,
     "duration_ms": 22300,
     "frames": 10,
     "gif": "b07.gif",
@@ -1674,7 +1869,7 @@
     "poster_sha256": "b0ee4306c957d4c926bb76ad7c309caa5db7edfa937d33ea6e8c68aba6646b10",
     "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
     "result": "The history contains two completed jobs. Both files also match on Studio.",
-    "sha256": "ebdbc82e730d195c84abb32c809894550345cca96da4a1daf01855a4f1e43220",
+    "sha256": "57c4fd77441cdc7c1123695e3025dc446afd6510c46105fb221a766bb15ab5bf",
     "steps": [
       {
         "key": "Select",
@@ -1721,8 +1916,8 @@
     "title": "Download two marked results together"
   },
   "b08": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 107718,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 107915,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b08.gif",
@@ -1732,10 +1927,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "e9b25a419325f3fa97d213360a01247877046bdfe62096553db10de871d666fa",
+    "poster_sha256": "5226c1755771f879f410e7d661fe9d6db9506ced801062dce747dbaebfb88305",
     "prerequisite": "Studio is a paired receiver in Automatic mode. Studio Archive is a local example feed.",
     "result": "The completed file is in Cinema. Studio used its own inbox.",
-    "sha256": "58d1795ad3a2869fa10598517d4f0c559893dc07f6a08b5c028192cb24b2a4d2",
+    "sha256": "a91a74d8335c96f624990949f8f703357bb53c5429e93b002303768475adf470",
     "steps": [
       {
         "key": "Select",
@@ -1766,8 +1961,8 @@
     "title": "Pick a local folder before downloading"
   },
   "b09": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 104556,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 129768,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b09.gif",
@@ -1780,7 +1975,7 @@
     "poster_sha256": "f38ecc8c27cc276d60d035e3d6661c253480b05577720e456db4e2650b19e9f7",
     "prerequisite": "",
     "result": "The saved settings leave 6 of 7 built-in sources enabled.",
-    "sha256": "09fc95e6d46a7a79202a25b3b19d88808263476f687b6668e135ba293f6e2983",
+    "sha256": "1936ef2eb1b114e26306eb13edac7d939b5f2369ccd40be42a4e739a88c2a093",
     "steps": [
       {
         "key": "Start",
@@ -1815,8 +2010,8 @@
     "title": "Choose search sources"
   },
   "b10": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 98333,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 123099,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b10.gif",
@@ -1829,7 +2024,7 @@
     "poster_sha256": "0f5d6458f01a10ed218701a1be4a764e83e18bf1739ef7f35611169373579b27",
     "prerequisite": "",
     "result": "The saved settings leave 7 of 7 built-in sources enabled.",
-    "sha256": "deb188c8a871e0ee89d10cb5d47335afa5469d8696641097c7d0046b29fe3486",
+    "sha256": "aab7de8ad3a86e7088ae53c8377191850cdee525e7129fc2ea3430ad5983894c",
     "steps": [
       {
         "key": "Start",
@@ -1860,8 +2055,8 @@
     "title": "Enable every search source"
   },
   "b11": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 104928,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 129998,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b11.gif",
@@ -1874,7 +2069,7 @@
     "poster_sha256": "5a0758492bbbddf09a9e8a4eefd2982cd837ae1c9316d692fdadd8a9dd6db7ad",
     "prerequisite": "",
     "result": "The saved settings leave 7 of 7 built-in sources enabled.",
-    "sha256": "1b7aff8010963b9b0d41b43298739af988e0dc2e97de984f18aa3d7acaecd4b6",
+    "sha256": "47f0cce80f81cd65c567f94d232243f973921ab6244e277dda2000f114cadeec",
     "steps": [
       {
         "key": "Start",
@@ -1909,8 +2104,8 @@
     "title": "Discard changes to search sources"
   },
   "b12": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 139838,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 139985,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b12.gif",
@@ -1923,7 +2118,7 @@
     "poster_sha256": "99697b623676789fcb89ac818b9b7d07e3511e88b85daf4eccb388f037476642",
     "prerequisite": "",
     "result": "The link worked with all providers disabled. Search is available again.",
-    "sha256": "60cec192e5dd74e2f527b7c69d79831af5859021304141a0c23ee4416268b5bd",
+    "sha256": "9a7e55cb853041dd5e3bd6b2ffc658bf86047bd58255a81b8175bc8913164e86",
     "steps": [
       {
         "key": "Start",
@@ -1958,8 +2153,8 @@
     "title": "Start a link with every search source off"
   },
   "b13": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 91850,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 106597,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "b13.gif",
@@ -1969,10 +2164,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5488a5afc2f7d2cf2272ad9574eecc8387e7f0359433d24fcc6611444aa43fd6",
+    "poster_sha256": "762bb54759c9f5bed9fab7b39e518f1030129e9c6a28abffc3d1538c27766bac",
     "prerequisite": "This Linux example starts with no indexers.json. Prepare Studio.json with a trusted feed URL and the {query} placeholder. Use the [feed format](../DOWNLOADS.md#custom-feeds) for your own source.",
     "result": "The selected result came from Studio Archive. With an existing indexers.json, add an entry to its indexers array.",
-    "sha256": "3df20ab14ec9442bdef0da916ae3efe70fd9b5fdf2d48cf33059ef9122791b8c",
+    "sha256": "6f84f52bbd220dae4071e786f9be1073e35daee60f72440a7da974c9303a0662",
     "steps": [
       {
         "command": "cat Studio.json",
@@ -2006,8 +2201,8 @@
     "title": "Add a custom RSS or Atom feed"
   },
   "b14": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 113236,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 128125,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "b14.gif",
@@ -2020,7 +2215,7 @@
     "poster_sha256": "dcef0093808e932c07a55b0e29fca2b665a967349a766c3ede197dec4ae10b3f",
     "prerequisite": "A local example feed returns HTTP 404 while a second one answers normally.",
     "result": "Studio Archive still returned both matches. No provider credentials were displayed.",
-    "sha256": "705bd37ba144cc92483651ae52642a4c9f95ac40b0b558fdaa30a9b6267b3356",
+    "sha256": "36ad5e21de4acab159746da5bff4cd56db34f66df88aba3907b060b5a8d26580",
     "steps": [
       {
         "key": "Start",
@@ -2051,8 +2246,8 @@
     "title": "Review an unavailable search provider"
   },
   "b15": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 119060,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 133901,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b15.gif",
@@ -2062,10 +2257,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "62d56ff0af72b3cbb0b514a099842f6716ab51c9cdbee2080283b2f7ba221fd6",
+    "poster_sha256": "19b0f06b1ee289f916740df856da44d6f9b63d8db5ef8214816beff1dae88708",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
-    "sha256": "69bd382d670c8e44778a0f5b9ca5874fdfd6e3de7dd58b46895271ddc681e862",
+    "sha256": "f9a22e7567cde01127898821dec010fde44d92794a50f545f6b0242274ff03ba",
     "steps": [
       {
         "key": "Start",
@@ -2096,8 +2291,8 @@
     "title": "Paste a magnet and see what it contains"
   },
   "b16": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 118048,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 133015,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b16.gif",
@@ -2107,10 +2302,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "81249f5ec5631c339c1412db2e0b0dc8f1af7d9c6426556b481e3dee7fedb29f",
+    "poster_sha256": "4c6fbb4a5fd02fdde866d3869b17ff635a45ade8ff2b69639a0cf18177a19d7b",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
-    "sha256": "5cb32a35b46e116e0342e9c2b1698a18a6162d609016fc06873932711400962b",
+    "sha256": "43cf863b44cdead9fd9b2cc04e0e65e8f9df0ea62c674388499361eea9ab1cc1",
     "steps": [
       {
         "key": "Start",
@@ -2141,8 +2336,8 @@
     "title": "Resolve a bare info hash"
   },
   "b17": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 129116,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 146454,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b17.gif",
@@ -2152,10 +2347,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "022d6ec5e4862512e8e19b9d15e106bee0a4e1e036396162f98c8cf23bd1c47a",
+    "poster_sha256": "1b82b0f2dad5fe4509381ba7e63c9fd5cefdd1825d58744ce74127e0d301f991",
     "prerequisite": "Studio is paired and uses Automatic receiving.",
     "result": "The final length and hashes match on both devices.",
-    "sha256": "ef6d5db7a56962efec607d2d067c30987ab559fb4eb16c4709bc20bf1b6eb85f",
+    "sha256": "467935633b4f485dedfc9981393b25d6fa5d3fe7f81c615318cd63d597b04f8a",
     "steps": [
       {
         "key": "Start",
@@ -2190,8 +2385,8 @@
     "title": "Download a file with no declared length"
   },
   "b18": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 141599,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 156834,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b18.gif",
@@ -2201,10 +2396,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "121a6afef32c4cae99b0d6f70b2f9c99f27b24e679d6bafab9626e7926d0d763",
+    "poster_sha256": "19c97a7229a9beb9890f9aa1a1ed3e3bfdee30bef294f662fe6ed51aeed2f950",
     "prerequisite": "Studio is paired and uses Automatic receiving.",
     "result": "Atlas saved this file in Cinema. Studio received its verified copy automatically.",
-    "sha256": "25156f97ce1007a738d2e5466cc4d345f8d6c200a24773dae06ff3fe93dd941e",
+    "sha256": "8821efc781a1a4a23862702978d48c3142c970daf181d1534d7102a1fddb2c2c",
     "steps": [
       {
         "key": "Start",
@@ -2239,8 +2434,8 @@
     "title": "Choose a local folder for a pasted link"
   },
   "b19": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 130134,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 143494,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b19.gif",
@@ -2250,10 +2445,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "25a3def63a33426e7d540fafc5e7ffaa91bbe8f25ce2b5bba6bbfefe292c2268",
+    "poster_sha256": "c8a1557dc6b1f790bdd76fba85d58b1fe2ea5429f269c613b91e98fff7c32904",
     "prerequisite": "Studio is paired and uses Automatic receiving.",
     "result": "The original file stayed intact. Both completed copies match it and no search provider was contacted.",
-    "sha256": "fd08d363474b66a044cd7eedcc6c0010f652f60d6be82437f0da2c68e3144b0e",
+    "sha256": "dc4931d9861d083d7952e89db8948e330ff6884e2e8b8edef64d4adf82a7028d",
     "steps": [
       {
         "key": "Start",
@@ -2288,8 +2483,8 @@
     "title": "Mirror a local file with the file picker"
   },
   "b20": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 121081,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 137630,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b20.gif",
@@ -2299,10 +2494,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "65cc903ebdcac726bd70a4b1f51a8633672d8afd6052b1b3127308dbcf89075c",
+    "poster_sha256": "95e4194164e46460dde87699fedbb633f398b6a9b310ab5c548f38056eb0e359",
     "prerequisite": "Studio is paired and uses Automatic receiving.",
     "result": "The original file stayed intact. Both completed copies match it and no search provider was contacted.",
-    "sha256": "f79000210915498dd3540e72580b2e9e828491ddb6c31536a064e7abb981cc07",
+    "sha256": "216b038ad4905d5c3dcd2e9d09adf2629129512d4a023dcf5365ec1df3bb9fc4",
     "steps": [
       {
         "key": "Start",
@@ -2333,8 +2528,8 @@
     "title": "Paste a local file path"
   },
   "b21": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 155646,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 164910,
     "duration_ms": 18800,
     "frames": 8,
     "gif": "b21.gif",
@@ -2344,10 +2539,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "860ef74e89d764e284d8aca2ad89dcd2eb410ad60501ef149bcd230bfc6bd6b2",
+    "poster_sha256": "04d1fadb2900153cce53d4cad82c8dd6f4ceac1222263b2d2def4d7fbe07a500",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
-    "sha256": "bf20f0196b33355336e665157cf75b828c3d0ecca4bb270c5ac6e70fe2769b5a",
+    "sha256": "4f93ec841b5e087960338f37262ea42e618bab37f15156f5786f15b5294eb8d9",
     "steps": [
       {
         "key": "Start",
@@ -2386,8 +2581,8 @@
     "title": "Retry when metadata becomes available"
   },
   "b22": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 71471,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 95239,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b22.gif",
@@ -2397,10 +2592,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f66d95f334eb55f94f557193660a044efa731e5c3da348565be0ad25b9d4cb3f",
+    "poster_sha256": "a25248f9f5cd3350ed3ac0d7d01ca157030a07ac5cc943e980c7a6119cc1eea0",
     "prerequisite": "Studio is paired and uses Automatic receiving.",
     "result": "The file stayed on Atlas and the job lists on both devices remained empty.",
-    "sha256": "6f2ccbf9b50781ba44a99382cad9b34a7515f35e548ab01765c7a14d0b157e5d",
+    "sha256": "c38624f21dddb38f3bd3e46a9de7a174a93c88cf388bdd6604ddd4493bd49d28",
     "steps": [
       {
         "key": "Start",
@@ -2431,8 +2626,8 @@
     "title": "Cancel the file picker without sharing"
   },
   "c01": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 98436,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 98412,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "c01.gif",
@@ -2445,7 +2640,7 @@
     "poster_sha256": "cb8274ee808edeaf99ff8aa17682088efe8b4d161476354b803f32776851b705",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "Search has more room and the selected transfer remains visible.",
-    "sha256": "6e2989dd7e79e1de7c27fc8a51d7d6cc713b796d156d0774dd51a956aa149827",
+    "sha256": "f40501cc2d98f5c182d9afe9dc3b0c14f2d8be0a16ffead70f7a6f301fd585b1",
     "steps": [
       {
         "key": "Start",
@@ -2472,8 +2667,8 @@
     "title": "Expand search and keep a progress bar"
   },
   "c02": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 84031,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 84847,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c02.gif",
@@ -2483,10 +2678,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f946d7f08b76e6f1b7091d64c18424fe6496fba67f9b5e26bc0cda071c0c2f98",
+    "poster_sha256": "d5b6a5a0d8a1772522b2b5084ec70b8fc44947644aeecbe43bbd630384e096b4",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "The selected search result and the current transfer are visible together.",
-    "sha256": "8f7efcdcefdafc2d1391bf52022cf660e8fedcff3ca69e8553e069be83be100b",
+    "sha256": "59e936c7c678502977ee521bd19ccdc07744a611e2406748025ee5948d904639",
     "steps": [
       {
         "key": "Start",
@@ -2517,8 +2712,8 @@
     "title": "Bring back the split view"
   },
   "c03": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 131682,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 131071,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c03.gif",
@@ -2528,10 +2723,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "9be800db4fee93ad7c5c04747a607d3eca2c086987be7de6ebf3d7c936257805",
+    "poster_sha256": "bf0819a2e2389ac78c4027db5e47270c96801dfef1a0c12c5888af62c0bba058",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "The tree expanded without clearing the search or changing its selection.",
-    "sha256": "fcd87547b8eb816f9dc865f45f0496349600439949e6631956d507fe57297a2b",
+    "sha256": "f3dc1750738720a6cbe596deacc6480ddade9b2e8422a028fdea8a222258c741",
     "steps": [
       {
         "key": "Start",
@@ -2566,8 +2761,8 @@
     "title": "Expand the transfer tree"
   },
   "c04": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 97087,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 101802,
     "duration_ms": 16300,
     "frames": 11,
     "gif": "c04.gif",
@@ -2580,7 +2775,7 @@
     "poster_sha256": "9ca6bf77d2e6f6b919f3f151ff4eea73097f605e1d98986570779f6286f4c579",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "Esc canceled text entry. Switching between panes sent no request to the provider.",
-    "sha256": "bf2d41cec183360a500655dbd5a918ab5ce44c5a6836b40a053a5de825f9f122",
+    "sha256": "0d20117ae40fcc9033926ffe73d7c6ea2c25260f58c0490f36f6e7e1541eb834",
     "steps": [
       {
         "key": "Start",
@@ -2615,8 +2810,8 @@
     "title": "Switch focus without submitting a search"
   },
   "c05": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 132869,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 133060,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c05.gif",
@@ -2626,10 +2821,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ce96026c5f6d0f07e4cc31f2f67e130a342208fc2b8ce2fc66dcea51d29f75d7",
+    "poster_sha256": "d8065bfa6a16215e455426fedff9bbc2977b70de24882d6632713cd559dedc51",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "The panel distinguished a direct connection, a relay and an offline receiver.",
-    "sha256": "64f7ce2df56d97e6e422b8574e99d5020a2e44617b9e22e978c62cd09d908ede",
+    "sha256": "b31507515c0c87f9fd4d813f9752da0958170c6362701a82602792f08bf9e0cc",
     "steps": [
       {
         "key": "Start",
@@ -2660,8 +2855,8 @@
     "title": "Read the peer sidebar"
   },
   "c06": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 144930,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 145799,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "c06.gif",
@@ -2671,10 +2866,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b1efa3a4e5d670ebf76e5dcee81d6da859335481395a5fff984ea452b8eb4fbc",
+    "poster_sha256": "c4e507a195ff855baa32401b1755a2e522c645f93ece85e76c3a976f5d90fb81",
     "prerequisite": "In this example Atlas can reach Studio. Mini is connected through Studio.",
     "result": "Mini received data from Studio while Atlas was still downloading. All three files match.",
-    "sha256": "4530c43df61c515d507ae9b5f2971f8846daf93f7586172174840023f7dd8f7f",
+    "sha256": "3588b2fd23f5e8e23c7ac6e72b758b2362c99a6f279e71567ca40477f910a4c1",
     "steps": [
       {
         "key": "Start",
@@ -2717,8 +2912,8 @@
     "title": "Follow a relay and inspect its chunks"
   },
   "c07": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 153093,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 155071,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c07.gif",
@@ -2728,10 +2923,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "e38658f8614af0362d4dc708815a84bf9b78d960dc63f34f4c01e401f2be88c4",
+    "poster_sha256": "4cf2d4f927f98a8910dc131d74271c4495ad5f7c34a1e87a62b6dae44986d282",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Both devices verified all 30 files. The list spans multiple pages.",
-    "sha256": "026993fb532eb4dc2926f38751c39dc571545c913dac661b05f27e2dd5e65179",
+    "sha256": "b44f8e394d3f3003b5dc88df8be63320eddbd5d05554fa96af4f9148acd390d7",
     "steps": [
       {
         "key": "Select",
@@ -2766,8 +2961,8 @@
     "title": "Read file sizes and per-file verification"
   },
   "c08": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 149488,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 151881,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c08.gif",
@@ -2777,10 +2972,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "7efd112b04a875177a1b2335e531e6a859b31a55657da270e9bfec005f1ec63a",
+    "poster_sha256": "3efc49e94a8b258a89d4cf84b37762da1e911e4276a11ced380e15513379dd3a",
     "prerequisite": "",
     "result": "The selection stayed on Spring Tide across both visits to Jobs.",
-    "sha256": "9ec2a04cc5d41f95f245e2dfd97aee43ee0f8fa208b35589a630ccd28e4fe883",
+    "sha256": "c90ec8f5c8a93d5b1ea80dca84726390bbe0057e809b47a62ba7a64a49216130",
     "steps": [
       {
         "key": "Start",
@@ -2811,8 +3006,8 @@
     "title": "Open a job from transfer history"
   },
   "c09": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 98358,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 98022,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "c09.gif",
@@ -2822,10 +3017,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "1da8592c080f0bedf005fafce19f1554f29c33744eac1e9df9ccbb45f982d0b2",
+    "poster_sha256": "6737bc1dfb8936a47388b5b3422c3d0c6ef335850d070349b188e94c159f93ac",
     "prerequisite": "",
     "result": "Both trees were available without issuing a second search.",
-    "sha256": "96d17ef5292a1cc5b5ba6717f6bce44138cfdec79b9fecc5f4ffac5bd750e018",
+    "sha256": "7c438771fd37054663d1f32c2c8ced4493b0418ac59e43f46515418300553c46",
     "steps": [
       {
         "key": "Start",
@@ -2852,8 +3047,8 @@
     "title": "Switch jobs without leaving the tree"
   },
   "c10": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 124600,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 126477,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c10.gif",
@@ -2863,10 +3058,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0b5a8d86908f8385819950312b9ce59fcb5deca69a9a4b9d3da6f0b1572427b2",
+    "poster_sha256": "6b3174fe2772719f9d8b64e1567818f6cf23dbe647707001b9969498cab21339",
     "prerequisite": "",
     "result": "Spring Tide advanced on both devices while Northern Lights kept its partial copy.",
-    "sha256": "db716468c7d0ad5f96ac06960888acb0b6af6d085a5b5a672fd48cb86e1d2c90",
+    "sha256": "a29d7df3d4b282853ec10c741aa68f03312e9612bc43c67c6f94974b988712cb",
     "steps": [
       {
         "key": "Start",
@@ -2897,8 +3092,8 @@
     "title": "Pause one job while another keeps going"
   },
   "c11": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 139705,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 142326,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c11.gif",
@@ -2908,10 +3103,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "96cb143fa48af977a14c30d7734d98254981363480e2bdcb9996b742a3ce9db8",
+    "poster_sha256": "c12ad8ac28c4945097d790086990d11583f1fc0cd38a338185b1fa3ac7b44e96",
     "prerequisite": "",
     "result": "The same process resumed the same job. Both devices verified the file.",
-    "sha256": "e904d8e0a2ddf7c545270d0cd079796e2972260f76c957570d450dc5f1f82c3f",
+    "sha256": "43a616f4dc1eeb75ab98ce115df108b07f1b841a30f1aadda830d688ca64989c",
     "steps": [
       {
         "key": "Start",
@@ -2946,8 +3141,8 @@
     "title": "Resume after closing the terminal"
   },
   "c12": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 125304,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 126677,
     "duration_ms": 14900,
     "frames": 6,
     "gif": "c12.gif",
@@ -2957,10 +3152,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ddcb762e3aa723cf081d920d40f5dca259c8bbd90243deab967c0971cefed3e6",
+    "poster_sha256": "fe1008cb0141df213e7b6ab21bab7fd814d3743710febbffdecdcd1ceb476b76",
     "prerequisite": "This example temporarily disconnects the local Archive directory during a download.",
     "result": "Restoring the original folder allowed the same job to finish with matching hashes.",
-    "sha256": "70a6de5679c2cb9b34d6c597efb7dd2ff996f2aac0882aeda6e72e7ed3bf837d",
+    "sha256": "7ced9900a0db1f0de8c80424c9a92cd92c3d7468d19036d81e2b7344be84ebe9",
     "steps": [
       {
         "key": "Start",
@@ -2991,8 +3186,8 @@
     "title": "Retry after restoring a missing folder"
   },
   "c13": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 136463,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 138873,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c13.gif",
@@ -3005,7 +3200,7 @@
     "poster_sha256": "8e48fabd624b088fc6e95ac538ef67f70d251e8f0d79d6bfd531bf7fe895865b",
     "prerequisite": "On Studio select a partial, disposable download supplied by Atlas.",
     "result": "Studio canceled the local copy. Atlas retained its verified download.",
-    "sha256": "2ecd9f4f10339db472118fc7ca9889125c1c5e16f1b3dac79e8b3b50a90daf93",
+    "sha256": "e92b95a9686606ff2c5951aa4e9755b125bd44ac0452b4a5a6e40dbdd66c2b17",
     "steps": [
       {
         "key": "Studio",
@@ -3036,8 +3231,8 @@
     "title": "Cancel only the incoming copy"
   },
   "c14": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 94302,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 94881,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "c14.gif",
@@ -3050,7 +3245,7 @@
     "poster_sha256": "588239465556f3e26b5fa1a4df5efaa5d42980d2af393ad8d87add52f51e1db8",
     "prerequisite": "",
     "result": "The job disappeared from local history and both published files still match.",
-    "sha256": "9e595161fef66595b6d9f1be97ea2686b4e1e5a21d9aa1c6b4d84d4c9d9cfb17",
+    "sha256": "1d88f8d78f20774448463b1b3989fe97b68ef47a8c49ecb05116aedc1838d57b",
     "steps": [
       {
         "key": "Start",
@@ -3078,7 +3273,7 @@
     "title": "Forget a job and keep the finished file"
   },
   "c15": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
     "bytes": 105927,
     "duration_ms": 12600,
     "frames": 4,
@@ -3115,8 +3310,8 @@
     "title": "Check the keyboard shortcuts"
   },
   "c16": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 125419,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 126002,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c16.gif",
@@ -3126,10 +3321,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a3e8bf7b32f8f2a4793fc29e097a4b32ec3eaced3fd98b11f25d2a0a58def0b2",
+    "poster_sha256": "226249aa87cf45d4a10d30d206851e4f71b1003226bb30331f985765da0f48d1",
     "prerequisite": "",
     "result": "The draft survived the switch and returned two results.",
-    "sha256": "1c4b437fd9d7ae83681760f9468031a8d98c47e5e59d6d45ec442d8c1ecab71a",
+    "sha256": "170b69b0098713ef3f4b02a4a94e6ad24fa109e16a0e80ef741c9175c733337a",
     "steps": [
       {
         "key": "Search",
@@ -3164,8 +3359,8 @@
     "title": "Switch tools without losing your place"
   },
   "c17": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 164405,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 167081,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c17.gif",
@@ -3175,10 +3370,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "c6826892e912052c8927a645e3cd3d00d865f4125dc5b102258966bb722f0178",
+    "poster_sha256": "69eac65d4f4e808e6b2d3112d7b1113c2285265aa0abb48e3fc3b03ffeac1c31",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "A real terminal resize kept the selection and restored the sidebar.",
-    "sha256": "8322ccb62d66160ae99e89bc56b5f00ca5c5ec200680669d5377a596529c912f",
+    "sha256": "b9b9240f36588372fe27b05cc21a98d854528c155f14fa7206997ea1cdb46af0",
     "steps": [
       {
         "key": "Start",
@@ -3213,8 +3408,8 @@
     "title": "Keep your selection in a smaller terminal"
   },
   "c18": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 83238,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 99795,
     "duration_ms": 14300,
     "frames": 13,
     "gif": "c18.gif",
@@ -3227,7 +3422,7 @@
     "poster_sha256": "dd8c9bcecbf77e96be6c0db020519fb0265ef6965e743b066e4a08ade98792f8",
     "prerequisite": "",
     "result": "Both hashes match and the completed query has two results.",
-    "sha256": "9bcd94a8f0f4b244796f2f7ba65b65eed4084ce1d3d4b1b69ed20559d9f7c977",
+    "sha256": "56f82e1b127172d6c713c6f910b42e353ef454c3da1ad0cbd7b5964c347a0a0d",
     "steps": [
       {
         "key": "Atlas",
@@ -3258,8 +3453,8 @@
     "title": "Keep typing during an incoming transfer"
   },
   "c19": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 115637,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 115650,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c19.gif",
@@ -3269,10 +3464,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f7ae9290a3fb5a9fcadefc2994a3a1c967e399cc05e87771844352a70874f1c9",
+    "poster_sha256": "cffb5b457e8c4417ab34dac3169441849cceab0f317a63e2f44305d8716b8bfe",
     "prerequisite": "Mini can initially reach only Studio. A direct route to Atlas becomes available later. Here it is added by address.",
     "result": "Mini switched suppliers without restarting the source download. All three SHA-256 hashes match.",
-    "sha256": "f4df148768fe4fe8873c6ab3d606a486d26f8aaca419e3aa0a8ce087ad365faf",
+    "sha256": "017c1e3184a10f1a6f1bcf0bb8337d97e403b17bf0d72affe0b5bdf10d7f91dc",
     "steps": [
       {
         "key": "Mini",
@@ -3303,8 +3498,8 @@
     "title": "Recover when a relay disconnects"
   },
   "c20": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 140653,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 143658,
     "duration_ms": 18400,
     "frames": 12,
     "gif": "c20.gif",
@@ -3314,10 +3509,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a4f2482acb32378f88567f1c155b3e1dded44f73d46445214065cbfad9789d6c",
+    "poster_sha256": "22860b79f572e81b601cc5c5fb47404a7cbb80606da5b56ba744153c0b749b85",
     "prerequisite": "Atlas is sending Spring Tide to Studio. Both devices receive automatically.",
     "result": "Each device fetched its own download once and mirrored the other one.",
-    "sha256": "ecc70dd3110c75c6fb7d2b59829c67382f2be2350d59f42d022ce73410be2fc1",
+    "sha256": "3a775b88a4a112f7547079267882b1da7fe9664d0d578faa1ab92248c1b23e24",
     "steps": [
       {
         "key": "Studio",
@@ -3356,8 +3551,8 @@
     "title": "Start a second download from the receiver"
   },
   "c21": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 70317,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 71109,
     "duration_ms": 12000,
     "frames": 4,
     "gif": "c21.gif",
@@ -3367,10 +3562,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "29fdbc6e59415f9a67b2a611f6419dba2fd95471d6558656729159ca087419fd",
+    "poster_sha256": "748f30c53bb436513b166af91dcc5d4b8daf9f80aa64598d0b01b4516a16f975",
     "prerequisite": "Studio pauses its own copy while Atlas continues to download.",
     "result": "The source finished first. Both files matched once the receiver resumed.",
-    "sha256": "0b4e8084f9f04f7c4d7c478e2596d57fc7240b167806d0e4034d5f3a2b532f64",
+    "sha256": "55ae07e78821b908ce7a72795379c88da5923051792cc038d92d09c6dc85cba1",
     "steps": [
       {
         "key": "Start",
@@ -3393,8 +3588,8 @@
     "title": "Tell local completion from mirror completion"
   },
   "c22": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 144526,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 156617,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c22.gif",
@@ -3404,10 +3599,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "93189a4790a772a63c2590cff8b158be3a6564a82eecd1f0370eec97f0504ff9",
+    "poster_sha256": "2b324916a3739341b2df39bfef497d4d5e2ba15bc5dc1f266bfd5c65d116db63",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "The selected relay recipient opened directly on the right download.",
-    "sha256": "db0813717b7bffd50f2c27db247e6f1e4448c2a9adc19f3b6e30dd223b4af5ca",
+    "sha256": "c6657492797fc34fb460918472ca7a0441e838e30c7fb1dc4d719c917f4d2d24",
     "steps": [
       {
         "key": "Start",
@@ -3442,8 +3637,8 @@
     "title": "Find a receiver from the Peers menu"
   },
   "c23": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 140494,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 163324,
     "duration_ms": 19500,
     "frames": 8,
     "gif": "c23.gif",
@@ -3453,10 +3648,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "14cdc2b7907222e9167836950d357c37ed372c968a9fe04f175f51379bdc8926",
+    "poster_sha256": "be9ea19d4510281b010acade13d1db76410a5346d1a62a812a74058da08ff784",
     "prerequisite": "",
     "result": "The process ID in Connection details matched the running peer.",
-    "sha256": "9a254fccffd2e809956ca1ea789636355ed33c6f6bcd3602b3e60fd4d66b2c41",
+    "sha256": "21e28dfc0708a326a988c912caab8ed1252129a0a314231cb1e7a396e4349393",
     "steps": [
       {
         "key": "Start",
@@ -3495,8 +3690,8 @@
     "title": "Check which peer you are using"
   },
   "c24": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 149335,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 173104,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "c24.gif",
@@ -3506,10 +3701,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "230553cb54676f0109bfff3f400338dd069e8c94320ae1e14606c358a4dd212b",
+    "poster_sha256": "9ef8f96d370c868b6b8db001ac9720fb39864d52140bd1c78722618fa1a66db6",
     "prerequisite": "",
     "result": "All seven built-in sources and the example feed are enabled.",
-    "sha256": "95a0f6060317e2246d09b68df1a6854ba69c8fe5e17deeea1d10a624baf28128",
+    "sha256": "e564452e40f9ba7c0590085008198c139a4c648043197a2c9a549beff87a4f2d",
     "steps": [
       {
         "key": "Start",
@@ -3552,8 +3747,8 @@
     "title": "Open Sources from Settings"
   },
   "c25": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 159383,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 159912,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "c25.gif",
@@ -3563,10 +3758,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "67c9f3cd24b0f329531acb4921411f9364ddb31444b1c00c3687dfb48a272d62",
+    "poster_sha256": "1638b3bf5280bc5a74ef19dfc2fb7a2f666f9dc934805528ed72e8e1a08dd7cb",
     "prerequisite": "This peer has 23 finished jobs. Leave text entry with Esc.",
     "result": "The opened transfer matched the selected history row. Paging left all files in place.",
-    "sha256": "d0cf5f44345b38967a3bb0db5d97a2ae6873b41f63405cca64360b272a220b10",
+    "sha256": "e85efff410f564a78291ce0c84f82fbafea8dc016c0566f8c5c489000f8ee6ad",
     "steps": [
       {
         "key": "Start",
@@ -3605,8 +3800,8 @@
     "title": "Page through a long download history"
   },
   "c26": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 138450,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 132074,
     "duration_ms": 20300,
     "frames": 13,
     "gif": "c26.gif",
@@ -3616,10 +3811,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "9730d5f046d312dc365ccba46a39d228a9a9ae0bb29706c4633bebf8e9434d8a",
+    "poster_sha256": "40926eef88934ef4d20b92e189bfd3e88794f2ef4cef10ee6b4159fe75e80ae9",
     "prerequisite": "Atlas and Studio are connected. This example uses a private test catalog.",
     "result": "The menu and the d shortcut start the same download. Studio received chunks while Atlas was still downloading.",
-    "sha256": "7f2abbc45edb3a2e12c640a24dd654a690f0e7b8a03107bce8089ad0dfdf9088",
+    "sha256": "2c429bfc128231003effccf59900efe71c350d00eb4d480a7da7bbeca22fd329",
     "steps": [
       {
         "key": "Type",
@@ -3662,8 +3857,8 @@
     "title": "Download using the menu"
   },
   "c27": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 115329,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 117507,
     "duration_ms": 14800,
     "frames": 6,
     "gif": "c27.gif",
@@ -3676,7 +3871,7 @@
     "poster_sha256": "9635ec5cc72ebbfc04719357f7be00501182c56e32388156a28740584a6122a1",
     "prerequisite": "Open Transfers during a download from a send-only terminal.",
     "result": "Keep running returned to the same transfer. Escape also dismisses the warning.",
-    "sha256": "b053c7df51ebf70febe5620e4f28384e44d5c38c6e11db2d3d0268fd091e727c",
+    "sha256": "7a99ef6e51fa15d21dfdcd301e6e2ae22bea3d9326bafa335abc0dbb6ce6068b",
     "steps": [
       {
         "key": "Start",
@@ -3707,8 +3902,8 @@
     "title": "Stay online when work is unfinished"
   },
   "c28": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 163255,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 167915,
     "duration_ms": 20800,
     "frames": 9,
     "gif": "c28.gif",
@@ -3718,10 +3913,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "72b2f665e363aa87811230946e0573aa7b09f6d86704a7f74aed47731c711f94",
+    "poster_sha256": "fb1cedb14fbc7f41c67679b797d5102a6d6a2b1aab45689a7554c8a815723276",
     "prerequisite": "A partial download is open in Transfers. Studio is still online.",
     "result": "The second request resumed from a verified offset. Both completed files match.",
-    "sha256": "e706595f42a22050a152909de9ad4db6df9b084018ee1cb507355b66952ae3f6",
+    "sha256": "274cb5928c41facfb6b9826aad40c42ad081fec4d0b5def31a2c1472fd7807a4",
     "steps": [
       {
         "key": "Start",
@@ -3765,8 +3960,8 @@
     "title": "Quit now and resume from a saved chunk"
   },
   "c29": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 218756,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 222794,
     "duration_ms": 23200,
     "frames": 10,
     "gif": "c29.gif",
@@ -3776,10 +3971,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d33456c1f2b32d39b02f7e003aa92139ea6684d6646a72877b330588ac05ddb2",
+    "poster_sha256": "67e108cfea792e17fe80c4e238be8406a62278102cf9dd1a2844b2332b0884fd",
     "prerequisite": "Studio uses Manual and has not accepted Waves yet. Keep the local file on Atlas.",
     "result": "Retry delivery reused the local file and its original target. Atlas fetched the source only once.",
-    "sha256": "83c2a9c772bd93f39df1278adcafd97ef065c1e59b2df323146412d5259d5100",
+    "sha256": "605f6070d32839d974dfe4b2a8c607280134b01f1eea0817c4a03295d5a235c0",
     "steps": [
       {
         "key": "Check",
@@ -3827,8 +4022,8 @@
     "title": "Retry delivery from a completed local file"
   },
   "c30": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 108387,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 110122,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c30.gif",
@@ -3838,10 +4033,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d5aed4fd2f88f72eb4ae66c1a35e63a232abe768a605471bc2d15e7feed09e0e",
+    "poster_sha256": "6a66fe1f5c176e45e60082b88784be910083ca355d62d6b86f2f5beae88335c3",
     "prerequisite": "Use an ordinary download outside any synchronized folder. Check Studio’s verified copy before moving the file.",
     "result": "Moving or deleting a standalone download stays local. Permanent folder sync has separate deletion rules.",
-    "sha256": "43a4c3d8948a1835e9f1d4e499b12f91755bf25a48453cfe814e979be0355af9",
+    "sha256": "8c6c0ec3a333c720fb5fbf8d94046df1286621f242737a095d224d3cdd09ce0e",
     "steps": [
       {
         "key": "Check",
@@ -3878,8 +4073,8 @@
     "title": "Move a local file and keep the server copy"
   },
   "c31": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 109891,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 110236,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "c31.gif",
@@ -3889,10 +4084,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "dc85dc742066a8e1a51ebb0c677294650c3eefa910fe851138627aa5d662cc00",
-    "prerequisite": "Atlas is sending to two services. Mini has paused its copy. Leave Studio online to supply the rest.",
+    "poster_sha256": "f0b3c29b18b65df411b386df9c8fde8ed9f8bee4479441141b4a39d70bb73b29",
+    "prerequisite": "Atlas is sending to two services. Studio has paused its copy. Leave Mini online to supply the rest.",
     "result": "A confirmed service can continue the cascade. Safe to disconnect does not mean every receiver has finished.",
-    "sha256": "e382a51acf8f052493bcd81666a2d792f22364dd13fc9523c3b9da30f5ad4fbb",
+    "sha256": "7cc58d822cfe62bc9a6d117091a65289f3202e35c8e6f3e9b0ba04dbcad85c3f",
     "steps": [
       {
         "key": "Start",
@@ -3900,31 +4095,31 @@
       },
       {
         "key": "Check",
-        "text": "Verified on Studio is enough for a handoff."
+        "text": "Verified on Mini is enough for a handoff."
       },
       {
         "key": "Ctrl+C",
-        "text": "Close Atlas. Studio still has a complete file."
+        "text": "Close Atlas. Mini still has a complete file."
       },
       {
         "key": "Switch",
-        "text": "Open Transfers on Mini. Its copy is still paused."
+        "text": "Open Transfers on Studio. Its copy is still paused."
       },
       {
         "key": "p",
-        "text": "Resume the remaining chunks from Studio."
+        "text": "Resume the remaining chunks from Mini."
       },
       {
         "key": "Ready",
-        "text": "Mini has finished while Atlas is offline."
+        "text": "Studio has finished while Atlas is offline."
       }
     ],
     "still": "c31.png",
     "title": "Disconnect with another receiver still pending"
   },
   "c32": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 111069,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 113266,
     "duration_ms": 12800,
     "frames": 5,
     "gif": "c32.gif",
@@ -3937,7 +4132,7 @@
     "poster_sha256": "e34176d8053869b996e5904c457c4da67ad1a710d52ff7b82c8358e3bdf0f7c2",
     "prerequisite": "Studio’s saved file moves out of reach after handoff. Atlas still has the original download.",
     "result": "The last exit check asks the service for fresh proof. The warning cleared once the original copy was verified again.",
-    "sha256": "875d412031f1641dd438339bdf1f72abfc492e829d0f11e1a31d2a11301bf7ae",
+    "sha256": "e4883d0bdaf4f223940193a816a50280e35059cc484d9dd63c71298c57312629",
     "steps": [
       {
         "key": "Start",
@@ -3964,8 +4159,8 @@
     "title": "Recover when the service copy disappears"
   },
   "c33": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 104633,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 106100,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c33.gif",
@@ -3978,7 +4173,7 @@
     "poster_sha256": "2fe1c96b413f3d6049e307323f6fc7a88cce0a57d01acb49c170a63258b9f2fe",
     "prerequisite": "This temporary sender is still working. The normal minimum size is 72 × 20 cells.",
     "result": "In a narrow exit prompt, q confirms and Escape stays. In a full window choose a row and press Enter.",
-    "sha256": "586046fd2a3b04469c7fdd99f2c21f0b190395063a756bdf426bf5388e3eddca",
+    "sha256": "f7d27f533bdab0712265b576558f840e2002bbc65287929320c1aae10e7069c0",
     "steps": [
       {
         "key": "Start",
@@ -4015,8 +4210,8 @@
     "title": "Read an exit warning in a very small window"
   },
   "d01": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 96043,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 96545,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d01.gif",
@@ -4026,10 +4221,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "c642c9a584d3bda5d7fa04624eb85647258a5d9e75eb53dd284710674fd0b9a3",
+    "poster_sha256": "e7ecabfef39c20cdd18d5e63ad83158a7099d28b296a839d26e15a10a4cb517b",
     "prerequisite": "Studio is already paired and receives automatically. It starts offline.",
     "result": "The late receiver saved a verified copy in its own inbox without prompting.",
-    "sha256": "0edfe82e94198e37182cd92d9cf591f7e5bcab6e69054fdf4edcf0694432941a",
+    "sha256": "34f8f5af26d6b0a84121552767cbb0c395d7fdb4f6d283d9e0f0c6f476744f0e",
     "steps": [
       {
         "key": "Atlas",
@@ -4060,8 +4255,8 @@
     "title": "Let another device join a download"
   },
   "d02": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 143919,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 142649,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d02.gif",
@@ -4071,10 +4266,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "10cc8049f73c348e3c33208b9b9a08d32afda3a93db77a68243d1ab9d10ea596",
+    "poster_sha256": "5b40a990602eb93146796a5dcb1911997ebbd791b7778ed721124a371e5e05e7",
     "prerequisite": "Mini and Studio are online. This choice applies to the next submission only.",
     "result": "Studio stayed online but had no job or file. Mini’s copy matched the source.",
-    "sha256": "c9c0e7e8505a561caedffba577f104c328d0dc4883529a314f0662a2c6a037a9",
+    "sha256": "ff016f10fa1d72bce786bbe309e481123fd854d2411754dd904e019a1ce7b018",
     "steps": [
       {
         "key": "Atlas",
@@ -4113,8 +4308,8 @@
     "title": "Limit one download to selected receivers"
   },
   "d03": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 131573,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 131832,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "d03.gif",
@@ -4127,7 +4322,7 @@
     "poster_sha256": "0989e1a3520225b2113bd6f79f147327e1af2fff23c5f7aec725705f83033376",
     "prerequisite": "A subset was selected with **u** for the next download. The job has not started.",
     "result": "The download had no receiver restriction. All three files matched.",
-    "sha256": "d502852582bb49ed8959a8a28049556c9a43db966c16ef04246d544f57c5ca15",
+    "sha256": "2aec2cf8b5d12d8d1190e3474c915389f037833ca39fe775716af33777bd3447",
     "steps": [
       {
         "key": "Start",
@@ -4162,8 +4357,8 @@
     "title": "Return to all eligible receivers"
   },
   "d04": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 162348,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 164473,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d04.gif",
@@ -4176,7 +4371,7 @@
     "poster_sha256": "8050eca810653de4b72c1c04462f7ecd041258666fbd915b7baa552260d6b9ef",
     "prerequisite": "On the receiver, open **F2 → Settings**. Both devices are connected.",
     "result": "Studio received the file without a prompt. Both SHA-256 checks match.",
-    "sha256": "7040f38af0cbda13c7ad76582dd3474f27b910ff9b8593737a81878728b40032",
+    "sha256": "e5956f63b06de63216185236fb8b602953543303a974d39683a08946b6b62fdf",
     "steps": [
       {
         "key": "Settings",
@@ -4219,8 +4414,8 @@
     "title": "Receive automatically in your chosen inbox"
   },
   "d05": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 174783,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 177714,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d05.gif",
@@ -4230,10 +4425,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "047490c3cd0d8236261d051e4d97f09dacef38de6212ab8632b320d1e22a75b3",
+    "poster_sha256": "06c61585aeda2fe388d3cad61aea08cc6ce62707e4b4fe7ff11d91bc9429cdab",
     "prerequisite": "Studio has set Receiving to Manual. Atlas starts a download.",
     "result": "Studio accepted a verified copy in Archive. Its general policy remains Manual.",
-    "sha256": "a3e452aa0b7af67eb2ae3663226119fee9006995833b46efb4f03e85ed259d7e",
+    "sha256": "7cfd7b6432949545630a712a8622cb8f41e5925c660599e6b75d72d5e20cc662",
     "steps": [
       {
         "key": "Atlas",
@@ -4272,8 +4467,8 @@
     "title": "Choose a folder when accepting an offer"
   },
   "d06": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 118773,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 120560,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d06.gif",
@@ -4286,7 +4481,7 @@
     "poster_sha256": "63c78dbc5f86aa9387a2a6f4e8ab5505c44ea94e129c46f499883052f14fc0f0",
     "prerequisite": "Studio has set Receiving to Manual. Atlas starts a download.",
     "result": "Studio received no file content. Its decision appeared on Atlas.",
-    "sha256": "9f06efe07df2d51cb6d0c0e7d39545ef6d2523f284f77ccfa9ecdb3e660f828f",
+    "sha256": "2a5e833b068b8a3b8d0ffafa83ef15633046608d4a5ed7d7a5e882a64471f58e",
     "steps": [
       {
         "key": "Atlas",
@@ -4317,8 +4512,8 @@
     "title": "Decline an incoming download"
   },
   "d07": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 137732,
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 153399,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d07.gif",
@@ -4328,10 +4523,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "11a8cf0223e8d8945a814aedaa6a181a6caa5a2d94d95430d767bf0f70dcf953",
+    "poster_sha256": "698728b32d1da28c028d50d128c4a65318e7fc377f9a821bbe49939f6f649dd7",
     "prerequisite": "On the receiver, open **F2 → Settings**. Both devices are connected.",
     "result": "Studio skipped the incoming job and completed its own. Atlas received Studio’s copy.",
-    "sha256": "a87982380f95b0c82d35ad7a5e20f1df853b4487443d3b9b2e22d7dd74568ea1",
+    "sha256": "6b378ace6ab4a0b332a4eb0ede9bc4cdc454e0a591d11c0fc1c9730aa62d330d",
     "steps": [
       {
         "key": "Settings",
@@ -4370,8 +4565,8 @@
     "title": "Turn off receiving and keep downloading"
   },
   "d08": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 95808,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 95702,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "d08.gif",
@@ -4381,10 +4576,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b23a02dff0de5c360e662b763973d04290ab4ac137da64460ed232e702ae00cf",
+    "poster_sha256": "98714c399381df32a27635b105cf8766f6679f06be192f46e0e77461613b0705",
     "prerequisite": "On the receiver, open **F2 → Settings**. Both devices are connected.",
     "result": "Studio now has a private Media entry. Select it and press Enter to allow a sender.",
-    "sha256": "ef13886f1dbca29c1b66c2267533023d30ba8e31bc0790eecb33f6fd4b445adc",
+    "sha256": "3ee9c12e7d58521ccd94d321e466bd385ba0b4c829fcb8bdaa0dc74e2cc22d21",
     "steps": [
       {
         "key": "Settings",
@@ -4464,8 +4659,8 @@
     "title": "Add a private location in Ubuntu Settings"
   },
   "d10": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 69847,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 70685,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d10.gif",
@@ -4475,10 +4670,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "54b2c149e050abf653c7f5a41b83343dc09cd8cf2198a3df682d766bbf0a8cd6",
+    "poster_sha256": "948d0b517c0b2d4a98fcedfcc8ae4aed23f66b6fd988a5711eb7496405478cdb",
     "prerequisite": "Start a background peer. Use an empty directory owned by the receiver. This example uses Bash on Linux.",
     "result": "The named location is gone. The folder still exists and the inbox is unchanged.",
-    "sha256": "0f24df2b3bb6be878fa1096a942e3224a849b546cce69e8c339269e033c104c6",
+    "sha256": "e77a7f915162262cb4f9b109790bdf46dfcb93f1a0d5842142031a48767592fd",
     "steps": [
       {
         "command": "gosync destinations list",
@@ -4501,7 +4696,7 @@
         "text": "Find the full ID and revision under Media."
       },
       {
-        "command": "gosync destinations remove 1bcf501bcf2bfdc57da9eec6cac9ac0b",
+        "command": "gosync destinations remove c33595a414b38bbafab7d7ad870c4f15",
         "key": "Run",
         "text": "Remove by ID. Existing files stay where they are."
       },
@@ -4515,8 +4710,8 @@
     "title": "Manage destinations from the shell"
   },
   "d11": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 94232,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 94647,
     "duration_ms": 16300,
     "frames": 11,
     "gif": "d11.gif",
@@ -4526,10 +4721,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f89bcfc2b5e31b1d3968ea5358e8b53c0422abe2d85865a3c5f3014f2779fc6b",
+    "poster_sha256": "b7dad6fa062b876d6baa3f7f3cdaf771922e80813ce35726a47b443e92868505",
     "prerequisite": "On the receiver, open **F2 → Settings**. Both devices are connected.",
     "result": "The name changed to Films. The folder and its ID are unchanged.",
-    "sha256": "84d45a15111d430db46bfa59609b6bd4d3537e00aba6809ac9f519cf2105ad0f",
+    "sha256": "2f34ed330b7ac4dcca312be1cb351119e21114fbe6657d4932729853cdc0ee22",
     "steps": [
       {
         "key": "Settings",
@@ -4564,8 +4759,8 @@
     "title": "Rename a destination"
   },
   "d12": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 96663,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 96595,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "d12.gif",
@@ -4575,10 +4770,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2f25963ad2f1343812fea289ef97e99c0da31326552912baf3a9fa484577ddbc",
+    "poster_sha256": "dca070f730a6b3e6b39e2c219689792a6ff3a79b53c4f556b3b1cded08a80442",
     "prerequisite": "On the receiver, open **F2 → Settings**. Both devices are connected.",
     "result": "Only Atlas has permission. Press p again to hide the hint.",
-    "sha256": "587805a87856ddbb1ef01041882be3a64d0f87c32b8b14abe3938baf7e3ff679",
+    "sha256": "a0a144a47b429d53c87680f41d16e1b787e7a3e40c3f2440f52130100a8d7ed9",
     "steps": [
       {
         "key": "Settings",
@@ -4613,8 +4808,8 @@
     "title": "Allow a sender and show a folder hint"
   },
   "d13": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 138839,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 138718,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d13.gif",
@@ -4624,10 +4819,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "8413337aa1c837e60ef62e819ca1cbb2b40eea5ba66186fe204f0cea9821e6c0",
+    "poster_sha256": "2bc83d34e0815701683cd883872c6ae6d4d86cae76b54f006c78cf44d2267f61",
     "prerequisite": "Atlas is reviewing a request for Media. On Studio open **F2 → 4 Settings**.",
     "result": "The grant is gone. Atlas needs a fresh destination before the first request.",
-    "sha256": "7accdfb78865036957bf41581ceddd99cf4a0925e389f7a44214ba0aefbfbae5",
+    "sha256": "05d3bb83e9dd5633c03357bd0eccb74394fee5cac9ad60a7c3ac89d5c1b81d51",
     "steps": [
       {
         "key": "Studio",
@@ -4666,8 +4861,8 @@
     "title": "Revoke a sender’s folder access"
   },
   "d14": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 183832,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 185904,
     "duration_ms": 22300,
     "frames": 10,
     "gif": "d14.gif",
@@ -4677,10 +4872,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "e3b5343ed48ad3c1ada857690bd928c2b6f190c46b21d3cee92b86188d98cffc",
+    "poster_sha256": "ab3d028bdceb98202277e69ee03e5e821ee71a8a8e7354de143624081fbe4111",
     "prerequisite": "Studio has shared Media with Atlas. The other devices keep their own defaults.",
     "result": "Studio staged the file in its inbox, then moved the verified copy to Media.",
-    "sha256": "b848c2420fb8b84ad1be5faf181ecbdf2d018eea31707e99b6f81d20a9658989",
+    "sha256": "1d6c76233bba6fef103883db388b2e8502c7dbfdd7704baff5651c580b65bbce",
     "steps": [
       {
         "key": "Select",
@@ -4727,8 +4922,8 @@
     "title": "Choose where one receiver will save a copy"
   },
   "d15": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 141531,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 133487,
     "duration_ms": 19100,
     "frames": 8,
     "gif": "d15.gif",
@@ -4738,10 +4933,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "82b5dd5d5c04b12b7c1cb10b0aa449712c6a0a8f649ccdfa13fe137cd8d4aec4",
+    "poster_sha256": "3d7232da56c089c60159803b1ae7bb51f54c79c1811cfb30a5fa377ca45456fb",
     "prerequisite": "With **u**, a highlighted peer and **Right**, select Projects on Mini and Media on Studio. Keep both receivers enabled.",
     "result": "Two downloads produced six verified copies. Both remote folders matched the review.",
-    "sha256": "9e5bb023ad533c969e9e3bdfcc386cfec0c7b214ce9e930d709e376302b68848",
+    "sha256": "8d2667b8f560ebc68b647657fa488d1fd80046b2a7772c5cd5fb8ab6c6b815b9",
     "steps": [
       {
         "key": "Start",
@@ -4780,8 +4975,8 @@
     "title": "Review two destinations across a batch"
   },
   "d16": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 144669,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 145836,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d16.gif",
@@ -4791,10 +4986,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "84dd16a849b9b9296de45a88774b783029a9dc15e87a2ba394bf81609439aafe",
+    "poster_sha256": "fe8531f375062ee760d95291d07e53c3d88e13ee183b43fe769e6d1d9c3296fb",
     "prerequisite": "Start a normal download on Atlas. Studio is receiving automatically and has already shared Media.",
     "result": "Studio staged data privately in the inbox and published one verified file in Media.",
-    "sha256": "1070567f6a080728ca88ebcf08e964c372f92ce95a3e05ba38012ebec9f5919e",
+    "sha256": "94a4ff368a2aafd47919cc8a25fdfae36bee4ac0d33c5ffba16a6b008834a3d3",
     "steps": [
       {
         "key": "Start",
@@ -4833,8 +5028,8 @@
     "title": "Redirect a mirror while it is downloading"
   },
   "d17": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 138868,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 138678,
     "duration_ms": 14800,
     "frames": 6,
     "gif": "d17.gif",
@@ -4844,10 +5039,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "731913a469eec3868b58f82a9bfb798dc7483cfdc782a8ed457fa90313660712",
+    "poster_sha256": "842dfb2a04db7fa234a30a7fbdd399cadade603c3172f011429a54c4d6c832cd",
     "prerequisite": "Atlas requested Vault during receipt. This Linux example mounts a private second filesystem at ~/Vault. The inbox is on the original disk.",
     "result": "The original stayed in the inbox until publication succeeded. Both devices have matching files from one request.",
-    "sha256": "ff485fb48c6570fca0f4d5ba9b382d8b9b252bf7af8c6d731c1da48a61366701",
+    "sha256": "7146da247ad3dfb7a3fbbb79f997e868ce607813439963cf083ba50183fc7757",
     "steps": [
       {
         "key": "Studio",
@@ -4882,8 +5077,8 @@
     "title": "Publish a mirror on a second volume"
   },
   "d18": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 168802,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 171105,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d18.gif",
@@ -4893,10 +5088,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "dfbcf1128977b13c50446615ac1c397b28a3e75069db527bf1dd3a76478b1f82",
+    "poster_sha256": "10c52ae30b1e543ac20e2e41a773b2e1b9d630f1cc7d75bafbc6148995f47090",
     "prerequisite": "Use the terminal on Studio, where this download is already complete. Create Archive in the home directory first.",
     "result": "Studio moved only Coastline after confirmation. Its contents still match the source.",
-    "sha256": "d532d1a900a85f5d343c298e302314cf4f1ecd82d511f519812127aab921cb03",
+    "sha256": "c1d8b3264cb52ee65780f322f972986967bd8e1e41f19889f6628103a30de5d2",
     "steps": [
       {
         "key": "Start",
@@ -4935,8 +5130,8 @@
     "title": "Move a finished copy on its own device"
   },
   "d19": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 201515,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 205048,
     "duration_ms": 20900,
     "frames": 9,
     "gif": "d19.gif",
@@ -4946,10 +5141,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b11591b8bc5d9a290c41bd55025df6f6e8a58dd811a6e2467aa5d761abbd14bb",
+    "poster_sha256": "3493600884f3e0cb7b6368ff8be82a666b07384cc03d13371b76dfd45729cfda",
     "prerequisite": "Atlas requested Vault during receipt. This Linux example mounts a private second filesystem at ~/Vault. The inbox is on the original disk.",
     "result": "The original stayed in the inbox until publication succeeded. Both devices have matching files from one request.",
-    "sha256": "842ccb08d7b1d967785a38f557823659a00119eb08a9b49e1478b5844b158933",
+    "sha256": "06bf9fa2d17527fd426d3a17235582a715d557c9ecd7c7698c286b48378bb068",
     "steps": [
       {
         "key": "Studio",
@@ -4996,8 +5191,8 @@
     "title": "Recover after a drive disconnects"
   },
   "d20": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 90090,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 90455,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d20.gif",
@@ -5007,10 +5202,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "49655a1b9d91c4ce5f11e9a1253e180d4d5af082ac19f59936b455fc6924de38",
+    "poster_sha256": "5b3d20d21f693080755967c99abdc7cd56c05b0aee39c68374a66bca67e46ea0",
     "prerequisite": "Studio has a small file with the same name as an incoming download.",
     "result": "The new file was published as Coastline (1).bin. The original contents are unchanged.",
-    "sha256": "9addd82603653706e9a9114465dc7a92743085b03fde39f119552dccdcc1a54c",
+    "sha256": "4b14671ad78adf99a18bea0a0cc9d3fc8159d4c15743d25aef4cf4b63db8abb6",
     "steps": [
       {
         "command": "cd ~/Downloads/GoSync",
@@ -5045,8 +5240,8 @@
     "title": "Keep both files when names collide"
   },
   "d21": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 175419,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 175950,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d21.gif",
@@ -5059,7 +5254,7 @@
     "poster_sha256": "ae043ab1aec0d031598a11d2971680aab5d58243cdbadaf739137eda86d1377a",
     "prerequisite": "Studio has disconnected. Older receivers also use their own inbox until they support approved destinations.",
     "result": "An offline peer could join later. No remote folder was requested.",
-    "sha256": "811f3b69564e364137daa92faea244b2308b9bae3c238e44b1bdbcae0f82b55b",
+    "sha256": "7d00b19b665ba96f487c1c20943d91b089109ea0b73d48bd4697ecca221f4dd3",
     "steps": [
       {
         "key": "Start",
@@ -5102,8 +5297,8 @@
     "title": "Use automatic routing while a peer is offline"
   },
   "d22": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 209120,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 209552,
     "duration_ms": 23200,
     "frames": 10,
     "gif": "d22.gif",
@@ -5113,10 +5308,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "3e95b81977c511cc2dfc3af99f312eeb64689e15b32aacd0af67c94aa9008e7b",
+    "poster_sha256": "f5ae28beab310e0104455e893f769c2ac6700c8469c7ca9bf7efbe858a687bf3",
     "prerequisite": "Coastline is active with the default inbox. This example tries the same link with a different destination.",
     "result": "The active job kept its inbox. No second request was sent. Use **m** to request a move during receipt.",
-    "sha256": "d8d53b5aafadd4989c106e330ad92a286410345f233367e4080b4cac46eb8945",
+    "sha256": "8f0ee1d841b75a4a5fa861cb17cd2ddabbccfd77de0fd6a4bb61017403ee96cc",
     "steps": [
       {
         "key": "Start",
@@ -5163,8 +5358,8 @@
     "title": "Recognize a duplicate download"
   },
   "d23": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 168541,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 167812,
     "duration_ms": 22300,
     "frames": 10,
     "gif": "d23.gif",
@@ -5177,7 +5372,7 @@
     "poster_sha256": "ec86c4f318a22ab76fda0dbe8318b5d652c435d0a342055e16931c9b94907e6b",
     "prerequisite": "Studio shared Media with Atlas. On Atlas press **u** in results and highlight Studio.",
     "result": "Both titles arrived in Media. The second job needed no additional choices.",
-    "sha256": "da35a6371b8a87a7d807fb1c9ee2c9357e48d9e012a08b8ea9ffb52deab07f3c",
+    "sha256": "c7b7429fe3d52c8978f468615d1ba3047308bfa052b2a90d0aaca12f19674c0c",
     "steps": [
       {
         "key": "Start",
@@ -5224,8 +5419,8 @@
     "title": "Remember where Studio should save downloads"
   },
   "d24": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 154108,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 153984,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d24.gif",
@@ -5235,10 +5430,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2988609dce78ca985fc97fd3e3c4749daf37cd586c29feef4ddf4aae58af5ab6",
+    "poster_sha256": "9614809ffb6788e8a956ca229735ca9ce081e60cd2e7e690b30a51cb329a18b6",
     "prerequisite": "Atlas already remembers Media. Open **u**, highlight Studio and press **→**.",
     "result": "This file arrived in the inbox. The next one will use Media again.",
-    "sha256": "c8283cb93d1831454f17129444738e7d3417b2c4f11ce4c18080964b682a91e5",
+    "sha256": "dd4339ce10142c117c698ed5859675aafc0359eba09f2d1b92cf824d09ad6a50",
     "steps": [
       {
         "key": "Start",
@@ -5277,8 +5472,8 @@
     "title": "Use Studio’s inbox for one download"
   },
   "d25": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 128342,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 128252,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d25.gif",
@@ -5291,7 +5486,7 @@
     "poster_sha256": "278051c8c136aef520b8f107f906ac8f778d3f3f812489aaae09d017dd8ac32e",
     "prerequisite": "Atlas already remembers Media. Open **u**, highlight Studio and press **→**.",
     "result": "The saved preference is gone. Studio’s own inbox applies to future downloads.",
-    "sha256": "dc2f7b63b022e83bc259756e9e447675ea2dee88ad3d8622891cf7fcc6da9a6e",
+    "sha256": "99b4384bfcd556799a2f5e570a5cf16c78d768d16112435eda3647b28d39f9ef",
     "steps": [
       {
         "key": "Start",
@@ -5330,8 +5525,8 @@
     "title": "Clear a remembered destination"
   },
   "d26": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 171422,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 173352,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d26.gif",
@@ -5341,10 +5536,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5e1d78e2304f8c3d3ec552e669e992966bc01b5e64f1c5959a468c03b6e20eca",
+    "poster_sha256": "e0ec5ecb003bd62c456331efadc1f1f69d538cc59df865ef5bcbb7370aee537e",
     "prerequisite": "Atlas asked Studio to save this download in Media. On Studio, select the local row in Transfers.",
     "result": "The receiver kept its local override. Atlas did not learn the private path.",
-    "sha256": "d2328dedc48549e867f2a1293b1354c6effbd77b3eded421c19f1a066bca37e6",
+    "sha256": "400c1f9815a733be1dca2a55eb1e5e8036778b734f72f33a9a7ce72bf05797e9",
     "steps": [
       {
         "key": "Studio",
@@ -5387,8 +5582,8 @@
     "title": "Keep a local choice on the receiver"
   },
   "d27": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 121016,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 121424,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d27.gif",
@@ -5398,10 +5593,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "4bc55021236f2f147b77fa393269fff11febef3172d78c52b010aff4a055c12f",
+    "poster_sha256": "5916b70cb19cf243e2c2ecf7bf5432e180f8785173ffa9d4a307973402aea7a8",
     "prerequisite": "Open **F2 → 4 Settings** on the receiver. This example already has a shared location called Media.",
     "result": "The location disappeared from the available choices. Notes.txt is unchanged.",
-    "sha256": "937102db43753729f664922ceb6d19a8fbbed354be7723e8176670dfac4d7e9f",
+    "sha256": "cb6e693337e473578cf5163582468cb7c4b9ae78cbc65f281b0634c7651ece6f",
     "steps": [
       {
         "key": "Settings",
@@ -5441,8 +5636,8 @@
     "title": "Remove a destination without deleting files"
   },
   "d28": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 203595,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 204571,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d28.gif",
@@ -5452,10 +5647,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "c8c4bb1855965e21a174e2d2779bd1ac7e9dd02ff1d95d9a6719422d2819aa8c",
+    "poster_sha256": "97c90d104ddb99f2137bdc2dca8d995ad3ef17093d787a43833c22ad59883a0b",
     "prerequisite": "The receiver revoked a previous selection before a download started.",
     "result": "GoSync verified the new destination before making a single upstream request.",
-    "sha256": "d5a79ffb2fed3a8d9e166ac7967e387e608bdb5bae40ae586411496280bc940f",
+    "sha256": "c90da2eff77233259ed01db8c43ffa9ca69d7f454a1f044b5b6c3ae4614f6e64",
     "steps": [
       {
         "key": "Start",
@@ -5498,8 +5693,8 @@
     "title": "Correct a blocked download destination"
   },
   "d29": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 144212,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 159737,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "d29.gif",
@@ -5509,10 +5704,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "130d02a7f4a19e6034833a0becea620255f9ac8c16fede230ed8e7040064aeb5",
+    "poster_sha256": "24f1ba7cdfbb1c9eae5c50253f1fc097167715baa94dd4ee8d14b2efb72a0ac2",
     "prerequisite": "Open **F2 → 4 Settings** on the receiver.",
     "result": "The new download waited at zero bytes for a decision on Studio.",
-    "sha256": "5c9ff9d8230c83ca6e52846b6cf3a52157c2e737452c3d3491380a59b15dcd20",
+    "sha256": "f44dfcc2a7e102ae5978161b207823f1acf2bc54acfff129092eb027deb43fcb",
     "steps": [
       {
         "key": "Settings",
@@ -5551,8 +5746,8 @@
     "title": "Review new downloads before receiving"
   },
   "d30": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 153522,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 170098,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d30.gif",
@@ -5562,10 +5757,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "04d47c2eeca579a30fe2e09bdd69b47896fd08aea78eed0f07847820e746dbba",
+    "poster_sha256": "807c6bac1b4ca7cbd35cf47d56e5fe7e4141f2d8579ea1f679c80d6074d0e766",
     "prerequisite": "Open **F2 → 4 Settings** on the receiver.",
     "result": "Studio accepted a new download automatically with its existing inbox.",
-    "sha256": "8506f4c4cbfc2db8a5fb298eddb6d3b439921da772df1951d034010a78ed208c",
+    "sha256": "c9bd6c9a6feb242a03c9673f4ec05414edd93c69d35099fa0be8709672c3ac40",
     "steps": [
       {
         "key": "Settings",
@@ -5608,8 +5803,8 @@
     "title": "Go back to unattended receiving"
   },
   "d31": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 125992,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 127473,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d31.gif",
@@ -5619,10 +5814,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a0c47bf40ca929e7113c8a319ab44e0a2f5c7065f8355f331195870a8d5d35ce",
+    "poster_sha256": "bce8b2516b4700e9811e20c16a1333a72778d7878853b3ece04a7ca3af51c7fd",
     "prerequisite": "Studio has set Receiving to Manual. Atlas starts a download.",
     "result": "Studio accepted a verified copy in GoSync. Its general policy remains Manual.",
-    "sha256": "ac6cb87fe96bcf0f3d3ec1019515c9522b0b34b1690f0fbe5251df2da5e19ee5",
+    "sha256": "5ac005ec83940c4d06a4ed360581d24ed80ad5e24b2fedab3c82ffd669fdc048",
     "steps": [
       {
         "key": "Atlas",
@@ -5653,8 +5848,8 @@
     "title": "Accept an offer into the default inbox"
   },
   "d32": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 96452,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 96665,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "d32.gif",
@@ -5664,10 +5859,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "1bdf8514f6c53bc1e3b0d0f53c1bec05b12f7b932220ec507c84fd9a1fcb815b",
+    "poster_sha256": "bb43f7fe7a5b50f747fdcc4f38350c5b4b2d3ef91c35b784f867b403a3fed0b1",
     "prerequisite": "Open **F2 → 4 Settings** on the receiver. This example already has a shared location called Media.",
     "result": "A fresh request from Atlas returned Media without a folder path.",
-    "sha256": "f68a3c3b43b8881d77966546e93a35aa7417332125c439b97e555b6d515fc38e",
+    "sha256": "03d6c847bdc2a99bc041327c8246e152c25375f022845e5b8d4a46114657406e",
     "steps": [
       {
         "key": "Settings",
@@ -5702,8 +5897,8 @@
     "title": "Hide a folder hint from a trusted sender"
   },
   "d33": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 65952,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 66153,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "d33.gif",
@@ -5713,10 +5908,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d00b5c1dae351c44df0cfdf1c68e19580f0250ec0c3051676b981683e016e670",
+    "poster_sha256": "dc8d0569ebd000069845a39842ae7569e326927502f26ad8457c5f99266e7bb5",
     "prerequisite": "Open **F2 → 4 Settings** on the receiver. This example already has a shared location called Media.",
     "result": "GoSync recognized the original folder with its existing permissions.",
-    "sha256": "00b70c4332bd29fd147db6e7f733c1648c99c3fa77f1213a3b887610f01f791e",
+    "sha256": "8cac62acb8ce4437f7558af4203011a3e2d0e67af738b96ab0e1b364460e946b",
     "steps": [
       {
         "key": "Settings",
@@ -5743,8 +5938,8 @@
     "title": "Refresh a reconnected destination"
   },
   "d34": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 132885,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 134548,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "d34.gif",
@@ -5754,10 +5949,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "77f2863bd9ecd6280d9f2ecaca1760a9e50c3cfe79e8123ef20352109d5b990a",
+    "poster_sha256": "e43649309f94122886e203d955eb0785c7a9f930d276cd5d81752e5473fe4cf4",
     "prerequisite": "Use the terminal on Studio, where this download is already complete. Create Archive in the home directory first.",
     "result": "Studio moved only Coastline after confirmation. Its contents still match the source.",
-    "sha256": "732387309922faa6646b64fefaf62541843b4ffcdb3a1eafb7ce9086814bf208",
+    "sha256": "5106345eccda1259bee5a77518622da5dfc811aab145b5e926f91110e5b26d46",
     "steps": [
       {
         "key": "Start",
@@ -5792,8 +5987,8 @@
     "title": "Move an older download from Jobs"
   },
   "d35": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 117120,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 118208,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d35.gif",
@@ -5806,7 +6001,7 @@
     "poster_sha256": "ce10d52d31760ce97a4f52212497482853034edb93c46ca89754943f84408030",
     "prerequisite": "Atlas requested Media for this job, which is still in progress. No saved preference is changed.",
     "result": "The source changed this active job back to the default. Media stayed empty.",
-    "sha256": "c5c77e5f957ca6d05fcaa02f20e381d6ce8b5d7f73b814a5c8d1fcc98c805a94",
+    "sha256": "c182f726ced1809ecb7df615473fe159e04b1c41903fcbc0ae8e49a7843774df",
     "steps": [
       {
         "key": "Start",
@@ -5837,8 +6032,8 @@
     "title": "Send an active copy back to the inbox"
   },
   "d36": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 164630,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 166716,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d36.gif",
@@ -5851,7 +6046,7 @@
     "poster_sha256": "d781214320b3e28c1bad8e1bb20a55336c2b580f4cc820b7b67dced6d109054b",
     "prerequisite": "Mini and Studio are online. Start in the search results.",
     "result": "The discarded subset did not limit this download. Both receivers verified their copies.",
-    "sha256": "35067d1c0febee10591259029255be3a3c191d23c8451cd7f9ad8c7e32e00803",
+    "sha256": "8868e26c855a493b827af0b9c96bc2ff07f5f772e87cfcb97b3736d248075d75",
     "steps": [
       {
         "key": "Start",
@@ -5894,8 +6089,8 @@
     "title": "Discard an unsaved receiver change"
   },
   "d37": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 105467,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 105499,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d37.gif",
@@ -5905,10 +6100,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "63dd7648be3ecfb9df7a3df413f082efa7a63f760905cee772f137d8a8f81044",
+    "poster_sha256": "12df3d8948218809f40c49f8435d6522c16684af501c4661e5a9cf6f19b7420f",
     "prerequisite": "Start in the results for coast with two receivers online.",
     "result": "No payload was requested or mirrored. Return to the results to adjust the selection.",
-    "sha256": "33a1d7dbe3df8e9eb6bf6117208641ea2b910db0b4f06c35fcc492ec88cb2114",
+    "sha256": "63cc04a65652252dd75833a77eb4ed806dc42e6c60f75b0049977bf898b14ad3",
     "steps": [
       {
         "key": "Start",
@@ -5951,8 +6146,8 @@
     "title": "Back out of a batch before it starts"
   },
   "d38": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 164427,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 165783,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d38.gif",
@@ -5962,10 +6157,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "09dfd657f239f85c5ca56f60d86a4de7f07b8703f7f128ebb3d026238973e327",
+    "poster_sha256": "153671ee1d954868ce4cfd029871d8de422e232872734d3226a9b09387205d0a",
     "prerequisite": "On the receiver, open **F2 → Settings**. Both devices are connected.",
     "result": "Studio stored the verified file in Cinema. The Rushes subfolder remained empty.",
-    "sha256": "6891bacd99693f936cd2deccd8a241fceedd1997e138571018f8be2107e99a70",
+    "sha256": "3e671102a2f9910e0f5fd2897f193577c866ed00b865dfa626133b245a429121",
     "steps": [
       {
         "key": "Settings",
@@ -6008,8 +6203,8 @@
     "title": "Use the current directory as the inbox"
   },
   "d39": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 114813,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 115639,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d39.gif",
@@ -6019,10 +6214,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "425b510afaf859a3bc716c2d4ae2b4e7cd908b1750d052a94d8d8e9d8f4ad406",
+    "poster_sha256": "316b127fe04658afe86503235eba5f59b8fa943657e0c01529a9a64f9150e5b3",
     "prerequisite": "Atlas was a known automatic receiver before it went offline. Studio sent Tide to Mini in the meantime. Only Mini remains online.",
     "result": "A known service received a missed download from another service. The original sender stayed offline.",
-    "sha256": "1b0be770b8de9371fdeb24d6bcc7d15cfa401476c4f0f18ee533ef1fa3aeeea6",
+    "sha256": "b06830e731ff82234ec3715f7393ae8ad70f0dcf9142b8d05458cc6fedb5de5e",
     "steps": [
       {
         "command": "gosync --status",
@@ -6057,8 +6252,8 @@
     "title": "Catch up after a service returns"
   },
   "d40": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 128090,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 149100,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "d40.gif",
@@ -6068,10 +6263,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "e820dcf13079b579a3da26d3ab81a9404c62aa0de310952cae500301f3926858",
+    "poster_sha256": "2c9ba4814417eee52a707953eedbae5dee0bb51527356a2800751b08db55a257",
     "prerequisite": "Studio and Mini finished Tide before the new computer joined. Both are online on a private Open LAN.",
     "result": "Open LAN accepts new downloads automatically. A brand-new service cannot fetch the old archive after the discovery window.",
-    "sha256": "d834702235fb17a9f42d48abcb8393525d0da68709797988fc25cd515f1b33d7",
+    "sha256": "ba932e888616580c64986eebb1b16939fe90e913f9253055d69badddae6f74d2",
     "steps": [
       {
         "command": "gosync --service",
@@ -6102,6 +6297,116 @@
     ],
     "still": "d40.png",
     "title": "Add a new receiver on Open LAN"
+  },
+  "d41": {
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 197304,
+    "duration_ms": 22600,
+    "frames": 14,
+    "gif": "d41.gif",
+    "id": "D41",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "9d75a11e6a8e40d8d078dbff8197d43ffe3db9ec8c457c7ad655ea6d33fb0793",
+    "prerequisite": "The Plex service offers Movies and TV Shows to Atlas. Open `gosync` on Atlas.",
+    "result": "Plex placed the verified file in Movies. Choose TV Shows the same way before the next download.",
+    "sha256": "6d3e24a7c9a700c973aa9ea88aa18e3c3bda872928e1b63a62fe4147dc8a660c",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "Check that Plex is online. You can choose a folder before downloading."
+      },
+      {
+        "key": "Ctrl+P",
+        "text": "Highlight Plex in Peers."
+      },
+      {
+        "key": "→",
+        "text": "Open the folders this service offers."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Movies. Leave the inbox for unsorted downloads."
+      },
+      {
+        "key": "Enter",
+        "text": "Save Movies for future downloads to Plex."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Search."
+      },
+      {
+        "key": "Type",
+        "text": "Type a title."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the highlighted result."
+      },
+      {
+        "key": "d",
+        "text": "Start the download. Plex will move its finished copy."
+      },
+      {
+        "key": "Ready",
+        "text": "Both copies are complete. Plex saved its copy in Movies."
+      }
+    ],
+    "still": "d41.png",
+    "title": "Choose a Plex folder from the origin"
+  },
+  "d42": {
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 164097,
+    "duration_ms": 16000,
+    "frames": 7,
+    "gif": "d42.gif",
+    "id": "D42",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "47e531dd6d42e457013267d113dcdf3ade9f85b8df737838fa50280cb86fa525",
+    "prerequisite": "The Plex service offers Movies and TV Shows to Atlas. Open `gosync` on Atlas. Atlas already sends downloads to Movies.",
+    "result": "New copies can stay in the receiver’s inbox. The completed file remains in Movies.",
+    "sha256": "8aacf5ccf9af227c1818525042077ff50d47cbc90d42a4842edd8f6f6a07acc2",
+    "steps": [
+      {
+        "key": "Atlas",
+        "text": "This download already has a copy in Movies."
+      },
+      {
+        "key": "Ctrl+P",
+        "text": "Open Peers and select Plex."
+      },
+      {
+        "key": "→",
+        "text": "Open the folder list even when a transfer is selected."
+      },
+      {
+        "key": "↑",
+        "text": "Select Default inbox."
+      },
+      {
+        "key": "Enter",
+        "text": "Reset the preference for future downloads."
+      },
+      {
+        "key": "u",
+        "text": "Check the next download’s receivers. All remain eligible."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the receiver selection unchanged."
+      }
+    ],
+    "still": "d42.png",
+    "title": "Return a receiver to its inbox"
   },
   "e01-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -8228,8 +8533,8 @@
     "title": "Start the peer without a tray"
   },
   "f01": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 78448,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 78825,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "f01.gif",
@@ -8239,10 +8544,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "7bcebec6db39eb5a44fca77a38edc0374b787f5273653caaefa87bd42df9fc6d",
+    "poster_sha256": "12f4f8d62e0e3a7af0c97430f199ce05dfd33fb579bd8b3425c7c2a1681c7865",
     "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group.",
     "result": "An empty source folder is selected and can receive new files from the downloading app.",
-    "sha256": "2fe8631a22d5514e94023f4eef150057a989a5ee873738dacb8f94eb48a13c9e",
+    "sha256": "eb14e19d7ae2f8d37a3ac3fe3caf91f7767f3758a0ecf478d8d327ca2308bf7a",
     "steps": [
       {
         "key": "Start",
@@ -8269,8 +8574,8 @@
     "title": "Select an empty folder for a growing download"
   },
   "f02": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 82383,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 82348,
     "duration_ms": 14400,
     "frames": 11,
     "gif": "f02.gif",
@@ -8280,10 +8585,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "749569f7fad296d1de3cf1bee78aad3e62a8b5e04d8d33704fb2827688e257b2",
+    "poster_sha256": "05dc3562cc8ffe4618a13f77890bfc1a8311031aa5ec7938aafbd8b10166ef2a",
     "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group.",
     "result": "The new source exists and is ready for receiver selection. No session has started.",
-    "sha256": "dd64820f5a49372fef88f2e1ebe0a88adefe9b9231b3d69e92e77cb2c1764a95",
+    "sha256": "6c5c53ab35bf96d4eeb02a0c6944f713d21a9d777131a0640046e1bbc7af7446",
     "steps": [
       {
         "key": "Start",
@@ -8314,8 +8619,8 @@
     "title": "Type a path and create a folder"
   },
   "f03": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 69918,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 70269,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "f03.gif",
@@ -8325,10 +8630,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "8dfd88d1c515b0e5d0a2ae4bc21a17db8e5b12dfe1b28ccd304b35c9949fda75",
+    "poster_sha256": "68fb18afa798dcc1d6259998f2f91c2033965aea3a4e90680ce3a56a39a1c20a",
     "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group. Choose Clips as the source.",
     "result": "Both devices appear in review. Starting the transfer is a separate action.",
-    "sha256": "310b6392bf95edff14bee692a32a54a50324ccf776a248392c36dd56275d9ac2",
+    "sha256": "297b7f392a8c70f37ac6511acfddb4b14d476281b5b20c734048ae0cd87acd8d",
     "steps": [
       {
         "key": "Start",
@@ -8355,8 +8660,8 @@
     "title": "Select the receivers for a folder transfer"
   },
   "f04": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 113559,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 114023,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "f04.gif",
@@ -8366,10 +8671,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "003b3a2364d7b5b1fa3607efeeab7ff10758cd360655756a3143614515ab3f0e",
+    "poster_sha256": "489c8e872805bb5e83213c53094f8e1a8c26824c00c8143d6ebd355f6999c051",
     "prerequisite": "Select Clips and mark Mini and Studio. Both receivers are in Automatic mode.",
     "result": "Both peers received the same data in separate directories. No approval was required.",
-    "sha256": "833e0e08a03cd51303c77600147187ad2f3a2fdf94ec4953041c889f2c2f4ed7",
+    "sha256": "c59dcc5a30624c283c13bdd7f880f060c63b0b099583720752128863ef369597",
     "steps": [
       {
         "key": "Review",
@@ -8400,8 +8705,8 @@
     "title": "Start a one-way folder transfer"
   },
   "f05": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 111771,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 110920,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "f05.gif",
@@ -8411,10 +8716,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "51f2befb0a30646b8eb490976980b6f17611649c22fdbb0330eed6b8d6de5b30",
+    "poster_sha256": "5c02a38d5c8e91c08867a8f7cf683c27a3034c6b3098f6b1b8dd98f4b6c66a9d",
     "prerequisite": "Studio receives folder transfers manually. Atlas offered a folder called Clips.",
     "result": "Studio saved the first file in Box. Only this session owns the directory.",
-    "sha256": "ed0307b9c3df292416dea0bb1572f1ed359b47f4488cd2b9faa1ce3a067fd6ed",
+    "sha256": "caf529768903ba687585266f7eadc0153a7bc4f28fc7f3b3cfde533dde381bd4",
     "steps": [
       {
         "key": "Studio",
@@ -8449,8 +8754,8 @@
     "title": "Accept a folder into an empty directory"
   },
   "f06": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 135109,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 135217,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "f06.gif",
@@ -8460,10 +8765,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5b1d240b5a8ba816013e3478698ca12da65cc03b5f842752a40eb4a3ba082b07",
+    "poster_sha256": "a524a09ae17ea52862dbeb4b723689d112fa1247de97d416dfb52d09d7054150",
     "prerequisite": "Nine receivers are following Clips while another app appends to a file.",
     "result": "All nine receivers matched the growing file before its writer closed. The session kept watching.",
-    "sha256": "1a0ee66a46c24a9de61b9bad01e734fb3e5b659a6246052b114dbafdec082c8f",
+    "sha256": "d9dca317087ae9b8c27a66abef52fd249fcf8a507720b4943ef3e466c072d4b2",
     "steps": [
       {
         "key": "Start",
@@ -8494,8 +8799,8 @@
     "title": "Inspect a growing file across receivers"
   },
   "f07": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 149456,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 148020,
     "duration_ms": 14800,
     "frames": 6,
     "gif": "f07.gif",
@@ -8505,10 +8810,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "21c43e7376753a83af36df07d88a5860dbcdae146e6d4332a618248254d1f734",
+    "poster_sha256": "6ac830a4b62e3a97e5cdc63925f5b8418ad5123f44b0584e40bf470cad86f166",
     "prerequisite": "Stop the external download or writer first. The receiver copies are already up to date.",
     "result": "Both receivers returned verified receipts. Their files match the closed source.",
-    "sha256": "73d7631d9a813bae44de47c6e34c465cee8c6c47d6f91d4c55772661ac5a556b",
+    "sha256": "20bd952b40c238d2e47d3972b96cf23fae14f60943bdecaaefd63e992a4dd97c",
     "steps": [
       {
         "key": "Start",
@@ -8539,8 +8844,8 @@
     "title": "Finish and verify the folder session"
   },
   "f08": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 161514,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 161706,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "f08.gif",
@@ -8550,10 +8855,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0b81393af6c20c1a4f496df7f8d016e0e648748726e257044c40940881d29b74",
+    "poster_sha256": "949a95b2a92c51d0b83a90e6258b1d382b24efb7cbba4d32d4d501f2f645e413",
     "prerequisite": "Atlas is sending Clips to two paired receivers.",
     "result": "Atlas stopped sending changes. Both receivers retained their earlier files.",
-    "sha256": "670fb3d4cbb3e5dede8c2d76fd2b1fabd676af167643cbc50b9bc7aebf012d4f",
+    "sha256": "c692278ecd256e6d9052365dd2fcf6e4b0765e60e8baf92dc5469cf2180dc4eb",
     "steps": [
       {
         "key": "Start",
@@ -8588,8 +8893,8 @@
     "title": "Cancel a folder session and keep the files"
   },
   "f09": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 170311,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 169927,
     "duration_ms": 19000,
     "frames": 8,
     "gif": "f09.gif",
@@ -8599,10 +8904,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "036c6bae40cca43d17a52816cbef51bba64b3da1cec8e4bfd83da382cea3865e",
+    "poster_sha256": "8892450bfed960a6a7fc3f6d91078f461b9f7cdcfb26b7591b7f11b709b04259",
     "prerequisite": "The writer appended data while the session was canceled. The receiver directories were retained.",
     "result": "Both receivers returned verified receipts. Their files match the closed source.",
-    "sha256": "8a6a6ef2a497cd6269e1cc1ecbdb4b93382aec7b1ac7902fb9a714d7330476a9",
+    "sha256": "650a185dd5f653843df4283153d634c49df73daa6f74395f8007b124cca8cde1",
     "steps": [
       {
         "key": "Start",
@@ -8641,8 +8946,8 @@
     "title": "Resume the same folder session"
   },
   "f10": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 123166,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 123529,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "f10.gif",
@@ -8652,10 +8957,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "579ff3f16f0accb8402ebbc42656890fb2af804c29bc26d6680a047a99ddc57d",
+    "poster_sha256": "cf9be86b019a022fb67ea7a3ad31e30aec7b49c3c0b502603278eed1a18780f8",
     "prerequisite": "Open Folder Transfers on Atlas with a configured sync folder and a mirrored download in progress.",
     "result": "The download finished on both devices and the permanent folder remained paused.",
-    "sha256": "515d040870c2e8fc199ea8c9a28305716deaeb3848bacaeb369cff06bbb0c7f7",
+    "sha256": "3e8e84c8008ba1e08917a9382a834474e2addf3654e077c3082ce940d0ae4b40",
     "steps": [
       {
         "key": "Atlas",
@@ -8690,8 +8995,8 @@
     "title": "Pause sync without pausing a download"
   },
   "f11": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 97994,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 97555,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "f11.gif",
@@ -8701,10 +9006,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "cab55e092b1c8f4dabc67d8e0730c956b454a6999c511d37056ca0dc2a8063b3",
+    "poster_sha256": "5b801c268700288b59bb3330bc3f34572a824109381474d563c08f78b3208b34",
     "prerequisite": "Open Folder Transfers on Atlas with a configured sync folder and a mirrored download in progress.",
     "result": "Atlas reconciled the missed change. The download continued on the same peer.",
-    "sha256": "5c012506d98c07e89a19ca94b297a0024ccafe1778a2a3d2dbffc00a70263c13",
+    "sha256": "f96adcf9c3ccf01b110817d1f29279feb36da3305c02361dd581d20c2310d979",
     "steps": [
       {
         "key": "Start",
@@ -8733,8 +9038,8 @@
     "title": "Resume the permanent sync folder"
   },
   "f12": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 73154,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 73098,
     "duration_ms": 20900,
     "frames": 9,
     "gif": "f12.gif",
@@ -8744,10 +9049,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "e8f97767a262bf195992b2d78cdcf23877891224518b7cce930b0ae67cf9762c",
+    "poster_sha256": "db7f1a54f26dd44b7f58375ecbcbdae68454b27c832877532c10f5ca5531445e",
     "prerequisite": "Both disposable Shared folders are paired and running. Deleting a synced file propagates that deletion.",
     "result": "Both devices exchanged changes in both directions, including the deletion.",
-    "sha256": "7833004eb2170cd7fcb23ac6c488980091ecd0a7d28917551bd606ec0e4eb320",
+    "sha256": "f94de6dde9d9e7f4681d0a5a7292d838951ee213d7837c71720f7939d8c68550",
     "steps": [
       {
         "command": "cd ~/Shared",
@@ -8799,8 +9104,8 @@
     "title": "Create, edit, rename and delete a synced file"
   },
   "f13": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 81603,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 82092,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "f13.gif",
@@ -8810,10 +9115,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b66f62818940eeaeef2190df84df71fbaf6be55ab22b724ee7703f10289ab420",
+    "poster_sha256": "e943811c5af6a8f282fa05beaab65bcb3027d4e1467d1a70d620a9897dda01c6",
     "prerequisite": "Atlas and Studio have synced Notes.txt. The test stops and restarts Studio’s original foreground host.",
     "result": "Studio rejoined with the same device identity and caught up with the edit on Atlas.",
-    "sha256": "8b1d38601b4fded721ad946eaca73bc6502a637f6de4ba72dc1b18f2f1b02836",
+    "sha256": "a1a79738a97f5089342af4414489f430b902366e1ae000d1cb59cd7ce5bb8da6",
     "steps": [
       {
         "command": "cat ~/Shared/Notes.txt",
@@ -8855,7 +9160,7 @@
     "title": "Catch up after a peer goes offline"
   },
   "f14": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
     "bytes": 37991,
     "duration_ms": 12010,
     "frames": 3,
@@ -8894,8 +9199,8 @@
     "title": "Search selected providers in the shell"
   },
   "f15": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 85761,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 85998,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "f15.gif",
@@ -8905,10 +9210,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "1876a5a835bf6b1639f11e6cbf50f1f88925f2b4308f166187a723bfbb77ddaa",
+    "poster_sha256": "0fc20e64ec923633325b5c45e8d3de03b80bcf59c633e909201b08a3876163f7",
     "prerequisite": "Use a trusted file URL and a paired receiver. The example address exists only in this local lab.",
     "result": "The source saved this file in Exports and mirrored it only to the selected device.",
-    "sha256": "e2b1d3bd3d542f08fb4c75bf4ff839f669e59e3c11a6d0f6faf706627e95fcb9",
+    "sha256": "bb58afb528b155cd70f84729b3eac6e740e8473e9b6c2db02aaae195c180fe9b",
     "steps": [
       {
         "command": "gosync downloads list",
@@ -8917,7 +9222,7 @@
         "text": "Find Studio’s device ID in the peer list."
       },
       {
-        "command": "peer=8890046ed867d7adc33821bd283a21b3",
+        "command": "peer=ad3cd2b2f43ab6e815a3580fa3b0971e",
         "exit_code": 0,
         "key": "ID",
         "text": "Copy the entire ID of the intended receiver."
@@ -8929,7 +9234,7 @@
         "text": "Prepare a local folder for Atlas."
       },
       {
-        "command": "url=http://127.0.0.1:43381/Coastline.bin",
+        "command": "url=http://127.0.0.1:32957/Coastline.bin",
         "exit_code": 0,
         "key": "URL",
         "text": "Use the URL of a file you can download."
@@ -8957,8 +9262,8 @@
     "title": "Add a link with a folder and receiver"
   },
   "f16": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 59216,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 58778,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "f16.gif",
@@ -8968,10 +9273,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "04715148aa32dd79e57146a6cd29a935d9b914d7c4e91f7cd7074aad38216960",
+    "poster_sha256": "366d9d3b49d95197c1e19da96bb93ee1273452614b9e866f83e53c81b16634a8",
     "prerequisite": "Start with Coastline downloading on Atlas and Studio receiving a copy.",
     "result": "The listed download paused with its verified bytes intact.",
-    "sha256": "8cbd1e3e15545df063eb1d754b31ad6fde49232dbfc39df2214d79dba60e353b",
+    "sha256": "9db95cb1f40b67afe569b55c8d55bd7463d77ca288a392f6c25accfefd8e1a2f",
     "steps": [
       {
         "command": "gosync downloads list",
@@ -8980,7 +9285,7 @@
         "text": "Match the filename to its full job ID."
       },
       {
-        "command": "job=770e5f9c71f5cf6c38c82aefabf7b276",
+        "command": "job=ad9c9f71ac75d9f9f0cd4ecdda429d01",
         "exit_code": 0,
         "key": "ID",
         "text": "Copy the complete ID of the download you want to inspect."
@@ -9002,8 +9307,8 @@
     "title": "Read job IDs and pause a download"
   },
   "f17": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 117232,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 117773,
     "duration_ms": 16300,
     "frames": 11,
     "gif": "f17.gif",
@@ -9013,10 +9318,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "3e040a8a397a16fa0f7f02f487f7974a7f0e835e14d07a20477fc5056dda36e5",
+    "poster_sha256": "65af129bdf3b233a20e9356afab9590bc595aadbbccc972365248d845d44528b",
     "prerequisite": "Atlas has two active folder sessions called Drafts and Clips.",
     "result": "Opening and clearing a search kept the original Clips session selected.",
-    "sha256": "f3a21730f83e1917aa4ddc2f143312e2665e13ba4e4633bd5c7bde96468c068f",
+    "sha256": "4becd5e8c0cd946fc562a4f734ad000d3828ec4a2bc5ed982abd1a6da3036427",
     "steps": [
       {
         "key": "Start",
@@ -9051,8 +9356,8 @@
     "title": "Search the session list"
   },
   "f18": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 105852,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 105603,
     "duration_ms": 16500,
     "frames": 12,
     "gif": "f18.gif",
@@ -9062,10 +9367,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "641a77cb3f4884e727e104f627a4e02afa677c039e935723a3e50df31d7e3aaf",
+    "poster_sha256": "af2d651e475123c2939cd81ebcde74dafc1b5f1140dfec5e3d59b8f5e705005b",
     "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group. Choose Clips as the source.",
     "result": "The checked receiver stayed selected across filter changes.",
-    "sha256": "10ecd6852f2154166113779058a725f9420f3931a8d62af095d4e0645566ad17",
+    "sha256": "7122dd6186dd920e05a1a5db6a4cf726c5620211db3e58f667c793e2031d0a39",
     "steps": [
       {
         "key": "Start",
@@ -9100,8 +9405,8 @@
     "title": "Find a folder receiver by name"
   },
   "f19": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 92388,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 92062,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "f19.gif",
@@ -9111,10 +9416,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "9f942de9982d2e741fbd0b29a44bf6d624c0426719ba1a78637a8fa8e0d596df",
+    "poster_sha256": "dbe75b621f54585b90606ad99e17cd5ec0bd299ac4e6758f23f92810636615cb",
     "prerequisite": "Studio receives folder transfers manually. Atlas offered a folder called Clips.",
     "result": "Studio declined the session without allocating a folder or receiving any content.",
-    "sha256": "8a88233bb1af548d74195dacef4eddd1f144d893ee9e7cc8e296917440a13096",
+    "sha256": "3333285241906d7596ba06bd8c20182b99e8404680c492c3cd5e9e296e4da8a3",
     "steps": [
       {
         "key": "Studio",
@@ -9141,8 +9446,8 @@
     "title": "Decline a folder transfer"
   },
   "f20": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 75323,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 74990,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "f20.gif",
@@ -9152,10 +9457,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "473151a813c9b5ef2d8407711d1a1a4713cd3b587e4b586909f7fa7f7338360a",
+    "poster_sha256": "81ce0ed829a3de2449a7bb8457a215aea113acad601550cb9234a2c1ccb92148",
     "prerequisite": "",
     "result": "The refreshed row opened the same active session the host reported.",
-    "sha256": "0e3d31d1105370c9d2ea26041b4af89ee2c305e9bec4a4292b6f718b843728cc",
+    "sha256": "27f5a04fc3fa5f26c72fd677bc59609d69c0428c6418ee7e0a9d1fd3dec8d42c",
     "steps": [
       {
         "key": "Start",
@@ -9178,8 +9483,8 @@
     "title": "Refresh the session list"
   },
   "f21": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 83234,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 83654,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "f21.gif",
@@ -9189,10 +9494,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "c7bbf1642f4fe59c1352a87de815f51c5db7d90f77663ac796ea0b3c4e226791",
+    "poster_sha256": "3994c205b611a565dff04a868a0cc2f5d3ced8b6ba38a3da8144b1d99f56073e",
     "prerequisite": "Open **F2 → 2 Folder Transfers** on Atlas. Mini and Studio belong to the same group.",
     "result": "The browser found the new folder without restarting the wizard.",
-    "sha256": "f51fe99521bc1a4e505061198284184da1668fa9d1f327be3173c3b773b2082e",
+    "sha256": "173710999a16480f99ab606715c62f40d633bf05e20f32ea71bf784123549910",
     "steps": [
       {
         "key": "Start",
@@ -9231,8 +9536,8 @@
     "title": "Browse up and refresh a folder"
   },
   "f22": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 95523,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 95840,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "f22.gif",
@@ -9242,10 +9547,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "3e556e8d686a84e73321e1d83a7590a41f34e2a597cd65690b8203d10b0255d8",
+    "poster_sha256": "eff1acf75dab07d2f70ca3d89a6c75265e3c13eb16b72c89cfb9e4b773b14c05",
     "prerequisite": "Select Mini and Studio and open Review transfer.",
     "result": "No peer created a session or received files while the selection changed.",
-    "sha256": "3355587ae1044ad17066d64b87d7996bb560bb4fb819298d6c9dfd66b4b3f283",
+    "sha256": "9fa45199fdd5304d5e44fdb30f5d5b2012f6cc40ea11e7c318ca585166ec2fbf",
     "steps": [
       {
         "key": "Start",
@@ -9272,8 +9577,8 @@
     "title": "Revise the folder transfer before sending"
   },
   "f23": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 70524,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 70496,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "f23.gif",
@@ -9283,10 +9588,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f50d7c2c4d13f74959d9c253a5284be8cd9b66f1b7e6fe4fa97ac86a3559c922",
+    "poster_sha256": "4976f2fe25f8e919d38e1bf0929098e01e01ccc14938bf3cc85a51ffe9954eb3",
     "prerequisite": "Use a running GoSync peer with this download in the list.",
     "result": "Only Coastline paused. The second job finished on both devices.",
-    "sha256": "567f128ff5146f34e13d568e25bf8f43555e0728734abda553af95799675007f",
+    "sha256": "e233b97d17c1d9deed843901007a1b06e8529a0b61d44320cafa4cdf9039eaeb",
     "steps": [
       {
         "command": "gosync downloads list",
@@ -9295,7 +9600,7 @@
         "text": "Match the filename to its full job ID."
       },
       {
-        "command": "job=f89d49344959239bf4d1fd44e4c8e72f",
+        "command": "job=89003e322407a925cef6b824d02faba1",
         "exit_code": 0,
         "key": "ID",
         "text": "Use the full ID shown below Coastline."
@@ -9317,8 +9622,8 @@
     "title": "Pause one download from the shell"
   },
   "f24": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 59087,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 59403,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "f24.gif",
@@ -9328,10 +9633,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "18ab951166a86af81bf740c8a1ce72e832b6ba747b8ff6caa9628c55e6d33d91",
+    "poster_sha256": "a05b6332a0a739f968fd7cf6811d8b0cdfc21a1e05375343eca5a3912eb0d5b5",
     "prerequisite": "Use a running GoSync peer with this download in the list.",
     "result": "The job finished on both peers and the verified local file is in GoSync.",
-    "sha256": "7d5073bdcfe80060a64e3e2f74e8c26d4eca495a50ed73b6226ce14dab6950d5",
+    "sha256": "a0340d8a67649a11a28751145cad1a1e781cb5ea892817f79b718392df567cc4",
     "steps": [
       {
         "command": "gosync downloads list",
@@ -9340,7 +9645,7 @@
         "text": "Match the filename to its full job ID."
       },
       {
-        "command": "job=5f4b8f440d28224dde7429e2141e66c6",
+        "command": "job=78ab5eab5383d5928128dbf78cd240e6",
         "exit_code": 0,
         "key": "ID",
         "text": "Use the full ID shown below Coastline."
@@ -9362,8 +9667,8 @@
     "title": "Resume a paused job from the shell"
   },
   "f25": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 69856,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 69557,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "f25.gif",
@@ -9373,10 +9678,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2d2da74404b38c11f026cd618d0b3bab7d124c8900113faa1d9c2ec03f3028c6",
+    "poster_sha256": "2711e39b1658a83f5660a7408d62312e00ba55af8341d8c04c6ea3d14fb5469e",
     "prerequisite": "The same Archive directory will be reconnected before retrying.",
     "result": "The job finished on both peers and the verified local file is in Archive.",
-    "sha256": "da8d2e79a73fcdc6d9e7abcb9fbe70eb63332a35c66940d2a5aeda096745ac25",
+    "sha256": "1443a6d0f95390035c17baac518b5f5e2dc0aa21b3e71da7d51c319c8f2f8426",
     "steps": [
       {
         "command": "gosync downloads list",
@@ -9385,7 +9690,7 @@
         "text": "Match the filename to its full job ID."
       },
       {
-        "command": "job=8fac45e6f3fb3f986fde0217f485b417",
+        "command": "job=a604393766d8c917131f96f9a9761582",
         "exit_code": 0,
         "key": "ID",
         "text": "Use the full ID shown below Coastline."
@@ -9413,8 +9718,8 @@
     "title": "Retry a restored download destination"
   },
   "f26": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 59238,
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 58649,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "f26.gif",
@@ -9424,10 +9729,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "164b1d82b3b5ecf7c7b9091d6cb4a8874e38b0288714d6f8ec27e6f06af51336",
+    "poster_sha256": "c3690ede72f50a5f26b488a08dc6ef1a93513e76d69622e9a3793ed3b8c713b3",
     "prerequisite": "On Studio only, cancel a disposable incoming copy. This command removes its partial data immediately.",
     "result": "The sender completed its file. Studio published no partial content.",
-    "sha256": "4ada2282ba1cb8c9278648f6fbc70bcaac75afa24c076ecea4ea1628437458ad",
+    "sha256": "4c4e3ee8547fd6c6a234ac65a25ed1dac5d72f452f2fd010f59f2219d2584115",
     "steps": [
       {
         "command": "gosync downloads list",
@@ -9436,7 +9741,7 @@
         "text": "Match the filename to its full job ID."
       },
       {
-        "command": "job=9fe79ff7dcfde223309f685526f1e0d2",
+        "command": "job=195f5eb0b6413c5403fedeebd46fe262",
         "exit_code": 0,
         "key": "ID",
         "text": "Use the full ID shown below Coastline."
@@ -11377,8 +11682,8 @@
     "title": "Create a group in the background"
   },
   "f68": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 56744,
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 56856,
     "duration_ms": 12000,
     "frames": 2,
     "gif": "f68.gif",
@@ -11388,10 +11693,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5baaafbf225fa552c9a7bd20b8ea6032e2ebc3d80c6fe0369267bfff077ffec0",
+    "poster_sha256": "39b042ccac83ad544ef3994547d550caa9ec731d4e5a3cb352bf2fcca5ded56d",
     "prerequisite": "Run the installed CLI. The revision varies with the build.",
     "result": "Both commands returned without starting a peer.",
-    "sha256": "e9e9194a5aa30eb735e607ad7b231903c78a3ff3309269136e70cd11d0dc1db0",
+    "sha256": "6a980344cf1635dbdc8e400d47ae957481c375eba6189f8c36e5c48fe39cba53",
     "steps": [
       {
         "command": "gosync --version",
@@ -12183,8 +12488,8 @@
     "title": "Attach through the peer’s private state path"
   },
   "f86": {
-    "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
-    "bytes": 59595,
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 59490,
     "duration_ms": 12010,
     "frames": 3,
     "gif": "f86.gif",
@@ -12197,7 +12502,7 @@
     "poster_sha256": "8d882add6dbbe01cc903785e96b8ccbd7eba26c218e81c8e9738797d24d8a1e6",
     "prerequisite": "",
     "result": "Both commands displayed help without creating an identity, starting a peer or changing files.",
-    "sha256": "369417d8ec1667c8d5663c3b2355c5d7d440b8fdb952c6c1a406a9aa5e1f129f",
+    "sha256": "793475f34c1de491e8a22857198dec1a6cde434b90e3603c1c685e2a1f11b1e0",
     "steps": [
       {
         "command": "gosync session --help",
@@ -12589,5 +12894,257 @@
     ],
     "still": "f93.png",
     "title": "Archive local files before joining"
+  },
+  "f94": {
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 121946,
+    "duration_ms": 24000,
+    "frames": 9,
+    "gif": "f94.gif",
+    "id": "F94",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3255bafea70ad1f6c2cbac1474a2a2ce0f3d64d688e0207ab7662c3c27b27332",
+    "prerequisite": "Atlas and Studio run permanent two-way sync on Shared. Both have Go 1.22 or later. The status check uses jq. Save the test and the fix in your editor. Wait for each change to arrive before switching computers.",
+    "result": "Atlas sent the test to Studio. Studio sent the fix back. Both computers passed a fresh test run.",
+    "sha256": "313a7f6e9aae7d187789e7d301c90fd440fbc16a578dc933b69387338a4939c1",
+    "steps": [
+      {
+        "command": "gosync status --state-dir State | jq '{running, files, peers: (.peers | length)}'",
+        "exit_code": 0,
+        "key": "Atlas",
+        "text": "Check GoSync is running. Atlas sees two project files and one peer."
+      },
+      {
+        "command": "cd Shared && cat price.go",
+        "exit_code": 0,
+        "key": "Atlas",
+        "text": "Atlas has a price calculator with no shipping fee."
+      },
+      {
+        "command": "cat price_test.go",
+        "exit_code": 0,
+        "key": "Atlas",
+        "text": "Save a test on Atlas. A $45 order should cost $50."
+      },
+      {
+        "command": "go test -count=1",
+        "exit_code": 1,
+        "key": "Atlas",
+        "text": "Run it once to see the missing fee."
+      },
+      {
+        "command": "cd Shared && cat price_test.go",
+        "exit_code": 0,
+        "key": "Studio",
+        "text": "Switch to Studio. The test has already arrived."
+      },
+      {
+        "command": "go test -count=1",
+        "exit_code": 1,
+        "key": "Studio",
+        "text": "Confirm the same test fails here."
+      },
+      {
+        "command": "cat price.go",
+        "exit_code": 0,
+        "key": "Studio",
+        "text": "Edit price.go on Studio to add $5 and save."
+      },
+      {
+        "command": "go test -count=1",
+        "exit_code": 0,
+        "key": "Studio",
+        "text": "The test now passes on Studio."
+      },
+      {
+        "command": "cat price.go && go test -count=1",
+        "exit_code": 0,
+        "key": "Atlas",
+        "text": "Back on Atlas, run the test against Studio’s fix."
+      }
+    ],
+    "still": "f94.png",
+    "title": "Continue a project on another computer"
+  },
+  "f95": {
+    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
+    "bytes": 125148,
+    "duration_ms": 24900,
+    "frames": 9,
+    "gif": "f95.gif",
+    "id": "F95",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a00923a949cd0e763998234ac2cb055a5e37c6ec7b7864e37bcbc4db0390dacd",
+    "prerequisite": "This disposable permanent workspace has Go and jq. A deletion on Atlas reaches Studio. Stop both services and back up the remaining files and private state before recovery. Use the receiving computer’s history. The computer that deleted the file may have no copy.",
+    "result": "Studio retained the pre-deletion contents. Restoring there and restarting both peers brought the same bytes back to Atlas. Recovery depends on intact, unpruned history.",
+    "sha256": "bdb5a5e41f3e99af38c9ca809f1787d4641a727272146e019e5e36bbd463ab1b",
+    "steps": [
+      {
+        "command": "cat Shared/price.go",
+        "exit_code": 0,
+        "key": "Atlas",
+        "text": "This file is on both computers before the accidental deletion."
+      },
+      {
+        "command": "ls Shared && gosync peer status --config Sync.json --json | jq '{running}'",
+        "exit_code": 0,
+        "key": "Studio",
+        "text": "Atlas deleted price.go. It’s gone on Studio too. Stop both services."
+      },
+      {
+        "command": "mkdir -m 700 Recovery && cp -R Shared State Recovery/",
+        "exit_code": 0,
+        "key": "Backup",
+        "text": "Save a private copy of Studio’s folder and state before restoring."
+      },
+      {
+        "command": "list=$(gosync history --sync-folder Shared --state-dir State --path price.go)",
+        "exit_code": 0,
+        "key": "History",
+        "text": "Read Studio’s retained versions for just this file."
+      },
+      {
+        "command": "echo \"$list\" | jq .",
+        "exit_code": 0,
+        "key": "Review",
+        "text": "Review the time, size and hash. This file has one version."
+      },
+      {
+        "command": "id=$(echo \"$list\" | jq -er 'select(length==1) | .[0].id') && echo \"$id\"",
+        "exit_code": 0,
+        "key": "Select",
+        "text": "Select only a single result. Check the ID before restoring."
+      },
+      {
+        "command": "gosync restore --sync-folder Shared --state-dir State --path price.go --version \"$id\"",
+        "exit_code": 0,
+        "key": "Restore",
+        "text": "Restore that version on Studio as a new edit."
+      },
+      {
+        "command": "cat Shared/price.go",
+        "exit_code": 0,
+        "key": "Studio",
+        "text": "Verify the recovered code on Studio. Restart both services."
+      },
+      {
+        "command": "cd Shared && cat price.go && go test -count=1",
+        "exit_code": 0,
+        "key": "Atlas",
+        "text": "Atlas received the restored file. The test passes."
+      }
+    ],
+    "still": "f95.png",
+    "title": "Recover a deleted project file"
+  },
+  "f96": {
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 45886,
+    "duration_ms": 13800,
+    "frames": 5,
+    "gif": "f96.gif",
+    "id": "F96",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "63e71f52229d99a98148f94668f1acf9b7c0997e8dc94cabd9f6feaa4c9030c4",
+    "prerequisite": "Stop a current replica. Use a private backup location outside all synced folders. This drill uses disposable files.",
+    "result": "The files match. Protect a separate copy of the archive offsite and repeat the drill periodically.",
+    "sha256": "a5fd82526d3b4968b9ba6d67339b5d50751c57b1201c736c82e6a8131b507930",
+    "steps": [
+      {
+        "command": "gosync verify --sync-folder Shared --state-dir State",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check for offline changes. An empty list means none."
+      },
+      {
+        "command": "digest=$(gosync backup --sync-folder Shared --state-dir State --out copy.tar)",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Save a new archive and capture its SHA-256."
+      },
+      {
+        "command": "echo \"$digest\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Keep this checksum in a separate trusted record."
+      },
+      {
+        "command": "gosync recover --archive copy.tar --sha256 \"$digest\" --out Restored",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Restore into a new directory without touching the replica."
+      },
+      {
+        "command": "cmp Shared/price.go Restored/price.go && echo Verified",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Compare the recovered file with the original."
+      }
+    ],
+    "still": "f96.png",
+    "title": "Back up a project and test recovery"
+  },
+  "f97": {
+    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
+    "bytes": 46391,
+    "duration_ms": 12900,
+    "frames": 5,
+    "gif": "f97.gif",
+    "id": "F97",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "37e482e33ddfa9dd7f787d65b4adc5fb5c5ec9e4aec7265fa445ecd9e4626b7d",
+    "prerequisite": "Copy the archive to a private directory. Set digest to the trusted SHA-256 from your backup record. No peer or database is required.",
+    "result": "The file is available without the old machines. Test the full project before seeding a new group.",
+    "sha256": "60ab21ee558d45036aa963cf768eea4d93be9673008b2a3983c1029a305a5491",
+    "steps": [
+      {
+        "command": "ls",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Start with only the archive in this working directory."
+      },
+      {
+        "command": "echo \"$digest\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the saved digest before restoring."
+      },
+      {
+        "command": "gosync recover --archive copy.tar --sha256 \"$digest\" --out Restored",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Recover into a fresh directory outside any shared folder."
+      },
+      {
+        "command": "cat Restored/price.go",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Open the file and check the recovered project."
+      },
+      {
+        "command": "gosync recover --archive copy.tar --sha256 \"$digest\" --out Restored",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "A second attempt refuses to overwrite this directory."
+      }
+    ],
+    "still": "f97.png",
+    "title": "Recover on a clean computer"
   }
 }

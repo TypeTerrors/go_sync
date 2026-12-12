@@ -1,6 +1,6 @@
 # GoSync operating guide
 
-[GoSync](../readme.md) · [Launch modes](INSTALLING.md#start-a-peer) · [Permanent sync and recovery examples](walkthroughs/maintenance-cli.md)
+[GoSync](../readme.md) · [Set up a private project](PROJECTS.md) · [Back up and recover](RECOVERY.md) · [Launch modes](INSTALLING.md#start-a-peer) · [Permanent sync and recovery examples](walkthroughs/maintenance-cli.md)
 
 **This guide covers permanent folders.** Use this mode to keep a shared directory synchronized across computers, including edits and deletions. A saved default workspace still starts with `gosync`.
 
@@ -63,6 +63,8 @@ stops only the configured permanent folder job. Stopping the OS service stops
 the entire daemon and interrupts its sessions as well.
 
 ## Simple LAN startup
+
+For source code and private files, follow [private project setup](PROJECTS.md). The short example below is for an isolated trusted network where every participant may read and change the folder.
 
 Run once on each computer, choosing the local folder to synchronize:
 

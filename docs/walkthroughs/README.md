@@ -4,20 +4,29 @@
 
 Choose any still to play its GIF. Each task also has text instructions and a result to check.
 
+## Start here
+
+1. **[Download a torrent here](startup.md#a32)** · Run `gosync` and paste a magnet or [search for a title](startup.md#a25).
+2. **[Send a copy while downloading](startup.md#a33)** · Add a [background receiver](startup.md#a06) or use [Docker](../DOCKER.md). Choose an [approved folder](receiving.md#d41) from the origin.
+3. **[Continue a project on another computer](folders.md#f94)** · [Set up private sync](../PROJECTS.md) for edits in either direction. Deletions travel too.
+4. **[Back up and recover](maintenance-cli.md#f96)** · [Recover from an archive](maintenance-cli.md#f97) or [restore one deleted file](folders.md#f95).
+
+For a visual overview, press **F1** in Downloads or [play the quick tour](startup.md#a30).
+
 ## Common tasks
 
 | I want to… | Start here |
 | --- | --- |
 | Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |
 | Send from a laptop | [First download](startup.md#a01) · [No receiver online](startup.md#a25) · [Return tomorrow](startup.md#a28) |
-| Start a receiver | [Start in the background](startup.md#a06) · [Automatic discovery](startup.md#a23) · [Use a shared phrase](startup.md#a24) |
+| Start a receiver | [Start in the background](startup.md#a06) · [Add a receiver mid-download](startup.md#a31) · [Automatic discovery](startup.md#a23) · [Use a shared phrase](startup.md#a24) |
 | Check what stays running | [Read the roles](startup.md#a29) · [Two terminals](startup.md#a27) · [Switch to a service](startup.md#a26) |
 | Close the laptop | [Check delivery](transfers.md#c31) · [Keep running](transfers.md#c27) · [Move a local file](transfers.md#c30) |
 | Continue later | [Resume](transfers.md#c28) · [Retry delivery](transfers.md#c29) · [Lost service copy](transfers.md#c32) |
 | Understand catch-up | [Returning service](receiving.md#d39) · [New service](receiving.md#d40) |
 | Paste a link or hash | [Magnet](search.md#b15) · [Info hash](search.md#b16) · [File URL](search.md#b17) |
 | Find a file | [Receiver inbox](receiving.md#d04) · [Files in a job](transfers.md#c07) |
-| Change where a copy ends up | [Choose a location](receiving.md#d14) · [Remember it](receiving.md#d23) · [Change it during transfer](receiving.md#d16) |
+| Change where a copy ends up | [Choose a location](receiving.md#d14) · [Remember it](receiving.md#d23) · [Reset to inbox](receiving.md#d42) · [Change it during transfer](receiving.md#d16) |
 | Fix a blocked transfer | [Disconnected drive](receiving.md#d19) · [Unavailable destination](receiving.md#d28) · [Retry](transfers.md#c12) |
 | Follow a relay | [Inspect chunks](transfers.md#c06) · [See a relay disconnect](transfers.md#c19) |
 | Mirror a folder written by another program | [Select folders](folders.md#f01) · [Finish and verify](folders.md#f07) |

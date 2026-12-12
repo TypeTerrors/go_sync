@@ -30,7 +30,7 @@ FONT = Path(os.environ.get("JETBRAINS_MONO", "/usr/share/fonts/truetype/jetbrain
 MONO = FONT / "JetBrainsMono-Regular.ttf"
 BOLD = FONT / "JetBrainsMono-Bold.ttf"
 SYMBOL = Path(os.environ.get("DEJAVU_MONO", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"))
-KEYS = {"Esc": "\x1b", "Enter": "\r", "Space": " ", "Tab": "\t", "F2": "\x1bOQ",
+KEYS = {"F1": "\x1bOP", "Ctrl+P": "\x10", "Esc": "\x1b", "Enter": "\r", "Space": " ", "Tab": "\t", "F2": "\x1bOQ",
         "↑": "\x1b[A", "↓": "\x1b[B", "→": "\x1b[C", "←": "\x1b[D",
         "Ctrl+O": "\x0f", "Ctrl+D": "\x04", "Ctrl+S": "\x13", "Ctrl+C": "\x03",
         "Ctrl+U": "\x15", "Ctrl+N": "\x0e", "PgDn": "\x1b[6~", "PgUp": "\x1b[5~",

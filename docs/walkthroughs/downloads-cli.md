@@ -73,7 +73,7 @@ Use a trusted file URL and a paired receiver. The example address exists only in
 2. **ID** · Copy the entire ID of the intended receiver.
 
    ```sh
-   peer=8890046ed867d7adc33821bd283a21b3
+   peer=ad3cd2b2f43ab6e815a3580fa3b0971e
    ```
 
 3. **Run** · Prepare a local folder for Atlas.
@@ -85,7 +85,7 @@ Use a trusted file URL and a paired receiver. The example address exists only in
 4. **URL** · Use the URL of a file you can download.
 
    ```sh
-   url=http://127.0.0.1:43381/Coastline.bin
+   url=http://127.0.0.1:32957/Coastline.bin
    ```
 
 5. **Run** · Queue the file and save the returned job ID.
@@ -128,7 +128,7 @@ Start with Coastline downloading on Atlas and Studio receiving a copy.
 2. **ID** · Copy the complete ID of the download you want to inspect.
 
    ```sh
-   job=770e5f9c71f5cf6c38c82aefabf7b276
+   job=ad9c9f71ac75d9f9f0cd4ecdda429d01
    ```
 
 3. **Run** · Pause only this local job.
@@ -165,7 +165,7 @@ Use a running GoSync peer with this download in the list.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=f89d49344959239bf4d1fd44e4c8e72f
+   job=89003e322407a925cef6b824d02faba1
    ```
 
 3. **Run** · Pause the selected copy only.
@@ -202,7 +202,7 @@ Use a running GoSync peer with this download in the list.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=5f4b8f440d28224dde7429e2141e66c6
+   job=78ab5eab5383d5928128dbf78cd240e6
    ```
 
 3. **Run** · Continue the paused job with its saved data.
@@ -239,7 +239,7 @@ The same Archive directory will be reconnected before retrying.
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=8fac45e6f3fb3f986fde0217f485b417
+   job=a604393766d8c917131f96f9a9761582
    ```
 
 3. **Run** · Reconnect the same storage and check the path.
@@ -282,7 +282,7 @@ On Studio only, cancel a disposable incoming copy. This command removes its part
 2. **ID** · Use the full ID shown below Coastline.
 
    ```sh
-   job=9fe79ff7dcfde223309f685526f1e0d2
+   job=195f5eb0b6413c5403fedeebd46fe262
    ```
 
 3. **Run** · Cancel this partial copy. The sender keeps its own file.

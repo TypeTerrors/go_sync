@@ -46,6 +46,8 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Use the current directory as the inbox](#d38)
 - [Catch up after a service returns](#d39)
 - [Add a new receiver on Open LAN](#d40)
+- [Choose a Plex folder from the origin](#d41)
+- [Return a receiver to its inbox](#d42)
 
 <a id="d01"></a>
 
@@ -266,7 +268,7 @@ Start a background peer. Use an empty directory owned by the receiver. This exam
 5. **Run** · Remove by ID. Existing files stay where they are.
 
    ```sh
-   gosync destinations remove 1bcf501bcf2bfdc57da9eec6cac9ac0b
+   gosync destinations remove c33595a414b38bbafab7d7ad870c4f15
    ```
 
 6. **Run** · Verify that the default inbox remains.
@@ -992,3 +994,46 @@ Studio and Mini finished Tide before the new computer joined. Both are online on
 6. **Ready** · Atlas now has Morning. The old download is absent.
 
 Open LAN accepts new downloads automatically. A brand-new service cannot fetch the old archive after the discovery window.
+
+<a id="d41"></a>
+
+## Choose a Plex folder from the origin
+
+[Play 23 s GIF](../media/walkthroughs/d41.gif) · [Full-size still](../media/walkthroughs/d41.png)
+
+The Plex service offers Movies and TV Shows to Atlas. Open `gosync` on Atlas.
+
+[![Choose a Plex folder from the origin](../media/walkthroughs/d41.png)](../media/walkthroughs/d41.gif)
+
+1. **Atlas** · Check that Plex is online. You can choose a folder before downloading.
+2. **Ctrl+P** · Highlight Plex in Peers.
+3. **→** · Open the folders this service offers.
+4. **↓** · Highlight Movies. Leave the inbox for unsorted downloads.
+5. **Enter** · Save Movies for future downloads to Plex.
+6. **Esc** · Return to Search.
+7. **Type** · Type a title.
+8. **Enter** · Check the highlighted result.
+9. **d** · Start the download. Plex will move its finished copy.
+10. **Ready** · Both copies are complete. Plex saved its copy in Movies.
+
+Plex placed the verified file in Movies. Choose TV Shows the same way before the next download.
+
+<a id="d42"></a>
+
+## Return a receiver to its inbox
+
+[Play 16 s GIF](../media/walkthroughs/d42.gif) · [Full-size still](../media/walkthroughs/d42.png)
+
+The Plex service offers Movies and TV Shows to Atlas. Open `gosync` on Atlas. Atlas already sends downloads to Movies.
+
+[![Return a receiver to its inbox](../media/walkthroughs/d42.png)](../media/walkthroughs/d42.gif)
+
+1. **Atlas** · This download already has a copy in Movies.
+2. **Ctrl+P** · Open Peers and select Plex.
+3. **→** · Open the folder list even when a transfer is selected.
+4. **↑** · Select Default inbox.
+5. **Enter** · Reset the preference for future downloads.
+6. **u** · Check the next download’s receivers. All remain eligible.
+7. **Esc** · Leave the receiver selection unchanged.
+
+New copies can stay in the receiver’s inbox. The completed file remains in Movies.

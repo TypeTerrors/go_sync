@@ -23,7 +23,7 @@ def section(topic):
         return "storage"
     if 84 <= n <= 91:
         return "hosts"
-    if n <= 13 or 17 <= n <= 22:
+    if n <= 13 or 17 <= n <= 22 or n in (94, 95):
         return "F"
     for last, name in ((35, "downloads"), (45, "storage"), (59, "sessions"), (68, "hosts")):
         if n <= last:

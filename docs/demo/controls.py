@@ -82,6 +82,7 @@ def controls():
     out["catalog/categories"] = re.findall(r'"([^"]+)"', re.search(r'var Categories = [^{]+{([^}]+)}', catalog)[1])
     out["catalog/sources"] = re.findall(r'{Name: "([^"]+)", Categories:', catalog)
     out["cascade/tabs"] = re.findall(r'"([^"]+)"', re.search(r'titles := [^{]+{([^}]+)}', nav)[1])
+    out["cascade/tabs"].extend(re.findall(r'titles\[\d+\] = "([^"]+)"', nav))
     out.update(gtk())
     out.update(appkit())
     return {k: sorted(v) for k, v in sorted(out.items())}

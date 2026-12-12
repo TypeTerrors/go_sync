@@ -58,22 +58,56 @@ def test(page, screenshots):
     browser.load_uri(page.as_uri())
     wait_for(lambda: not browser.is_loading())
     expect("document.documentElement.classList.contains('ready')")
-    count = js("document.querySelectorAll('article').length")
-    assert count == js("document.querySelectorAll('nav a').length") and count > 1
-    expect("document.querySelector('article:not([hidden])').id === 'a01'")
+    articles = js("Array.from(document.querySelectorAll('article'), page => page.id)")
+    count = len(articles)
+    assert count == len(set(articles)) and count > 1
+    assert articles == js("Array.from(document.querySelectorAll('nav a'), a => a.hash.slice(1))")
+    goals = {
+        "a32": "Download a torrent here",
+        "a33": "Send a torrent to another computer",
+        "f94": "Continue a project on another computer",
+        "f96": "Back up a project and test recovery",
+    }
+    first = [key for key in goals if key in articles]
+    setup = [key for key in ("a31", "d41", "a30", "a06", "d42") if key in articles]
+    assert js("document.querySelector('nav summary').textContent") == "Start here"
+    assert first == js("Array.from(document.querySelectorAll('nav details:first-child a'), a => a.hash.slice(1))")
+    if setup:
+        assert js("document.querySelector('nav details:nth-child(2) summary').textContent") == "Set up sharing"
+        assert setup == js("Array.from(document.querySelectorAll('nav details:nth-child(2) a'), a => a.hash.slice(1))")
+    expect("document.querySelectorAll('nav details[open]').length === 1")
+    expect("document.querySelector('nav details').open")
+    expect("document.querySelector('article:not([hidden])').id === 'a32'")
+    expect("document.querySelector('nav a[aria-current]').hash === '#a32'")
     expect("document.documentElement.scrollWidth <= innerWidth")
     media = js("document.images.length")
     if media:
         assert media == count
-        expect("document.querySelector('#a01 img').naturalWidth === 904")
-        expect("document.querySelector('#a01 img').clientWidth >= 810")
-        capture("start")
-        js("(document.querySelector('#a01 .play').click(),true)")
-        expect("document.querySelector('#a01 img').src.endsWith('a01.gif') && document.querySelector('#a01 img').complete")
-        js("(document.querySelector('#a01 img').click(),true)")
-        expect("document.querySelector('#a01 img').src.endsWith('a01.png')")
+        expect("document.querySelector('#a32 img').naturalWidth === 904")
+        expect("document.querySelector('#a32 img').clientWidth >= 810")
+    capture("start")
+    if media:
+        js("(document.querySelector('#a32 .play').click(),true)")
+        expect("document.querySelector('#a32 img').src.endsWith('a32.gif') && document.querySelector('#a32 img').complete")
+        js("(document.querySelector('#a32 img').click(),true)")
+        expect("document.querySelector('#a32 img').src.endsWith('a32.png')")
+    # Old links still work, and links promoted from other chapters reopen Start here.
+    js("(location.hash='a01',true)")
+    expect("!document.getElementById('a01').hidden && !document.querySelector('nav details').open")
+    for key in setup + first:
+        js(f"(location.hash='{key}',true)")
+        expect(f"!document.getElementById('{key}').hidden")
+        expect(f"document.querySelector('nav details[open] a[aria-current]').hash === '#{key}'")
+        if key in goals:
+            assert js("document.querySelector('nav a[aria-current]').textContent") == goals[key]
+            assert js(f"document.querySelector('#{key} h1').textContent") == goals[key]
     js("(document.dispatchEvent(new KeyboardEvent('keydown',{key:'/'})),true)")
     expect("document.activeElement.id === 'search'")
+    # Both a task label and the original recording title find the promoted entry.
+    alias = js("document.getElementById('a32').dataset.recording || ''")
+    for query in filter(None, (goals["a32"], alias)):
+        js(f"(document.activeElement.value={json.dumps(query)}, document.activeElement.dispatchEvent(new Event('input')))")
+        expect("document.querySelector('nav a:not([hidden])').hash === '#a32'")
     js("(document.activeElement.value='d23', document.activeElement.dispatchEvent(new Event('input')))")
     expect("document.querySelector('nav a:not([hidden])').hash === '#d23'")
     js("(document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})))")

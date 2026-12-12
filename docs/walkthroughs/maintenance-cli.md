@@ -22,6 +22,8 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 - [Check the file against its completion marker](#f82)
 - [Publish existing files on the first peer](#f92)
 - [Archive local files before joining](#f93)
+- [Back up a project and test recovery](#f96)
+- [Recover on a clean computer](#f97)
 
 <a id="f69"></a>
 
@@ -604,3 +606,89 @@ Back up first. This is a new workspace with existing local files and no sync his
 
 
 The group’s copy arrived at Notes.txt. The pre-join copy stayed private on Atlas.
+
+<a id="f96"></a>
+
+## Back up a project and test recovery
+
+[Play 14 s GIF](../media/walkthroughs/f96.gif) · [Full-size still](../media/walkthroughs/f96.png)
+
+Stop a current replica. Use a private backup location outside all synced folders. This drill uses disposable files.
+
+[![Back up a project and test recovery](../media/walkthroughs/f96.png)](../media/walkthroughs/f96.gif)
+
+1. **Run** · Check for offline changes. An empty list means none.
+
+   ```sh
+   gosync verify --sync-folder Shared --state-dir State
+   ```
+
+2. **Run** · Save a new archive and capture its SHA-256.
+
+   ```sh
+   digest=$(gosync backup --sync-folder Shared --state-dir State --out copy.tar)
+   ```
+
+3. **Run** · Keep this checksum in a separate trusted record.
+
+   ```sh
+   echo "$digest"
+   ```
+
+4. **Run** · Restore into a new directory without touching the replica.
+
+   ```sh
+   gosync recover --archive copy.tar --sha256 "$digest" --out Restored
+   ```
+
+5. **Run** · Compare the recovered file with the original.
+
+   ```sh
+   cmp Shared/price.go Restored/price.go && echo Verified
+   ```
+
+
+The files match. Protect a separate copy of the archive offsite and repeat the drill periodically.
+
+<a id="f97"></a>
+
+## Recover on a clean computer
+
+[Play 13 s GIF](../media/walkthroughs/f97.gif) · [Full-size still](../media/walkthroughs/f97.png)
+
+Copy the archive to a private directory. Set digest to the trusted SHA-256 from your backup record. No peer or database is required.
+
+[![Recover on a clean computer](../media/walkthroughs/f97.png)](../media/walkthroughs/f97.gif)
+
+1. **Run** · Start with only the archive in this working directory.
+
+   ```sh
+   ls
+   ```
+
+2. **Run** · Check the saved digest before restoring.
+
+   ```sh
+   echo "$digest"
+   ```
+
+3. **Run** · Recover into a fresh directory outside any shared folder.
+
+   ```sh
+   gosync recover --archive copy.tar --sha256 "$digest" --out Restored
+   ```
+
+4. **Run** · Open the file and check the recovered project.
+
+   ```sh
+   cat Restored/price.go
+   ```
+
+5. **Run** · A second attempt refuses to overwrite this directory.
+
+   ```sh
+   gosync recover --archive copy.tar --sha256 "$digest" --out Restored
+   ```
+
+
+The file is available without the old machines. Test the full project before seeding a new group.

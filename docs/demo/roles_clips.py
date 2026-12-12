@@ -57,7 +57,7 @@ def solo(lab):
     with shell(lab) as ui:
         c = Clip(lab.binary, "A25", "Download without a receiver", ui,
                  prerequisite="No service is online. This example uses a fresh profile on a trusted LAN.")
-        line(c, "gosync", "Check Send only and the peer count.", "Send only")
+        line(c, "gosync", "Start with gosync. The search field is ready.", "No receivers yet")
         c.type("coast", "Search for the title as usual.")
         c.press("Enter", "Select the title you want.", "Coastline After Dark")
         c.press("d", "Start a download on this computer.", "Coastline.bin")
@@ -68,9 +68,8 @@ def solo(lab):
         path = Path(lab.job("Atlas", job)["path"])
         c.press("Ctrl+C", "Close the temporary peer. Keep the file.", "Atlas $")
         stopped(lab)
-        execute(c, "gosync --status", "Confirm that no service stayed behind.", "Stopped")
         assert path.is_file()
-        c.finish("The local file stays in the inbox. There is no confirmed backup on another computer.", poster=-3)
+        c.finish("The local file stays in the inbox. No other computer has confirmed a copy.", poster=-2)
 
 
 def promote(lab):
@@ -171,7 +170,7 @@ def settings(lab):
         c = Clip(lab.binary, "A29", "Check the role of each computer", ui,
                  prerequisite="Atlas is a temporary sender. Studio is running gosync --service.")
         c.show("Start", "Read the role beside the LAN name.", "1 peer")
-        c.press("F2", "Find Peers in the menu.", "Folder Transfers")
+        c.press("F2", "Find Peers in the menu.", "Peers")
         c.press("3", "Studio is a service with automatic receiving.", "Service · automatic")
         c.press("Esc", "Return to Downloads.", "Search or paste")
         c.press("F2", "Find Settings for this device.", "Search sources and connection")
@@ -434,7 +433,7 @@ def newcomer(lab):
         connected(lab, "Atlas", "Studio", "Mini")
         line(c, "gosync", "Open the interface. Both services are visible.", "2 peers")
         assert not lab.downloads("Atlas", "list")["jobs"] and "Tide.bin" not in ui.text()
-        c.press("F2", "Open the menu to inspect the network.", "Folder Transfers")
+        c.press("F2", "Open the menu to inspect the network.", "Peers")
         c.press("3", "Find Studio and Mini on this LAN.", "Studio")
         ui.wait("Mini")
         lab.feed.limit = 4*MIB

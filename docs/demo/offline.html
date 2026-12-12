@@ -55,6 +55,7 @@ footer{font-size:.79rem;padding-top:12px}
   header,.layout{padding-inline:16px}
   .layout{display:block}
   #browse{position:relative;top:auto;max-height:52vh;padding:0 0 6px}
+  #browse:not([open])>summary::before{content:"Choose a task · ";color:var(--sea)}
   header{padding-block:14px 6px;flex-wrap:wrap}
   .search{flex:1 1 240px}
   .search kbd{display:none}
@@ -89,7 +90,8 @@ const browse = el('browse'), search = el('search'), count = el('count');
 const narrow = matchMedia('(max-width:900px)');
 const items = Array.from(document.querySelectorAll('nav a'), link => {
   const page = el(link.hash.slice(1));
-  return {link, page, group: link.parentElement, text: page.textContent.toLowerCase()};
+  const text = (page.textContent + ' ' + (page.dataset.recording || '')).toLowerCase();
+  return {link, page, group: link.parentElement, text};
 });
 const groups = Array.from(document.querySelectorAll('nav details'));
 let current, first, playing;

@@ -24,20 +24,21 @@ On Linux, run `make check-peer` to exercise [temporary senders, persistent servi
 
 ## Capture the terminal
 
-Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The four magnet examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
+Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The six torrent examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
 
 ```sh
 go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
   -o "$work/gosync" ./cmd/server
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 C23 C24 C26 D07 D16 D23
-docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 C27 C28 C29 C30 C31 C32 C33 D39 D40
-docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" B15 B16 B21 C07
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 A30 A31 C27 C28 C29 C30 C31 C32 C33 D39 D40 D41 D42
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" F94 F95 F96 F97
+docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" A32 A33 B15 B16 B21 C07
 ```
 
-To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The four seeder topics always use `swarm.sh`.
+To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The six seeder topics always use `swarm.sh`.
 
 ```sh
-awk -F, '$3=="shared" && $1!~/^(B15|B16|B21|C07)$/ {print $1}' docs/demo/topics.csv
+awk -F, '$3=="shared" && $1!~/^(A32|A33|B15|B16|B21|C07)$/ {print $1}' docs/demo/topics.csv
 ```
 
 The harness waits for each expected screen and checks the host, files or setting. Most screens use 96 × 28 cells on a 904 × 664 canvas. The two resize examples keep the same cell size at 80 × 24 and 68 × 18. The smaller one demonstrates the abbreviated exit warning below the 72 × 20 minimum. The title and keys stay outside the grid. Reading time is independent of network speed. Give selections about two seconds and results at least three. Split recordings longer than 25 seconds. Keep each GIF below 1 MiB.
