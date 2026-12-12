@@ -140,7 +140,7 @@ func (m model) poll() tea.Cmd {
 }
 func nextPoll() tea.Cmd { return tea.Tick(time.Second, func(time.Time) tea.Msg { return tickMsg{} }) }
 
-func (m *model) refreshLists() tea.Cmd {
+func (m *model) refreshLists() {
 	oldSession := selectedID(m.rows)
 	oldPeer := selectedID(m.peers)
 	jobs := append([]sessions.Session(nil), m.value.Sessions...)
@@ -162,8 +162,7 @@ func (m *model) refreshLists() tea.Cmd {
 		items = append(items, row{id: s.ID, title: label + " · " + s.State,
 			description: s.Role + " · " + s.Folder + " · " + shortID(s.ID)})
 	}
-	commands := []tea.Cmd{m.rows.SetItems(items)}
-	reselect(&m.rows, oldSession)
+	replaceRows(&m.rows, items, oldSession)
 	peers := append([]sessions.Peer(nil), m.value.Peers...)
 	sort.Slice(peers, func(i, j int) bool {
 		if peers[i].Name == peers[j].Name {
@@ -184,9 +183,7 @@ func (m *model) refreshLists() tea.Cmd {
 		}
 		items = append(items, row{id: p.ID, title: mark + p.Name, description: state + " · " + p.Address, compatible: canSelectPeer(p)})
 	}
-	commands = append(commands, m.peers.SetItems(items))
-	reselect(&m.peers, oldPeer)
-	return tea.Batch(commands...)
+	replaceRows(&m.peers, items, oldPeer)
 }
 func selectedID(l list.Model) string {
 	if r, ok := l.SelectedItem().(row); ok {
@@ -233,12 +230,47 @@ func receiveDescription(p sessions.Peer) string {
 	}
 }
 func reselect(l *list.Model, id string) {
-	for i, item := range l.Items() {
+	for i, item := range l.VisibleItems() {
 		if r, ok := item.(row); ok && r.id == id {
 			l.Select(i)
 			return
 		}
 	}
+}
+
+// SetItems returns a pure filter command while a query is active. Apply it
+// to the owning list before restoring selection. A bare FilterMatchesMsg has
+// no list ID and can otherwise land on another page after a snapshot.
+func replaceRows(l *list.Model, items []list.Item, id string) {
+	if match := l.SetItems(items); match != nil {
+		*l, _ = l.Update(match())
+		l.SetSize(l.Width(), l.Height())
+	}
+	reselect(l, id)
+}
+
+func updateList(l *list.Model, msg tea.Msg) tea.Cmd {
+	previous := l.FilterValue()
+	next, cmd := l.Update(msg)
+	*l = next
+	if l.SettingFilter() && previous != l.FilterValue() {
+		// Discard the asynchronous match command for this edit. The
+		// bounded session and peer lists can be filtered in one update.
+		replaceRows(l, l.Items(), "")
+		l.GoToStart()
+		return textinput.Blink
+	}
+	return cmd
+}
+
+func clearFilter(l *list.Model) bool {
+	if l.FilterState() != list.FilterApplied {
+		return false
+	}
+	selected := selectedID(*l)
+	l.ResetFilter()
+	reselect(l, selected)
+	return true
 }
 
 func (m *model) updateRates(value sessions.Snapshot) {
@@ -286,7 +318,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if strings.HasPrefix(m.problem, "Daemon unavailable:") {
 				m.problem = ""
 			}
-			commands = append(commands, m.refreshLists())
+			m.refreshLists()
 			if m.initialNew {
 				m.initialNew = false
 				commands = append(commands, m.openFolder(""))
@@ -387,6 +419,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			break
 		}
 		if msg.String() == "esc" {
+			if m.page == homePage && clearFilter(&m.rows) || m.page == peersPage && clearFilter(&m.peers) {
+				return m, nil
+			}
 			switch m.page {
 			case confirmPage:
 				m.page = detailPage
@@ -483,8 +518,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				} else {
 					m.problem = "This peer cannot receive right now; check its incoming-folder settings."
 				}
-				command := m.refreshLists()
-				return m, command
+				m.refreshLists()
+				return m, nil
 			case "enter":
 				if len(m.selectedPeers()) == 0 {
 					m.problem = "Select at least one compatible receiver with Space."
@@ -577,9 +612,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	commands = append(commands, command)
 	switch m.page {
 	case homePage:
-		m.rows, command = m.rows.Update(msg)
+		command = updateList(&m.rows, msg)
 	case peersPage:
-		m.peers, command = m.peers.Update(msg)
+		command = updateList(&m.peers, msg)
 	case folderPage:
 		m.directories, command = m.directories.Update(msg)
 	default:

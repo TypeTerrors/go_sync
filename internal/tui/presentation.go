@@ -5,6 +5,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -51,7 +52,7 @@ func (m model) content() string {
 			}
 			b.WriteString("\n")
 		}
-		b.WriteString("Temporary folder transfers\n")
+		b.WriteString("Temporary folder transfers" + filterNote(m.rows) + "\n")
 		if len(m.value.Sessions) == 0 {
 			b.WriteString("\nNo transfer sessions yet. Press n to choose a source folder.\n")
 		} else {
@@ -84,13 +85,17 @@ func (m model) content() string {
 			b.WriteString("← Parent · Esc Back\n")
 		}
 	case peersPage:
-		b.WriteString("Select receiving computers\nSource: " + clean(m.source) + "\n\n")
+		b.WriteString("Select receiving computers" + filterNote(m.peers) + "\nSource: " + clean(m.source) + "\n\n")
 		if len(m.value.Peers) == 0 {
 			b.WriteString("No receivers discovered yet. Open GoSync on the other computer.\n")
 		} else {
 			b.WriteString(m.peers.View())
 		}
-		b.WriteString(fmt.Sprintf("\n%d selected · Space Toggle · / Search · Enter Review · Esc Back\n", len(m.selectedPeers())))
+		b.WriteString(fmt.Sprintf("\n%d selected · Space Toggle · / Search · Enter Review", len(m.selectedPeers())))
+		if m.peers.FilterState() == list.Unfiltered {
+			b.WriteString(" · Esc Back")
+		}
+		b.WriteString("\n")
 	case reviewPage:
 		b.WriteString("Review transfer\n\nSource: " + clean(m.source) + "\n")
 		manual := false
@@ -203,6 +208,13 @@ func (m model) content() string {
 		b.WriteString("\n" + errorStyle.Render(clean(m.problem)) + "\n")
 	}
 	return b.String()
+}
+
+func filterNote(l list.Model) string {
+	if l.FilterState() != list.FilterApplied {
+		return ""
+	}
+	return " · " + ansi.Truncate(clean(l.FilterValue()), 18, "…") + " · Esc Clear filter"
 }
 
 func (m model) bodyHeight() int { return max(3, m.height-5) }

@@ -436,3 +436,65 @@ func TestDetailsRemainScrollableInSmallTerminal(t *testing.T) {
 		}
 	}
 }
+
+func TestFilteredRefreshKeepsSelectedIdentityOnBothPages(t *testing.T) {
+	m, _ := testModel()
+	m.value.Peers = []sessions.Peer{
+		{Name: "Mini", ID: "mini", Compatible: true}, {Name: "Studio", ID: "studio", Compatible: true},
+	}
+	m.value.Sessions = []sessions.Session{
+		{ID: "one", Label: "Rushes"}, {ID: "two", Label: "Clips"},
+	}
+	m.refreshLists()
+	for _, k := range []string{"/", "Clips", "enter"} {
+		m, _ = key(m, k)
+	}
+	if selectedID(m.rows) != "two" || len(m.rows.VisibleItems()) != 1 || !strings.Contains(m.View(), "Esc Clear filter") {
+		t.Fatalf("session filter broken: %s", m.View())
+	}
+	m.page = peersPage
+	for _, k := range []string{"/", "Studio", "enter"} {
+		m, _ = key(m, k)
+	}
+	m.value.Peers = append(m.value.Peers, sessions.Peer{Name: "A Studio", ID: "other", Compatible: true})
+	m.value.Sessions = append(m.value.Sessions, sessions.Session{ID: "three", Label: "Clips from yesterday", Created: time.Now()})
+	m.refreshLists()
+	if selectedID(m.rows) != "two" || selectedID(m.peers) != "studio" || len(m.peers.VisibleItems()) != 2 {
+		t.Fatalf("wrong row after snapshot: %v %v", m.rows.VisibleItems(), m.peers.VisibleItems())
+	}
+	m, _ = key(m, " ")
+	m, _ = key(m, "esc")
+	if m.page != peersPage || len(m.peers.VisibleItems()) != 3 || selectedID(m.peers) != "studio" || !m.selected["studio"] || len(m.selectedPeers()) != 1 {
+		t.Fatal("clearing the filter must keep the marked receiver and selection")
+	}
+	m.page = homePage
+	m, _ = key(m, "esc")
+	if selectedID(m.rows) != "two" || len(m.rows.VisibleItems()) != 3 || strings.Contains(m.View(), "Esc Clear filter") {
+		t.Fatal("failed to clear session filter")
+	}
+}
+
+func TestFiltersKeepMidQueryEditingAndEmptyResults(t *testing.T) {
+	m, _ := testModel()
+	m.value.Sessions = []sessions.Session{{ID: "one", Label: "Clips"}}
+	m.refreshLists()
+	for _, k := range []string{"/", "Clps"} {
+		m, _ = key(m, k)
+	}
+	for i := 0; i < 2; i++ {
+		m, _ = apply(m, tea.KeyMsg{Type: tea.KeyLeft})
+	}
+	m.refreshLists()
+	m, _ = key(m, "i")
+	if m.rows.FilterValue() != "Clips" || selectedID(m.rows) != "one" {
+		t.Fatal("refresh moved the cursor in a filter")
+	}
+	m, _ = key(m, "zzzz")
+	if len(m.rows.VisibleItems()) != 0 {
+		t.Fatal("retained a stale match")
+	}
+	m, _ = key(m, "esc")
+	if len(m.rows.VisibleItems()) != 1 {
+		t.Fatal("empty matches could not be cleared")
+	}
+}
