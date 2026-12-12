@@ -789,9 +789,12 @@ class ActivityWindow(DesktopWindow):
         self.update({})
 
     def open_row(self, table, path, column, page):
-        row = page.rows[path.get_indices()[0]]
-        if row.get("action"):
-            self.emit(row["action"])
+        index = path.get_indices()[0]
+        if not self.data.get("fresh") or not 0 <= index < len(page.rows):
+            return
+        action = text(page.rows[index], "action")
+        if action.startswith(("download:", "session:")):
+            self.emit(action)
 
     def update_footer(self):
         data = self.data
@@ -801,6 +804,8 @@ class ActivityWindow(DesktopWindow):
             value = "These are last-known values. " + ("Start GoSync to receive fresh measurements." if data.get("canStart") else "Fresh measurements are unavailable; check Attention for details.")
         elif self.stack.get_visible_child_name() == "transfers" and data.get("fresh"):
             value = "Double-click a download or folder transfer to open it in the terminal."
+            if data.get("uploads"):
+                value = f"{data['uploads']} sending · Upload file names are not included. " + value
         self.footnote.set_text(value)
 
     def update(self, data):

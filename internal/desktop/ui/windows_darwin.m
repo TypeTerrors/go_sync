@@ -386,11 +386,13 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     [self configureTable];
     [self update:self.data ?: @{}];
 }
-- (void)openDownload:(id)sender {
-    NSInteger row = _table.clickedRow;
-    if (row < 0 || row >= self.rows.count) return;
+- (void)openTransferAtRow:(NSInteger)row {
+    if (![self.data[@"fresh"] boolValue] || row < 0 || row >= self.rows.count) return;
     NSString *action = GSString(self.rows[row], @"action");
     if ([action hasPrefix:@"download:"] || [action hasPrefix:@"session:"]) GSDispatchWindowAction(action.UTF8String);
+}
+- (void)openDownload:(id)sender {
+    [self openTransferAtRow:_table.clickedRow];
 }
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView { return self.rows.count; }
 - (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
@@ -451,7 +453,15 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     if (!GSString(data,@"configPath").length) empty = @"Select a profile in Settings to see activity here.";
     else if (!fresh && !historical) empty = @"Start GoSync to see live activity.";
     GSSetText(_empty,empty);
-    GSSetText(_footnote, _tabs.selectedSegment == 1 && fresh ? @"Double-click a download or folder transfer to open it in the terminal." : !fresh && historical ? @"These are last-known values. Start GoSync to receive fresh measurements." : @"Locally idle does not mean every peer has finished syncing.");
+    NSString *footnote = @"Locally idle does not mean every peer has finished syncing.";
+    if (_tabs.selectedSegment == 1 && fresh) {
+        footnote = @"Double-click a download or folder transfer to open it in the terminal.";
+        NSInteger sending = [data[@"uploads"] isKindOfClass:NSNumber.class] ? [data[@"uploads"] integerValue] : 0;
+        if (sending > 0) footnote = [NSString stringWithFormat:@"%ld sending · Upload file names are not included. %@", (long)sending, footnote];
+    } else if (!fresh && historical) {
+        footnote = @"These are last-known values. Start GoSync to receive fresh measurements.";
+    }
+    GSSetText(_footnote, footnote);
     [self updateRowDetail];
 }
 @end
