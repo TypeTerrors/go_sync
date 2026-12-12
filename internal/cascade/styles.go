@@ -253,6 +253,11 @@ func (m model) footer() string {
 				parts = append(parts, "m", "Move")
 			}
 			left = hints(append(parts, "f", "Files", "Tab", "Search")...)
+			// Keep the move action and the way back to Search legible on
+			// compact screens. Files remains available through Help.
+			if lip.Width(left)+lip.Width(hints("?", "Help"))+1 > m.width {
+				left = hints(append(parts, "Tab", "Search")...)
+			}
 		}
 		if len(m.snap.Jobs) > 1 {
 			left += "  " + hints("[]", "Next", "j", "Jobs")
@@ -264,6 +269,9 @@ func (m model) footer() string {
 	}
 	if lip.Width(left)+lip.Width(controls)+1 > m.width && m.transfer && len(m.snap.Jobs) > 1 {
 		left = hints("↑↓", "Peer", "Enter", "Inspect", "f", "Files", "j", "Jobs", "Tab", "Search")
+	}
+	if lip.Width(left)+lip.Width(controls)+1 > m.width {
+		controls = hints("?", "Help")
 	}
 	return ends(left, controls, m.width)
 }

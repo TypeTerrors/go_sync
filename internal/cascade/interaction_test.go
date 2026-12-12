@@ -327,3 +327,24 @@ func TestJobHintsMatchActionAndFit(t *testing.T) {
 		}
 	}
 }
+
+func TestCompactReceiverHintsStayComplete(t *testing.T) {
+	m := reference(t)
+	m.key("3")
+	m.key("down")
+	for width := 72; width <= 96; width++ {
+		m.width = width
+		for _, state := range []string{dm.Running, dm.Paused, dm.Failed} {
+			m.snap.Jobs[0].State = state
+			for _, detail := range []bool{false, true} {
+				m.detail = detail
+				row := ansi.Strip(m.footer())
+				if strings.Contains(row, "…") || ansi.StringWidth(row) > width ||
+					!strings.Contains(row, "m Request move") || !strings.Contains(row, "Tab Search") ||
+					!strings.Contains(row, " ? Help") {
+					t.Fatalf("%d columns, %s, detail %t: %q", width, state, detail, row)
+				}
+			}
+		}
+	}
+}
