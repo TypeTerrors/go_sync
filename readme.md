@@ -36,6 +36,7 @@ bottom-right corner. `gosync --version` and `gosync --help` show the same build
 tag. Release binaries embed their exact GitHub tag; local builds are marked `dev`.
 
 <p align="center">
+  <a href="#search-download-and-mirror">Downloads</a> ·
   <a href="#send-a-download-while-it-grows">Send a download</a> ·
   <a href="#choose-a-folder-choose-your-peers">Choose your peers</a> ·
   <a href="#close-the-menu-keep-transferring">Keep transferring</a> ·
@@ -43,6 +44,28 @@ tag. Release binaries embed their exact GitHub tag; local builds are marked `dev
   <a href="#get-started">Get started</a> ·
   <a href="#go-deeper">Documentation</a>
 </p>
+
+## Search, download and mirror
+
+Run the new terminal interface from this checkout on a Mac or Linux computer
+with Go 1.25.1 or newer. The installer above follows the published release.
+
+```sh
+go run ./cmd/server downloads
+```
+
+Paste a magnet link, an info hash or a URL and press **Enter**. You can also
+search the seven built-in sources. Press **f** for the file list or **3** for
+the transfer tree. Closing the terminal leaves the download running.
+
+Use it on one computer, or [join your other devices once](docs/DOWNLOADS.md#connect-your-computers).
+GoSync discovers enrolled devices over mDNS and relays verified chunks as
+they arrive. Any computer in the group can start the next download.
+
+![Split view with live download progress and a receiver relaying chunks to another device](docs/media/downloads/split.png)
+
+[Keyboard shortcuts, setup and screenshots](docs/DOWNLOADS.md) ·
+[Verification record](docs/results/DOWNLOADS.md)
 
 ## Send a download while it grows
 

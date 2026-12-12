@@ -78,7 +78,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		flags.StringVar(&o.folder, "folder", "", "Download directory (default: ~/Downloads/GoSync)")
 		flags.StringVar(&o.mode, "receive-mode", "automatic", "automatic, manual or off")
 		flags.IntVar(&o.port, "port", 0, "Listen port (0 for an available port)")
-		flags.IntVar(&o.fanout, "fanout", 2, "Preferred relay fanout, 0 for direct")
+		flags.IntVar(&o.fanout, "fanout", 2, "Preferred relay fanout, 0 for full mesh")
 		flags.BoolVar(&o.noMDNS, "no-mdns", false, "Disable multicast discovery")
 		flags.BoolVar(&o.noDHT, "no-dht", false, "Disable DHT for magnet downloads")
 		flags.StringVar(&o.addresses, "peers", "", "Additional comma-separated host:port addresses")

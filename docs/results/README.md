@@ -1,5 +1,8 @@
 # Local qualification reports
 
+The [Downloads report](DOWNLOADS.md) covers magnet metadata lookup, the
+terminal views, interrupted transfers and the ten-host mDNS relay test.
+
 The [temporary transfer session report](transfer-sessions.md) records native
 three-peer lifecycle, mDNS, and real terminal interactions for the new folder
 transfer manager. Its [sanitized evidence](transfer-sessions-native.json) excludes
