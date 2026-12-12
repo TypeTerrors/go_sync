@@ -48,7 +48,7 @@ elif op == "configure":
     (root / "peer.json").chmod(0o600)
 elif op == "start":
     with (root / "service.log").open("ab") as out:
-        process = subprocess.Popen([str(root / "gosync"), "--config", str(root / "peer.json")], stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+        process = subprocess.Popen([str(root / "gosync"), "--config", str(root / "peer.json")], stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True, cwd=root)
     (root / "service.pid").write_text(str(process.pid))
     result = process.pid
 elif op == "stop":

@@ -73,3 +73,15 @@ The first check uses container loopback. It exercises an absent bind source, a d
 - Remove only the laptop’s copy. Leave the receiver online. Reopen the laptop, select TV Shows and repeat. The old movie must remain on the server and absent on the laptop.
 
 For a longer return test, append `--off-seconds 28800` to the second command. The foreground test keeps the disposable containers and private test folders until it finishes. It does not change the system clock. Run the [physical LAN checks](#native-lan-validation) separately. Docker multicast and local Plex indexing do not prove that your router passes mDNS, that external metadata is available or that a TV client can play a file.
+
+## Private project handoff
+
+On two **disposable** Mac or Linux accounts with separate LAN addresses, use the [same SSH inventory](#native-lan-validation). Install Go 1.25.1+, TypeScript 5.9 and Node 22 on both test machines. Make `go`, `tsc` and `node` available to non-interactive SSH sessions through `PATH` or `~/bin`. These tools run the sample projects only. GoSync itself needs none of them. The controller uses Python 3.10+ and each peer needs Python 3.8+.
+
+```sh
+python3 integration/project_lan.py --inventory /private/path/pair.json
+```
+
+The default builds fresh CLIs. To check release artifacts instead, add `--packages /path/to/trusted-build` with the matching CLI zip and `.zip.sha256` for each platform, including the controller. Use `--explicit-peers` to test direct addresses instead of mDNS. Choose an unused TCP port with `--port` (default 54261).
+
+The test provisions a private CA, distinct identities and a fresh group under `~/.local/state/gosync-project-lan/`. Exercise a case-sensitive and a case-insensitive volume if possible. The controller reports the observed behavior of each volume. It checks both directions of atomic saves, executable permissions, exclusions, offline changes, restored versions, deletion, conflicts and filenames that differ only by case. It builds only verified fixture bytes in temporary directories outside sync with module downloads disabled. Stop on any failure and inspect the private test directories. Delete them and the controller’s printed temporary directory when finished. They contain test credentials.

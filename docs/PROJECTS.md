@@ -117,6 +117,8 @@ gosync restore --sync-folder "$root" --state-dir "$ws/state" --conflict "$confli
 
 Deletion and directory notices need a manual decision. A restore creates a fresh edit that propagates on restart. Check the result, including executable bits (historical files restore as `0644`). Resume both peers and repeat the handoff check.
 
+**Filenames that differ only by case.** If A adds `ReadMe.md` and B adds `README.md` while disconnected, GoSync reports a case-fold collision. Stop both peers and save each version outside sync. Give **both** local files distinct names such as `guide-first.md` and `guide-second.md`. Restart and verify that each computer has both files with the expected hashes. Compare and merge them if needed. Use a fresh name that cannot collide with either old spelling.
+
 [Local history](GUIDE.md#transfer-and-recovery-behavior) normally preserves bytes replaced or deleted **by a remote update**. Local edits, local deletes and some append-only updates can leave no retained copy. Check the other peer too. Monitor free space. Versions remain local until [pruned](GUIDE.md#retiring-old-history).
 
 ## Recover after an incident
