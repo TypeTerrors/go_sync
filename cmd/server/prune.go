@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/TypeTerrors/go_sync/internal/servers"
 	"os"
-	"path/filepath"
 	"time"
+
+	"github.com/TypeTerrors/go_sync/internal/servers"
 )
 
 func pruneCommand(args []string) error {
@@ -18,13 +18,10 @@ func pruneCommand(args []string) error {
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
-	if *folder == "" || *state == "" || *age <= 0 {
+	if *folder == "" || *state == "" || *age <= 0 || flags.NArg() != 0 {
 		return fmt.Errorf("prune requires --sync-folder, --state-dir and a positive --older-than")
 	}
-	if _, err := os.Stat(filepath.Join(*state, "MANIFEST")); err != nil {
-		return fmt.Errorf("existing state required: %w", err)
-	}
-	e, err := servers.NewEngine(*folder, *state)
+	e, err := servers.OpenStoredEngine(*folder, *state)
 	if err != nil {
 		return err
 	}

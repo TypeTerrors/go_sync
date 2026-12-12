@@ -31,10 +31,7 @@ func maintenanceCommand(command string, args []string) error {
 	if *folder == "" {
 		return fmt.Errorf("%s requires --sync-folder", command)
 	}
-	if _, err := os.Stat(filepath.Join(*state, "MANIFEST")); err != nil {
-		return fmt.Errorf("existing state required: %w", err)
-	}
-	e, err := servers.NewEngine(*folder, *state, servers.WithStoredState())
+	e, err := servers.OpenStoredEngine(*folder, *state)
 	if err != nil {
 		return err
 	}
