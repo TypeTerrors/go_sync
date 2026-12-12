@@ -1921,9 +1921,198 @@ def folder_link():
         dismiss("GoSync Activity")
 
 
+@contextmanager
+def fresh_launch():
+    """Give welcome dialogs a never-used profile directory, with no service owner."""
+    import tempfile
+
+    must_be_guest()
+    assert not exported_menu() and not status()["running"]
+    assert service("is-active") != "active" and service("is-enabled") != "enabled"
+    old = os.environ.get("XDG_CONFIG_HOME")
+    with tempfile.TemporaryDirectory(dir=Path.home() / ".cache", prefix="record-") as temp:
+        os.environ["XDG_CONFIG_HOME"] = temp
+        folder = Path(temp) / "gosync"
+        try:
+            yield folder
+        finally:
+            try:
+                if exported_menu():
+                    if active() and "GoSync Settings" in active():
+                        dismiss("GoSync Settings")
+                    leave_tray()
+                if (folder / "selected-peer.json").exists() and status()["running"]:
+                    assert status()["owner"] == "detached" and status().get("profile") == str(folder / "cascade")
+                    cli("peer", "stop")
+            finally:
+                if old is None:
+                    os.environ.pop("XDG_CONFIG_HOME", None)
+                else:
+                    os.environ["XDG_CONFIG_HOME"] = old
+
+
+def start_group():
+    with fresh_launch() as folder:
+        welcome()
+        c = Native(
+            "E44",
+            "Create a group at desktop startup",
+            "On the first device, use a fresh profile. Each other device should join using its own invitation.",
+            size=(884, 770),
+        )
+        c.add("Launch", "Open GoSync from Applications on the first device.")
+        key("Home", "Down")
+        c.add("↓", "Choose Create a group for a new set of devices.")
+        key("Return")
+        until("group created", lambda: status().get("group"))
+        before = idle()
+        assert before["discovery"] and not before["insecure"] and not before["permanent"]["configured"]
+        assert before["profile"] == str(folder / "cascade") and before["downloads"]["device"]["mode"] == "automatic"
+        panel()
+        c.add("Enter", "Confirm, then open the tray to check the new peer.", "menu")
+        hover("Settings…")
+        c.add("Point", "Find Settings to review the receiving policy.", "menu")
+        select("Settings")
+        locate("Mutual TLS · authenticated and encrypted")
+        c.add("Check", "Read the peer name, automatic receiving and trust mode.")
+        assert not checked("Start peer at login") and status()["pid"] == before["pid"]
+        c.finish(
+            "The desktop created a paired-downloads profile and began discovery. The first peer can now issue invitations. Login startup stayed off."
+        )
+        dismiss("GoSync Settings")
+
+
+def welcome_folders(existing):
+    from hashlib import sha256
+
+    must_be_guest()
+    if existing:
+        path = secure_profile()
+        snapshot = sha256(path.read_bytes()).digest()
+        history = path.with_name("history.json").read_bytes()
+    with fresh_launch():
+        welcome()
+        topic = "E46" if existing else "E45"
+        c = Native(
+            topic,
+            "Import a workspace at first launch" if existing else "Open folder setup at first launch",
+            "Use a trusted local configuration with its original history."
+            if existing
+            else "Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
+            size=(927, 805),
+        )
+        c.add("Launch", "Open GoSync from Applications on a fresh profile.")
+        key("End")
+        if not existing:
+            key("Up")
+        c.add(
+            "End" if existing else "End ↑",
+            "Highlight Use existing configuration." if existing else "Select Set up folder sync.",
+        )
+        key("Return")
+        if existing:
+            wait_window("Choose existing configuration")
+            c.add("Enter", "Choose your existing JSON or YAML file.")
+            choose_directory(path, lambda: c.add("Ctrl+L", "Choose the original local workspace configuration."))
+        wait_window("Settings")
+        if existing:
+            until("selected", lambda: status().get("config") == str(path))
+            locate("Mutual TLS · authenticated and encrypted")
+            c.add("Check", "Review the selected folder and trust mode.")
+            point("Start", "push button")
+            c.add("Start", "Start is available when you are ready. Leave it stopped for now.")
+            assert not checked("Start peer at login")
+            assert (
+                snapshot == sha256(path.read_bytes()).digest()
+                and history == path.with_name("history.json").read_bytes()
+            )
+        else:
+            point("Choose Folder…")
+            c.add("Enter", "Settings opens. Locate Choose Folder for a new workspace.")
+            select("Choose a synchronization folder")
+            c.add("Click", "Review the folder browser. No job starts while you browse.")
+            key("Escape")
+            wait_window("Settings")
+            point("Choose Folder…")
+            x("click", "--repeat", 8, 5)
+            time.sleep(0.4)
+            point("Use Existing…")
+            c.add("Cancel", "Use Existing is available if you already have a configuration.")
+        assert not status()["running"] and service("is-active") != "active" and service("is-enabled") != "enabled"
+        c.finish(
+            "GoSync selected the original workspace without starting it or enabling login."
+            if existing
+            else "The wizard closed without creating a workspace. The peer and login service remain stopped.",
+            poster=-2,
+        )
+        dismiss("GoSync Settings")
+
+
+def welcome_profiles():
+    path = secure_profile()
+    with fresh_launch() as folder:
+        folder.mkdir(mode=0o700)
+        # Reproduce a legacy workspace alongside an initialized downloads
+        # profile before either interface has saved a unified selection.
+        (folder / "desktop.json").write_text(json.dumps({"config": str(path)}))
+        subprocess.run(
+            [
+                "gosync",
+                "downloads",
+                "invite",
+                "--profile",
+                folder / "cascade",
+                "--name",
+                "Studio",
+                "--out",
+                folder / "Pairing",
+            ],
+            check=True,
+            capture_output=True,
+        )
+        assert not (folder / "selected-peer.json").exists()
+        subprocess.run(
+            ["gtk-launch", "gosync-desktop"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+        wait_window("Choose profile")
+        c = Native(
+            "E47",
+            "Choose among existing desktop profiles",
+            "This upgrade has two existing profiles and no saved preference. Check each path before choosing.",
+            size=(910, 776),
+        )
+        c.add("Launch", "GoSync found both a workspace and a downloads profile.")
+        key("Home")
+        c.add("Home", "The first entry points to the permanent workspace.")
+        key("End")
+        c.add("End", "Highlight the downloads profile ending in cascade.")
+        key("Return")
+        until("choice saved", lambda: (folder / "selected-peer.json").exists())
+        before = idle()
+        assert (
+            before["profile"] == str(folder / "cascade") and before["running"] and not before["permanent"]["configured"]
+        )
+        assert not cli("peer", "status", "--config", path)["running"]
+        panel()
+        c.add("Enter", "Open the tray to inspect the selected peer.", "menu")
+        hover("Settings…")
+        select("Settings")
+        locate("Mutual TLS · authenticated and encrypted")
+        point("Open Incoming Folder")
+        x("click", "--repeat", 8, 5)
+        time.sleep(0.5)
+        c.add("Settings", "Scroll to the profile path and check the directory name.")
+        assert status()["pid"] == before["pid"]
+        c.finish(
+            "The tray and CLI use the selected downloads profile. The other workspace stayed stopped.",
+            poster=2,
+        )
+        dismiss("GoSync Settings")
+
+
 def main():
     groups = {
-        "tester": ("install", "intro", "activity", "destinations", "join", "errors"),
+        "tester": ("install", "intro", "activity", "destinations", "join", "errors", "welcome"),
         "studio": ("login", "before-logout", "after-login", "service", "permanent", "folder-session"),
     }
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1958,6 +2147,11 @@ def main():
         cli("peer", "stop")
     elif args.group == "join":
         desktop_join()
+    elif args.group == "welcome":
+        start_group()
+        welcome_folders(False)
+        welcome_folders(True)
+        welcome_profiles()
     elif args.group == "errors":
         terminal_unavailable()
         foreground()

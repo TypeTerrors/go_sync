@@ -21,6 +21,7 @@ def locations(binary, topic):
         "F43": "Read a receiver’s approved locations",
         "F44": "Save a receiver preference from the shell",
         "F45": "Reset a saved receiver preference",
+        "F83": "Remove a destination and keep the files",
     }
     with Lab(binary) as lab:
         sender, receiver = paired(lab)
@@ -29,7 +30,10 @@ def locations(binary, topic):
             private = topic in ("F39", "F40")
             options = [] if private else ["--sender", sender]
             d = book(lab, "add", "Media", folder, *options)["entries"][0]
-        if topic >= "F43":
+        if topic == "F83":
+            file = folder / "Notes.txt"
+            file.write_text("Saved copy\n")
+        elif topic >= "F43":
             source(lab, topic, titles[topic], receiver, folder, d)
             return
         with shell(lab, "Studio") as ui:
@@ -89,7 +93,14 @@ def locations(binary, topic):
                 c.finish("Atlas can request Media. No folder hint is shared.")
                 return
             note(c, "loc", d["id"], "Copy Media’s full local destination ID.")
-            if topic == "F39":
+            if topic == "F83":
+                execute(c, 'gosync destinations remove "$loc"', "Remove this location from the receiver’s list.")
+                execute(c, "gosync destinations list | jq '.entries'", "The list is now empty on Studio.", "[]")
+                execute(c, "cat ~/Archive/Notes.txt", "Read an existing file in the same directory.", "Saved copy")
+                assert not book(lab)["entries"] and not book(lab, "list", "--peer", receiver, who="Atlas")["entries"]
+                assert file.read_text()=="Saved copy\n"
+                c.finish("Studio stopped offering Media to Atlas. The original file remained in Archive.")
+            elif topic == "F39":
                 execute(c, 'gosync destinations rename "$loc" Films', "Change only the display name.", "Films")
                 execute(c, "gosync destinations list", "Verify that the entry still points to Archive.")
                 entry = book(lab)["entries"][0]

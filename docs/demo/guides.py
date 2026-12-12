@@ -30,6 +30,10 @@ def section(topic):
     if topic[0] != "F":
         return topic[0]
     n = int(topic[1:])
+    if n == 83:
+        return "storage"
+    if n in (84, 85):
+        return "hosts"
     if n <= 13 or 17 <= n <= 22:
         return "F"
     for last, name in ((35, "downloads"), (45, "storage"), (59, "sessions"), (68, "hosts")):

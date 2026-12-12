@@ -35,7 +35,15 @@ def paired(lab, mode="automatic"):
 
 def commands(binary, topic):
     n = int(topic[1:])
-    if n >= 69:
+    if n == 83:
+        from destination_commands import locations
+
+        locations(binary, topic)
+    elif n >= 84:
+        from host_clips import workspace
+
+        workspace(binary,topic)
+    elif n >= 69:
         from maintenance_clips import maintenance
 
         maintenance(binary, topic)

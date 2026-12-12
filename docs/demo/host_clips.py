@@ -217,3 +217,89 @@ def host(binary, topic):
                 c.finish("Both commands returned without starting a peer.")
             else:
                 raise ValueError(topic)
+
+
+def workspace(binary, topic):
+    from commands import prompt
+
+    with PermanentLab(binary) as lab:
+        if topic == "F84":
+            lab.prepare()
+            lab.reservations.pop("Atlas").close()
+            with shell(lab) as ui:
+                c = Clip(
+                    binary,
+                    topic,
+                    "Run a configured folder peer in the foreground",
+                    ui,
+                    prerequisite="Start with a stopped, initialized workspace. Use a second shell in the same directory for inspection. The first shell owns the foreground process.",
+                )
+                execute(
+                    c,
+                    "gosync peer status --config Sync.json",
+                    "Check that this workspace is stopped.",
+                    "Stopped",
+                )
+                prompt(c, "gosync --config Sync.json", "Run the service in the current shell.")
+                c.press("Enter", "Wait for the listening port and folder name.", "permanent folder=Studio")
+                pid = until("foreground service", lambda: lab.status().get("pid"))
+                with shell(lab) as other:
+                    c.ui = other
+                    execute(
+                        c,
+                        "gosync peer status --config Sync.json",
+                        "In another shell, check the PID and permanent sync state.",
+                        str(pid),
+                    )
+                    assert lab.status()["permanent"]["running"] and lab.status()["owner"] == "daemon"
+                c.ui = ui
+                c.press(
+                    "Ctrl+C",
+                    "When done, stop this foreground service in its original shell.",
+                    lambda s: s.count("Atlas $") >= 3,
+                )
+                until("foreground stopped", lambda: not lab.status()["running"])
+                execute(
+                    c,
+                    "gosync peer status --config Sync.json",
+                    "Check that this workspace stopped cleanly.",
+                    lambda s: s.count("Stopped") == 2,
+                )
+                c.finish(
+                    "The command ran the selected workspace until interrupted. Its saved configuration and history remain.",
+                    poster=3,
+                )
+        elif topic == "F85":
+            lab.pair()
+            with shell(lab) as ui:
+                c = Clip(
+                    binary,
+                    topic,
+                    "Attach through the peer’s private state path",
+                    ui,
+                    prerequisite="Use the existing state directory of a running peer on your own account. Avoid sharing state between separate services.",
+                )
+                pid = lab.status()["pid"]
+                execute(
+                    c,
+                    "gosync peer status --config Sync.json",
+                    "Identify the original process by its configuration.",
+                    str(pid),
+                )
+                execute(
+                    c,
+                    "gosync peer attach --state-dir State",
+                    "Point to its state directory and compare the process ID.",
+                    lambda s: s.count("PID " + str(pid)) == 2,
+                )
+                prompt(c, "gosync --mode=terminal --state-dir State", "Open the terminal on that same peer.")
+                c.press("Enter", "The running peer supplies its live transfer view.", "Search or paste")
+                c.press("F2", "Open the Go to menu.", "Folder Transfers")
+                c.press("4", "Confirm the same process in Settings.", str(pid))
+                assert lab.status()["pid"] == pid
+                c.finish(
+                    "All three entry points reached the same peer and the same permanent sync service.",
+                    poster=1,
+                )
+        else:
+            raise ValueError(topic)

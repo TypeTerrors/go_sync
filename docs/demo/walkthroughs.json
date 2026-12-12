@@ -6653,6 +6653,174 @@
     "still": "e43-ubuntu.png",
     "title": "Join a trusted group from Ubuntu"
   },
+  "e44-ubuntu": {
+    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
+    "bytes": 115635,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e44-ubuntu.gif",
+    "id": "E44",
+    "pixels": [
+      884,
+      878
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "b30ff19a164771e0a207bae61ab742937b8eec239a03abbcfb1c52ef596ff136",
+    "prerequisite": "On the first device, use a fresh profile. Each other device should join using its own invitation.",
+    "result": "The desktop created a paired-downloads profile and began discovery. The first peer can now issue invitations. Login startup stayed off.",
+    "sha256": "e5a3d35a38164a06af879a7c672ab72c090b286656026b80b33dd68fb2704d14",
+    "steps": [
+      {
+        "key": "Launch",
+        "text": "Open GoSync from Applications on the first device."
+      },
+      {
+        "key": "↓",
+        "text": "Choose Create a group for a new set of devices."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm, then open the tray to check the new peer."
+      },
+      {
+        "key": "Point",
+        "text": "Find Settings to review the receiving policy."
+      },
+      {
+        "key": "Check",
+        "text": "Read the peer name, automatic receiving and trust mode."
+      }
+    ],
+    "still": "e44-ubuntu.png",
+    "title": "Create a group at desktop startup"
+  },
+  "e45-ubuntu": {
+    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
+    "bytes": 124766,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e45-ubuntu.gif",
+    "id": "E45",
+    "pixels": [
+      927,
+      913
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "d239848417d07031d5f39bd6f5ec515142a2be8c41b369f90e4211ff3b21c297",
+    "prerequisite": "Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
+    "result": "The wizard closed without creating a workspace. The peer and login service remain stopped.",
+    "sha256": "77d406e4bf7c64b71934a46a32c6eba8b74a12653b2d8821f7a1070112a166d6",
+    "steps": [
+      {
+        "key": "Launch",
+        "text": "Open GoSync from Applications on a fresh profile."
+      },
+      {
+        "key": "End ↑",
+        "text": "Select Set up folder sync."
+      },
+      {
+        "key": "Enter",
+        "text": "Settings opens. Locate Choose Folder for a new workspace."
+      },
+      {
+        "key": "Click",
+        "text": "Review the folder browser. No job starts while you browse."
+      },
+      {
+        "key": "Cancel",
+        "text": "Use Existing is available if you already have a configuration."
+      }
+    ],
+    "still": "e45-ubuntu.png",
+    "title": "Open folder setup at first launch"
+  },
+  "e46-ubuntu": {
+    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
+    "bytes": 101271,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "e46-ubuntu.gif",
+    "id": "E46",
+    "pixels": [
+      927,
+      913
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "d1528dd01817dfbf9f1f602531fbbc4137ddef7896d5ae55160bb260be6592b0",
+    "prerequisite": "Use a trusted local configuration with its original history.",
+    "result": "GoSync selected the original workspace without starting it or enabling login.",
+    "sha256": "4f1b6dbab17dd2fd54184e1d749129c2b78b4f468cd6eb0f65fc36ba06208e67",
+    "steps": [
+      {
+        "key": "Launch",
+        "text": "Open GoSync from Applications on a fresh profile."
+      },
+      {
+        "key": "End",
+        "text": "Highlight Use existing configuration."
+      },
+      {
+        "key": "Enter",
+        "text": "Choose your existing JSON or YAML file."
+      },
+      {
+        "key": "Ctrl+L",
+        "text": "Choose the original local workspace configuration."
+      },
+      {
+        "key": "Check",
+        "text": "Review the selected folder and trust mode."
+      },
+      {
+        "key": "Start",
+        "text": "Start is available when you are ready. Leave it stopped for now."
+      }
+    ],
+    "still": "e46-ubuntu.png",
+    "title": "Import a workspace at first launch"
+  },
+  "e47-ubuntu": {
+    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
+    "bytes": 118808,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "e47-ubuntu.gif",
+    "id": "E47",
+    "pixels": [
+      910,
+      884
+    ],
+    "platform": "ubuntu",
+    "poster_sha256": "dc7a025f80bc88e9072b4400a5712ce191f9d59eba2af07accd5402d24df5128",
+    "prerequisite": "This upgrade has two existing profiles and no saved preference. Check each path before choosing.",
+    "result": "The tray and CLI use the selected downloads profile. The other workspace stayed stopped.",
+    "sha256": "bcc9602bb332c46131add3fe89c4bccc0490157d9167bb517dde76fd8497e069",
+    "steps": [
+      {
+        "key": "Launch",
+        "text": "GoSync found both a workspace and a downloads profile."
+      },
+      {
+        "key": "Home",
+        "text": "The first entry points to the permanent workspace."
+      },
+      {
+        "key": "End",
+        "text": "Highlight the downloads profile ending in cascade."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the tray to inspect the selected peer."
+      },
+      {
+        "key": "Settings",
+        "text": "Scroll to the profile path and check the directory name."
+      }
+    ],
+    "still": "e47-ubuntu.png",
+    "title": "Choose among existing desktop profiles"
+  },
   "f01": {
     "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
     "bytes": 78616,
@@ -10446,5 +10614,158 @@
     ],
     "still": "f82.png",
     "title": "Check the file against its completion marker"
+  },
+  "f83": {
+    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
+    "bytes": 50886,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "f83.gif",
+    "id": "F83",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b3444be5cfea2ed42f849b1f4ec5d6e35264bd3dc73f4e9909737c6c82349772",
+    "prerequisite": "Run on the receiver. Check the identity of a sender before granting permission.",
+    "result": "Studio stopped offering Media to Atlas. The original file remained in Archive.",
+    "sha256": "95e909079749e13cdfd4a1fd157e571dce89d3046004672e27508c45f5e6d8da",
+    "steps": [
+      {
+        "command": "gosync destinations list",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the profile name, mode and default inbox."
+      },
+      {
+        "command": "loc=bc5aeb871ddb32ecfca1f6edf305dee0",
+        "exit_code": 0,
+        "key": "ID",
+        "text": "Copy Media’s full local destination ID."
+      },
+      {
+        "command": "gosync destinations remove \"$loc\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Remove this location from the receiver’s list."
+      },
+      {
+        "command": "gosync destinations list | jq '.entries'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "The list is now empty on Studio."
+      },
+      {
+        "command": "cat ~/Archive/Notes.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Read an existing file in the same directory."
+      }
+    ],
+    "still": "f83.png",
+    "title": "Remove a destination and keep the files"
+  },
+  "f84": {
+    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
+    "bytes": 93893,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f84.gif",
+    "id": "F84",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3be594d7d06835014b78c8b50816ad32dca03353fd250675cacf39121d0a93ae",
+    "prerequisite": "Start with a stopped, initialized workspace. Use a second shell in the same directory for inspection. The first shell owns the foreground process.",
+    "result": "The command ran the selected workspace until interrupted. Its saved configuration and history remain.",
+    "sha256": "45e1fe34928c1513926693164606855fefed0e6cfbbf236a2bc08c7c9e860196",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check that this workspace is stopped."
+      },
+      {
+        "command": "gosync --config Sync.json",
+        "key": "Type",
+        "text": "Run the service in the current shell."
+      },
+      {
+        "key": "Enter",
+        "text": "Wait for the listening port and folder name."
+      },
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "In another shell, check the PID and permanent sync state."
+      },
+      {
+        "key": "Ctrl+C",
+        "text": "When done, stop this foreground service in its original shell."
+      },
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check that this workspace stopped cleanly."
+      }
+    ],
+    "still": "f84.png",
+    "title": "Run a configured folder peer in the foreground"
+  },
+  "f85": {
+    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
+    "bytes": 121373,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "f85.gif",
+    "id": "F85",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "463cac467e2fd533111e04570c7f378731f885d8afae709ac746e4d1331f6eae",
+    "prerequisite": "Use the existing state directory of a running peer on your own account. Avoid sharing state between separate services.",
+    "result": "All three entry points reached the same peer and the same permanent sync service.",
+    "sha256": "ca1bc7d8c28a4421fe04f4d8961db89fcd5bc385616cf04445e63c762f705963",
+    "steps": [
+      {
+        "command": "gosync peer status --config Sync.json",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Identify the original process by its configuration."
+      },
+      {
+        "command": "gosync peer attach --state-dir State",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Point to its state directory and compare the process ID."
+      },
+      {
+        "command": "gosync --mode=terminal --state-dir State",
+        "key": "Type",
+        "text": "Open the terminal on that same peer."
+      },
+      {
+        "key": "Enter",
+        "text": "The running peer supplies its live transfer view."
+      },
+      {
+        "key": "F2",
+        "text": "Open the Go to menu."
+      },
+      {
+        "key": "4",
+        "text": "Confirm the same process in Settings."
+      }
+    ],
+    "still": "f85.png",
+    "title": "Attach through the peer’s private state path"
   }
 }

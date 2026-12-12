@@ -16,6 +16,7 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 - [Read a receiver’s approved locations](#f43)
 - [Save a receiver preference from the shell](#f44)
 - [Reset a saved receiver preference](#f45)
+- [Remove a destination and keep the files](#f83)
 
 <a id="f36"></a>
 
@@ -434,3 +435,46 @@ Run on Atlas. Studio is a directly connected paired device that has granted acce
 
 
 The next download arrived automatically in GoSync on Studio.
+
+<a id="f83"></a>
+
+## Remove a destination and keep the files
+
+[Play 12 s GIF](../media/walkthroughs/f83.gif) · [Full-size still](../media/walkthroughs/f83.png)
+
+Run on the receiver. Check the identity of a sender before granting permission.
+
+[![Remove a destination and keep the files](../media/walkthroughs/f83.png)](../media/walkthroughs/f83.gif)
+
+1. **Run** · Check the profile name, mode and default inbox.
+
+   ```sh
+   gosync destinations list
+   ```
+
+2. **ID** · Copy Media’s full local destination ID.
+
+   ```sh
+   loc=bc5aeb871ddb32ecfca1f6edf305dee0
+   ```
+
+3. **Run** · Remove this location from the receiver’s list.
+
+   ```sh
+   gosync destinations remove "$loc"
+   ```
+
+4. **Run** · The list is now empty on Studio.
+
+   ```sh
+   gosync destinations list | jq '.entries'
+   ```
+
+5. **Run** · Read an existing file in the same directory.
+
+   ```sh
+   cat ~/Archive/Notes.txt
+   ```
+
+
+Studio stopped offering Media to Atlas. The original file remained in Archive.

@@ -15,6 +15,8 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 - [Start a local-only peer from the shell](#f66)
 - [Create a group in the background](#f67)
 - [Check the installed build and find peer help](#f68)
+- [Run a configured folder peer in the foreground](#f84)
+- [Attach through the peer’s private state path](#f85)
 
 <a id="f60"></a>
 
@@ -294,3 +296,76 @@ Run the installed CLI. The revision varies with the build.
 
 
 Both commands returned without starting a peer.
+
+<a id="f84"></a>
+
+## Run a configured folder peer in the foreground
+
+[Play 14 s GIF](../media/walkthroughs/f84.gif) · [Full-size still](../media/walkthroughs/f84.png)
+
+Start with a stopped, initialized workspace. Use a second shell in the same directory for inspection. The first shell owns the foreground process.
+
+[![Run a configured folder peer in the foreground](../media/walkthroughs/f84.png)](../media/walkthroughs/f84.gif)
+
+1. **Run** · Check that this workspace is stopped.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Type** · Run the service in the current shell.
+
+   ```sh
+   gosync --config Sync.json
+   ```
+
+3. **Enter** · Wait for the listening port and folder name.
+4. **Run** · In another shell, check the PID and permanent sync state.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+5. **Ctrl+C** · When done, stop this foreground service in its original shell.
+6. **Run** · Check that this workspace stopped cleanly.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+
+The command ran the selected workspace until interrupted. Its saved configuration and history remain.
+
+<a id="f85"></a>
+
+## Attach through the peer’s private state path
+
+[Play 14 s GIF](../media/walkthroughs/f85.gif) · [Full-size still](../media/walkthroughs/f85.png)
+
+Use the existing state directory of a running peer on your own account. Avoid sharing state between separate services.
+
+[![Attach through the peer’s private state path](../media/walkthroughs/f85.png)](../media/walkthroughs/f85.gif)
+
+1. **Run** · Identify the original process by its configuration.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+2. **Run** · Point to its state directory and compare the process ID.
+
+   ```sh
+   gosync peer attach --state-dir State
+   ```
+
+3. **Type** · Open the terminal on that same peer.
+
+   ```sh
+   gosync --mode=terminal --state-dir State
+   ```
+
+4. **Enter** · The running peer supplies its live transfer view.
+5. **F2** · Open the Go to menu.
+6. **4** · Confirm the same process in Settings.
+
+All three entry points reached the same peer and the same permanent sync service.

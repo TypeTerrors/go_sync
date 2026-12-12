@@ -47,6 +47,10 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Hide the Ubuntu tray at login](#e41-ubuntu)
 - [Keep the first desktop launch local](#e42-ubuntu)
 - [Join a trusted group from Ubuntu](#e43-ubuntu)
+- [Create a group at desktop startup](#e44-ubuntu)
+- [Open folder setup at first launch](#e45-ubuntu)
+- [Import a workspace at first launch](#e46-ubuntu)
+- [Choose among existing desktop profiles](#e47-ubuntu)
 
 <a id="e01-ubuntu"></a>
 
@@ -807,3 +811,76 @@ Use a fresh invitation created for this computer. Transfer it privately and keep
 7. **Check** · A download started on Studio now arrives automatically.
 
 The devices share one trust group, have different identities and verified the same file.
+
+<a id="e44-ubuntu"></a>
+
+## Create a group at desktop startup
+
+[Play 12 s GIF](../media/walkthroughs/e44-ubuntu.gif) · [Full-size still](../media/walkthroughs/e44-ubuntu.png)
+
+On the first device, use a fresh profile. Each other device should join using its own invitation.
+
+[![Create a group at desktop startup](../media/walkthroughs/e44-ubuntu.png)](../media/walkthroughs/e44-ubuntu.gif)
+
+1. **Launch** · Open GoSync from Applications on the first device.
+2. **↓** · Choose Create a group for a new set of devices.
+3. **Enter** · Confirm, then open the tray to check the new peer.
+4. **Point** · Find Settings to review the receiving policy.
+5. **Check** · Read the peer name, automatic receiving and trust mode.
+
+The desktop created a paired-downloads profile and began discovery. The first peer can now issue invitations. Login startup stayed off.
+
+<a id="e45-ubuntu"></a>
+
+## Open folder setup at first launch
+
+[Play 12 s GIF](../media/walkthroughs/e45-ubuntu.gif) · [Full-size still](../media/walkthroughs/e45-ubuntu.png)
+
+Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.
+
+[![Open folder setup at first launch](../media/walkthroughs/e45-ubuntu.png)](../media/walkthroughs/e45-ubuntu.gif)
+
+1. **Launch** · Open GoSync from Applications on a fresh profile.
+2. **End ↑** · Select Set up folder sync.
+3. **Enter** · Settings opens. Locate Choose Folder for a new workspace.
+4. **Click** · Review the folder browser. No job starts while you browse.
+5. **Cancel** · Use Existing is available if you already have a configuration.
+
+The wizard closed without creating a workspace. The peer and login service remain stopped.
+
+<a id="e46-ubuntu"></a>
+
+## Import a workspace at first launch
+
+[Play 14 s GIF](../media/walkthroughs/e46-ubuntu.gif) · [Full-size still](../media/walkthroughs/e46-ubuntu.png)
+
+Use a trusted local configuration with its original history.
+
+[![Import a workspace at first launch](../media/walkthroughs/e46-ubuntu.png)](../media/walkthroughs/e46-ubuntu.gif)
+
+1. **Launch** · Open GoSync from Applications on a fresh profile.
+2. **End** · Highlight Use existing configuration.
+3. **Enter** · Choose your existing JSON or YAML file.
+4. **Ctrl+L** · Choose the original local workspace configuration.
+5. **Check** · Review the selected folder and trust mode.
+6. **Start** · Start is available when you are ready. Leave it stopped for now.
+
+GoSync selected the original workspace without starting it or enabling login.
+
+<a id="e47-ubuntu"></a>
+
+## Choose among existing desktop profiles
+
+[Play 12 s GIF](../media/walkthroughs/e47-ubuntu.gif) · [Full-size still](../media/walkthroughs/e47-ubuntu.png)
+
+This upgrade has two existing profiles and no saved preference. Check each path before choosing.
+
+[![Choose among existing desktop profiles](../media/walkthroughs/e47-ubuntu.png)](../media/walkthroughs/e47-ubuntu.gif)
+
+1. **Launch** · GoSync found both a workspace and a downloads profile.
+2. **Home** · The first entry points to the permanent workspace.
+3. **End** · Highlight the downloads profile ending in cascade.
+4. **Enter** · Open the tray to inspect the selected peer.
+5. **Settings** · Scroll to the profile path and check the directory name.
+
+The tray and CLI use the selected downloads profile. The other workspace stayed stopped.

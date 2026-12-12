@@ -49,7 +49,10 @@ record_group activity
 record_group destinations
 record_group join
 record_group errors
+record_group welcome
 ```
+
+The welcome group uses four clean XDG directories. It verifies group creation, the two folder setup choices and profile selection with a legacy configuration present. The live secure workspace retains its previous history. Importing it leaves login and synchronization disabled.
 
 Run the login groups as `studio`. After each indicated logout, close every remaining login to this account. From `tester`, check that `systemctl is-active user@1001.service` becomes `inactive` and no processes owned by `studio` remain. Account inspection from a new SSH connection as `studio` would itself log that account back in. Wait for user-manager shutdown before starting the next login. The suite checks the old and new service PIDs, device and group identity and build version.
 
