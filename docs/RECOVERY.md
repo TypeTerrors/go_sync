@@ -1,57 +1,99 @@
 # Back up and recover a project
 
-[GoSync](../readme.md) · [Private project setup](PROJECTS.md) · [Watch a backup drill](walkthroughs/maintenance-cli.md#f96) · [Recover on a clean computer](walkthroughs/maintenance-cli.md#f97)
+[GoSync](../readme.md) · [Private project setup](PROJECTS.md) · [Watch an encrypted backup](walkthroughs/maintenance-cli.md#f98) · [Check and recover a copy](walkthroughs/maintenance-cli.md#f99)
 
-**A live replica can lose a file at the same time as the original.** When a deletion or bad edit spreads to every computer, use an independently protected copy from before the incident.
+**A deletion can reach every live replica.** To recover after that happens, keep an independently protected copy from before the incident.
 
 | What happened? | Where to start |
 | --- | --- |
 | One device failed and a healthy peer still has the project | [Join a replacement](PROJECTS.md#recover-after-an-incident) with a new identity and empty folder. |
-| One file was overwritten or deleted | Check [retained history](walkthroughs/folders.md#f95) on a peer that received the change. A local deletion on the originating device may leave no retained copy there. |
+| One file changed or disappeared | Check [retained history](walkthroughs/folders.md#f95) on a peer that received the change. The originating device may have no retained copy. |
 | No trustworthy replica remains | Isolate the group. [Recover an archive](#recover-on-a-clean-computer) without connecting to the old peers. |
+
+## Set up encryption once
+
+On a **separate recovery computer**, choose private, protected storage outside sync and confirm the expected drive is mounted. Generate a new key pair. Choose a new directory so existing keys remain intact.
+
+```sh
+umask 077
+gosync backup keygen --out /mnt/offline/atlas-keys
+```
+
+- Keep **`identity.key`** offline. Anyone who has it and the archive can read your data. Make a second protected copy and test it. Losing all matching keys makes the archive unrecoverable.
+- Copy **only `recipient.txt`** to the backup replica, for example to `~/.gosync-atlas/recipient.txt`. Verify the public file through a trusted channel. A substituted public key could make future backups readable by someone else.
+- These are age hybrid ML-KEM-768 + X25519 keys, separate from peer certificates. The GoSync binary includes key generation, encryption and recovery. For multiple recovery custodians, combine their public recipients, one per line. **Any one** matching identity can decrypt the archive. Keep previous keys until their last protected generation expires.
 
 ## Make a backup
 
-Choose a peer whose copy has caught up. A dedicated replica can go offline for backup while other computers keep working. Stop writers on this replica, stop its sync service and suspend automatic restarts. Check the actual folder and state paths in its configuration. Confirm that the backup drive is mounted.
+Use a current replica. If you just ran `gosync init`, **start sync first** and let the first scan finish. Follow the [handoff check](PROJECTS.md#hand-off-work), including comparing the expected files and hashes with the working computer. An offline replica can agree with its own saved state and still be behind.
 
-These examples use the [project guide](PROJECTS.md) paths and a protected directory on separate storage. Change the paths to suit your installation. The output directory must already exist, allow private files and support hard links.
+Pause writers on this replica, stop its sync service and suspend automatic restarts. Other computers can keep working. Confirm the correct backup storage is mounted. The output directory must already exist outside the project and its private state, allow private files and support hard links. These examples use the project guide's paths.
 
 ```sh
 root="$HOME/Projects/atlas"
-state="$HOME/.gosync-atlas/state"
-archive="/mnt/backups/atlas-$(date -u +%Y%m%dT%H%M%SZ).tar"
-gosync verify --sync-folder "$root" --state-dir "$state"
+ws="$HOME/.gosync-atlas"
+gosync verify --sync-folder "$root" --state-dir "$ws/state"
 ```
 
-An empty list (`[]`) means that this replica matches its recorded revisions. Check the specific changes you expect to see before continuing. An offline peer may be behind the rest of the group.
+Continue only after verification succeeds with `[]`. Record the time the replica was current. The example assumes it just caught up. If the last verified project state was earlier, use that time instead.
 
 ```sh
-digest=$(gosync backup --sync-folder "$root" --state-dir "$state" --out "$archive") &&
-  printf '%s  %s\n' "$digest" "$archive"
+point=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+archive="/mnt/backups/atlas-$(date -u +%Y%m%dT%H%M%SZ).tar.age"
+digest=$(gosync backup --sync-folder "$root" --state-dir "$ws/state" \
+  --age-recipients "$ws/recipient.txt" --out "$archive") &&
+  printf '%s  %s  %s\n' "$point" "$digest" "$archive"
 ```
 
-Save the printed SHA-256 in a separate trusted record with the archive name, time and project. GoSync verifies the workspace again and checks the bytes of each regular file against its recorded hash while writing. It refuses to publish over an existing archive. If the command fails, investigate the error before recording a successful backup. Resume the service when the backup is complete.
+Save that line in a **separate trusted record** with the project, key identifier and storage version. Confirm the protected copy can be read, then resume the replica. A failed command needs investigation. Never advance the last successful recovery point on failure.
 
-**What is included?** The archive is a full, unencrypted tar file of the current tracked tree. This includes empty directories, regular file contents, file permission bits, file timestamps, `.gosyncignore` and tracked conflict artifacts. It excludes ignored files, deleted entries, private state, retained versions and identity material held outside the tree. Directory ownership, ACLs, extended attributes, links and system images are outside its scope. Protect any secrets present in tracked files.
+GoSync checks tracked file contents against stored hashes and encrypts the tar stream directly. The printed SHA-256 covers the encrypted bytes. An existing output is never overwritten. For a [plain tar on separately protected storage](walkthroughs/maintenance-cli.md#f96), omit `--age-recipients` and use a `.tar` name. **Plain tar is unencrypted.** GoSync refuses to write plaintext under a `.age` name.
+
+**Coverage.** Each archive contains the current tracked project, including empty directories, regular files, file permissions and timestamps, `.gosyncignore` and tracked conflict artifacts. It excludes ignored files, deletions, retained history and private state outside the tree. Keep secrets and credentials outside the project. Handle Git history, dependencies, database snapshots, ownership, ACLs, extended attributes, links and system images separately as needed.
+
+## Check the protected copy
+
+Use the stored archive and the **original** digest and UTC recovery point from the trusted record. Checking the latest protected copy requires no decryption key. This example allows 75 minutes between recovery points.
+
+```sh
+gosync backup check --archive "$archive" --sha256 "$digest" \
+  --captured-at "$point" --max-age 75m
+```
+
+Success means the recovery point is within the limit and the stored bytes match. Missing or unreadable storage, a changed archive, an overdue recovery point and an invalid or future time return a nonzero exit status. The command reads the whole file once. Use the captured time from the independent record. A fresh file modification time can hide an old backup. Run a full recovery drill to verify keys and usability.
 
 ## Recover on a clean computer
 
-Use a new, private directory **outside every synced folder**. Keep the old peers disconnected. Supply the archive and the **previously saved** digest from a trusted record. Recalculating the expected digest from a damaged or untrusted archive defeats the check.
+1. Isolate the old group and disable automatic restarts. Choose a known-good generation from before the incident. Retrieve the archive, the separately saved SHA-256 and the matching offline identity. An older healthy generation can be the right choice even if its freshness check fails.
+2. On the recovery computer, confirm the storage paths and set `digest` from the trusted record. Choose a **new directory outside every synced folder**.
 
-```sh
-archive="/mnt/backups/atlas-20261212T120000Z.tar"
-digest="replace-with-the-64-hex-characters-from-your-record"
-gosync recover --archive "$archive" --sha256 "$digest" --out "$HOME/atlas-recovered"
-```
+   ```sh
+   archive="/mnt/backups/atlas-20261212T120000Z.tar.age"
+   digest="replace-with-the-64-hex-digits-from-your-record"
+   gosync recover --archive "$archive" --sha256 "$digest" \
+     --age-identity /mnt/offline/atlas-keys/identity.key \
+     --out "$HOME/atlas-recovered"
+   ```
 
-Recovery checks the archive before extraction and rechecks the stream during extraction. It refuses an existing target, unsafe paths, links, duplicate entries and a digest mismatch. An interrupted recovery may leave an incomplete directory. Use a new location for a retry.
+   For a [plain tar archive](walkthroughs/maintenance-cli.md#f97), select the `.tar` file and omit `--age-identity`. Never recompute the expected digest from an untrusted copy.
 
-1. Inspect the files and check expected sizes and hashes. On a trusted project, run its normal tests and confirm the last known good changes. Reinstall any dependencies excluded from sync.
-2. If the whole group was lost or compromised, [seed a new group](PROJECTS.md#recover-after-an-incident) with fresh state and identities. Start one reviewed copy, then join empty replicas. Old peers can carry deletion records.
-3. Compare restored files across machines before allowing new edits. Record the recovery point and elapsed recovery time.
+3. Return the private key to offline storage. Compare paths, hashes and executable bits with the independent inventory. Inspect the project, restore required dependencies and run application tests before trusting the result.
+4. [Seed a new group](PROJECTS.md#recover-after-an-incident) with a fresh authority, identities, folder ID and state. Join empty replicas. Compare each copy and rerun the tests before resuming edits. Keep old peers disconnected so their deletion records cannot propagate again.
+
+The final folder appears only after verification. GoSync checks the digest before extraction and again while reading. It rejects unsafe paths, links, duplicate names and existing targets. A power loss may leave a private `.gosync-local-recover-*` staging directory beside the target. Keep it private. After confirming the process has stopped, inspect the target and retry with a free name. Remove only abandoned staging data that you have identified.
 
 ## Plan for an outage
 
-Decide how much work you can lose and how long a restore may take. Schedule backups with your existing supervisor, alert on missed or failed jobs, and keep multiple dated generations. Put at least one encrypted copy offsite or offline where a compromised sync peer cannot change it. Keep digest records and encryption keys accessible during an outage. Rehearse a clean recovery and measure it against those targets.
+This is an **example operating policy** for a project team. Adjust it to the value and size of your data, the available bandwidth and the time to provision recovery hosts. GoSync does not install schedules or send alerts.
 
-GoSync supplies the backup and recovery commands. Your deployment controls scheduling, retention, encryption, immutability, access and alerting. A matching digest checks the bytes against a trusted record. It cannot establish that the selected backup was current or unaffected by an earlier incident.
+| Decision | Example |
+| --- | --- |
+| Acceptable data loss (RPO) | At most 4 hours of work. Record the time of the last verified, protected project state. Escalate at 2 hours so there is time to recover before the limit. |
+| Acceptable outage (RTO) | Within 2 hours of declaring an incident, verify the application on one clean machine and a second fresh replica. Include provisioning, retrieval, decryption, tests and handoff. |
+| Capture | Every hour on the hour in UTC, verify a dedicated replica has caught up. Pause it for a full backup, protect the generation and restart the replica. Prevent overlapping jobs. |
+| Protection | Keep the live tree, an encrypted independent backup and a second encrypted copy offsite. Use versioned storage with locked retention and a separate administrative account. Deny sync hosts the ability to delete earlier generations or change trusted records. |
+| Retention | Keep hourly copies for 48 hours, one daily for 35 days, one weekly for 13 weeks and one monthly for 12 months. Apply retention to the protected versions and keep the matching receipts and recovery keys as long as needed. |
+| Notifications | Have the existing supervisor page the operator on a failed backup, failed storage write or failed restart. Independently check the latest protected receipt every 15 minutes with `--max-age 75m`. Alert on a missing receipt, nonzero check, or missing monitor heartbeat. Use a second contact if unacknowledged. |
+| Rehearsal | Every quarter and after key, storage or deployment changes, disconnect the old replicas. Restore on clean hosts and record the data age, total elapsed time, file hashes, tests and alert outcomes. Test an unavailable archive and a missed run. |
+
+[Repeat the four-host drill](LAN_TESTING.md#protected-recovery) with generated data before using this process for a real incident.

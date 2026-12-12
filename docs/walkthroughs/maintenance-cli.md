@@ -24,6 +24,8 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 - [Archive local files before joining](#f93)
 - [Back up a project and test recovery](#f96)
 - [Recover on a clean computer](#f97)
+- [Create an encrypted backup](#f98)
+- [Check and recover an encrypted backup](#f99)
 
 <a id="f69"></a>
 
@@ -692,3 +694,101 @@ Copy the archive to a private directory. Set digest to the trusted SHA-256 from 
 
 
 The file is available without the old machines. Test the full project before seeding a new group.
+
+<a id="f98"></a>
+
+## Create an encrypted backup
+
+[Play 21 s GIF](../media/walkthroughs/f98.gif) · [Full-size still](../media/walkthroughs/f98.png)
+
+Start on an offline recovery computer. Studio is a separate, stopped replica that already has the latest project.
+
+[![Create an encrypted backup](../media/walkthroughs/f98.png)](../media/walkthroughs/f98.gif)
+
+1. **Run** · On Rescue, create the recovery key outside every synced folder.
+
+   ```sh
+   gosync backup keygen --out Keys
+   ```
+
+2. **Run** · Keep identity.key offline. Send only recipient.txt to Studio.
+
+   ```sh
+   ls Keys
+   ```
+
+3. **Run** · Switch to Studio. Confirm the public file arrived.
+
+   ```sh
+   ls recipient.txt
+   ```
+
+4. **Run** · Check the stopped replica. An empty list means no differences.
+
+   ```sh
+   gosync verify --sync-folder Shared --state-dir State
+   ```
+
+5. **Run** · Record the verified recovery point in UTC.
+
+   ```sh
+   point=$(date -u +%Y-%m-%dT%H:%M:%SZ) && echo "$point"
+   ```
+
+6. **Run** · Encrypt to the public key. Keep the printed SHA-256 separately.
+
+   ```sh
+   gosync backup --sync-folder Shared --state-dir State --out copy.tar.age --age-recipients recipient.txt
+   ```
+
+
+Store the encrypted copy offsite. Save its name, time and checksum in a separate trusted record.
+
+<a id="f99"></a>
+
+## Check and recover an encrypted backup
+
+[Play 22 s GIF](../media/walkthroughs/f99.gif) · [Full-size still](../media/walkthroughs/f99.png)
+
+On a clean recovery computer, set digest and point from a trusted record. The example also sets old to two hours ago to test a missed hourly backup.
+
+[![Check and recover an encrypted backup](../media/walkthroughs/f99.png)](../media/walkthroughs/f99.gif)
+
+1. **Run** · Use the saved capture time and digest from the trusted record.
+
+   ```sh
+   echo "$point  $digest"
+   ```
+
+2. **Run** · Simulate a missed hourly backup. The check fails after 75 minutes.
+
+   ```sh
+   gosync backup check --archive copy.tar.age --sha256 "$digest" --max-age 75m --captured-at "$old"
+   ```
+
+3. **Run** · Check the real recovery point and stored bytes without using a key.
+
+   ```sh
+   gosync backup check --archive copy.tar.age --sha256 "$digest" --max-age 75m --captured-at "$point"
+   ```
+
+4. **Run** · The encrypted archive needs its offline key.
+
+   ```sh
+   gosync recover --archive copy.tar.age --sha256 "$digest" --out Restored
+   ```
+
+5. **Run** · Use the key on Rescue. Restore into a new directory.
+
+   ```sh
+   gosync recover --archive copy.tar.age --sha256 "$digest" --out Restored --age-identity Keys/identity.key
+   ```
+
+6. **Run** · Check the result and run the project tests before sharing.
+
+   ```sh
+   cat Restored/price.go
+   ```
+
+
+Take the recovery key offline again. Seed a new group from the verified result.

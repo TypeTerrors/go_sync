@@ -50,9 +50,9 @@ Use **permanent folder sync** to pick up work where you left it. Save a Go test 
 
 ### 4. Back up and recover
 
-A synchronized deletion can reach every live replica. Keep [independent backups](docs/RECOVERY.md) on protected storage. Run `gosync backup` on a stopped replica, keep its SHA-256 separately, and use `gosync recover` to check the archive and restore into a new directory. You can recover on a clean computer without the old peers.
+A synchronized deletion can reach every live replica. Keep an [independent encrypted backup](docs/RECOVERY.md) on protected storage. Give a stopped, up-to-date replica the public key. Keep the recovery key offline and the checksum in a separate trusted record. You can check a backup without decrypting it and restore on a clean computer without the old peers.
 
-[Watch a backup and restore drill](docs/walkthroughs/maintenance-cli.md#f96) · [Recover on a clean machine](docs/walkthroughs/maintenance-cli.md#f97) · [Find a deleted file on a replica](docs/walkthroughs/folders.md#f95)
+[Create an encrypted backup](docs/walkthroughs/maintenance-cli.md#f98) · [Check and recover it](docs/walkthroughs/maintenance-cli.md#f99) · [Watch a plain tar drill](docs/walkthroughs/maintenance-cli.md#f96) · [Find a deleted file on a replica](docs/walkthroughs/folders.md#f95)
 
 ## Where do the files go?
 

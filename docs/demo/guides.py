@@ -137,7 +137,7 @@ def main():
              "1. **[Download a torrent here](startup.md#a32)** · Run `gosync` and paste a magnet or [search for a title](startup.md#a25).",
              "2. **[Send a copy while downloading](startup.md#a33)** · Add a [background receiver](startup.md#a06) or use [Docker](../DOCKER.md). Choose an [approved folder](receiving.md#d41) from the origin.",
              "3. **[Continue a project on another computer](folders.md#f94)** · [Set up private sync](../PROJECTS.md) for edits in either direction. Deletions travel too.",
-             "4. **[Back up and recover](maintenance-cli.md#f96)** · [Recover from an archive](maintenance-cli.md#f97) or [restore one deleted file](folders.md#f95).", "",
+             "4. **[Back up and recover](maintenance-cli.md#f96)** · [Protect a backup](maintenance-cli.md#f98), [check and recover it](maintenance-cli.md#f99) or [restore one deleted file](folders.md#f95).", "",
              "For a visual overview, press **F1** in Downloads or [play the quick tour](startup.md#a30).", "",
              "## Common tasks", "",
              "| I want to… | Start here |", "| --- | --- |",

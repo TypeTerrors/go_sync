@@ -85,3 +85,20 @@ python3 integration/project_lan.py --inventory /private/path/pair.json
 The default builds fresh CLIs. To check release artifacts instead, add `--packages /path/to/trusted-build` with the matching CLI zip and `.zip.sha256` for each platform, including the controller. Use `--explicit-peers` to test direct addresses instead of mDNS. Choose an unused TCP port with `--port` (default 54261).
 
 The test provisions a private CA, distinct identities and a fresh group under `~/.local/state/gosync-project-lan/`. Exercise a case-sensitive and a case-insensitive volume if possible. The controller reports the observed behavior of each volume. It checks both directions of atomic saves, executable permissions, exclusions, offline changes, restored versions, deletion, conflicts and filenames that differ only by case. It builds only verified fixture bytes in temporary directories outside sync with module downloads disabled. Stop on any failure and inspect the private test directories. Delete them and the controller’s printed temporary directory when finished. They contain test credentials.
+
+## Protected recovery
+
+Use four disposable machines, two per [project inventory](#private-project-handoff), plus a private Linux or macOS controller with Python 3.11+. Use separate test networks for the two pairs. Each host needs a unique address and SSH alias. Keep the controller and its storage inaccessible to both groups. Allow space for several full copies of the test file and the compilers’ caches.
+
+```sh
+python3 integration/recovery_lan.py \
+  --inventory /private/path/live.json \
+  --recovery-inventory /private/path/clean.json \
+  --packages /path/to/trusted-build
+```
+
+Omit `--packages` to build from the current checkout. The drill creates only test credentials and data. It starts with the sample project and a 64 MiB file. The controller retains an encrypted copy in a read-only directory, separately records hashes and the recovery point, then allows a deletion to propagate to both original replicas and stops them. The negative tests use a two-hour-old test timestamp, an absent archive, a modified copy and an unrelated key. A killed extraction must leave the final name free for retry.
+
+The second pair starts with fresh identities and no sync history. The first clean machine gets a temporary test identity for decryption and removes it before starting sync. The timer covers group provisioning on already booted hosts, archive transfer, recovery, validation, joining the second machine and application tests. The controller reports elapsed times and exit codes. Keep the report private until reviewed. Remove the private test folders and credentials after the run.
+
+Read-only permissions in the lab protect against accidental writes by the test account. They do not simulate a provider’s retention lock or an offsite failure. Rehearse those controls and real alert delivery separately with your operators. See the [recovery guide](RECOVERY.md#plan-for-an-outage).

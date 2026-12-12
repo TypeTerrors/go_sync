@@ -125,7 +125,7 @@ def sources(binary, topic):
 
 
 def record(binary, topic):
-    if topic in ("F96", "F97"):
+    if topic in ("F96", "F97", "F98", "F99"):
         from backup_clips import backup
         backup(binary, topic)
     elif topic in ("F94", "F95"):

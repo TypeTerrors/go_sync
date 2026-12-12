@@ -134,6 +134,8 @@ digest='PASTE_TRUSTED_SHA256'
 gosync recover --archive "$HOME/atlas.tar" --sha256 "$digest" --out "$HOME/atlas-recovered"
 ```
 
+For an [encrypted archive](RECOVERY.md#recover-on-a-clean-computer), also supply `--age-identity` and the offline key file. The recovery key is separate from your peer identity.
+
 **Return to service.** Check the recovered files independently, review exclusions, restore dependencies and permissions, and run application tests. Repeat setup with a new CA, folder ID, workspace and empty state. On A set `root="$HOME/atlas-recovered"` before seeding. Join clean empty replicas. Compare expected files and hashes before allowing writes. Keep old peers and their deletion histories isolated. Never roll back a live group by replacing its database.
 
 See [offline repair commands](GUIDE.md#inspect-verify-and-recover) and the [maintenance walkthrough](walkthroughs/maintenance-cli.md).

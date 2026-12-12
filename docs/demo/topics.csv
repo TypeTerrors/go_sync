@@ -280,3 +280,5 @@ F94,Continue a project on another computer,shared
 F95,Recover a deleted project file,shared
 F96,Create an independent backup,shared
 F97,Recover on a clean computer,shared
+F98,Create an encrypted backup,shared
+F99,Check and recover an encrypted backup,shared

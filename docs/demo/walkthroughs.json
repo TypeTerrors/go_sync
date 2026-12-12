@@ -13146,5 +13146,119 @@
     ],
     "still": "f97.png",
     "title": "Recover on a clean computer"
+  },
+  "f98": {
+    "build": "GoSync dev-c17286 (commit c172867400ea3fef29ada12a9746fd690da01f6e)",
+    "bytes": 60055,
+    "duration_ms": 21400,
+    "frames": 6,
+    "gif": "f98.gif",
+    "id": "F98",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "4c8610c595972bed9186ff00340e516797a9bed23bfede8e1212add95418e972",
+    "prerequisite": "Start on an offline recovery computer. Studio is a separate, stopped replica that already has the latest project.",
+    "result": "Store the encrypted copy offsite. Save its name, time and checksum in a separate trusted record.",
+    "sha256": "8f589e3a64153ffea3573588fb7d75d8bfe669bd0c7c3325615456ad2f5cf0d0",
+    "steps": [
+      {
+        "command": "gosync backup keygen --out Keys",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "On Rescue, create the recovery key outside every synced folder."
+      },
+      {
+        "command": "ls Keys",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Keep identity.key offline. Send only recipient.txt to Studio."
+      },
+      {
+        "command": "ls recipient.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Switch to Studio. Confirm the public file arrived."
+      },
+      {
+        "command": "gosync verify --sync-folder Shared --state-dir State",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the stopped replica. An empty list means no differences."
+      },
+      {
+        "command": "point=$(date -u +%Y-%m-%dT%H:%M:%SZ) && echo \"$point\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Record the verified recovery point in UTC."
+      },
+      {
+        "command": "gosync backup --sync-folder Shared --state-dir State --out copy.tar.age --age-recipients recipient.txt",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Encrypt to the public key. Keep the printed SHA-256 separately."
+      }
+    ],
+    "still": "f98.png",
+    "title": "Create an encrypted backup"
+  },
+  "f99": {
+    "build": "GoSync dev-c17286 (commit c172867400ea3fef29ada12a9746fd690da01f6e)",
+    "bytes": 69108,
+    "duration_ms": 21900,
+    "frames": 6,
+    "gif": "f99.gif",
+    "id": "F99",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "610f4db9a80814dc82e95ce1a60317ba0dc4b4f8743d964b6aa89719ea905eb5",
+    "prerequisite": "On a clean recovery computer, set digest and point from a trusted record. The example also sets old to two hours ago to test a missed hourly backup.",
+    "result": "Take the recovery key offline again. Seed a new group from the verified result.",
+    "sha256": "777637944c18eb91cb3ab9d01bb089a88f32b501f56a9f9afd667f9d63c6f6f8",
+    "steps": [
+      {
+        "command": "echo \"$point  $digest\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Use the saved capture time and digest from the trusted record."
+      },
+      {
+        "command": "gosync backup check --archive copy.tar.age --sha256 \"$digest\" --max-age 75m --captured-at \"$old\"",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "Simulate a missed hourly backup. The check fails after 75 minutes."
+      },
+      {
+        "command": "gosync backup check --archive copy.tar.age --sha256 \"$digest\" --max-age 75m --captured-at \"$point\"",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the real recovery point and stored bytes without using a key."
+      },
+      {
+        "command": "gosync recover --archive copy.tar.age --sha256 \"$digest\" --out Restored",
+        "exit_code": 1,
+        "key": "Run",
+        "text": "The encrypted archive needs its offline key."
+      },
+      {
+        "command": "gosync recover --archive copy.tar.age --sha256 \"$digest\" --out Restored --age-identity Keys/identity.key",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Use the key on Rescue. Restore into a new directory."
+      },
+      {
+        "command": "cat Restored/price.go",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the result and run the project tests before sharing."
+      }
+    ],
+    "still": "f99.png",
+    "title": "Check and recover an encrypted backup"
   }
 }
