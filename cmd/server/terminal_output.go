@@ -44,6 +44,9 @@ func peerSummary(s peerStatus) string {
 	}
 	a := s.Downloads
 	fmt.Fprintf(&b, "GoSync  ·  Running  ·  PID %d  ·  %s\n", s.PID, catalog.Clean(s.Owner))
+	if s.Role != "" {
+		fmt.Fprintf(&b, "Role         %s\n", catalog.Clean(s.Role))
+	}
 	fmt.Fprintf(&b, "Device       %s  ·  %s\n", shortText(a.Device.Name, 23), a.Device.ID)
 	fmt.Fprintf(&b, "Profile      %s\n", location)
 	network := "Direct addresses"

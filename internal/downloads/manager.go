@@ -22,6 +22,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/autolan"
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
 	pb "github.com/TypeTerrors/go_sync/proto"
@@ -31,6 +32,7 @@ import (
 const maxJobs = 256
 
 type Config struct {
+	Lifetime               *peerprofile.Lifetime
 	LAN                    *autolan.Network
 	ResetMode, ResetFolder bool
 	Private                bool
@@ -155,7 +157,7 @@ func (m *Manager) DownloadView(id string) dm.Snapshot { return m.snapshot(id, fa
 
 func (m *Manager) snapshot(id string, all bool) dm.Snapshot {
 	p := m.current()
-	s := dm.Snapshot{Device: m.device(), Folder: p.Inbox.Folder, Peers: m.peers(), Up: m.upload.rate(), Preferences: maps.Clone(p.Preferences)}
+	s := dm.Snapshot{Role: m.cfg.Lifetime.Role(), Terminals: m.cfg.Lifetime.Terminals(), Device: m.device(), Folder: p.Inbox.Folder, Peers: m.peers(), Up: m.upload.rate(), Preferences: maps.Clone(p.Preferences)}
 	if m.cfg.LAN != nil {
 		s.LAN = m.cfg.LAN.Mode()
 	}

@@ -4,6 +4,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"net"
@@ -17,6 +18,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/version"
 	"github.com/charmbracelet/log"
+	"github.com/mattn/go-isatty"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -33,6 +35,12 @@ func helpRequested(s string) bool {
 }
 
 func run() error {
+	if len(os.Args) == 1 && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
+		// A saved sync workspace retains its original bare command.
+		if _, err := startupArgs(nil); errors.Is(err, configfile.ErrNoWorkspace) {
+			return downloadsCommand(nil)
+		}
+	}
 	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "-version" || os.Args[1] == "version") {
 		if len(os.Args) != 2 {
 			return fmt.Errorf("version takes no additional arguments")
@@ -48,6 +56,12 @@ func run() error {
 			return launchMode(os.Args[1:])
 		}
 		switch os.Args[1] {
+		case "--service":
+			return downloadsCommand(append([]string{"background"}, os.Args[2:]...))
+		case "--tray":
+			return launchMode(append([]string{"--mode=desktop"}, os.Args[2:]...))
+		case "--status":
+			return downloadsCommand(append([]string{"status"}, os.Args[2:]...))
 		case "peer":
 			return peerArgs(os.Args[2:])
 		case "destinations":

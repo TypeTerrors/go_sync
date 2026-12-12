@@ -78,6 +78,7 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 		Port:     port, Fanout: cfg.Fanout, Budget: budget, NoDHT: cfg.NoDHT,
 	}
 	if profile != nil {
+		opts.Lifetime = profile.lifetime
 		opts.ResetMode, opts.ResetFolder = profile.resetMode, profile.resetFolder
 	}
 	if cfg.ReceiveFolder != "" {

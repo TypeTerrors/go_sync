@@ -122,7 +122,8 @@ def automatic(binary):
             term.wait("Search or paste")
             term.wait("Open LAN")
             assert "Create a group" not in term.text()
-            first = status(lab, "Atlas")
+            assert status(lab, "Atlas")["role"] == "interactive"
+            first = lab.command("Atlas", "--service")
             assert first["lan"] == "open" and first["downloads"]["device"]["mode"] == "automatic"
         assert first["pid"] == status(lab, "Atlas")["pid"]
         lab.command("Studio", "--mode=background")
@@ -142,6 +143,7 @@ def automatic(binary):
             ui.send(phrase + "\r", .05)
             ui.wait("Named LAN")
             assert phrase.encode() not in ui.raw
+            assert lab.command("Left", "--service")["role"] == "service"
         lab.command("Right", "--mode=background", "--network", phrase)
         lab.command("Other", "--mode=background", "--network", phrase + " different")
         paired = connected(lab, "Left", "Right")

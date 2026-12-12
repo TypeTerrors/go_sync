@@ -151,7 +151,7 @@ func (p downloadProfile) run(o downloadOptions) error {
 	return runHost(cfg, "", o.port, srv, cli, downloadHost, o.name, &o)
 }
 
-func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []string, networkKey []byte) error {
+func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []string, networkKey []byte, temporary bool) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -166,9 +166,13 @@ func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []
 	defer out.Close()
 	cmd := exec.Command(exe, append([]string{"downloads", "host", "--profile", string(p)}, flags...)...)
 	cmd.Env = slices.DeleteFunc(os.Environ(), func(v string) bool {
-		return strings.HasPrefix(v, "GOSYNC_BITTORRENTED_COOKIE=") || strings.HasPrefix(v, "GOSYNC_LAN_KEY_STDIN=")
+		return strings.HasPrefix(v, "GOSYNC_HOST_OWNER=") || strings.HasPrefix(v, "GOSYNC_BITTORRENTED_COOKIE=") || strings.HasPrefix(v, "GOSYNC_LAN_KEY_STDIN=")
 	})
-	cmd.Env = append(cmd.Env, "GOSYNC_HOST_OWNER=detached")
+	if temporary {
+		cmd.Env = append(cmd.Env, "GOSYNC_HOST_OWNER=terminal")
+	} else {
+		cmd.Env = append(cmd.Env, "GOSYNC_HOST_OWNER=detached")
+	}
 	if len(networkKey) > 0 {
 		cmd.Env = append(cmd.Env, "GOSYNC_LAN_KEY_STDIN=1")
 		cmd.Stdin = bytes.NewReader(networkKey)

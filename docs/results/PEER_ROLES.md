@@ -21,3 +21,7 @@ docs/demo/isolated.sh python3 integration/peer_lifetime.py /tmp/gosync-before
 docs/demo/isolated.sh python3 integration/peer_automatic.py /tmp/gosync-before
 python3 integration/startup.py
 ```
+
+## Launch and lifetime
+
+Passed `go test ./cmd/server ./internal/{peerprofile,control,configfile}` and race checks for peerprofile and control. Ran the startup, roles, automatic and lifetime suites with the new CLI via `docs/demo/isolated.sh`. Three terminal entry points used one host. Killing a window, hanging up another, closing the last, recovering a stale socket and explicitly stopping the peer exercised separate paths. An explicit service launch preserved the busy host PID and identity and the fixture counted one GET. A foreground supervisor retained ownership through attach, refused competing writers and stopped cleanly on SIGTERM.

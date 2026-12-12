@@ -138,6 +138,8 @@ func (j Job) Device(id string) Progress {
 }
 
 type Snapshot struct {
+	Role        string            `json:"role,omitempty"`
+	Terminals   int               `json:"terminals,omitempty"`
 	LAN         string            `json:"lan,omitempty"`
 	Preferences map[string]Choice `json:"preferences,omitempty"`
 	Device      Peer              `json:"device"`

@@ -19,7 +19,13 @@ import (
 	"github.com/mattn/go-isatty"
 )
 
-const peerUsage = `gosync --mode=terminal       Open search and transfers on this peer
+const peerUsage = `gosync                       Open a send-only terminal or run a saved sync workspace
+gosync --service             Start or reuse a persistent download peer
+gosync --service --foreground  Run under Docker or a supervisor
+gosync --tray                Open native controls for a persistent peer
+gosync --status [--json]     Inspect the selected peer without starting it
+
+gosync --mode=terminal       Open search and transfers on this peer
 gosync --mode=terminal --network -    Set the shared LAN phrase privately
 gosync --mode=terminal --setup        Optional local-only or invitation setup
 gosync --mode=desktop        Open the installed native tray
@@ -134,7 +140,7 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 			return fmt.Errorf("read peer settings: %w", err)
 		}
 		for k, v := range saved {
-			if flags.Lookup(k) == nil || k == "profile" || k == "network" {
+			if flags.Lookup(k) == nil || k == "profile" || k == "network" || k == "foreground" || k == "json" || k == "state-dir" || k == "config" {
 				return fmt.Errorf("unknown saved peer option %q", k)
 			}
 			if !explicit[k] {
@@ -148,7 +154,7 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 	}
 	o.prefs = map[string]string{}
 	flags.Visit(func(f *flag.Flag) {
-		if f.Name != "profile" && f.Name != "network" {
+		if f.Name != "profile" && f.Name != "network" && f.Name != "json" && f.Name != "foreground" {
 			o.prefs[f.Name] = f.Value.String()
 		}
 	})
@@ -321,6 +327,20 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 		}
 	} else if err == nil {
 		err = o.startPeer(ctx, c)
+		if err == nil {
+			s, err = o.probe(ctx, c)
+			if err == nil && !s.Running {
+				err = errors.New("peer stopped during startup")
+			}
+		}
+	}
+	if err == nil && s.Role == peerprofile.Interactive {
+		switch o.action {
+		case "":
+			err = c.HoldTerminal(ctx)
+		case "attach", "background", "start":
+			err = c.StartService(ctx)
+		}
 	}
 	if err != nil {
 		c.Close()
@@ -384,7 +404,7 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 			}
 		}
 	}
-	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey); err != nil {
+	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, o.action == ""); err != nil {
 		return err
 	}
 	status, err := o.probe(ctx, c)

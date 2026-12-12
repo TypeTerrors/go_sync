@@ -63,6 +63,9 @@ func (l userListener) Accept() (net.Conn, error) {
 // never stops a job. The host shuts jobs down explicitly during daemon exit.
 func Serve(listener net.Listener, controller sessions.Controller, permanent func(context.Context, bool) error, downloads ...DownloadHost) *Server {
 	mux := http.NewServeMux()
+	if host, ok := controller.(terminalHost); ok {
+		serveTerminal(mux, host)
+	}
 	write := func(w http.ResponseWriter, result any, err error) {
 		w.Header().Set("Content-Type", "application/json")
 		r := response{}
@@ -112,6 +115,12 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 		var result any
 		var err error
 		switch req.Action {
+		case "start-service":
+			if host, ok := controller.(terminalHost); ok {
+				err = host.StartService()
+			} else {
+				err = errors.New("update GoSync to start a service")
+			}
 		case "activity":
 			if host, ok := controller.(interface{ Activity() Activity }); ok {
 				result = host.Activity()
@@ -170,6 +179,7 @@ func (s *Server) Close() error { return s.server.Close() }
 type Client struct {
 	http      *http.Client
 	transport *http.Transport
+	release   func()
 }
 
 func NewClient(socket string) *Client {
@@ -186,7 +196,13 @@ func NewClient(socket string) *Client {
 	}}
 	return &Client{http: &http.Client{Transport: transport}, transport: transport}
 }
-func (c *Client) Close() { c.transport.CloseIdleConnections() }
+func (c *Client) Close() {
+	if c.release != nil {
+		c.release()
+		c.release = nil
+	}
+	c.transport.CloseIdleConnections()
+}
 
 func (c *Client) call(ctx context.Context, req *request, output any) error {
 	method, endpoint := http.MethodGet, "/v1/snapshot"

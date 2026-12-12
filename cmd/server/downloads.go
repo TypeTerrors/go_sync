@@ -20,10 +20,13 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/TypeTerrors/go_sync/internal/control"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/mattn/go-isatty"
 )
 
 type downloadOptions struct {
+	temporary, foreground                        bool
+	lifetime                                     *peerprofile.Lifetime
 	setup, inviteOnly                            bool
 	networkKey                                   []byte
 	lan                                          *autolan.Network
@@ -107,6 +110,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	case "host", "start", "background":
 		flags.BoolVar(&o.inviteOnly, "invite-only", false, "Initialize a new private group instead of automatic LAN sharing")
 		if o.action == "background" {
+			flags.BoolVar(&o.foreground, "foreground", false, "Run the service in this process for Docker or a supervisor")
 			flags.StringVar(&o.state, "state-dir", "", "Existing daemon state directory")
 			flags.StringVar(&o.config, "config", "", "Existing configuration")
 		}
@@ -156,6 +160,12 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	}
 	if o.state != "" && o.config != "" || *profile != "" && (o.state != "" || o.config != "") {
 		return o, errors.New("choose one of --state-dir, --config or --profile")
+	}
+	if o.foreground {
+		if o.state != "" || o.config != "" {
+			return o, errors.New("use --service --foreground with a standalone --profile")
+		}
+		o.action = "host"
 	}
 	o.explicit = *profile != ""
 	if !o.explicit {
@@ -276,7 +286,8 @@ func (o downloadOptions) execute(ctx context.Context) error {
 	switch o.action {
 	case "host":
 		o.owner = "foreground"
-		if os.Getenv("GOSYNC_HOST_OWNER") == "detached" {
+		o.temporary = os.Getenv("GOSYNC_HOST_OWNER") == "terminal"
+		if o.temporary || os.Getenv("GOSYNC_HOST_OWNER") == "detached" {
 			o.owner = "detached"
 		}
 		if os.Getenv("GOSYNC_HOST_OWNER") == "service" {

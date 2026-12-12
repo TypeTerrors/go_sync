@@ -16,6 +16,7 @@ import (
 	"github.com/TypeTerrors/go_sync/conf"
 	"github.com/TypeTerrors/go_sync/internal/control"
 	"github.com/TypeTerrors/go_sync/internal/downloads"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/sessions"
 	"github.com/TypeTerrors/go_sync/internal/version"
@@ -132,10 +133,23 @@ type hostController struct {
 	permanent *permanentJob
 	downloads *downloads.Manager
 	host      control.Activity
+	lifetime  *peerprofile.Lifetime
+}
+
+func (h *hostController) AttachTerminal() (func(), error) {
+	return h.lifetime.Attach()
+}
+
+func (h *hostController) StartService() error {
+	if h.host.Owner != "detached" {
+		return fmt.Errorf("this peer is externally managed")
+	}
+	return h.lifetime.Promote()
 }
 
 func (h *hostController) Activity() control.Activity {
 	a := h.host
+	a.Role, a.Terminals = h.lifetime.Role(), h.lifetime.Terminals()
 	s := h.Snapshot()
 	a.Updated, a.PID, a.Permanent = s.Updated, s.PID, s.Permanent
 	for _, item := range s.Sessions {
@@ -199,7 +213,9 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		return err
 	}
 	info := control.Activity{TransferFolder: cfg.ReceiveFolder, TransferMode: cfg.ReceiveMode, Owner: "daemon", Version: version.Summary(), Group: group, StateDir: state, Insecure: cfg.Insecure, LocalOnly: cfg.Insecure || cfg.LocalOnly, Fanout: cfg.Fanout, Discovery: !cfg.NoMDNS}
+	lifetime := peerprofile.NewLifetime(profile != nil && profile.temporary, cancel)
 	if profile != nil {
+		profile.lifetime = lifetime
 		info.Owner = profile.owner
 	}
 	automatic := mode == downloadHost && profile != nil && profile.lan != nil
@@ -333,7 +349,8 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		if transfers != nil {
 			hosts = append(hosts, downloadController{transfers, stop, cfg.StateDir})
 		}
-		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job, downloads: transfers, host: info}, job.set, hosts...)
+		lifetime.Arm()
+		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job, downloads: transfers, host: info, lifetime: lifetime}, job.set, hosts...)
 	}
 	log.Infof("GoSync listening on port %d; permanent synchronization=%t", port, job.engine != nil)
 	if job.engine != nil {

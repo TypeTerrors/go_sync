@@ -36,7 +36,7 @@ old=$(realpath -e "$old")
 "$old" --version
 
 "$python" -m unittest discover -s integration -p 'test_*.py'
-for suite in lab startup automatic link lifetime navigation storage picker routes moves redirect compat upgrade; do
+for suite in lab startup roles automatic link lifetime navigation storage picker routes moves redirect compat upgrade; do
     echo "Checking $suite"
     args=("$cli")
     case $suite in
