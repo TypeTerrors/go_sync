@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Linux, unprivileged user namespaces, iproute2 and the pyte test environment.
-# Build both sides before entering the private LAN. No checkout or service changes.
+# Build all three revisions before entering the private LAN. No checkout or service changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
@@ -16,24 +16,31 @@ if [[ -z "$cli" ]]; then
     go build -o "$cli" ./cmd/server
 fi
 
-baseline=bed6d1c62a3ea8f2f6f0863e6cf6c2c0eb21bb86
-old=${BASELINE_BINARY:-}
-if [[ -z "$old" ]]; then
-    if ! git cat-file -e "$baseline^{commit}" 2>/dev/null; then
-        echo "Use the full branch history or set BASELINE_BINARY to a CLI built from $baseline." >&2
-        exit 1
+build_peer_fixture() {
+    local commit=$1 supplied=$2 variable=$3 output
+    if [[ -n "$supplied" ]]; then
+        realpath -e "$supplied"
+        return
     fi
-    old=$work/gosync-before
-    mkdir "$work/before"
-    git archive "$baseline" | tar -x -C "$work/before"
-    (cd "$work/before" && GOWORK=off go build -buildvcs=false \
-        -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$baseline" \
-        -o "$old" ./cmd/server)
-fi
+    if ! git cat-file -e "$commit^{commit}" 2>/dev/null; then
+        echo "Use the full branch history or set $variable to a CLI built from $commit." >&2
+        return 1
+    fi
+    output="$work/$commit"
+    mkdir "$output"
+    git archive "$commit" | tar -x -C "$output"
+    (cd "$output" && GOWORK=off go build -buildvcs=false \
+        -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$commit" \
+        -o "$output/gosync" ./cmd/server)
+    printf '%s\n' "$output/gosync"
+}
+
 cli=$(realpath -e "$cli")
-old=$(realpath -e "$old")
+old=$(build_peer_fixture bed6d1c62a3ea8f2f6f0863e6cf6c2c0eb21bb86 "${BASELINE_BINARY:-}" BASELINE_BINARY)
+previous=$(build_peer_fixture 6b206f4761882fcea26ede49d1509d3e552bd0d2 "${PREVIOUS_BINARY:-}" PREVIOUS_BINARY)
 "$cli" --version
 "$old" --version
+"$previous" --version
 
 "$python" -m unittest discover -s integration -p 'test_*.py'
 for suite in lab startup roles automatic link lifetime navigation storage picker routes moves redirect compat upgrade; do
@@ -44,4 +51,6 @@ for suite in lab startup roles automatic link lifetime navigation storage picker
     esac
     docs/demo/isolated.sh "$python" "integration/peer_$suite.py" "${args[@]}"
 done
+docs/demo/isolated.sh "$python" integration/peer_previous.py "$cli" "$previous"
+docs/demo/isolated.sh "$python" integration/peer_upgrade.py "$cli" "$previous"
 PYTHON="$python" bash integration/storage_faults.sh "$cli"

@@ -94,3 +94,11 @@ python3 integration/peer_lifetime.py /usr/lib/gosync/gosync --fresh-tray
 ```
 
 Physical Ubuntu and Mac handoff, macOS tray and LaunchAgent checks, and the Mac walkthrough variants remain open. These guest runs do not establish native macOS or physical hardware behavior.
+
+## Upgrade and rollback
+
+The pre-role build `6b206f4` accepted new Open LAN data and served a current terminal without changing owners. Its completed copy did not authorize an unconfirmed exit. After the receiving host upgraded, retrying from disk obtained a valid proof using the same device identity and no second GET.
+
+Both `6b206f4` and `bed6d1c` fixtures passed stopped-profile upgrade, history, permissions and rollback. Both restored binaries resumed a paused 8 MiB file at 4 MiB. An initial restore into an entirely new directory correctly produced **Needs folder** on the version with drive checks. The test now backs up every newer file before restoring the stopped data in place and compares hashes throughout. It also checks that a status probe preserves existing host options and creates no new ones. An existing permanent pair synchronized a later edit after rollback in each trial.
+
+Run `make check-peer` from a full checkout. To reuse actual matching builds, set `PEER_BINARY` to the new CLI, `PREVIOUS_BINARY` to the CLI from `6b206f4` and `BASELINE_BINARY` to the CLI from `bed6d1c`. The [restore notes](../INSTALLING.md#updating-an-existing-installation) cover the drive identity requirement.

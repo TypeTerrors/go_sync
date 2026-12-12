@@ -35,9 +35,22 @@ class Backup:
         assert self.original == hashes(self.before)
         for name in NAMES:
             active = self.lab.home(name)
-            active.rename(self.upgraded / name)
-            copytree(self.before / name, active)
-            assert hashes(active) == hashes(self.before / name)
+            # Restore the stopped snapshot in place. Recreating the inbox
+            # directory looks like a drive swap to builds with volume binding.
+            # Preserve every newer byte separately before restoring anything.
+            saved = self.before / name
+            newer = copytree(active, self.upgraded / name)
+            assert hashes(active) == hashes(newer)
+            assert active.parent == self.lab.root and not active.is_symlink()
+            for path in sorted(active.rglob("*"), reverse=True):
+                assert not path.is_symlink()
+                if not (saved / path.relative_to(active)).exists():
+                    if path.is_dir():
+                        path.rmdir()
+                    else:
+                        path.unlink()
+            copytree(saved, active, dirs_exist_ok=True)
+            assert hashes(active) == hashes(saved)
         self.saved = hashes(self.upgraded)
 
     def confirm(self):
@@ -107,9 +120,12 @@ def standalone(binary, old):
         backup = Backup(lab)
         lab.binary = binary
         for n in NAMES:
+            # The earliest fixture predates host-options.json. Later builds
+            # already store it. Status must leave either profile untouched.
+            saved = hashes(profiles[n])
             status = lab.command(n, "peer", "status")
             assert not status["running"] and Path(status["profile"]) == profiles[n]
-            assert not (profiles[n] / "host-options.json").exists()
+            assert hashes(profiles[n]) == saved
         assert start() == ids
         verify(before, original)
         resume()
@@ -217,7 +233,7 @@ def permanent(binary, old):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
-    parser.add_argument("old", type=Path, help="Baseline CLI built from bed6d1c")
+    parser.add_argument("old", type=Path, help="Baseline CLI, e.g. bed6d1c or 6b206f4")
     opts = parser.parse_args()
     current, baseline = (p.resolve(strict=True) for p in (opts.binary, opts.old))
     if current.samefile(baseline):
