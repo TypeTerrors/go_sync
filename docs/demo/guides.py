@@ -135,6 +135,7 @@ def main():
              "Choose any still to play its GIF. Each task also has text instructions and a result to check.", "",
              "## Common tasks", "",
              "| I want to… | Start here |", "| --- | --- |",
+             "| Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |",
              "| Mirror my first download | [Discover peers](startup.md#a23) · [Use a shared phrase](startup.md#a24) · [Download once](startup.md#a01) |",
              "| Leave my receiver running | [Start in the background](startup.md#a06) · [Check a peer](startup.md#a18) |",
              "| Paste a link or hash | [Magnet](search.md#b15) · [Info hash](search.md#b16) · [File URL](search.md#b17) |",

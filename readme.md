@@ -22,9 +22,9 @@ go build -o gosync ./cmd/server
 ```
 
 1. [Start GoSync on each device](docs/walkthroughs/startup.md#a23). For an unattended receiver use `./gosync --mode=background`. New profiles discover each other without invitations.
-2. Press **F2 → 3** to see peers or start downloading immediately. No peers online? Your download still works.
-3. Paste a magnet, info hash, file URL or local path and press **Enter**. To search, type a title, press **Enter**, select a result and press **d**.
-4. If Search has focus, press **Esc**. Press **3** for the transfer tree. Select a device and press **Enter** to inspect its chunks. **F2** opens Downloads, Folder Transfers, Peers and Settings.
+2. Press **F2** for the menu. Use **↑↓** to choose an item, **Enter** to open it and **Esc** to go back. On a Mac, try **Fn + F2** if the key changes screen brightness.
+3. Paste a magnet, info hash, file URL or local path and press **Enter**. To search, type a title, press **Enter**, select a result and choose [**F2 → Download selection**](docs/walkthroughs/transfers.md#c26) or press **d**.
+4. If Search has focus, press **Esc**. Press **3** for the transfer tree. Select a device and press **Enter** to inspect its chunks. Open **F2 → Settings** for [Receiving](docs/walkthroughs/receiving.md#d07), Destinations, [Search sources](docs/walkthroughs/transfers.md#c24) and [Connection details](docs/walkthroughs/transfers.md#c23).
 
 For local-only use or an invitation-only group, run `./gosync --mode=terminal --setup` on a fresh profile. [Existing setups keep their settings](docs/DOWNLOADS.md#connect-your-computers).
 

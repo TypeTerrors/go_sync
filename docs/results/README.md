@@ -1,5 +1,7 @@
 # Local qualification reports
 
+The [menu walkthrough](../walkthroughs/transfers.md#c26) shows a real download started with the arrow keys and Enter. The terminal checks at `95dfb6d` cover receiving, destinations, sources, connection details, keeping a draft, starting a download, pause and resume at 72 × 20. They also cover 80 × 24 and 96 × 28 with a second device. Repeat on Linux with [the test environment](../demo/README.md#recording-environment) and `make check-peer`. The [Settings tests](../../internal/cascade/menu_test.go) check that a changed selection cannot trigger the wrong action.
+
 See [automatic LAN qualification](AUTOMATIC_LAN.md) for the current default, optional shared phrase, relay recovery and access checks.
 
 The earlier [One peer for downloads, mirroring and desktop controls](UNIFIED_PEER.md) report covers the two installed Ubuntu desktops, source-selected moves, rollback tests,

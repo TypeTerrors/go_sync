@@ -29,7 +29,7 @@ Start from a clean committed build. The commands below replace recordings with t
 ```sh
 go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
   -o "$work/gosync" ./cmd/server
-docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 D16 D23
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 C23 C24 C26 D07 D16 D23
 docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" B15 B16 B21 C07
 ```
 

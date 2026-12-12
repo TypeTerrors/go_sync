@@ -1,4 +1,5 @@
-"""Record private, receiver-side workflows from paired local processes."""
+"""Record receiver-side workflows using isolated local processes."""
+import os
 from pathlib import Path
 from clips import Clip
 from peer_lab import Lab, MIB, until
@@ -13,9 +14,20 @@ def settings(ui):
 
 def inbox(binary, topic, ready, screen):
     with Lab(binary, size=24*MIB, delay=.002) as lab:
-        lab.setup()
-        aid = lab.start("Atlas")["device"]["id"]
-        lab.start("Studio", "Atlas")
+        if topic == "D07":
+            if os.getenv("GOSYNC_PRIVATE_LAN") != "1":
+                raise RuntimeError("Use docs/demo/isolated.sh for this recording")
+            for name in ("Atlas", "Studio"):
+                lab.setup([name])
+                # Direct URLs need no test indexer. Show the default source count.
+                for filename in ("sources.json", "indexers.json"):
+                    (lab.profile(name)/filename).unlink()
+                lab.command(name, "--mode=background", "--name", name)
+            ready(lab)
+        else:
+            lab.setup()
+            aid = lab.start("Atlas")["device"]["id"]
+            lab.start("Studio", "Atlas")
         ready(lab, "Studio")
         folder = lab.home("Studio") / "Cinema"
         folder.mkdir()
@@ -35,10 +47,14 @@ def inbox(binary, topic, ready, screen):
         if existing:
             d = book("add", "Media", folder)["entries"][0]
         with screen(lab, "Studio") as ui:
-            c = Clip(binary, topic, title, ui, prerequisite="On the receiver, open **F2 → 4 Settings**. Both devices are paired.")
+            c = Clip(binary, topic, title, ui, prerequisite="On the receiver, open **F2 → Settings**. Both devices are connected.")
             settings(ui)
             c.show("Settings", "Check the device name and the current receiving policy.", "Destinations")
-            c.press("d", "Open the settings for incoming downloads.", "Default inbox")
+            if topic == "D04":
+                c.press("↓", "Highlight Destinations.", "› Destinations")
+                c.press("Enter", "Open the list of places to save files.", "Default inbox")
+            elif topic != "D07":
+                c.press("d", "Open Destinations for incoming downloads.", "Default inbox")
             if topic == "D38":
                 (folder/"Rushes").mkdir()
                 c.press("Enter","Browse from the default inbox row.","Cinema")
@@ -60,9 +76,9 @@ def inbox(binary, topic, ready, screen):
                 c.press("Enter", "Use the highlighted Cinema folder.", "Default inbox saved")
                 assert book()["default"]["path"] == str(folder)
             elif topic == "D07":
-                c.press("m", "Open the policy menu.", "Review each offer")
+                c.press("Enter", "Open Receiving to choose what to do with new downloads.", "Review each offer")
                 c.press("↑", "Highlight Off.")
-                c.press("Enter", "Stop accepting new downloads on this device.", "updated policy")
+                c.press("Enter", "Save Off and return to Settings.", "› Receiving")
                 assert book()["device"]["mode"] == "off"
             elif topic == "D08":
                 c.press("a", "Start adding a named location.", "Cinema")
@@ -120,4 +136,4 @@ def inbox(binary, topic, ready, screen):
                 lab.verify(local, "Studio", "Atlas")
                 c.show("Ready", "Studio can still send its own download to Atlas.", "All copies ready")
                 assert not lab.job("Studio", job)
-                c.finish("Studio skipped the incoming job and completed its own. Atlas received Studio’s copy.", poster=4)
+                c.finish("Studio skipped the incoming job and completed its own. Atlas received Studio’s copy.", poster=0)

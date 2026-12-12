@@ -51,7 +51,7 @@ def toggle(lab, topic):
             c.press("p", "Check which job will stop. The peer will keep running.", "Stop permanent")
             c.press("Enter", "Stop permanent sync only.", "Permanent sync: stopped")
             assert not lab.status()["permanent"]["running"]
-            c.press("F2", "Open Go to without closing the peer.", "Folder Transfers")
+            c.press("F2", "Open the menu without closing the peer.", "Folder Transfers")
             c.press("1", "Return to Downloads on the same host.", "Coastline.bin")
             lab.feed.limit = 14 * MIB
             receive(lab, job, minimum=13)

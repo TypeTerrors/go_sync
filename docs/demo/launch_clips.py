@@ -37,7 +37,7 @@ def automatic(binary, topic, ready):
                 c.show("Enter", "Check for Named LAN at the top of Search.", "Named LAN")
                 ready(lab)
                 c.show("Online", "Studio has proved it knows the same phrase.", "1 peer")
-                c.press("F2", "Open the Go to menu.", "Folder Transfers")
+                c.press("F2", "Open the menu to find Peers.", "Folder Transfers")
                 c.press("3", "Check the other computer in Peers.", "Studio")
                 assert phrase.encode() not in term.raw
                 c.finish("The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.")
@@ -48,7 +48,7 @@ def automatic(binary, topic, ready):
                 c.press("Enter", "Open LAN lets nearby peers send and receive downloads.", "Open LAN")
                 ready(lab)
                 c.show("Online", "The header counts the other computer automatically.", "1 peer")
-                c.press("F2", "Open the Go to menu.", "Folder Transfers")
+                c.press("F2", "Open the menu to find Peers.", "Folder Transfers")
                 c.press("3", "Find Studio in Peers. No invitation was needed.", "Studio")
                 lab.feed.limit = 3*MIB
                 job = lab.downloads("Studio", "add", lab.feed.url("Harbor"))["id"]
@@ -219,8 +219,11 @@ def identity(lab, topic, title, ready, screen):
         if topic=="A08":
             c.press("↓","Highlight Create a group.")
             c.press("Enter","Create the group on this device and open Downloads.", "Search or paste")
-            c.press("F2","Open the Go to menu.","Folder Transfers")
-            c.press("4","Check the device name, mutual TLS and trust group.","Trust group")
+            c.press("F2","Open the menu to find Settings.","Folder Transfers")
+            c.press("4","Open Settings. Check the device name.","› Receiving")
+            c.press("↑","Highlight Connection details.","› Connection details")
+            c.press("Enter","Check the security method and trust group.","Trust group")
+            assert "Mutual TLS" in term.text()
             status=lab.command("Atlas","peer","status")
             assert status["group"] and status["discovery"] and not status["local_only"]
             c.finish("Atlas now owns this group. Issue a separate invitation for each additional device.")
@@ -300,8 +303,8 @@ def profiles(lab, topic, title, ready, screen):
                 term.wait("Search or paste")
                 c=Clip(lab.binary,topic,title,term,prerequisite="Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.")
                 c.show("Check","Open the legacy profile in a terminal.")
-                c.press("F2","Open Go to from Downloads.","Folder Transfers")
-                c.press("4","Check the security warning. Download mirrors require trust.","Local downloads only")
+                c.press("F2","Open the menu from Downloads.","Folder Transfers")
+                c.press("4","Check the warning and the Local downloads only setting.","Local downloads only")
                 assert lab.command(name,"peer","status","--config",old)["insecure"]
         with shell(lab) as term:
             c.ui=term
@@ -318,7 +321,9 @@ def profiles(lab, topic, title, ready, screen):
                     check.send("\x1bOQ")
                     check.wait("Folder Transfers")
                     c.ui=check
-                    c.press("4","Verify mutual TLS on the replacement workspace.","Mutual TLS")
+                    c.press("4","From the menu, open Settings on the new workspace.","› Receiving")
+                    c.press("↑","Highlight Connection details.","› Connection details")
+                    c.press("Enter","Verify mutual TLS on the replacement workspace.","Mutual TLS")
                 assert not lab.command(name,"peer","status","--config","secure.json")["insecure"]
             assert old.read_bytes()==raw
             c.finish("The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.")

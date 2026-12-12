@@ -213,7 +213,7 @@ GoSync respected the external owner. The first shell controlled this host.
 
 ## Create a trusted group
 
-[Play 12 s GIF](../media/walkthroughs/a08.gif) · [Full-size still](../media/walkthroughs/a08.png)
+[Play 16 s GIF](../media/walkthroughs/a08.gif) · [Full-size still](../media/walkthroughs/a08.png)
 
 Run `gosync --mode=terminal --setup` on a new profile.
 
@@ -222,8 +222,10 @@ Run `gosync --mode=terminal --setup` on a new profile.
 1. **Start** · Review the three choices for this device.
 2. **↓** · Highlight Create a group.
 3. **Enter** · Create the group on this device and open Downloads.
-4. **F2** · Open the Go to menu.
-5. **4** · Check the device name, mutual TLS and trust group.
+4. **F2** · Open the menu to find Settings.
+5. **4** · Open Settings. Check the device name.
+6. **↑** · Highlight Connection details.
+7. **Enter** · Check the security method and trust group.
 
 Atlas now owns this group. Issue a separate invitation for each additional device.
 
@@ -322,15 +324,15 @@ The existing job and PID survived selection. Use gosync peer select to choose an
 
 ## Upgrade a legacy workspace deliberately
 
-[Play 20 s GIF](../media/walkthroughs/a13.gif) · [Full-size still](../media/walkthroughs/a13.png)
+[Play 24 s GIF](../media/walkthroughs/a13.gif) · [Full-size still](../media/walkthroughs/a13.png)
 
 Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.
 
 [![Upgrade a legacy workspace deliberately](../media/walkthroughs/a13.png)](../media/walkthroughs/a13.gif)
 
 1. **Check** · Open the legacy profile in a terminal.
-2. **F2** · Open Go to from Downloads.
-3. **4** · Check the security warning. Download mirrors require trust.
+2. **F2** · Open the menu from Downloads.
+3. **4** · Check the warning and the Local downloads only setting.
 4. **Run** · After stopping the old host, create a private authority.
 
    ```sh
@@ -361,7 +363,9 @@ Back up the old workspace. The example uses a new empty folder and new private s
    gosync peer status --config secure.json
    ```
 
-9. **4** · Verify mutual TLS on the replacement workspace.
+9. **4** · From the menu, open Settings on the new workspace.
+10. **↑** · Highlight Connection details.
+11. **Enter** · Verify mutual TLS on the replacement workspace.
 
 The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.
 
@@ -404,6 +408,8 @@ Studio connected to the paired device by address with multicast disabled.
 ## Attach the terminal to a busy tray peer
 
 Ubuntu · [Play 14 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png)
+
+This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.
 
 [![Attach the terminal to a busy tray peer](../media/walkthroughs/a15-ubuntu.png)](../media/walkthroughs/a15-ubuntu.gif)
 
@@ -648,7 +654,7 @@ Use a trusted private LAN. Studio is running `gosync --mode=background`. Both de
 
 2. **Enter** · Open LAN lets nearby peers send and receive downloads.
 3. **Online** · The header counts the other computer automatically.
-4. **F2** · Open the Go to menu.
+4. **F2** · Open the menu to find Peers.
 5. **3** · Find Studio in Peers. No invitation was needed.
 6. **Esc** · Return to Downloads while Studio is downloading.
 7. **Esc** · Leave the search field to use navigation shortcuts.
@@ -676,7 +682,7 @@ Start Studio with `gosync --mode=background --network -`. Pick a long, random ph
 2. **Enter** · Type the shared phrase. The terminal hides your input.
 3. **Enter** · Check for Named LAN at the top of Search.
 4. **Online** · Studio has proved it knows the same phrase.
-5. **F2** · Open the Go to menu.
+5. **F2** · Open the menu to find Peers.
 6. **3** · Check the other computer in Peers.
 
 The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.

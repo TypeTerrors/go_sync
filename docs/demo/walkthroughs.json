@@ -1,9 +1,9 @@
 {
   "a01": {
-    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
-    "bytes": 129269,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 133163,
     "duration_ms": 16200,
-    "frames": 18,
+    "frames": 19,
     "gif": "a01.gif",
     "id": "A01",
     "pixels": [
@@ -11,10 +11,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ab60a61716796eb1f7b1f4ff60d15b2bd6b830e5916516c0223e560cc8121f6d",
+    "poster_sha256": "6b44b39809484ef12469c9674a6578c5a29880a3843cedf80cc8b8668af705b9",
     "prerequisite": "Start GoSync on two devices on a trusted LAN. Leave Receiving set to Automatic.",
     "result": "The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.",
-    "sha256": "b430b8b102dd4be2797f64d747266845e2098d20e3fe8413cd4908c26fb0abd9",
+    "sha256": "11f3299415bc411f9fdade0da5af3fcee2f88f90f73b8b00f4834d5691b21f5b",
     "steps": [
       {
         "key": "Start",
@@ -287,10 +287,10 @@
     "title": "Run under a foreground supervisor"
   },
   "a08": {
-    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
-    "bytes": 84855,
-    "duration_ms": 12000,
-    "frames": 5,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 113390,
+    "duration_ms": 16000,
+    "frames": 7,
     "gif": "a08.gif",
     "id": "A08",
     "pixels": [
@@ -298,10 +298,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "05755328bb580092fc5c6184ed8fd30b7ab44fbc878baae4d192094bf5093921",
+    "poster_sha256": "f0a531a4ebeea933e1b577f1302c5e599d605c91c8fd4909be7566d713739d8b",
     "prerequisite": "Run `gosync --mode=terminal --setup` on a new profile.",
     "result": "Atlas now owns this group. Issue a separate invitation for each additional device.",
-    "sha256": "54aa352557aea5271ee28865755298058b49fb5c491758796d478b46b9da0a2b",
+    "sha256": "a9b00cd3b04ea77b46ce4e42184265d8440fe151f0e702a932b54eed749a2037",
     "steps": [
       {
         "key": "Start",
@@ -317,11 +317,19 @@
       },
       {
         "key": "F2",
-        "text": "Open the Go to menu."
+        "text": "Open the menu to find Settings."
       },
       {
         "key": "4",
-        "text": "Check the device name, mutual TLS and trust group."
+        "text": "Open Settings. Check the device name."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the security method and trust group."
       }
     ],
     "still": "a08.png",
@@ -511,10 +519,10 @@
     "title": "Choose an existing peer and keep its history"
   },
   "a13": {
-    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
-    "bytes": 193771,
-    "duration_ms": 20200,
-    "frames": 9,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 211270,
+    "duration_ms": 24400,
+    "frames": 11,
     "gif": "a13.gif",
     "id": "A13",
     "pixels": [
@@ -522,10 +530,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ef5c56f25d4ae7ceb3e94522974c0a6ab31383814fc9b757923d6c5c95f3f4c6",
+    "poster_sha256": "36535efe51fc9bb2fa2232bdcee754a26b2b9a781a1bf8c231111b00285bdc7e",
     "prerequisite": "Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.",
     "result": "The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.",
-    "sha256": "1367e6d9033fc93c4026ddd000a5b51ca4d4f609ee0febb8f16abbf84886ba2b",
+    "sha256": "4935fed03681d9d06932fb8b50397cb7150f268f66344e1605c3ec85b4a818a6",
     "steps": [
       {
         "key": "Check",
@@ -533,11 +541,11 @@
       },
       {
         "key": "F2",
-        "text": "Open Go to from Downloads."
+        "text": "Open the menu from Downloads."
       },
       {
         "key": "4",
-        "text": "Check the security warning. Download mirrors require trust."
+        "text": "Check the warning and the Local downloads only setting."
       },
       {
         "command": "gosync trust init --out ./authority",
@@ -567,6 +575,14 @@
       },
       {
         "key": "4",
+        "text": "From the menu, open Settings on the new workspace."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
         "text": "Verify mutual TLS on the replacement workspace."
       }
     ],
@@ -634,7 +650,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "3afe9474bb482f728deb472115c2fe85dc844d79daf54de79784fedb43141f0d",
-    "prerequisite": "",
+    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.",
     "result": "The tray and terminal shared one job, one peer process and one upstream request.",
     "sha256": "11be0ea2a51c4c6dc99f8ec7d4b325f89946f27979cc7776763b55cf0118df9b",
     "steps": [
@@ -966,8 +982,8 @@
     "title": "Leave first launch without enrolling"
   },
   "a23": {
-    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
-    "bytes": 149386,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 157729,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "a23.gif",
@@ -977,10 +993,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "4714934576da4d9b7087f0e34b6f3ae484fd5a75dcadc601fa30bcbe829b8ef1",
+    "poster_sha256": "1af70619f120a3090cbf4d075daabad949a46c52009a98731cc7ea09eb1655c6",
     "prerequisite": "Use a trusted private LAN. Studio is running `gosync --mode=background`. Both devices have fresh profiles.",
     "result": "Atlas automatically received a download started on Studio. Both copies match and only Studio fetched the original.",
-    "sha256": "c2dc1c843f68015fc155a3e8e03ded66346131f8ad693c515626b023e10ff463",
+    "sha256": "46dd10c765cf6cd8f929d224e3baa393478a7b651fbe96c829cb74ba265318fa",
     "steps": [
       {
         "command": "gosync --mode=terminal",
@@ -997,7 +1013,7 @@
       },
       {
         "key": "F2",
-        "text": "Open the Go to menu."
+        "text": "Open the menu to find Peers."
       },
       {
         "key": "3",
@@ -1024,8 +1040,8 @@
     "title": "Discover download peers automatically"
   },
   "a24": {
-    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
-    "bytes": 73236,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 78732,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "a24.gif",
@@ -1035,10 +1051,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d5412c90a4bd300dbca432f6bd9fc3b3fdc1da14411c8a9c1e8a0e2c870e5dc8",
+    "poster_sha256": "9d46d1b3ac16606b6576a2dccd3789acace78b315fc561079eacf15a21f42b98",
     "prerequisite": "Start Studio with `gosync --mode=background --network -`. Pick a long, random phrase. Use the same phrase on Atlas.",
     "result": "The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.",
-    "sha256": "00d5ff62262db1ddb9f96683c9cdab95c38fa5f246baf47780d78ade150ec343",
+    "sha256": "2f04bd19594bdd7765b40b9af244b3c79dfaa2a3bbf83db53dfc80dc96848e6c",
     "steps": [
       {
         "command": "gosync --mode=terminal --network -",
@@ -1059,7 +1075,7 @@
       },
       {
         "key": "F2",
-        "text": "Open the Go to menu."
+        "text": "Open the menu to find Peers."
       },
       {
         "key": "3",
@@ -1442,8 +1458,8 @@
     "title": "Pick a local folder before downloading"
   },
   "b09": {
-    "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
-    "bytes": 98182,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 104022,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b09.gif",
@@ -1453,10 +1469,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0e14f3d7301d95789a60b5773a9a4bbf7e442d3d71d94b494948b0407024597b",
+    "poster_sha256": "da406438a97d3db3160ec876c4724f74025b4ac73c3c7cd8b8be48ff4dfbc3a7",
     "prerequisite": "",
     "result": "The saved settings leave 6 of 7 built-in sources enabled.",
-    "sha256": "32a12a99173348fa1ad365d0f538fb39c051f2d84cb7e9bf5d395b3be9d39110",
+    "sha256": "6ed07adf3b3b755bb5f5ed98af371cd4333a64797ced51a806d306d48433f68f",
     "steps": [
       {
         "key": "Start",
@@ -2242,8 +2258,8 @@
     "title": "Expand the transfer tree"
   },
   "c04": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 90192,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 97746,
     "duration_ms": 16300,
     "frames": 11,
     "gif": "c04.gif",
@@ -2253,10 +2269,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "9b827f8befec741ddc868f7051d616ba19f67b783dc70ae6c576b7457deeb488",
+    "poster_sha256": "fc2442a183887e8d9089c3203d865ec7491d15c5a9802719a7730752ed79bbb8",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "Esc canceled text entry. Switching between panes sent no request to the provider.",
-    "sha256": "1504726f21db8f206b047aafb3c230b2b1079dfe4cf5d0b9f284590492fbb825",
+    "sha256": "fd5082a3bbf4b4ab9eaf4f861c933a2110f61764e31c23696e0fb800a783a785",
     "steps": [
       {
         "key": "Start",
@@ -2754,8 +2770,8 @@
     "title": "Forget a job and keep the finished file"
   },
   "c15": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 99348,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 103829,
     "duration_ms": 12600,
     "frames": 4,
     "gif": "c15.gif",
@@ -2765,10 +2781,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d7c762d047f6f2b5242866a8a1ca3305a645e497932a2ecc7d21a71306898a0e",
+    "poster_sha256": "180092d6ac94bbb93b33fba28ec267d577f908bcc1427d77e20a2c48fae46c9f",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "Help closed without changing the selected transfer.",
-    "sha256": "07d06a035deb210b3ff6af9a58dd7147d237084e496112b1aea1709b249dce71",
+    "sha256": "11de2d047460ab63e3c88a76bbd0c54167f5cc25a7abb4caf5126b2bd9e2fb1d",
     "steps": [
       {
         "key": "Start",
@@ -2791,8 +2807,8 @@
     "title": "Check the keyboard shortcuts"
   },
   "c16": {
-    "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
-    "bytes": 122368,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 124854,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c16.gif",
@@ -2802,10 +2818,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0ff610f1aa81b9c7e47e293727fe23194ff951c692683eb8f7a764d7bb084990",
+    "poster_sha256": "01f54d30714cacb10cae340fbbe0e47d08135ab7da23f11dc631869870df0ecf",
     "prerequisite": "",
     "result": "The draft survived the switch and returned two results.",
-    "sha256": "2ba1614250ab0c5332dd61b8ae295ecde7fd8e0d555857bffaac47c22daa8ad4",
+    "sha256": "09639bce83d14d9816d5f80d2d3fd7bc8b5db1568f2fe5e9d932e21ca1ac5069",
     "steps": [
       {
         "key": "Search",
@@ -2813,7 +2829,7 @@
       },
       {
         "key": "F2",
-        "text": "Open Go to from any screen."
+        "text": "Open the menu from any screen."
       },
       {
         "key": "↓",
@@ -2825,7 +2841,7 @@
       },
       {
         "key": "F2",
-        "text": "Open Go to again."
+        "text": "Open the menu again."
       },
       {
         "key": "1",
@@ -2840,8 +2856,8 @@
     "title": "Switch tools without losing your place"
   },
   "c17": {
-    "build": "GoSync dev-5e857e (commit 5e857e21979522121bea484caeba8f1c6e20ef6f)",
-    "bytes": 161328,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 160845,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c17.gif",
@@ -2851,10 +2867,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "56c0d6dd606789d6f399ed187c1d219e009b961d9339e2c7fb9defa4cc3e6b76",
+    "poster_sha256": "169a94d5ce5b0b9aafcbb2c49075805ede2505f85bb50e314079cb5983948804",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "A real terminal resize kept the selection and restored the sidebar.",
-    "sha256": "b40af00cfae6eb76e59a572ab6b989c1a25964847c5850e9a3ab295b93fb42ae",
+    "sha256": "cf82e46797eef027563f4f5a662bd8ee232ce864f36b7491a9e208d9a7ed8a7d",
     "steps": [
       {
         "key": "Start",
@@ -3069,8 +3085,8 @@
     "title": "Tell local completion from mirror completion"
   },
   "c22": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 131572,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 142955,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c22.gif",
@@ -3080,10 +3096,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2fbce2eef507f2023b8cdcf278f468a0012f7811040151af2e9199a073af991c",
+    "poster_sha256": "0782fb13a35adaa382435928f8162ebadde49b7d50f8dac3e67efdfacdac492b",
     "prerequisite": "Start with Spring Tide downloading and at least one paired receiver.",
     "result": "The selected relay recipient opened directly on the right download.",
-    "sha256": "e382edcfc5b06cad58a96d193427ae24c3c08db09290f02335002288df3d9ced",
+    "sha256": "ef1832cf2cdf87eed5652d1683ea797784a9284d1ea2273454468f8faf071777",
     "steps": [
       {
         "key": "Start",
@@ -3091,7 +3107,7 @@
       },
       {
         "key": "F2",
-        "text": "Open Go to."
+        "text": "Open the menu to find Peers."
       },
       {
         "key": "3",
@@ -3118,10 +3134,10 @@
     "title": "Find a receiver from the Peers menu"
   },
   "c23": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 91894,
-    "duration_ms": 13200,
-    "frames": 5,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 138310,
+    "duration_ms": 19500,
+    "frames": 8,
     "gif": "c23.gif",
     "id": "C23",
     "pixels": [
@@ -3129,10 +3145,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0b5c0c122b03d4103b49ed18a6621657ba71a3a223f2484d0761ed841c7b83b3",
+    "poster_sha256": "633a036bd47df658eace0ddaac5fe2b3f12e0ddcc52c1a7416914666233ca246",
     "prerequisite": "",
-    "result": "Settings matched the running peer’s PID, storage policy and trust group.",
-    "sha256": "a291824c74fd4a2a226dfc530b69a8b7b612518e31627d59792331b21ce7ecff",
+    "result": "The process ID in Connection details matched the running peer.",
+    "sha256": "1dab0003f7a11ca86ae24bd53a9f8cd1a89b23eae5aa52c84f6fb5051538dfd5",
     "steps": [
       {
         "key": "Start",
@@ -3140,15 +3156,27 @@
       },
       {
         "key": "F2",
-        "text": "Open Go to from the search field."
+        "text": "Open the menu from the search field."
       },
       {
         "key": "4",
-        "text": "Open Settings and check This device."
+        "text": "Open Settings. Start at Receiving."
+      },
+      {
+        "key": "↑",
+        "text": "Move up from Receiving to Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the device, discovery method and security."
       },
       {
         "key": "r",
         "text": "Refresh the host information. Compare the PID and trust group."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Settings with Connection details selected."
       },
       {
         "key": "Esc",
@@ -3159,10 +3187,10 @@
     "title": "Check which peer you are using"
   },
   "c24": {
-    "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
-    "bytes": 158746,
-    "duration_ms": 18100,
-    "frames": 8,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 149060,
+    "duration_ms": 20200,
+    "frames": 9,
     "gif": "c24.gif",
     "id": "C24",
     "pixels": [
@@ -3170,10 +3198,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "11c127d1dde11e2acda7d266b2908d83b9a0201be7d6ca3d179d16c289eceefb",
+    "poster_sha256": "0733179407af780ec954d2f66c505e253b759b4083eed5fd4b6410233a7589e1",
     "prerequisite": "",
     "result": "All seven built-in sources and the example feed are enabled.",
-    "sha256": "ccef490316ab289449687b16c8e5ef6c2e0747328c0e0c91b9dec984c4d7d14a",
+    "sha256": "911dc48a5794e4c7325bcbc009fd4ba9656bc507356acd995e7d11b65a08145f",
     "steps": [
       {
         "key": "Start",
@@ -3181,15 +3209,23 @@
       },
       {
         "key": "F2",
-        "text": "Open Go to from the search field."
+        "text": "Open the menu from the search field."
       },
       {
         "key": "4",
-        "text": "Open Settings and check This device."
+        "text": "Open Settings. Start at Receiving."
       },
       {
-        "key": "s",
-        "text": "Open the provider list. The example has a custom feed."
+        "key": "↓",
+        "text": "Move down to Destinations."
+      },
+      {
+        "key": "↓",
+        "text": "Select Search sources and check how many are enabled."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the source list. This example includes a custom feed."
       },
       {
         "key": "a",
@@ -3197,15 +3233,11 @@
       },
       {
         "key": "Enter",
-        "text": "Save this list and return to Downloads."
+        "text": "Save the list and check the new count in Settings."
       },
       {
-        "key": "F2",
-        "text": "Go back to the shared menu."
-      },
-      {
-        "key": "4",
-        "text": "Check the updated number beside Search sources."
+        "key": "Esc",
+        "text": "Return to the search field."
       }
     ],
     "still": "c24.png",
@@ -3263,6 +3295,63 @@
     ],
     "still": "c25.png",
     "title": "Page through a long download history"
+  },
+  "c26": {
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 137575,
+    "duration_ms": 20300,
+    "frames": 13,
+    "gif": "c26.gif",
+    "id": "C26",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "bcafe5e443d543f727bc214b2ae8230efdc9daff1ba918bed983adc10fe86296",
+    "prerequisite": "Atlas and Studio are connected. This example uses a private test catalog.",
+    "result": "The menu and the d shortcut start the same download. Studio received chunks while Atlas was still downloading.",
+    "sha256": "45267e7ad2f13765ead086e2e55772e6a4d692a3c3db510865c3058a5258eb81",
+    "steps": [
+      {
+        "key": "Type",
+        "text": "Search for a title."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the selected result."
+      },
+      {
+        "key": "F2",
+        "text": "Open the menu. Actions depend on the current screen."
+      },
+      {
+        "key": "↓",
+        "text": "Move down to Folder Transfers."
+      },
+      {
+        "key": "↓",
+        "text": "Move down to Peers."
+      },
+      {
+        "key": "↓",
+        "text": "Move down to Settings."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Download selection."
+      },
+      {
+        "key": "Enter",
+        "text": "Start the download in the default inbox."
+      },
+      {
+        "key": "Ready",
+        "text": "Both computers have a verified copy."
+      }
+    ],
+    "still": "c26.png",
+    "title": "Download using the menu"
   },
   "d01": {
     "build": "GoSync dev-56cac8 (commit 56cac82eefaf0ead4802f6e9bd172952cfaa2ad5)",
@@ -3412,10 +3501,10 @@
     "title": "Return to all eligible receivers"
   },
   "d04": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 156762,
-    "duration_ms": 18100,
-    "frames": 8,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 163077,
+    "duration_ms": 20200,
+    "frames": 9,
     "gif": "d04.gif",
     "id": "D04",
     "pixels": [
@@ -3423,18 +3512,22 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "c113d2bc60c1f2f047bdeabc359ec8c5589b597c94b7de4e113befc3e0c47b5e",
+    "poster_sha256": "5da245faa6f82689683630268730e6d99899135712334b8c2532cf60860e86a0",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Studio received the file without a prompt. Both SHA-256 checks match.",
-    "sha256": "d3d16294699492142d7cbe17f1bd56d22e1c67429f3b56c969e169d4ffaa8fd9",
+    "sha256": "7edd42020ada4770cbc78f1c27666d022845f0625861cf7497e4ff0890855761",
     "steps": [
       {
         "key": "Settings",
         "text": "Check the device name and the current receiving policy."
       },
       {
-        "key": "d",
-        "text": "Open the settings for incoming downloads."
+        "key": "↓",
+        "text": "Highlight Destinations."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the list of places to save files."
       },
       {
         "key": "d",
@@ -3563,10 +3656,10 @@
     "title": "Decline an incoming download"
   },
   "d07": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 154787,
-    "duration_ms": 20200,
-    "frames": 9,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 138502,
+    "duration_ms": 18100,
+    "frames": 8,
     "gif": "d07.gif",
     "id": "D07",
     "pixels": [
@@ -3574,22 +3667,18 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "39509796c5c705aa7d2735ef06b77a17960aa2d4827183709306c1e1198639bc",
-    "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
+    "poster_sha256": "4f1c04b8f9ccd1d373db52d8af55ae24bafda29dd59114ed316bc65633ea83d7",
+    "prerequisite": "On the receiver, open **F2 → Settings**. Both devices are connected.",
     "result": "Studio skipped the incoming job and completed its own. Atlas received Studio’s copy.",
-    "sha256": "6a1d599a8923a0e25d4a976fff01379aecc0f4e43f74ffec83a342a152130c16",
+    "sha256": "ebcd3cbc81d5e23fcc46af30463be15ecbce7260657894970a68590d889cb232",
     "steps": [
       {
         "key": "Settings",
         "text": "Check the device name and the current receiving policy."
       },
       {
-        "key": "d",
-        "text": "Open the settings for incoming downloads."
-      },
-      {
-        "key": "m",
-        "text": "Open the policy menu."
+        "key": "Enter",
+        "text": "Open Receiving to choose what to do with new downloads."
       },
       {
         "key": "↑",
@@ -3597,7 +3686,7 @@
       },
       {
         "key": "Enter",
-        "text": "Stop accepting new downloads on this device."
+        "text": "Save Off and return to Settings."
       },
       {
         "key": "Reopen",
@@ -3620,8 +3709,8 @@
     "title": "Turn off receiving and keep downloading"
   },
   "d08": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 104307,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 95737,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "d08.gif",
@@ -3631,10 +3720,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "89a8fa418a145c4cd23b46361c8009de7cca02b12d0a5e2c48babd72f03d2d2f",
+    "poster_sha256": "71e3ccf5b1092108d67b5805215a565d03d29f2e1369b5c1a6c17a9c5e61919a",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Studio now has a private Media entry. Select it and press Enter to allow a sender.",
-    "sha256": "70d4c3013296f39aa3cd366db3788cadf01c6301cc6227127a37bb18628ca568",
+    "sha256": "7914724bf4f0b14232f5ec6dc2a9ae0744eab34239e6b58e886aa0a468ab2d5c",
     "steps": [
       {
         "key": "Settings",
@@ -3642,7 +3731,7 @@
       },
       {
         "key": "d",
-        "text": "Open the settings for incoming downloads."
+        "text": "Open Destinations for incoming downloads."
       },
       {
         "key": "a",
@@ -3765,8 +3854,8 @@
     "title": "Manage destinations from the shell"
   },
   "d11": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 102508,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 94236,
     "duration_ms": 16300,
     "frames": 11,
     "gif": "d11.gif",
@@ -3776,10 +3865,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a756fcfc577aeeae75ea7ec00e4b2ef7726b7ca7e0ec928225eb03439be504f6",
+    "poster_sha256": "a7122822896be49fc27f812aa3426e1c9eed81eb1ba68b4f7877a5b6bee568b1",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "The name changed to Films. The folder and its ID are unchanged.",
-    "sha256": "06fca1dc4ce496364389f83d3f592141e55e2caea1d2b936a1509b19c4e5cfea",
+    "sha256": "3bdfa9d07a96cfc5f55dffa98b61cba4359b0ebb474600cd42a743a57d86b950",
     "steps": [
       {
         "key": "Settings",
@@ -3787,7 +3876,7 @@
       },
       {
         "key": "d",
-        "text": "Open the settings for incoming downloads."
+        "text": "Open Destinations for incoming downloads."
       },
       {
         "key": "↓",
@@ -3814,8 +3903,8 @@
     "title": "Rename a destination"
   },
   "d12": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 104082,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 96398,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "d12.gif",
@@ -3825,10 +3914,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "2ec4918ce67502a8cab153b77eec9bfe3a102ad921c8d08defd9331ef4cc59c5",
+    "poster_sha256": "d18b74f0580bfa6b1778e252b00097ee5eceef817900c3122a08ea4688752065",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Only Atlas has permission. Press p again to hide the hint.",
-    "sha256": "14b53576a42c59c2447eb922f3000e5b71d7f3fbd1fe74110e6b034aa50b741e",
+    "sha256": "1b29645279e03ea998eaade47edb738ccb379b95d41a19cf5864c5a731aa1d21",
     "steps": [
       {
         "key": "Settings",
@@ -3836,7 +3925,7 @@
       },
       {
         "key": "d",
-        "text": "Open the settings for incoming downloads."
+        "text": "Open Destinations for incoming downloads."
       },
       {
         "key": "↓",
@@ -5201,8 +5290,8 @@
     "title": "Back out of a batch before it starts"
   },
   "d38": {
-    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
-    "bytes": 175636,
+    "build": "GoSync dev-95dfb6 (commit 95dfb6d6b12c7b33ff4580a059854f1e5254be52)",
+    "bytes": 164277,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "d38.gif",
@@ -5212,10 +5301,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "530a84552ba17fe634b3dd7782fb27b97f8c965490214190fc90a28ee86c1042",
+    "poster_sha256": "fd49cd45a50382a26670ee795ccbe2cb79a5d57273e49d7923e54214b4ca9c25",
     "prerequisite": "On the receiver, open **F2 → 4 Settings**. Both devices are paired.",
     "result": "Studio stored the verified file in Cinema. The Rushes subfolder remained empty.",
-    "sha256": "3f4705b39aeaab1dfcf9b571b4a8099679c8c2f0814acccfc14451d18270b2a0",
+    "sha256": "f172f9412c1ebde90027d0070acaea743a3e68d07be8fedb307c42d8d6b595b0",
     "steps": [
       {
         "key": "Settings",
@@ -5223,7 +5312,7 @@
       },
       {
         "key": "d",
-        "text": "Open the settings for incoming downloads."
+        "text": "Open Destinations for incoming downloads."
       },
       {
         "key": "Enter",
@@ -5315,7 +5404,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "4b19f2bb44bf086a97b9be37ee8ba14b0d3457043e9a5bf4d009e63f9c141cde",
-    "prerequisite": "",
+    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.",
     "result": "The terminal attached to the host that was already running behind the tray.",
     "sha256": "cc52ab96c9de5b90704607ca549a5b09150bff06fc3b6a0ee4c3495f8cc3b90b",
     "steps": [
@@ -6208,7 +6297,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "2d3a83e75bd93c13c0ccd71b7730287978b2989fd5e6df07c62844d31e7852bd",
-    "prerequisite": "",
+    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.",
     "result": "Closing the tray left the host running. The same job reached both devices and their files match.",
     "sha256": "81ee5ff41a71811e5edc1fad3cf4ae840e596193147546bc875335ae75b789dc",
     "steps": [
@@ -6296,7 +6385,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "3c08089cdb538250495bf148712120acaf67083749549a08c1470ccefb8fc463",
-    "prerequisite": "The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.",
+    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**. The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.",
     "result": "The existing shell connected successfully without changing the running peer.",
     "sha256": "1781a35d9cf4ec1d3a1e4e9d9f9dbc72aee09c05ceac8fa7b81935020c4b23d9",
     "steps": [
@@ -7763,8 +7852,8 @@
     "title": "Resume the same folder session"
   },
   "f10": {
-    "build": "GoSync dev-ad52f7 (commit ad52f75089316d0efe5d43835b4f60809af03af7)",
-    "bytes": 123230,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 121709,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "f10.gif",
@@ -7774,10 +7863,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ebd7e2040bc85c89d65dbce037b2025458d402c410ee3f70ea6f03f4a50a7987",
+    "poster_sha256": "712ec69f9feb097be241b218a49e4d4e828605f93491735ef95daeda1083eb2f",
     "prerequisite": "Open Folder Transfers on Atlas with a configured sync folder and a mirrored download in progress.",
     "result": "The download finished on both devices and the permanent folder remained paused.",
-    "sha256": "ab476ab07546b42ea2935ff50d3002af56462ed21cdf2bd794f512bb50ea68e6",
+    "sha256": "9f0ff87ecb47072afc34b446f551a168d00d0052218b22b6d6245343ee022b25",
     "steps": [
       {
         "key": "Atlas",
@@ -7793,7 +7882,7 @@
       },
       {
         "key": "F2",
-        "text": "Open Go to without closing the peer."
+        "text": "Open the menu without closing the peer."
       },
       {
         "key": "1",
@@ -11247,10 +11336,10 @@
     "title": "Run a configured folder peer in the foreground"
   },
   "f85": {
-    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
-    "bytes": 121373,
-    "duration_ms": 13900,
-    "frames": 6,
+    "build": "GoSync dev-d5558d (commit d5558d669dedc7bad5a5f1a96ab357c23f3a081d)",
+    "bytes": 150474,
+    "duration_ms": 18100,
+    "frames": 8,
     "gif": "f85.gif",
     "id": "F85",
     "pixels": [
@@ -11258,10 +11347,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "463cac467e2fd533111e04570c7f378731f885d8afae709ac746e4d1331f6eae",
+    "poster_sha256": "f71eb9edcd8bc9cf884b9eb99ac7932140f8877d3fff48d6aeb0196c533cc082",
     "prerequisite": "Use the existing state directory of a running peer on your own account. Avoid sharing state between separate services.",
     "result": "All three entry points reached the same peer and the same permanent sync service.",
-    "sha256": "ca1bc7d8c28a4421fe04f4d8961db89fcd5bc385616cf04445e63c762f705963",
+    "sha256": "9f4d50e7db7c5c4f695ebbdd8042907811b48503830a0ed337fb8362a24c7346",
     "steps": [
       {
         "command": "gosync peer status --config Sync.json",
@@ -11286,11 +11375,19 @@
       },
       {
         "key": "F2",
-        "text": "Open the Go to menu."
+        "text": "Open the menu to find Settings."
       },
       {
         "key": "4",
-        "text": "Confirm the same process in Settings."
+        "text": "Open Settings on the attached peer."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm the same process ID in Connection details."
       }
     ],
     "still": "f85.png",

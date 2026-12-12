@@ -210,7 +210,7 @@ Open Folder Transfers on Atlas with a configured sync folder and a mirrored down
 1. **Atlas** · The configured permanent folder is currently running.
 2. **p** · Check which job will stop. The peer will keep running.
 3. **Enter** · Stop permanent sync only.
-4. **F2** · Open Go to without closing the peer.
+4. **F2** · Open the menu without closing the peer.
 5. **1** · Return to Downloads on the same host.
 6. **Check** · The download continued on Atlas and Studio.
 7. **Ready** · Both copies finished with permanent sync still paused.

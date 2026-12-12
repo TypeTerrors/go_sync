@@ -8,7 +8,20 @@ Any connected computer can start the next download. The others can relay verifie
 
 ## Start here
 
-Open **Search & Download…** from GoSync Desktop or run `gosync --mode=terminal`. For a local build, use `./gosync` instead of `gosync`. If the input has focus, press **Esc** before using a letter shortcut. Use **/** to type again.
+Open **Search & Download…** from GoSync Desktop or run `gosync --mode=terminal`. For a local build, use `./gosync` instead of `gosync`. Press **F2** to open the menu, even while typing. On a Mac, use **Fn + F2** if F2 controls brightness. Use **↑↓** to choose, **Enter** to open and **Esc** to go back.
+
+**Actions** change with the selection. Highlight a result and [choose **Download selection**](walkthroughs/transfers.md#c26). In Transfers, the same menu offers controls such as **Pause download** and **Resume download**. Choose **Keyboard shortcuts** to look up the keys for common tasks.
+
+**Settings** has four rows.
+
+| Choose | What you can do |
+| --- | --- |
+| [Receiving](walkthroughs/receiving.md#d07) | Choose Automatic, Manual or Off for incoming jobs. |
+| [Destinations](walkthroughs/receiving.md#d04) | Set your inbox and manage approved folders. |
+| [Search sources](walkthroughs/transfers.md#c24) | Select providers with **Space** and save with **Enter**. |
+| [Connection details](walkthroughs/transfers.md#c23) | Check your network, device identity and running process. Network access is set at startup. |
+
+### Start a download
 
 | Input | How to start |
 | --- | --- |
@@ -23,7 +36,7 @@ The seven built-in search sources start enabled. [Change sources](#search-source
 
 ## Connect your computers
 
-On a fresh profile, [open Search on one computer and leave the other running](walkthroughs/startup.md#a23). Either can start the next download. The peer list is optional. **F2 → 3** shows devices and **F2 → 4** shows how this computer connects.
+On a fresh profile, [open Search on one computer and leave the other running](walkthroughs/startup.md#a23). Either can start the next download. The peer list is optional. **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects.
 
 | Who should receive downloads? | How to start each device |
 | --- | --- |
@@ -65,7 +78,7 @@ gosync --mode=terminal
    gosync --mode=background
    ```
 
-5. On either computer press **F2 → 3** to inspect peers. mDNS finds devices and mutual TLS checks their identities. In **F2 → 4**, compare the group and security mode on both devices. The next download can start at either end.
+5. On either computer press **F2 → 3** to inspect peers. mDNS finds devices and mutual TLS checks their identities. In **F2 → Settings → Connection details**, compare the group and security mode on both devices. The next download can start at either end.
 
 **Already have different groups?** Keep both identities. Join the intended group in a fresh profile and [select it](walkthroughs/peers-cli.md#f61). Stop any old peer you no longer want running. Copying a profile between live peers would duplicate its identity.
 
@@ -109,20 +122,20 @@ The receiver stages data privately in its inbox for an incoming mirror. After ve
 
 ### Require approval or skip new offers
 
-Use **m** on the receiver’s Destinations screen. **Manual** shows an offer before copying. Select it in Transfers, then press **a** for the inbox, **m** to pick a local folder or **c** to decline. Follow the on-screen confirmation. **Off** skips new offers. Switch back to **Automatic** when ready. These changes apply to download mirrors. [Temporary folder sessions](TRANSFER_SESSIONS.md#receiving-policies) have a separate policy.
+Choose **F2 → Settings → Receiving** on the receiver. The **m** shortcut in Destinations also opens this choice. **Manual** shows an offer before copying. Select it in Transfers, then press **a** for the inbox, **m** to pick a local folder or **c** to decline. Follow the on-screen confirmation. **Off** skips new offers. Switch back to **Automatic** when ready. These changes apply to download mirrors. [Temporary folder sessions](TRANSFER_SESSIONS.md#receiving-policies) have a separate policy.
 
 [All receiving walkthroughs](walkthroughs/receiving.md) · [Shell commands](walkthroughs/destinations-cli.md) · [Ubuntu controls](walkthroughs/desktop.md#e30-ubuntu)
 
 ## Keyboard guide
 
 When the input has focus, printable keys type text. **Esc** switches to
-navigation, **/** resumes editing and **?** shows help.
+navigation, **/** resumes editing and **?** shows help. If a download is visible, **Tab** lets you check Transfers and return to your unfinished search.
 
 | In navigation mode | Action |
 | --- | --- |
 | **F2** then **1**, **2**, **3** or **4** | Switch to Downloads, Folder Transfers, Peers or Settings. Without F2 the numbers change the download layout. |
 | **1** · **2** · **3** | Expand Search, split the screen, expand Transfers |
-| **Tab** · **b** | Move between search and transfers, toggle the peer sidebar |
+| **Tab** · **b** | Move between search and transfers, toggle the peer sidebar or open Peers on narrow screens |
 | **←/→** · **↑/↓** | Change category, select a result or device |
 | **o** · **Space** | Cycle sort order, mark or unmark a result |
 | **Enter** · **d** · **D** | View result details, download, choose folder and download |
@@ -182,7 +195,7 @@ needs that intermediate device to participate.
 
 ## Search sources
 
-All seven built-ins start enabled. **s** opens the menu, **Space** toggles
+All seven built-ins start enabled. Choose **F2 → Settings → Search sources** or press **s** in navigation mode. Then **Space** toggles
 one source, **a** enables all, **Enter** saves and **Esc** discards edits.
 Results appear as each source answers. Duplicate hashes merge and an em dash
 indicates an unknown value. Queries go to enabled providers. Pasting a valid

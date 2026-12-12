@@ -60,7 +60,7 @@ C12,Retry,shared
 C13,Cancel,shared
 C14,Forget,shared
 C15,Help,shared
-C16,Go to,shared
+C16,Switch tools,shared
 C17,Compact terminal,shared
 C18,Incoming while typing,shared
 C19,Relay interruption,shared
@@ -70,6 +70,7 @@ C22,Inspect a device,shared
 C23,This device,shared
 C24,Sources from Settings,shared
 C25,Page through a long history,shared
+C26,Download using the menu,shared
 D01,All eligible,shared
 D02,Restrict receivers,shared
 D03,Restore all,shared

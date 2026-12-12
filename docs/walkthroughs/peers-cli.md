@@ -346,7 +346,7 @@ The command ran the selected workspace until interrupted. Its saved configuratio
 
 ## Attach through the peer’s private state path
 
-[Play 14 s GIF](../media/walkthroughs/f85.gif) · [Full-size still](../media/walkthroughs/f85.png)
+[Play 18 s GIF](../media/walkthroughs/f85.gif) · [Full-size still](../media/walkthroughs/f85.png)
 
 Use the existing state directory of a running peer on your own account. Avoid sharing state between separate services.
 
@@ -371,8 +371,10 @@ Use the existing state directory of a running peer on your own account. Avoid sh
    ```
 
 4. **Enter** · The running peer supplies its live transfer view.
-5. **F2** · Open the Go to menu.
-6. **4** · Confirm the same process in Settings.
+5. **F2** · Open the menu to find Settings.
+6. **4** · Open Settings on the attached peer.
+7. **↑** · Highlight Connection details.
+8. **Enter** · Confirm the same process ID in Connection details.
 
 All three entry points reached the same peer and the same permanent sync service.
 

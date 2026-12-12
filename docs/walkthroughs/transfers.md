@@ -29,6 +29,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Check which peer you are using](#c23)
 - [Open Sources from Settings](#c24)
 - [Page through a long download history](#c25)
+- [Download using the menu](#c26)
 
 <a id="c01"></a>
 
@@ -321,10 +322,10 @@ Help closed without changing the selected transfer.
 [![Switch tools without losing your place](../media/walkthroughs/c16.png)](../media/walkthroughs/c16.gif)
 
 1. **Search** · Keep a partial search in Downloads.
-2. **F2** · Open Go to from any screen.
+2. **F2** · Open the menu from any screen.
 3. **↓** · Highlight Folder Transfers.
 4. **Enter** · The same peer also handles folder transfers.
-5. **F2** · Open Go to again.
+5. **F2** · Open the menu again.
 6. **1** · Jump back to Downloads. The query is still there.
 7. **Enter** · Finish the search on the same device.
 
@@ -435,7 +436,7 @@ Start with Spring Tide downloading and at least one paired receiver.
 [![Find a receiver from the Peers menu](../media/walkthroughs/c22.png)](../media/walkthroughs/c22.gif)
 
 1. **Start** · Mini is receiving this download through Studio.
-2. **F2** · Open Go to.
+2. **F2** · Open the menu to find Peers.
 3. **3** · Open Peers. Check Direct and Relayed beside each name.
 4. **↓** · Choose Mini and check which file it is receiving.
 5. **Enter** · Jump to Mini in the transfer tree.
@@ -448,34 +449,38 @@ The selected relay recipient opened directly on the right download.
 
 ## Check which peer you are using
 
-[Play 13 s GIF](../media/walkthroughs/c23.gif) · [Full-size still](../media/walkthroughs/c23.png)
+[Play 20 s GIF](../media/walkthroughs/c23.gif) · [Full-size still](../media/walkthroughs/c23.png)
 
 [![Check which peer you are using](../media/walkthroughs/c23.png)](../media/walkthroughs/c23.gif)
 
 1. **Start** · Begin on the paired device you want to inspect.
-2. **F2** · Open Go to from the search field.
-3. **4** · Open Settings and check This device.
-4. **r** · Refresh the host information. Compare the PID and trust group.
-5. **Esc** · Return to the original search field.
+2. **F2** · Open the menu from the search field.
+3. **4** · Open Settings. Start at Receiving.
+4. **↑** · Move up from Receiving to Connection details.
+5. **Enter** · Check the device, discovery method and security.
+6. **r** · Refresh the host information. Compare the PID and trust group.
+7. **Esc** · Return to Settings with Connection details selected.
+8. **Esc** · Return to the original search field.
 
-Settings matched the running peer’s PID, storage policy and trust group.
+The process ID in Connection details matched the running peer.
 
 <a id="c24"></a>
 
 ## Open Sources from Settings
 
-[Play 18 s GIF](../media/walkthroughs/c24.gif) · [Full-size still](../media/walkthroughs/c24.png)
+[Play 20 s GIF](../media/walkthroughs/c24.gif) · [Full-size still](../media/walkthroughs/c24.png)
 
 [![Open Sources from Settings](../media/walkthroughs/c24.png)](../media/walkthroughs/c24.gif)
 
 1. **Start** · Begin on the paired device you want to inspect.
-2. **F2** · Open Go to from the search field.
-3. **4** · Open Settings and check This device.
-4. **s** · Open the provider list. The example has a custom feed.
-5. **a** · Check every provider, including Studio Archive.
-6. **Enter** · Save this list and return to Downloads.
-7. **F2** · Go back to the shared menu.
-8. **4** · Check the updated number beside Search sources.
+2. **F2** · Open the menu from the search field.
+3. **4** · Open Settings. Start at Receiving.
+4. **↓** · Move down to Destinations.
+5. **↓** · Select Search sources and check how many are enabled.
+6. **Enter** · Open the source list. This example includes a custom feed.
+7. **a** · Check every provider, including Studio Archive.
+8. **Enter** · Save the list and check the new count in Settings.
+9. **Esc** · Return to the search field.
 
 All seven built-in sources and the example feed are enabled.
 
@@ -499,3 +504,25 @@ This peer has 23 finished jobs. Leave text entry with Esc.
 8. **f** · Confirm the exact file path.
 
 The opened transfer matched the selected history row. Paging left all files in place.
+
+<a id="c26"></a>
+
+## Download using the menu
+
+[Play 20 s GIF](../media/walkthroughs/c26.gif) · [Full-size still](../media/walkthroughs/c26.png)
+
+Atlas and Studio are connected. This example uses a private test catalog.
+
+[![Download using the menu](../media/walkthroughs/c26.png)](../media/walkthroughs/c26.gif)
+
+1. **Type** · Search for a title.
+2. **Enter** · Check the selected result.
+3. **F2** · Open the menu. Actions depend on the current screen.
+4. **↓** · Move down to Folder Transfers.
+5. **↓** · Move down to Peers.
+6. **↓** · Move down to Settings.
+7. **↓** · Highlight Download selection.
+8. **Enter** · Start the download in the default inbox.
+9. **Ready** · Both computers have a verified copy.
+
+The menu and the d shortcut start the same download. Studio received chunks while Atlas was still downloading.

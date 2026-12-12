@@ -109,20 +109,21 @@ The download had no receiver restriction. All three files matched.
 
 ## Receive automatically in your chosen inbox
 
-[Play 18 s GIF](../media/walkthroughs/d04.gif) · [Full-size still](../media/walkthroughs/d04.png)
+[Play 20 s GIF](../media/walkthroughs/d04.gif) · [Full-size still](../media/walkthroughs/d04.png)
 
 On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 
 [![Receive automatically in your chosen inbox](../media/walkthroughs/d04.png)](../media/walkthroughs/d04.gif)
 
 1. **Settings** · Check the device name and the current receiving policy.
-2. **d** · Open the settings for incoming downloads.
-3. **d** · Choose a default inbox for future downloads.
-4. **Enter** · Use the highlighted Cinema folder.
-5. **Reopen** · Studio received chunks while its terminal was closed.
-6. **Ready** · Wait for verification on both devices.
-7. **Esc** · Leave the search field to use shortcuts.
-8. **f** · Read the finished file path under Save to.
+2. **↓** · Highlight Destinations.
+3. **Enter** · Open the list of places to save files.
+4. **d** · Choose a default inbox for future downloads.
+5. **Enter** · Use the highlighted Cinema folder.
+6. **Reopen** · Studio received chunks while its terminal was closed.
+7. **Ready** · Wait for verification on both devices.
+8. **Esc** · Leave the search field to use shortcuts.
+9. **f** · Read the finished file path under Save to.
 
 Studio received the file without a prompt. Both SHA-256 checks match.
 
@@ -170,21 +171,20 @@ Studio received no file content. Its decision appeared on Atlas.
 
 ## Turn off receiving and keep downloading
 
-[Play 20 s GIF](../media/walkthroughs/d07.gif) · [Full-size still](../media/walkthroughs/d07.png)
+[Play 18 s GIF](../media/walkthroughs/d07.gif) · [Full-size still](../media/walkthroughs/d07.png)
 
-On the receiver, open **F2 → 4 Settings**. Both devices are paired.
+On the receiver, open **F2 → Settings**. Both devices are connected.
 
 [![Turn off receiving and keep downloading](../media/walkthroughs/d07.png)](../media/walkthroughs/d07.gif)
 
 1. **Settings** · Check the device name and the current receiving policy.
-2. **d** · Open the settings for incoming downloads.
-3. **m** · Open the policy menu.
-4. **↑** · Highlight Off.
-5. **Enter** · Stop accepting new downloads on this device.
-6. **Reopen** · Atlas started a job. Studio has no new copy.
-7. **Paste** · Paste a different URL on Studio.
-8. **Enter** · Start a local download while receiving is off.
-9. **Ready** · Studio can still send its own download to Atlas.
+2. **Enter** · Open Receiving to choose what to do with new downloads.
+3. **↑** · Highlight Off.
+4. **Enter** · Save Off and return to Settings.
+5. **Reopen** · Atlas started a job. Studio has no new copy.
+6. **Paste** · Paste a different URL on Studio.
+7. **Enter** · Start a local download while receiving is off.
+8. **Ready** · Studio can still send its own download to Atlas.
 
 Studio skipped the incoming job and completed its own. Atlas received Studio’s copy.
 
@@ -199,7 +199,7 @@ On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 [![Add a destination with the folder picker](../media/walkthroughs/d08.png)](../media/walkthroughs/d08.gif)
 
 1. **Settings** · Check the device name and the current receiving policy.
-2. **d** · Open the settings for incoming downloads.
+2. **d** · Open Destinations for incoming downloads.
 3. **a** · Start adding a named location.
 4. **Enter** · Choose the highlighted directory.
 5. **Type** · Give it a short name for senders to recognize.
@@ -287,7 +287,7 @@ On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 [![Rename a destination](../media/walkthroughs/d11.png)](../media/walkthroughs/d11.gif)
 
 1. **Settings** · Check the device name and the current receiving policy.
-2. **d** · Open the settings for incoming downloads.
+2. **d** · Open Destinations for incoming downloads.
 3. **↓** · Select Media.
 4. **n** · Edit the label for the selected location.
 5. **Ctrl+U** · Clear the old label.
@@ -307,7 +307,7 @@ On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 [![Allow a sender and show a folder hint](../media/walkthroughs/d12.png)](../media/walkthroughs/d12.gif)
 
 1. **Settings** · Check the device name and the current receiving policy.
-2. **d** · Open the settings for incoming downloads.
+2. **d** · Open Destinations for incoming downloads.
 3. **↓** · Select Media.
 4. **Enter** · Review trusted senders by name and device ID.
 5. **Space** · Allow Atlas to request this destination.
@@ -917,7 +917,7 @@ On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 [![Use the current directory as the inbox](../media/walkthroughs/d38.png)](../media/walkthroughs/d38.gif)
 
 1. **Settings** · Check the device name and the current receiving policy.
-2. **d** · Open the settings for incoming downloads.
+2. **d** · Open Destinations for incoming downloads.
 3. **Enter** · Browse from the default inbox row.
 4. **→** · Open Cinema. The highlighted entry is a subfolder.
 5. **Ctrl+D** · Select Cinema itself as the inbox.

@@ -159,7 +159,7 @@ def views(lab, topic, screen, job, names):
                 c.finish("A real terminal resize kept the selection and restored the sidebar.", poster=3)
             elif topic == "C22":
                 c.show("Start", "Mini is receiving this download through Studio.", "Mini")
-                c.press("F2", "Open Go to.", "Folder Transfers")
+                c.press("F2", "Open the menu to find Peers.", "Folder Transfers")
                 c.press("3", "Open Peers. Check Direct and Relayed beside each name.", "Relayed")
                 c.press("↓", "Choose Mini and check which file it is receiving.", "Spring-Tide.bin")
                 c.press("Enter", "Jump to Mini in the transfer tree.", "Mini   ←")
@@ -179,23 +179,28 @@ def settings(lab, topic, screen):
             ui,
         )
         c.show("Start", "Begin on the paired device you want to inspect.")
-        c.press("F2", "Open Go to from the search field.", "Folder Transfers")
-        c.press("4", "Open Settings and check This device.", "Mutual TLS")
+        c.press("F2", "Open the menu from the search field.", "Folder Transfers")
+        c.press("4", "Open Settings. Start at Receiving.", "› Receiving")
         if topic == "C23":
+            c.press("↑", "Move up from Receiving to Connection details.", "› Connection details")
+            c.press("Enter", "Check the device, discovery method and security.", "Mutual TLS")
             assert "Trust group" in ui.text() and "Manual addresses" in ui.text()
             c.press(
                 "r", "Refresh the host information. Compare the PID and trust group.", "Trust group", ms=3500
             )
             assert str(lab.command("Atlas", "peer", "status")["pid"]) in ui.text()
+            c.press("Esc", "Return to Settings with Connection details selected.", "› Connection details")
             c.press("Esc", "Return to the original search field.", "Search or paste")
-            c.finish("Settings matched the running peer’s PID, storage policy and trust group.", poster=3)
+            c.finish("The process ID in Connection details matched the running peer.", poster=5)
         else:
-            c.press("s", "Open the provider list. The example has a custom feed.", "Studio Archive")
+            c.press("↓", "Move down to Destinations.", "› Destinations")
+            c.press("↓", "Select Search sources and check how many are enabled.", "› Search sources")
+            c.press("Enter", "Open the source list. This example includes a custom feed.", "Studio Archive")
             c.press("a", "Check every provider, including Studio Archive.", "8 of 8 enabled")
-            c.press("Enter", "Save this list and return to Downloads.")
-            c.press("F2", "Go back to the shared menu.", "Folder Transfers")
-            c.press("4", "Check the updated number beside Search sources.", "8 of 8 enabled")
-            c.finish("All seven built-in sources and the example feed are enabled.", poster=4)
+            c.press("Enter", "Save the list and check the new count in Settings.", "› Search sources")
+            assert "8 of 8 enabled" in ui.text()
+            c.press("Esc", "Return to the search field.", "Search or paste")
+            c.finish("All seven built-in sources and the example feed are enabled.", poster=6)
 
 
 def multiple(lab, topic, screen, job):

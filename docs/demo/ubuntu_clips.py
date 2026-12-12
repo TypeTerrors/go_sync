@@ -289,6 +289,21 @@ def idle():
     return status()
 
 
+def terminal_connection(c, before):
+    key("F2")
+    tty("Folder Transfers")
+    c.add("F2", "Open the terminal menu to find Settings.")
+    key("4")
+    tty("This device")
+    c.add("4", "Open Settings and check the device name.")
+    key("Up")
+    tty("Check who can connect")
+    c.add("↑", "Highlight Connection details.")
+    key("Return")
+    tty("PID " + str(before["pid"]))
+    c.add("Enter", "Confirm the original process ID in Connection details.")
+
+
 def search_tray():
     before = idle()
     c = Native("E02", "Open Downloads from the Ubuntu tray", size=(904, 654))
@@ -299,12 +314,7 @@ def search_tray():
     write("coast")
     tty("coast")
     c.add("Type", "Begin a search without clicking into the input field.")
-    key("F2")
-    tty("Folder Transfers")
-    c.add("F2", "Use Go to when you want to confirm the attached device.")
-    key("4")
-    tty("PID " + str(before["pid"]))
-    c.add("4", "Check the peer name and process ID in Settings.")
+    terminal_connection(c, before)
     assert status()["pid"] == before["pid"]
     c.finish("The terminal attached to the host that was already running behind the tray.", poster=2)
     close_terminal()
@@ -395,9 +405,7 @@ def quit_tray():
         verify_pair(lab, job)
         tty("All copies ready")
         c.add("Ready", "Both peers finish verification while the tray is closed.")
-        key("F2", "4")
-        tty("PID " + str(before["pid"]))
-        c.add("Settings", "Use F2 then 4 to check the original process ID.")
+        terminal_connection(c, before)
         assert status()["pid"] == before["pid"]
         c.finish(
             "Closing the tray left the host running. The same job reached both devices and their files match.",
@@ -669,9 +677,7 @@ def attach_terminal():
         until("remote chunks", lambda: lab.job("Studio", job, minimum=15 * MIB))
         tty("Studio")
         c.add("3", "Expand Transfers. The verified byte count has increased.")
-        key("F2", "4")
-        tty("PID " + str(before["pid"]))
-        c.add("Settings", "Use F2 then 4 to check which process owns this job.")
+        terminal_connection(c, before)
         verify_pair(lab, job)
         assert status()["pid"] == before["pid"]
         c.finish("The tray and terminal shared one job, one peer process and one upstream request.", poster=4)
@@ -1685,9 +1691,7 @@ def terminal_unavailable():
             key("Return")
             tty("Search or paste")
             c.add("Enter", "The terminal interface opens on your running peer.")
-            key("F2", "4")
-            tty("PID " + str(before["pid"]))
-            c.add("Check", "Verify the device and process ID in Settings.")
+            terminal_connection(c, before)
             key("ctrl+c")
             tty("~/ $")
             key("ctrl+d")

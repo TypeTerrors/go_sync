@@ -2,6 +2,7 @@
 """Record specific tasks from a real GoSync build and isolated, seeded peers."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -35,10 +36,10 @@ def navigation(binary, topic):
                 ui.send("coast")
                 c = Clip(binary, topic, "Switch tools without losing your place", ui)
                 c.show("Search", "Keep a partial search in Downloads.", "coast")
-                c.press("F2", "Open Go to from any screen.", "Folder Transfers")
+                c.press("F2", "Open the menu from any screen.", "Folder Transfers")
                 c.press("↓", "Highlight Folder Transfers.")
                 c.press("Enter", "The same peer also handles folder transfers.", "Transfer Manager")
-                c.press("F2", "Open Go to again.", "Folder Transfers")
+                c.press("F2", "Open the menu again.", "Folder Transfers")
                 c.press("1", "Jump back to Downloads. The query is still there.", "coast")
                 c.press("Enter", "Finish the search on the same device.", "Coastline After Dark")
                 c.finish("The draft survived the switch and returned two results.", poster=2)
@@ -58,6 +59,35 @@ def navigation(binary, topic):
                 c.finish("Both hashes match and the completed query has two results.", poster=6)
             else:
                 raise ValueError(topic)
+
+
+def menu_download(binary):
+    if os.getenv("GOSYNC_PRIVATE_LAN") != "1":
+        raise RuntimeError("Use docs/demo/isolated.sh for this recording")
+    with Lab(binary, size=16*MIB, delay=.002) as lab:
+        for name in ("Atlas", "Studio"):
+            lab.setup([name])
+            lab.command(name, "--mode=background", "--name", name)
+        ready(lab)
+        ready(lab, "Studio")
+        lab.feed.limit = 6*MIB
+        with screen(lab) as ui:
+            c = Clip(binary, "C26", "Download using the menu", ui,
+                     prerequisite="Atlas and Studio are connected. This example uses a private test catalog.")
+            c.type("coast", "Search for a title.")
+            c.press("Enter", "Check the selected result.", "Coastline After Dark")
+            c.press("F2", "Open the menu. Actions depend on the current screen.", "Download selection")
+            for name in ("Folder Transfers", "Peers", "Settings"):
+                c.press("↓", "Move down to " + name + ".")
+            c.press("↓", "Highlight Download selection.", "› d")
+            c.press("Enter", "Start the download in the default inbox.", "Coastline.bin")
+            job = lab.downloads("Atlas", "list")["jobs"][0]["id"]
+            until("incoming data", lambda: lab.job("Studio", job, minimum=3*MIB))
+            lab.feed.limit = lab.feed.size
+            lab.verify(job, "Atlas", "Studio")
+            assert sum(lab.feed.hits.values()) == 1
+            c.show("Ready", "Both computers have a verified copy.", "All copies ready")
+            c.finish("The menu and the d shortcut start the same download. Studio received chunks while Atlas was still downloading.", poster=10)
 
 
 def sources(binary, topic):
@@ -116,6 +146,8 @@ def record(binary, topic):
     elif topic.startswith("F"):
         from folder_clips import folders
         folders(binary, topic, ready, screen)
+    elif topic == "C26":
+        menu_download(binary)
     elif topic in ("C16", "C18"):
         navigation(binary, topic)
     elif topic.startswith("C"):

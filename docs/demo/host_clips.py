@@ -294,8 +294,10 @@ def workspace(binary, topic):
                 )
                 prompt(c, "gosync --mode=terminal --state-dir State", "Open the terminal on that same peer.")
                 c.press("Enter", "The running peer supplies its live transfer view.", "Search or paste")
-                c.press("F2", "Open the Go to menu.", "Folder Transfers")
-                c.press("4", "Confirm the same process in Settings.", str(pid))
+                c.press("F2", "Open the menu to find Settings.", "Folder Transfers")
+                c.press("4", "Open Settings on the attached peer.", "› Receiving")
+                c.press("↑", "Highlight Connection details.", "› Connection details")
+                c.press("Enter", "Confirm the same process ID in Connection details.", "PID " + str(pid))
                 assert lab.status()["pid"] == pid
                 c.finish(
                     "All three entry points reached the same peer and the same permanent sync service.",

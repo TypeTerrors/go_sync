@@ -79,6 +79,8 @@ The dashboard showed live activity, then returned to idle. Both files match.
 
 Ubuntu · [Play 14 s GIF](../media/walkthroughs/e02-ubuntu.gif) · [Full-size still](../media/walkthroughs/e02-ubuntu.png)
 
+This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.
+
 [![Open Downloads from the Ubuntu tray](../media/walkthroughs/e02-ubuntu.png)](../media/walkthroughs/e02-ubuntu.gif)
 
 1. **Tray** · Open the GoSync indicator in the top panel.
@@ -433,6 +435,8 @@ The desktop autostart entry is installed. The peer’s user service preference s
 
 Ubuntu · [Play 12 s GIF](../media/walkthroughs/e23-ubuntu.gif) · [Full-size still](../media/walkthroughs/e23-ubuntu.png)
 
+This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.
+
 [![Quit the tray and keep a transfer running](../media/walkthroughs/e23-ubuntu.png)](../media/walkthroughs/e23-ubuntu.gif)
 
 1. **Tray** · Look for the active download in the top panel.
@@ -478,7 +482,7 @@ The service and autostart entry are gone. The profile settings and downloaded fi
 
 Ubuntu · [Play 15 s GIF](../media/walkthroughs/e25-ubuntu.gif) · [Full-size still](../media/walkthroughs/e25-ubuntu.png)
 
-The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.
+This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**. The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.
 
 [![Use an existing terminal on Ubuntu](../media/walkthroughs/e25-ubuntu.png)](../media/walkthroughs/e25-ubuntu.gif)
 
