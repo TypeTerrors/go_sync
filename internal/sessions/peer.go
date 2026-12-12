@@ -63,6 +63,10 @@ func (s *peerService) Offer(ctx context.Context, offer *pb.SessionOffer) (*pb.Se
 		m.mu.Unlock()
 		return nil, status.Error(codes.Unavailable, "GoSync is stopping")
 	}
+	if m.cfg.SuspendReceivers {
+		m.mu.Unlock()
+		return nil, status.Error(codes.PermissionDenied, "interactive peer does not receive folder transfers")
+	}
 	if r := m.jobs[offer.Id]; r != nil {
 		if r.saved.Session.Role != "receive" || r.saved.Session.Source.ID != source.ID || !tokenEqual(r.saved.Capability, offer.Capability) {
 			m.mu.Unlock()

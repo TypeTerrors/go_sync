@@ -102,6 +102,7 @@ type File struct {
 }
 
 type Job struct {
+	History         bool              `json:"history,omitempty"`
 	StagingFolder   string            `json:"staging_folder,omitempty"`
 	MovingPublished bool              `json:"moving_published,omitempty"`
 	ReceiverChoice  bool              `json:"receiver_choice,omitempty"`

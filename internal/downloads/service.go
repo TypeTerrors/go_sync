@@ -96,7 +96,7 @@ func (j *job) listing(id string, direct map[string]bool) *pb.DownloadListing {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	h := j.rec.Header
-	if j.rec.Private || !j.host.sameNetwork(h) || !h.eligible(id) || len(j.rec.Signature) == 0 {
+	if j.history || j.rec.Private || !j.host.sameNetwork(h) || !h.eligible(id) || len(j.rec.Signature) == 0 {
 		return nil
 	}
 	// Report an unaccepted or canceled copy only to devices already
@@ -175,7 +175,7 @@ func (s *service) access(ctx context.Context, ref *pb.DownloadRef) (record, *pay
 		j.mu.Lock()
 		defer j.mu.Unlock()
 		r := j.rec
-		if !r.Private && s.host.sameNetwork(r.Header) && r.participant(id) && r.Header.eligible(id) && r.Header.Generation == ref.Generation && len(r.Signature) > 0 && r.State != dm.Canceled && r.State != dm.Offered {
+		if !j.history && !r.Private && s.host.sameNetwork(r.Header) && r.participant(id) && r.Header.eligible(id) && r.Header.Generation == ref.Generation && len(r.Signature) > 0 && r.State != dm.Canceled && r.State != dm.Offered {
 			if r.State == dm.Paused || r.State == dm.Failed || !j.local.Verified.Has(int(ref.Index)) {
 				return r, nil, nil
 			}

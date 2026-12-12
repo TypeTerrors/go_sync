@@ -168,17 +168,43 @@ func New(ctx context.Context, cfg Config) (*Manager, error) {
 	m.mu.Lock()
 	// Reopen active jobs only; a canceled or finished session never restarts itself.
 	for _, r := range m.jobs {
-		if r.saved.Session.Folder != "" && !terminal(r.saved.Session.State) {
-			if err = m.startLocked(r); err != nil {
-				r.saved.Session.State = "attention"
-				r.saved.Session.Error = err.Error()
-				_ = m.persistLocked(r)
-			}
+		if !m.suspendedLocked(r) {
+			m.restartLocked(r)
 		}
 	}
 	m.mu.Unlock()
 	return m, nil
 }
+func (m *Manager) suspendedLocked(r *record) bool {
+	return m.cfg.SuspendReceivers && r.saved.Session.Role == "receive"
+}
+
+func (m *Manager) restartLocked(r *record) {
+	if r.saved.Session.Folder != "" && !terminal(r.saved.Session.State) {
+		if err := m.startLocked(r); err != nil {
+			r.saved.Session.State = "attention"
+			r.saved.Session.Error = err.Error()
+			_ = m.persistLocked(r)
+		}
+	}
+}
+
+// StartReceivers restores incoming transfer sessions only on an explicit
+// service launch. The saved folder and approval policy are unchanged.
+func (m *Manager) StartReceivers() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed || !m.cfg.SuspendReceivers {
+		return
+	}
+	m.cfg.SuspendReceivers = false
+	for _, r := range m.jobs {
+		if r.saved.Session.Role == "receive" {
+			m.restartLocked(r)
+		}
+	}
+}
+
 func validLabel(s string) bool {
 	return strings.TrimSpace(s) != "" && len(s) <= 256 && utf8.ValidString(s) && strings.IndexFunc(s, unicode.IsControl) < 0
 }
@@ -221,6 +247,9 @@ func (m *Manager) Snapshot() Snapshot {
 		out.Peers = append(out.Peers, p)
 	}
 	for _, r := range m.jobs {
+		if m.suspendedLocked(r) {
+			continue
+		}
 		out.Sessions = append(out.Sessions, m.copySessionLocked(r))
 		records = append(records, r)
 	}
@@ -244,7 +273,7 @@ func (m *Manager) job(id string) (*record, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	r := m.jobs[id]
-	if r == nil {
+	if r == nil || m.suspendedLocked(r) {
 		return nil, fmt.Errorf("unknown transfer session")
 	}
 	if m.closed {

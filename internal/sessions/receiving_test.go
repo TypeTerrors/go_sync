@@ -330,3 +330,45 @@ func TestInboxIntroducedByUpgradeDoesNotStopExistingSource(t *testing.T) {
 		t.Fatal("unusable inbox was created inside source")
 	}
 }
+
+func TestTemporaryPeerRejectsFolderOffersUntilPromotion(t *testing.T) {
+	a, b := newDevice(t, "source"), automaticDevice(t, "receiver")
+	b.cfg.SuspendReceivers = true
+	b.restart(t)
+	ctx := peer.NewContext(context.Background(), &peer.Peer{Addr: &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345}})
+	id, _ := randomHex(16)
+	token, _ := randomHex(32)
+	offer := &pb.SessionOffer{Id: id, Capability: token, Label: "download", Source: a.m.deviceMessage()}
+	service := &peerService{manager: b.m}
+	info := b.m.deviceMessage()
+	if info.ReceiveMode != "off" || info.ReceiveFolder != "" {
+		t.Fatal("advertised incoming folders")
+	}
+	if _, err := service.Offer(ctx, offer); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("unexpected admission %v", err)
+	}
+	if _, err := os.Stat(b.cfg.ReceiveFolder); !os.IsNotExist(err) {
+		t.Fatal("created an inbox")
+	}
+	b.m.StartReceivers()
+	if b.m.deviceMessage().ReceiveMode != "automatic" {
+		t.Fatal("did not restore saved policy")
+	}
+	if _, err := service.Offer(ctx, offer); err != nil {
+		t.Fatal(err)
+	}
+	if len(b.m.Snapshot().Sessions) != 1 {
+		t.Fatal("no session after promotion")
+	}
+	b.restart(t)
+	if len(b.m.Snapshot().Sessions) != 0 {
+		t.Fatal("old receiver resumed with temporary peer")
+	}
+	if _, err := (&peerService{manager: b.m}).Offer(ctx, offer); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("repeated offer %v", err)
+	}
+	b.m.StartReceivers()
+	if len(b.m.Snapshot().Sessions) != 1 {
+		t.Fatal("lost dormant session")
+	}
+}

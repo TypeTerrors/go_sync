@@ -97,7 +97,7 @@ func (m *Manager) current() receiving {
 	if p.Mode == "" {
 		p.Mode = m.cfg.Device.Mode
 	}
-	if m.cfg.Private {
+	if m.cfg.Private || m.cfg.Lifetime.Temporary() {
 		p.Mode = "off"
 	}
 	if p.Inbox.Folder == "" {
@@ -188,6 +188,9 @@ func (m *Manager) Destinations(ctx context.Context, req dm.DestinationRequest) (
 		return m.remoteDirectory(ctx, req.Peer)
 	}
 	if req.Action != "list" {
+		if m.cfg.Lifetime.Temporary() {
+			return dm.DestinationBook{}, errors.New("start gosync --service to change receiving settings")
+		}
 		if err := m.edit(req); err != nil {
 			return dm.DestinationBook{}, err
 		}

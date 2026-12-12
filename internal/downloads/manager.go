@@ -61,6 +61,7 @@ type Manager struct {
 	cancel       context.CancelFunc
 	mu           sync.Mutex
 	jobs         map[string]*job
+	dormant      map[string]*job // saved incoming work, invisible until an explicit service start
 	forgotten    map[string]bool
 	reservations map[string]reservation
 	links        map[string]*link
@@ -81,7 +82,7 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(parent)
-	m := &Manager{cfg: cfg, ctx: ctx, cancel: cancel, jobs: map[string]*job{}, links: map[string]*link{}}
+	m := &Manager{cfg: cfg, ctx: ctx, cancel: cancel, jobs: map[string]*job{}, dormant: map[string]*job{}, links: map[string]*link{}}
 	if err := m.loadReservations(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("read reservations: %w", err)
@@ -109,17 +110,53 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 				cancel()
 				return nil, fmt.Errorf("read download %s: %w", id, err)
 			}
+			if cfg.Lifetime.Temporary() {
+				if len(j.rec.Key) == 0 || j.rec.Header.Origin != cfg.Device.ID {
+					m.dormant[id] = j
+					continue
+				}
+				// A new terminal is a fresh sending session. Keep prior
+				// downloads available in history without reopening the source.
+				j.history = true
+				if dm.Active(j.rec.State) {
+					j.rec.State = dm.Paused
+				}
+			}
 			m.jobs[id] = j
 		}
 	}
 	for _, j := range m.jobs {
-		j.start()
+		if !j.history {
+			j.start()
+		}
 	}
 	if cfg.Addresses != nil {
 		m.network.Add(1)
 		go m.discover()
 	}
 	return m, nil
+}
+
+// StartService serializes admission and restoring saved receivers with
+// the one-way role change. No second process or writer is needed.
+func (m *Manager) StartService() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed || m.ctx.Err() != nil {
+		return context.Canceled
+	}
+	if !m.cfg.Lifetime.Temporary() {
+		return nil
+	}
+	if err := m.cfg.Lifetime.Promote(); err != nil {
+		return err
+	}
+	for id, j := range m.dormant {
+		m.jobs[id] = j
+		j.start()
+	}
+	m.dormant = nil
+	return nil
 }
 
 func (m *Manager) Close() {
@@ -455,7 +492,7 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 			return other.id, nil
 		}
 	}
-	if len(m.jobs) >= maxJobs {
+	if len(m.jobs)+len(m.dormant) >= maxJobs {
 		return "", errors.New("download history full, remove old jobs first")
 	}
 	if replacing != nil {

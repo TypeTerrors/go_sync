@@ -72,6 +72,7 @@ type job struct {
 
 	mu         sync.Mutex
 	rec        record
+	history    bool // loaded from an earlier interactive session, protected by mu
 	payload    *payload
 	local      dm.Progress
 	rate       meter
@@ -184,7 +185,7 @@ func (j *job) view(detail bool) dm.Job {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	r, h := j.rec, j.rec.Header
-	s := dm.Job{ID: j.id, Name: h.Name, Origin: h.Origin, Kind: h.Kind, Total: h.Total, State: r.State, Error: r.Error, Created: r.Created,
+	s := dm.Job{History: j.history, ID: j.id, Name: h.Name, Origin: h.Origin, Kind: h.Kind, Total: h.Total, State: r.State, Error: r.Error, Created: r.Created,
 		SwarmPeers: j.swarmPeers, Digest: hex.EncodeToString(h.Digest)}
 	s.Folder = r.destination().Folder
 	s.ReceiverChoice = r.OwnerChoice
@@ -268,7 +269,12 @@ func (j *job) stop() {
 	j.halt()
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	if j.local.Parent != j.rec.Parent {
+	if j.host.cfg.Lifetime.Temporary() && !j.history && dm.Active(j.rec.State) {
+		// Keep proofs and a display checkpoint. Reopening the TUI must
+		// never silently restart yesterday's upstream download.
+		j.rec.State = dm.Paused
+		_ = j.saveLocked()
+	} else if j.local.Parent != j.rec.Parent {
 		_ = j.saveLocked()
 	}
 }
@@ -341,6 +347,7 @@ func (j *job) action(req dm.Request) error {
 		return err
 	}
 	if next == dm.Queued {
+		j.history = false
 		j.start()
 	}
 	if next == dm.Canceled && state != dm.Offered {

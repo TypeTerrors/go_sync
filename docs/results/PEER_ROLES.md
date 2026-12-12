@@ -25,3 +25,7 @@ python3 integration/startup.py
 ## Launch and lifetime
 
 Passed `go test ./cmd/server ./internal/{peerprofile,control,configfile}` and race checks for peerprofile and control. Ran the startup, roles, automatic and lifetime suites with the new CLI via `docs/demo/isolated.sh`. Three terminal entry points used one host. Killing a window, hanging up another, closing the last, recovering a stale socket and explicitly stopping the peer exercised separate paths. An explicit service launch preserved the busy host PID and identity and the fixture counted one GET. A foreground supervisor retained ownership through attach, refused competing writers and stopped cleanly on SIGTERM.
+
+## Outgoing terminal traffic
+
+The isolated roles suite now covers two services sending and receiving concurrently, a restricted upload, a saved half-received job and switching the same profile between roles. The temporary terminal admitted no foreign jobs or destinations, reported the receiver's progress, left saved partial records and proofs unchanged and retained its manual or disabled policy when promoted. Killing the only window preserved the solo download's verified offset for an explicit HTTP range resume. Tests passed under the race detector for the server, downloads and sessions packages. The temporary folder-session test also passed three successive race runs for new offers, saved sessions and promotion.

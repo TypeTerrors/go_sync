@@ -121,11 +121,106 @@ def foreground(binary):
         print("PASS · supervisor retains process ownership, second writer and peer stop denied, clean TERM")
 
 
+def outbound(binary):
+    from peer_automatic import connected
+    with Lab(binary, size=6*MIB, delay=.002) as lab:
+        a, b, c = "Atlas", "Studio", "Mini"
+        for n in (a, b, c):
+            lab.setup([n])
+        for name in (b, c):
+            lab.command(name, "--service", "--name", name)
+        with lab.terminal(a) as ui:
+            ui.wait("Search or paste")
+            ids = connected(lab, a, b, c)
+            assert status(lab)["downloads"]["device"]["mode"] == status(lab)["transfer_mode"] == "off"
+            assert lab.run(a, "destinations", "mode", "automatic", check=False).returncode
+            assert lab.run(b, "destinations", "list", "--peer", ids[a], check=False).returncode
+            incoming = lab.downloads(b, "add", lab.feed.url("Remote"))["id"]
+            lab.verify(incoming, b, c)
+            assert not lab.downloads(a, "list")["jobs"]
+            assert not (lab.home(a)/"Downloads/GoSync/Remote.bin").exists()
+            lab.feed.limit = 3*MIB
+            outgoing = lab.downloads(a, "add", lab.feed.url("FromHere"), "--peer", ids[b])["id"]
+            until("early progress at service", lambda: lab.job(b, outgoing, minimum=2*MIB))
+            until("progress back on sender", lambda: any(p["id"] == ids[b] and p["verified_bytes"]
+                                                        for p in lab.job(a, outgoing)["progress"]))
+            lab.feed.limit = lab.feed.size
+            lab.verify(outgoing, a, b)
+            assert not lab.job(c, outgoing) and not lab.job(a, incoming)
+            assert not (lab.profile(a)/"state/downloads/reservations.json").exists()
+        stopped(lab)
+        print("PASS · no foreign jobs, destinations or reservations, restricted outbound chunks and progress")
+
+
+def restore_policy(binary):
+    from peer_automatic import connected
+    with Lab(binary, size=6*MIB, delay=.001) as lab:
+        a, b = "Atlas", "Studio"
+        for n in (a, b):
+            lab.setup([n])
+            lab.command(n, "--service", "--name", n)
+        connected(lab, a, b)
+        lab.feed.limit = 3*MIB
+        incoming = lab.downloads(b, "add", lab.feed.url("Sleep"))["id"]
+        until("partially received", lambda: lab.job(a, incoming, minimum=2*MIB))
+        lab.command(a, "destinations", "mode", "manual")
+        os.kill(status(lab)["pid"], signal.SIGTERM)
+        stopped(lab)
+        state = lab.profile(a) / "state/downloads"
+        before = {p: p.read_bytes() for p in state.glob(incoming+"*")}
+        assert before
+        with lab.terminal(a) as ui:
+            ui.wait("Search or paste")
+            connected(lab, a, b)
+            lab.feed.limit = lab.feed.size
+            lab.verify(incoming, b)
+            new = lab.downloads(b, "add", lab.feed.url("Next"))["id"]
+            lab.verify(new, b)
+            assert not lab.downloads(a, "list")["jobs"]
+            assert all(p.read_bytes() == contents for p, contents in before.items())
+            assert not list(lab.home(a).rglob("Sleep.bin"))
+            assert lab.command(a, "--service")["downloads"]["device"]["mode"] == "manual"
+            lab.verify(incoming, a)
+            until("manual offer", lambda: lab.job(a, new, "offered"))
+            lab.command(a, "destinations", "mode", "off")
+        os.kill(status(lab)["pid"], signal.SIGTERM)
+        stopped(lab)
+        with lab.terminal(a) as ui:
+            ui.wait("Search or paste")
+            assert not lab.downloads(a, "list")["jobs"]
+            assert lab.command(a, "peer", "attach")["downloads"]["device"]["mode"] == "off"
+        assert lab.job(a, new, "offered")
+        print("PASS · dormant incoming job untouched, promotion restores accepted work and saved Manual or Off")
+
+
+def resume_origin(binary):
+    with Lab(binary, size=6*MIB, delay=.001) as lab:
+        lab.setup(["Atlas"])
+        lab.feed.limit = 3*MIB
+        with lab.terminal("Atlas") as ui:
+            ui.wait("Search or paste")
+            job = lab.downloads("Atlas", "add", lab.feed.url("Solo"))["id"]
+            until("progress", lambda: lab.job("Atlas", job, minimum=2*MIB))
+            ui.process.kill()
+            ui.process.wait(timeout=3)
+        stopped(lab)
+        lab.feed.limit = lab.feed.size
+        with lab.terminal("Atlas") as ui:
+            ui.wait("Search or paste")
+            assert lab.job("Atlas", job, "paused")["history"]
+            assert lab.feed.hits["/Solo.bin"] == 1
+            lab.downloads("Atlas", "resume", job)
+            lab.verify(job, "Atlas")
+            assert lab.feed.offsets["/Solo.bin"][-1] >= 2*MIB
+        stopped(lab)
+        print("PASS · solo job checkpoint after terminal crash, explicit resume from verified offset")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     args = parser.parse_args()
     if os.environ.get("GOSYNC_PRIVATE_LAN") != "1":
         raise RuntimeError("Use docs/demo/isolated.sh")
-    for check in (launch, promotion, foreground):
+    for check in (launch, promotion, foreground, outbound, restore_policy, resume_origin):
         check(args.binary)

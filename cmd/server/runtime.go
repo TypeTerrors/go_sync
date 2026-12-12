@@ -144,13 +144,23 @@ func (h *hostController) StartService() error {
 	if h.host.Owner != "detached" {
 		return fmt.Errorf("this peer is externally managed")
 	}
-	return h.lifetime.Promote()
+	if h.downloads == nil {
+		return fmt.Errorf("downloads are unavailable")
+	}
+	if err := h.downloads.StartService(); err != nil {
+		return err
+	}
+	h.Manager.StartReceivers()
+	return nil
 }
 
 func (h *hostController) Activity() control.Activity {
 	a := h.host
 	a.Role, a.Terminals = h.lifetime.Role(), h.lifetime.Terminals()
 	s := h.Snapshot()
+	if s.Receiving != nil {
+		a.TransferMode = s.Receiving.Mode
+	}
 	a.Updated, a.PID, a.Permanent = s.Updated, s.PID, s.Permanent
 	for _, item := range s.Sessions {
 		a.Transfers = append(a.Transfers, control.Transfer{ID: item.ID, Label: item.Label, Role: item.Role, State: item.State})
@@ -272,7 +282,7 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		}
 		manager, err = sessions.New(ctx, sessions.Config{
 			StateDir: filepath.Join(cfg.StateDir, "sessions"), Name: deviceName, Port: port,
-			ReceiveFolder: cfg.ReceiveFolder, ReceiveMode: cfg.ReceiveMode,
+			ReceiveFolder: cfg.ReceiveFolder, ReceiveMode: cfg.ReceiveMode, SuspendReceivers: lifetime.Temporary(),
 			Interval: cfg.SyncInterval, DialOptions: []grpc.DialOption{grpc.WithTransportCredentials(clientCreds)},
 			ReservedRoots: roots, Transfers: cfg.Transfers, UploadLimit: cfg.UploadLimit,
 			TransferQuantum: cfg.TransferQuantum, BlockSize: int(cfg.ChunkSize), Insecure: cfg.Insecure, Budget: budget,

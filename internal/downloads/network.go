@@ -192,6 +192,19 @@ func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListin
 	m.mu.Lock()
 	j, ignore := m.jobs[offer.Job], m.forgotten[offer.Job]
 	m.mu.Unlock()
+	if m.cfg.Lifetime.Temporary() {
+		// Keep reports for our own active uploads, but never even request
+		// a descriptor for another device's job.
+		if j == nil {
+			return nil
+		}
+		j.mu.Lock()
+		history := j.history
+		j.mu.Unlock()
+		if history {
+			return nil
+		}
+	}
 	if ignore || j == nil && m.current().Mode == "off" {
 		return nil
 	}
