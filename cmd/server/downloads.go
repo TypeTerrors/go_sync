@@ -23,6 +23,7 @@ import (
 )
 
 type downloadOptions struct {
+	routes                                       map[string]dm.Choice
 	incoming                                     string
 	resetMode, resetFolder                       bool
 	jobID, deviceID                              string
@@ -41,6 +42,7 @@ type downloadOptions struct {
 const downloadsUsage = `gosync downloads [options]             Open search and live transfers
 gosync downloads search [QUERY]        Search enabled sources (empty to browse)
 gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info hash
+    [--peer DEVICE] [--destination DEVICE=ID@REVISION]
 gosync downloads list                  Print devices, files, jobs and verified ranges
 gosync downloads pause|resume|retry|cancel|forget ID
 gosync downloads accept ID [--folder DIR]
@@ -111,6 +113,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		}
 		if o.action == "add" {
 			flags.Var(&o.peers, "peer", "Restrict mirroring to this device ID (repeatable)")
+			flags.Func("destination", "Request a named location as DEVICE=ID@REVISION (repeatable)", o.destination)
 		}
 	}
 	if err := flags.Parse(args); err != nil {
@@ -298,7 +301,7 @@ func downloadsCommand(args []string) error {
 		}
 		return json.NewEncoder(os.Stdout).Encode(snapshot)
 	}
-	req := dm.Request{Action: o.action, ID: o.arg, Folder: o.folder, Peers: o.peers}
+	req := dm.Request{Destinations: o.routes, Action: o.action, ID: o.arg, Folder: o.folder, Peers: o.peers}
 	if o.action == "add" {
 		req.Source, req.ID = o.arg, ""
 		if !catalog.Direct(o.arg) {

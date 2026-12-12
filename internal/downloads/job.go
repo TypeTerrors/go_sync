@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -26,8 +27,11 @@ import (
 // Only Header and Signature cross the network. The original URL, validators,
 // device-local paths and signing key stay in the private state directory.
 type record struct {
-	Assigned                  location `json:",omitzero"`
-	Private                   bool     `json:",omitempty"`
+	Routes                    map[string]dm.Choice `json:",omitempty"`
+	Receipts                  map[string]receipt   `json:",omitempty"`
+	Unresolved                bool                 `json:",omitempty"`
+	Assigned                  location             `json:",omitzero"`
+	Private                   bool                 `json:",omitempty"`
 	Header                    manifest
 	Signature                 []byte
 	Key                       ed25519.PrivateKey
@@ -188,6 +192,8 @@ func (j *job) view(detail bool) dm.Job {
 		s.Progress = []dm.Progress{p}
 		return s
 	}
+	s.Targets = slices.Clone(h.Targets)
+	s.Destinations = maps.Clone(r.Routes)
 	s.Files = h.Files
 	s.Progress = []dm.Progress{j.localLocked()}
 	if h.Kind == "Magnet" && r.Source != "" {
@@ -201,6 +207,9 @@ func (j *job) view(detail bool) dm.Job {
 			p.Rate = 0
 			p.Receiving = nil
 		}
+		if p.Destination == "" {
+			p.Destination = r.Routes[p.ID].Label
+		}
 		s.Progress = append(s.Progress, p)
 	}
 	sort.Slice(s.Progress, func(a, b int) bool { return s.Progress[a].ID < s.Progress[b].ID })
@@ -209,7 +218,7 @@ func (j *job) view(detail bool) dm.Job {
 
 func (j *job) start() {
 	switch j.rec.State {
-	case dm.Complete, dm.Canceled, dm.Paused, dm.Failed, dm.Offered, dm.NeedsFolder:
+	case dm.Complete, dm.Canceled, dm.Paused, dm.Failed, dm.Offered, dm.NeedsFolder, dm.NeedsDestination:
 		return
 	}
 	ctx, cancel := context.WithCancel(j.host.ctx)
@@ -224,7 +233,9 @@ func (j *job) start() {
 		j.swarmPeers = 0
 		if err != nil && ctx.Err() == nil {
 			j.rec.State = dm.Failed
-			if storageError(err) {
+			if errors.Is(err, errReservation) {
+				j.rec.State = dm.NeedsDestination
+			} else if storageError(err) {
 				j.rec.State = dm.NeedsFolder
 			}
 			j.rec.Error = err.Error()
@@ -266,7 +277,7 @@ func (j *job) action(req dm.Request) error {
 		next = dm.Canceled
 	case action == "pause" && (state == dm.Running || state == dm.Queued || state == dm.Waiting || state == dm.Verifying):
 		next = dm.Paused
-	case action == "resume" && (state == dm.Paused || state == dm.Failed || state == dm.NeedsFolder):
+	case action == "resume" && (state == dm.Paused || state == dm.Failed || state == dm.NeedsFolder || state == dm.NeedsDestination):
 		next = dm.Queued
 	case action == "accept" && state == dm.Offered:
 		next = dm.Queued
@@ -279,6 +290,11 @@ func (j *job) action(req dm.Request) error {
 	if j.rec.State == dm.Complete {
 		return errors.New("download already complete")
 	}
+	if action == "accept" && req.Folder == "" && j.rec.Assigned.ID != "" {
+		if _, err := j.host.allowed(j.rec.Header.Origin, j.rec.Assigned.ID, j.rec.Assigned.Revision); j.rec.Unresolved || err != nil {
+			return errors.New("destination changed, select a local folder")
+		}
+	}
 	if req.Folder != "" {
 		if action != "accept" {
 			return errors.New("assign a folder when accepting an offer")
@@ -289,6 +305,7 @@ func (j *job) action(req dm.Request) error {
 		}
 		j.rec.Assigned = loc
 		j.rec.Folder = loc.Folder
+		j.rec.Unresolved = false
 	}
 	j.rec.State = next
 	j.rec.Error = ""
@@ -336,6 +353,9 @@ func (j *job) discardStage() error {
 // Pin the original local choice before any writer starts. A restart,
 // a new default or an unavailable mount cannot silently redirect a job.
 func (j *job) pinLocked(need int64) error {
+	if j.rec.Unresolved {
+		return folderError(errors.New("select a local folder for this copy"))
+	}
 	loc := j.rec.Assigned
 	if loc.Folder == "" {
 		loc.Folder = j.rec.Folder
@@ -358,6 +378,11 @@ func (j *job) pinLocked(need int64) error {
 }
 
 func (j *job) run(ctx context.Context) error {
+	if len(j.rec.Routes) > 0 && len(j.rec.Signature) == 0 {
+		if err := j.reserveAll(ctx); err != nil {
+			return err
+		}
+	}
 	j.mu.Lock()
 	need := int64(0)
 	if len(j.rec.Signature) > 0 && j.rec.FinalName == "" {

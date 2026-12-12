@@ -84,6 +84,11 @@ func authority(t *testing.T) string {
 // transfer budget and destination. No mDNS or upstream swarms in unit tests.
 func startNode(t *testing.T, ca, name, mode string, peers ...*downloadNode) *downloadNode {
 	t.Helper()
+	return startWithFanout(t, ca, name, mode, 2, peers...)
+}
+
+func startWithFanout(t *testing.T, ca, name, mode string, fanout int, peers ...*downloadNode) *downloadNode {
+	t.Helper()
 	root := t.TempDir()
 	dir := filepath.Join(root, "profile", "identity")
 	if err := issuePeer(ca, dir, name, 1); err != nil {
@@ -91,7 +96,7 @@ func startNode(t *testing.T, ca, name, mode string, peers ...*downloadNode) *dow
 	}
 	n := &downloadNode{cfg: conf.Config{
 		TLSCA: filepath.Join(dir, "ca.pem"), TLSCert: filepath.Join(dir, "peer.pem"), TLSKey: filepath.Join(dir, "peer-key.pem"),
-		StateDir: filepath.Join(root, "profile", "state"), ReceiveFolder: filepath.Join(root, "inbox"), ReceiveMode: mode, Fanout: 2,
+		StateDir: filepath.Join(root, "profile", "state"), ReceiveFolder: filepath.Join(root, "inbox"), ReceiveMode: mode, Fanout: fanout,
 	}}
 	var addresses []string
 	for _, peer := range peers {

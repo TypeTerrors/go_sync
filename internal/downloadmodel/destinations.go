@@ -2,6 +2,18 @@ package downloadmodel
 
 import "context"
 
+// Choice is an opaque directory reference. Only the receiver translates it
+// into a path. Label is presentation data, never authority to write.
+type Choice struct {
+	ID       string `json:"id"`
+	Revision uint64 `json:"revision"`
+	Label    string `json:"label,omitempty"`
+}
+
+type ExistingJob struct{ ID string }
+
+func (e ExistingJob) Error() string { return "Already active · unchanged destinations · " + e.ID }
+
 // DestinationRequest belongs to the same-user control socket. When Peer is
 // set, only "list" is allowed and only receiver-approved labels are returned.
 type DestinationRequest struct {

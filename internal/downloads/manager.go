@@ -45,18 +45,19 @@ type Config struct {
 // Registry and endpoint changes use mu. Each job owns its writer, progress
 // and cancellation independently, even when two jobs come from the same peer.
 type Manager struct {
-	cfg       Config
-	policyMu  sync.RWMutex
-	policy    receiving
-	ctx       context.Context
-	cancel    context.CancelFunc
-	mu        sync.Mutex
-	jobs      map[string]*job
-	forgotten map[string]bool
-	links     map[string]*link
-	closed    bool
-	network   sync.WaitGroup
-	upload    meter
+	cfg          Config
+	policyMu     sync.RWMutex
+	policy       receiving
+	ctx          context.Context
+	cancel       context.CancelFunc
+	mu           sync.Mutex
+	jobs         map[string]*job
+	forgotten    map[string]bool
+	reservations map[string]reservation
+	links        map[string]*link
+	closed       bool
+	network      sync.WaitGroup
+	upload       meter
 }
 
 func Open(parent context.Context, cfg Config) (*Manager, error) {
@@ -72,6 +73,10 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 	}
 	ctx, cancel := context.WithCancel(parent)
 	m := &Manager{cfg: cfg, ctx: ctx, cancel: cancel, jobs: map[string]*job{}, links: map[string]*link{}}
+	if err := m.loadReservations(); err != nil {
+		cancel()
+		return nil, fmt.Errorf("read reservations: %w", err)
+	}
 	if err := m.loadPolicy(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("read receiving settings: %w", err)
@@ -357,7 +362,7 @@ func (m *Manager) add(req dm.Request) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	h := manifest{Key: pub, Origin: m.cfg.Device.ID, Generation: 1, Targets: slices.Clone(req.Peers), Name: name, Kind: kind, Total: -1}
+	h := manifest{Key: pub, Origin: m.cfg.Device.ID, Generation: 1, Targets: unique(req.Peers), Name: name, Kind: kind, Total: -1}
 	if len(h.Targets) > maxMembers {
 		return "", errors.New("too many selected devices")
 	}
@@ -366,11 +371,15 @@ func (m *Manager) add(req dm.Request) (string, error) {
 			return "", errors.New("invalid receiver")
 		}
 	}
+	routes, err := m.validRoutes(h, req.Destinations)
+	if err != nil {
+		return "", err
+	}
 	assignment := location{Folder: folder, Label: "Local folder"}
 	if req.Folder == "" {
 		assignment = m.current().Inbox
 	}
-	rec := record{Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
+	rec := record{Routes: routes, Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
 	j := m.newJob(rec)
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -384,7 +393,11 @@ func (m *Manager) add(req dm.Request) (string, error) {
 			same = catalog.InfoHash(input) == catalog.InfoHash(other.rec.Source)
 		}
 		duplicate := same && other.rec.State != dm.Canceled && other.rec.State != dm.Complete
+		conflict := duplicate && (!slices.Equal(unique(other.rec.Header.Targets), h.Targets) || !sameRoutes(routes, other.rec.Routes) || req.Folder != "" && folder != other.rec.Folder)
 		other.mu.Unlock()
+		if conflict {
+			return other.id, dm.ExistingJob{ID: other.id}
+		}
 		if duplicate {
 			return other.id, nil
 		}

@@ -7,6 +7,9 @@ service DownloadService {
   rpc List(DownloadHello) returns (stream DownloadListing);
   rpc Describe(DownloadRef) returns (DownloadDescriptor);
   rpc ReadChunk(DownloadRef) returns (DownloadChunk);
+  // Direct, certificate-bound calls. No destination data is forwarded.
+  rpc Destinations(DestinationQuery) returns (DestinationMenu);
+  rpc Reserve(DownloadReservation) returns (DestinationAck);
 }
 
 message DownloadHello {
@@ -15,6 +18,7 @@ message DownloadHello {
   string receive_mode = 3;
   // Reports already received directly need not be repeated through a relay.
   repeated string direct = 4;
+  uint32 destinations_version = 5; // 0 for pre-destination peers.
 }
 
 message DownloadListing {
@@ -35,6 +39,44 @@ message DownloadProgress {
   bytes receiving = 7;
   int64 rate = 8;
   int64 updated_ms = 9; // Reporter clock, forwarded unchanged for ordering.
+  // Only the directly connected origin may see an approved label.
+  string destination_label = 10;
+}
+
+message DestinationQuery {
+  string receiver = 1;
+}
+
+message DestinationMenu {
+  string receiver = 1;
+  string mode = 2;
+  repeated DestinationOption options = 3;
+}
+
+message DestinationOption {
+  string id = 1;
+  uint64 revision = 2;
+  string label = 3;
+  string hint = 4; // Optional display text, never usable for selection.
+  bool available = 5;
+}
+
+message DownloadReservation {
+  string receiver = 1;
+  bytes job_key = 2;
+  string destination = 3;
+  uint64 revision = 4;
+  bytes signature = 5; // Proof of job-key ownership bound to both devices.
+  bool change = 6; // A request concerning an existing, unfinished copy.
+}
+
+message DestinationAck {
+  string receiver = 1;
+  string job = 2;
+  string destination = 3;
+  uint64 revision = 4;
+  string label = 5;
+  int64 expires_ms = 6;
 }
 
 message DownloadRef {

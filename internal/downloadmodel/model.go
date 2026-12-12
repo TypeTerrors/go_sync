@@ -8,25 +8,27 @@ import (
 )
 
 const (
-	ChunkSize   = 1 << 20
-	Queued      = "queued"
-	Running     = "downloading"
-	Waiting     = "waiting"
-	Offered     = "offered"
-	NeedsFolder = "needs folder"
-	Verifying   = "verifying"
-	Paused      = "paused"
-	Failed      = "failed"
-	Canceled    = "canceled"
-	Complete    = "complete"
+	ChunkSize        = 1 << 20
+	Queued           = "queued"
+	Running          = "downloading"
+	Waiting          = "waiting"
+	Offered          = "offered"
+	NeedsFolder      = "needs folder"
+	NeedsDestination = "needs destination"
+	Verifying        = "verifying"
+	Paused           = "paused"
+	Failed           = "failed"
+	Canceled         = "canceled"
+	Complete         = "complete"
 )
 
 type Request struct {
-	Action string   `json:"action"`
-	ID     string   `json:"id,omitempty"`
-	Source string   `json:"source,omitempty"`
-	Folder string   `json:"folder,omitempty"`
-	Peers  []string `json:"peers,omitempty"`
+	Destinations map[string]Choice `json:"destinations,omitempty"`
+	Action       string            `json:"action"`
+	ID           string            `json:"id,omitempty"`
+	Source       string            `json:"source,omitempty"`
+	Folder       string            `json:"folder,omitempty"`
+	Peers        []string          `json:"peers,omitempty"`
 }
 
 // Map uses one bit per 1 MiB chunk. Chunks can arrive out of order.
@@ -71,12 +73,13 @@ func (m Map) Clear(index int) {
 }
 
 type Peer struct {
-	ID       string        `json:"id"`
-	Name     string        `json:"name"`
-	Online   bool          `json:"online"`
-	LastSeen time.Time     `json:"last_seen"`
-	Mode     string        `json:"mode,omitempty"`
-	Latency  time.Duration `json:"latency_ns,omitempty"`
+	ID           string        `json:"id"`
+	Name         string        `json:"name"`
+	Online       bool          `json:"online"`
+	LastSeen     time.Time     `json:"last_seen"`
+	Mode         string        `json:"mode,omitempty"`
+	Destinations bool          `json:"destinations,omitempty"`
+	Latency      time.Duration `json:"latency_ns,omitempty"`
 }
 
 type Progress struct {
@@ -97,10 +100,12 @@ type File struct {
 }
 
 type Job struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Origin string `json:"origin"`
-	Kind   string `json:"kind"`
+	Destinations map[string]Choice `json:"destinations,omitempty"`
+	Targets      []string          `json:"targets,omitempty"`
+	ID           string            `json:"id"`
+	Name         string            `json:"name"`
+	Origin       string            `json:"origin"`
+	Kind         string            `json:"kind"`
 	// A summary has only the local progress totals used in the job list.
 	Summary bool `json:"summary,omitempty"`
 	// Total is -1 until an unknown-length source reaches EOF.

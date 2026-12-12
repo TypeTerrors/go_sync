@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -9,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,6 +33,28 @@ are private unless granted. Removing one leaves all files on disk.
 Append --profile DIR, --config FILE or --state-dir DIR to select a host.
 Use --json for machine-readable output (automatic when piped).
 `
+
+func (o *downloadOptions) destination(value string) error {
+	receiver, ref, _ := strings.Cut(value, "=")
+	id, version, _ := strings.Cut(ref, "@")
+	rev, err := strconv.ParseUint(version, 10, 64)
+	if err != nil || rev == 0 {
+		return errors.New("use DEVICE=ID@REVISION from gosync destinations list --peer DEVICE")
+	}
+	for _, token := range []string{receiver, id} {
+		if _, err := hex.DecodeString(token); err != nil || len(token) != 32 || token != strings.ToLower(token) {
+			return errors.New("expected a full device ID and destination ID")
+		}
+	}
+	if o.routes == nil {
+		o.routes = map[string]dm.Choice{}
+	}
+	if _, ok := o.routes[receiver]; ok {
+		return errors.New("select only one destination per receiver")
+	}
+	o.routes[receiver] = dm.Choice{ID: id, Revision: rev}
+	return nil
+}
 
 func destinationsCommand(args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" {

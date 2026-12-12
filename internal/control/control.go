@@ -37,8 +37,9 @@ type DownloadHost interface {
 }
 
 type response struct {
-	Data  json.RawMessage `json:"data,omitempty"`
-	Error string          `json:"error,omitempty"`
+	Existing string          `json:"existing,omitempty"`
+	Data     json.RawMessage `json:"data,omitempty"`
+	Error    string          `json:"error,omitempty"`
 }
 
 type Server struct{ server *http.Server }
@@ -67,6 +68,10 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 		r := response{}
 		if err != nil {
 			r.Error = err.Error()
+			var existing dm.ExistingJob
+			if errors.As(err, &existing) {
+				r.Existing = existing.ID
+			}
 			w.WriteHeader(http.StatusBadRequest)
 		} else if result != nil {
 			r.Data, err = json.Marshal(result)
@@ -217,6 +222,9 @@ func (c *Client) call(ctx context.Context, req *request, output any) error {
 		return fmt.Errorf("invalid local control response: %w", err)
 	}
 	if result.Error != "" {
+		if result.Existing != "" {
+			return dm.ExistingJob{ID: result.Existing}
+		}
 		return errors.New(result.Error)
 	}
 	if resp.StatusCode != http.StatusOK {

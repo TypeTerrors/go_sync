@@ -40,7 +40,7 @@ func remoteID(ctx context.Context) (string, error) {
 }
 
 func (m *Manager) hello() *pb.DownloadHello {
-	return &pb.DownloadHello{Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), ReceiveMode: m.current().Mode}
+	return &pb.DownloadHello{Name: m.cfg.Device.Name, Port: uint32(m.cfg.Port), DestinationsVersion: 1, ReceiveMode: m.current().Mode}
 }
 
 func (m *Manager) subscriptions() *pb.DownloadHello {
@@ -107,6 +107,9 @@ func (j *job) listing(id string, direct map[string]bool) *pb.DownloadListing {
 	}
 	rev := sha256.Sum256(j.rec.Signature)
 	result := &pb.DownloadListing{Job: j.id, Generation: h.Generation, Revision: rev[:], Progress: []*pb.DownloadProgress{progressMessage(j.localLocked())}}
+	if id == h.Origin {
+		result.Progress[0].DestinationLabel = j.publicLabel()
+	}
 	// Forward reports with their original timestamps. A relay that loses
 	// contact with a child must not keep that child appearing live forever.
 	size := 0

@@ -19,9 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DownloadService_List_FullMethodName      = "/DownloadService/List"
-	DownloadService_Describe_FullMethodName  = "/DownloadService/Describe"
-	DownloadService_ReadChunk_FullMethodName = "/DownloadService/ReadChunk"
+	DownloadService_List_FullMethodName         = "/DownloadService/List"
+	DownloadService_Describe_FullMethodName     = "/DownloadService/Describe"
+	DownloadService_ReadChunk_FullMethodName    = "/DownloadService/ReadChunk"
+	DownloadService_Destinations_FullMethodName = "/DownloadService/Destinations"
+	DownloadService_Reserve_FullMethodName      = "/DownloadService/Reserve"
 )
 
 // DownloadServiceClient is the client API for DownloadService service.
@@ -34,6 +36,9 @@ type DownloadServiceClient interface {
 	List(ctx context.Context, in *DownloadHello, opts ...grpc.CallOption) (grpc.ServerStreamingClient[DownloadListing], error)
 	Describe(ctx context.Context, in *DownloadRef, opts ...grpc.CallOption) (*DownloadDescriptor, error)
 	ReadChunk(ctx context.Context, in *DownloadRef, opts ...grpc.CallOption) (*DownloadChunk, error)
+	// Direct, certificate-bound calls. No destination data is forwarded.
+	Destinations(ctx context.Context, in *DestinationQuery, opts ...grpc.CallOption) (*DestinationMenu, error)
+	Reserve(ctx context.Context, in *DownloadReservation, opts ...grpc.CallOption) (*DestinationAck, error)
 }
 
 type downloadServiceClient struct {
@@ -83,6 +88,26 @@ func (c *downloadServiceClient) ReadChunk(ctx context.Context, in *DownloadRef, 
 	return out, nil
 }
 
+func (c *downloadServiceClient) Destinations(ctx context.Context, in *DestinationQuery, opts ...grpc.CallOption) (*DestinationMenu, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DestinationMenu)
+	err := c.cc.Invoke(ctx, DownloadService_Destinations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *downloadServiceClient) Reserve(ctx context.Context, in *DownloadReservation, opts ...grpc.CallOption) (*DestinationAck, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DestinationAck)
+	err := c.cc.Invoke(ctx, DownloadService_Reserve_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DownloadServiceServer is the server API for DownloadService service.
 // All implementations must embed UnimplementedDownloadServiceServer
 // for forward compatibility.
@@ -93,6 +118,9 @@ type DownloadServiceServer interface {
 	List(*DownloadHello, grpc.ServerStreamingServer[DownloadListing]) error
 	Describe(context.Context, *DownloadRef) (*DownloadDescriptor, error)
 	ReadChunk(context.Context, *DownloadRef) (*DownloadChunk, error)
+	// Direct, certificate-bound calls. No destination data is forwarded.
+	Destinations(context.Context, *DestinationQuery) (*DestinationMenu, error)
+	Reserve(context.Context, *DownloadReservation) (*DestinationAck, error)
 	mustEmbedUnimplementedDownloadServiceServer()
 }
 
@@ -111,6 +139,12 @@ func (UnimplementedDownloadServiceServer) Describe(context.Context, *DownloadRef
 }
 func (UnimplementedDownloadServiceServer) ReadChunk(context.Context, *DownloadRef) (*DownloadChunk, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReadChunk not implemented")
+}
+func (UnimplementedDownloadServiceServer) Destinations(context.Context, *DestinationQuery) (*DestinationMenu, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Destinations not implemented")
+}
+func (UnimplementedDownloadServiceServer) Reserve(context.Context, *DownloadReservation) (*DestinationAck, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Reserve not implemented")
 }
 func (UnimplementedDownloadServiceServer) mustEmbedUnimplementedDownloadServiceServer() {}
 func (UnimplementedDownloadServiceServer) testEmbeddedByValue()                         {}
@@ -180,6 +214,42 @@ func _DownloadService_ReadChunk_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DownloadService_Destinations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DestinationQuery)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).Destinations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_Destinations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).Destinations(ctx, req.(*DestinationQuery))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DownloadService_Reserve_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DownloadReservation)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).Reserve(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_Reserve_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).Reserve(ctx, req.(*DownloadReservation))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // DownloadService_ServiceDesc is the grpc.ServiceDesc for DownloadService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -194,6 +264,14 @@ var DownloadService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReadChunk",
 			Handler:    _DownloadService_ReadChunk_Handler,
+		},
+		{
+			MethodName: "Destinations",
+			Handler:    _DownloadService_Destinations_Handler,
+		},
+		{
+			MethodName: "Reserve",
+			Handler:    _DownloadService_Reserve_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

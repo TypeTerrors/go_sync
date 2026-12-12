@@ -168,7 +168,10 @@ func (m *Manager) Destinations(ctx context.Context, req dm.DestinationRequest) (
 		return dm.DestinationBook{}, err
 	}
 	if req.Peer != "" {
-		return dm.DestinationBook{}, errors.New("only local destinations can be edited")
+		if req.Action != "list" {
+			return dm.DestinationBook{}, errors.New("only local destinations can be edited")
+		}
+		return m.remoteDirectory(ctx, req.Peer)
 	}
 	if req.Action != "list" {
 		if err := m.edit(req); err != nil {
