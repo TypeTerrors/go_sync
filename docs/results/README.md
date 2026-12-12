@@ -1,5 +1,9 @@
 # Local qualification reports
 
+Start with [One peer for downloads, mirroring and desktop controls](UNIFIED_PEER.md)
+for the two installed Ubuntu desktops, source-selected moves, rollback tests,
+walkthrough coverage and outstanding Mac checks.
+
 The [Downloads report](DOWNLOADS.md) covers magnet metadata lookup, the
 terminal views, interrupted transfers and the ten-host mDNS relay test.
 

@@ -20,6 +20,8 @@ make check-guides
 
 This matches current CLI flags, menu labels and actions to [topics](topics.csv) via [controls.json](controls.json), checks [reviewed source files](review.json), decodes every GIF, checks the still against an actual frame, verifies pacing and hashes, and checks local links and generated pages. The default check reports remaining Mac variants. `python3 docs/demo/controls.py --strict-native` requires every variant. A new action needs a topic and a reviewed recording.
 
+On Linux, run `make check-peer` to exercise the same isolated peers, both versions of the relay, folder permissions, interrupted moves, a full disk and rollback. See [test results and prerequisites](../results/UNIFIED_PEER.md#repeat-on-linux).
+
 ## Capture the terminal
 
 Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The four magnet examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
