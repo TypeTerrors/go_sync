@@ -51,7 +51,7 @@ const downloadsUsage = `gosync downloads [options]             Open search and l
 gosync downloads search [QUERY]        Search enabled sources (empty to browse)
 gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info hash
     [--peer DEVICE] [--destination DEVICE=ID@REVISION|default]
-gosync downloads list                  Print devices, files, jobs and verified ranges
+gosync downloads list                  Show the running peer's devices, files, jobs and ranges
 gosync downloads pause|resume|retry|cancel|forget ID
 gosync downloads accept ID [--folder DIR]
 gosync downloads move ID --folder DIR [--confirm]  Relocate this copy (confirm once complete)
@@ -64,6 +64,7 @@ gosync --mode=terminal --setup         Optional local or invitation-only setup
 gosync downloads invite --name NAME --out NEW_DIR
 gosync downloads join --identity DIR   Enroll a fresh profile with an invitation
 
+Listing never starts a peer. Use gosync --status to check whether it is running.
 Use --json with search, list or start for full details. Pipes use JSON automatically.
 Put options after the command and its input. Quote magnets and URLs.
 `

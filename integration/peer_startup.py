@@ -7,7 +7,7 @@ from pathlib import Path
 import signal
 import threading
 
-from peer_lab import Lab
+from peer_lab import Lab, until
 
 
 def competing(binary):
@@ -30,6 +30,37 @@ def competing(binary):
         assert len(identities) == 1 and log.count("GoSync listening") == 1, log
         assert "another GoSync daemon" not in log, f"contending children:\n{log}"
         print("PASS · twelve concurrent launches, one child host and identity")
+
+
+def inspect_only(binary):
+    with Lab(binary) as lab:
+        lab.setup(["Atlas"])
+        p = lab.profile("Atlas")
+        for command in ("downloads", "destinations"):
+            for args in ([], ["--profile", p, "--json"]):
+                result = lab.run("Atlas", command, "list", *args, check=False)
+                assert result.returncode and "running" in result.stderr, (command, result.returncode, result.stderr)
+                assert not lab.command("Atlas", "--status")["running"]
+                for path in ("state", "group", "host.log"):
+                    assert not (p / path).exists()
+        with lab.terminal("Atlas") as ui:
+            ui.wait("Send only")
+            assert lab.command("Atlas", "downloads", "list")["role"] == "interactive"
+            assert lab.command("Atlas", "--status")["role"] == "interactive"
+        # Poll through the grace period. A list call may complete or lose
+        # the socket, but it must never renew the lease or start a service.
+        def offline():
+            lab.run("Atlas", "downloads", "list", check=False)
+            current = lab.command("Atlas", "--status")
+            assert not current["running"] or current["role"] == "interactive"
+            return not current["running"]
+
+        until("temporary peer exit while polling", offline, 6)
+        assert offline()
+        lab.command("Atlas", "--service")
+        assert lab.command("Atlas", "destinations", "list")["default"]["path"]
+        assert lab.command("Atlas", "downloads", "list")["role"] == "service"
+        print("PASS · list commands leave stopped profiles alone and read running peers without promotion")
 
 
 def selected(binary):
@@ -125,5 +156,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     binary = parser.parse_args().binary
-    for check in (competing, selected, launch_modes, ambiguous, signal_detach):
+    for check in (competing, inspect_only, selected, launch_modes, ambiguous, signal_detach):
         check(binary)

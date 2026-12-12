@@ -122,3 +122,9 @@ The production Compose and fixed-address examples both accept `GOSYNC_FANOUT`. T
 Captured from build `3b2aa32` using 96 × 28 terminals and a separate Ubuntu ARM64 desktop guest, the guide has 209 shared and 55 Linux recordings, each with a still. This includes new send-only, service promotion, handoff, exit, local removal and resumed delivery sequences. The terminal GIFs measure 904 × 664. The inventory has 271 topics. 211 are verified, 53 have their Ubuntu variant and seven require only a Mac. All 60 macOS variants remain open.
 
 `make guide` checked the 264 recordings, step sequences, local links, eight generator tests and 443 controls across 68 files. The media ZIP and desktop text export each passed `scripts/test-offline-guide.py` under WebKitGTK 4.1 on Ubuntu. The checks cover search, keyboard navigation, history, wide and narrow layouts, local requests and media playback where included. Reviewed screenshots at 1260 × 970 and 390 × 820.
+
+## Read-only inspection after exit
+
+An extra step in the five-guest run exposed a regression on `3b2aa32`. Looking up a completed file with `gosync downloads list` after the final terminal closed brought up an automatic receiver. This laptop accepted the NAS's next file. The fresh-profile regression test also failed on this revision.
+
+Both list commands now require a live peer. Tested a fresh profile, explicit profile, live terminal, polling through shutdown, deliberate stop and attached service in `integration/peer_startup.py`. Both variants of `integration/peer_roles.py` now run both inspections after closing the terminal and verify that the source remains offline. The startup, role and server race tests passed. Scripts relying on the old side effect can explicitly start a receiver with `gosync --service`.

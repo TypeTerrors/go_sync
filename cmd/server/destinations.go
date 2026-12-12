@@ -31,6 +31,7 @@ gosync destinations remove ID
 gosync destinations remember DEVICE ID@REVISION
 gosync destinations reset DEVICE
 
+Listing requires a running peer and never starts one.
 Use full IDs. Repeat --sender for multiple trusted devices. New locations
 are private unless granted. Removing one leaves all files on disk.
 Append --profile DIR, --config FILE or --state-dir DIR to select a host.
@@ -154,6 +155,11 @@ func destinationsCommand(args []string) error {
 	defer cancel()
 	if err = o.resolve(ctx); err != nil {
 		return err
+	}
+	if req.Action != "list" {
+		// Only the connection flags are shared with downloads list. Preserve
+		// standalone startup for scripts that change receiving preferences.
+		o.action = "destinations"
 	}
 	c, err := o.attach(ctx)
 	if err != nil {

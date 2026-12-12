@@ -417,6 +417,11 @@ def two_days(binary, named=False):
             ui.wait("Safe to disconnect")
             quit_terminal(ui)
         stopped(lab, mac)
+        # A script looking up the copy to move must leave the laptop offline.
+        for command in ("downloads", "destinations"):
+            result = lab.run(mac, command, "list", "--json", check=False)
+            assert result.returncode and "running" in result.stderr, (command, result.returncode, result.stderr)
+            stopped(lab, mac)
         local.rename(lab.home(mac)/"Trash")
         lab.command(nas, "peer", "stop", "--force")
         assert lab.command(nas, "--service")["downloads"]["device"]["id"] == ids[nas]

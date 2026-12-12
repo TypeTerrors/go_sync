@@ -277,7 +277,7 @@ on macOS and `$XDG_CONFIG_HOME/gosync/cascade` on Linux, falling back to
 `host.log`. Keep the profile private and separate from download and sync
 directories. The originating device retains its input locally for resumption.
 
-**For scripts**, `gosync --status --json` reads the selected peer without starting it. Check `running` first, then `role` (`interactive` or `service`), `owner`, `terminals` and `downloads.jobs`. A stopped profile with `manually_stopped` set needs an explicit service start. Job actions and `downloads list` can start a persistent host when no host is running. On a send-only laptop use the interactive terminal and `--status` for inspection.
+**For scripts**, `gosync --status --json` reads the selected peer without starting it. Check `running` first, then `role` (`interactive` or `service`), `owner`, `terminals` and `downloads.jobs`. A stopped profile with `manually_stopped` set needs an explicit service start. `downloads list` and `destinations list` require a running peer. They report an error if the peer has stopped, even if it stopped just after your status check. Neither command starts a receiver. Job actions and destination changes can still start a persistent host. On a send-only laptop, use the terminal for those actions while it is open.
 
 ```sh
 gosync --service

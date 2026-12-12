@@ -312,7 +312,7 @@ func (o downloadOptions) probe(ctx context.Context, c *control.Client) (peerStat
 func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	if o.state == "" && o.action != "stop" {
+	if o.state == "" && o.action != "stop" && o.action != "list" {
 		lock, err := peerprofile.Lock(ctx, string(o.profile))
 		if err != nil {
 			return nil, err
@@ -330,6 +330,10 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 		} else if err == nil && s.Downloads.Device.ID == "" {
 			err = errors.New("downloads are unavailable on this host, inspect its logs")
 		}
+	} else if err == nil && o.action == "list" {
+		// Inspection must never turn a closed send-only laptop into a receiver.
+		// A peer can also disappear between a script's status and list calls.
+		err = errors.New("no peer is running, open GoSync or start its service before listing")
 	} else if err == nil {
 		err = o.startPeer(ctx, c)
 		if err == nil {
