@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import select
+import signal
 import subprocess
 import tempfile
 import time
@@ -491,6 +492,9 @@ class Pair:
                 "seconds",
                 flush=True,
             )
+        self.returning(first, remote, digest)
+
+    def returning(self, first, remote, digest):
         with self.terminal() as ui:
             ui.wait("Send only")
             self.discover(ui)
@@ -518,6 +522,13 @@ def main():
         raise SystemExit("Run unprivileged with assertions enabled")
     if not 0 <= args.off_seconds <= 172800:
         parser.error("expected 0 to 172800 seconds")
+    # Ensure a terminal disconnect during a long trial runs ExitStack
+    # cleanup rather than leaving disposable containers running.
+    def interrupted(signum, _frame):
+        raise SystemExit(128 + signum)
+
+    for sig in (signal.SIGHUP, signal.SIGTERM):
+        signal.signal(sig, interrupted)
     with tempfile.TemporaryDirectory(prefix="gs-media-") as tmp, ExitStack() as stack:
         Pair(Path(tmp), stack, args).exercise(args.off_seconds)
 
