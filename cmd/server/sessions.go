@@ -12,7 +12,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/cascade"
+	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/sessions"
 	"github.com/TypeTerrors/go_sync/internal/tui"
 )
@@ -30,14 +33,18 @@ func controlState(state, config string) (string, error) {
 		return filepath.Abs(state)
 	}
 	if config == "" {
-		args, err := startupArgs(nil)
+		dir, err := peerprofile.Dir()
 		if err != nil {
-			return "", fmt.Errorf("specify --state-dir for an existing daemon, or use its saved configuration: %w", err)
+			return "", err
 		}
-		if len(args) != 2 || args[0] != "--config" {
-			return "", fmt.Errorf("cannot resolve saved daemon configuration")
+		s, err := peerprofile.Resolve(dir)
+		if err != nil {
+			return "", err
 		}
-		config = args[1]
+		if s.Profile != "" {
+			return filepath.Join(s.Profile, "state"), nil
+		}
+		config = s.Config
 	}
 	config, err := filepath.Abs(config)
 	if err != nil {
@@ -192,5 +199,17 @@ func tuiCommand(args []string) error {
 	defer client.Close()
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	return tui.Run(ctx, client, tui.Options{StartAtNew: *newSession, SessionID: *id})
+	if err := tui.CheckTerminal(); err != nil {
+		return err
+	}
+	dir, err := peerprofile.Dir()
+	if err != nil {
+		dir = resolved
+	}
+	catalogPath := filepath.Join(dir, "cascade")
+	if _, err = os.Stat(filepath.Join(filepath.Dir(resolved), "group", "identity", "peer.pem")); err == nil {
+		catalogPath = filepath.Dir(resolved)
+	}
+	settings, loadErr := catalog.Load(catalogPath)
+	return cascade.RunFolders(ctx, client, settings, loadErr, tui.Options{StartAtNew: *newSession, SessionID: *id})
 }

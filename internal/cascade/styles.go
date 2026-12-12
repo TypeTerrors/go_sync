@@ -104,8 +104,14 @@ func canvas(lines []string, width int) string {
 }
 
 func (m model) View() string {
+	if m.showFolders && m.page == pageMain && m.folders != nil {
+		return m.folders.View()
+	}
 	if m.width < 72 || m.height < 20 {
 		return ansi.Truncate("GoSync · enlarge terminal to 72 × 20 · Ctrl+C exits", max(1, m.width), "")
+	}
+	if m.page != pageMain {
+		return m.navigationView()
 	}
 	return canvas(m.screen(), m.width)
 }
@@ -179,7 +185,7 @@ func (m model) footer() string {
 		if catalog.Direct(m.input.Value()) {
 			return hints("Enter", "Add", "Ctrl+D", "Choose folder", "Esc", "Navigate", "Ctrl+C", "Quit")
 		}
-		return hints("Enter", "Search / add", "Ctrl+O", "File", "Esc", "Navigate", "Ctrl+C", "Quit")
+		return hints("Enter", "Search / add", "Ctrl+O", "File", "Esc", "Navigate", "F2", "Go to", "Ctrl+C", "Quit")
 	case m.detail && !m.transfer:
 		return hints("d", "Download", "D", "Choose folder", "u", "Devices", "Esc", "Back")
 	}
@@ -210,7 +216,7 @@ func (m model) footer() string {
 			left += "  " + hints("[]", "Next", "j", "Jobs")
 		}
 	}
-	controls := hints("b", "Peers", "s", "Sources", "?", "Help", "q", "Quit")
+	controls := hints("b", "Peers", "s", "Sources", "F2", "Go to", "?", "Help", "q", "Quit")
 	if lip.Width(left)+lip.Width(controls)+1 > m.width {
 		controls = hints("?", "Help", "q", "Quit")
 	}
@@ -279,6 +285,9 @@ func (m model) screen() []string {
 		}
 	}
 	l[m.height-2] = rule(m.width)
+	if time.Now().Before(m.arrivalUntil) {
+		l[m.height-2] = strong(mint, clean(m.arrival, m.width))
+	}
 	if m.notice != "" {
 		l[m.height-2] = hot(clean(m.notice, m.width))
 	}

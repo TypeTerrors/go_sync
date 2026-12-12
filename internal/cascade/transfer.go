@@ -129,7 +129,7 @@ func (m model) jobLine(j dm.Job, w int) string {
 	case dm.Running:
 		title = "↓ Downloading"
 	case dm.Offered:
-		title = "a Accept"
+		title = "Needs approval"
 	case dm.Failed:
 		title = "r Retry"
 	case dm.Waiting:
@@ -138,10 +138,16 @@ func (m model) jobLine(j dm.Job, w int) string {
 			title = "Finding metadata"
 		}
 	case dm.Complete:
-		title = "Complete"
+		title = "On this device"
+		if len(j.Progress) > 1 {
+			title = "All copies ready"
+		}
 		for _, p := range j.Progress {
 			if p.State != dm.Complete {
 				title = "Local complete"
+				if p.Online && dm.Active(p.State) {
+					title = "Mirroring"
+				}
 				break
 			}
 		}

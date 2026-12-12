@@ -32,6 +32,7 @@ type Client interface {
 type Search func(context.Context, catalog.Settings, string) <-chan catalog.Batch
 
 type model struct {
+	navigation
 	ctx                                          context.Context
 	client                                       Client
 	search                                       Search
@@ -92,6 +93,10 @@ func RunAt(ctx context.Context, client Client, settings catalog.Settings, search
 		m.input.Blur()
 		m.layout, m.transfer, m.jobID, m.deviceID = transferView, true, jobID, deviceID
 	}
+	return runProgram(ctx, m)
+}
+
+func runProgram(ctx context.Context, m model) error {
 	_, err := tea.NewProgram(m, tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
 	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
 		return ctx.Err()
@@ -121,7 +126,12 @@ func (m model) poll() tea.Msg {
 	return snapshotMsg{snapshot, err}
 }
 
-func (m model) Init() tea.Cmd { return tea.Batch(textinput.Blink, m.poll) }
+func (m model) Init() tea.Cmd {
+	if m.folders != nil {
+		return tea.Batch(textinput.Blink, m.poll, folderCommand(m.folders.Init()))
+	}
+	return tea.Batch(textinput.Blink, m.poll)
+}
 
 func (m model) job() dm.Job {
 	for _, j := range m.snap.Jobs {
@@ -133,13 +143,20 @@ func (m model) job() dm.Job {
 }
 
 func (m *model) refresh(snapshot dm.Snapshot) {
+	if newest, ok := newArrival(m.snap, snapshot); ok {
+		m.arrival = "Incoming · " + newest.Name
+		if newest.State == dm.Offered {
+			m.arrival = "Needs approval · " + newest.Name + " · j Jobs"
+		}
+		m.arrivalUntil = time.Now().Add(5 * time.Second)
+	}
 	target := ""
 	if m.selectPeers && m.targetRow > 0 && m.targetRow <= len(m.snap.Peers) {
 		target = m.snap.Peers[m.targetRow-1].ID
 	}
 	if m.pendingID != "" && slices.ContainsFunc(snapshot.Jobs, func(j dm.Job) bool { return j.ID == m.pendingID }) {
 		m.jobID, m.pendingID = m.pendingID, ""
-	} else if len(snapshot.Jobs) > 0 && m.pendingID == "" && !m.transfer && !m.files && !m.history && m.confirm == nil && terminal(m.job()) {
+	} else if len(snapshot.Jobs) > 0 && m.pendingID == "" && !m.transfer && !m.files && !m.history && !m.input.Focused() && !m.selectPeers && m.picker == nil && m.confirm == nil && terminal(m.job()) {
 		// A receiver can sit at a blank search box for hours. Bring a new
 		// arrival into view without interrupting someone inspecting a job.
 		newest := snapshot.Jobs[0]
@@ -330,13 +347,20 @@ func (m *model) useFolder(path string) tea.Cmd {
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
+	case folderMessage:
+		cmd := m.updateFolder(v.message)
+		return m, cmd
+	case hostMessage:
+		m.host, m.hostError = v.host, v.err
+		return m, nil
 	case tea.WindowSizeMsg:
 		m.width, m.height = v.Width, v.Height
 		m.input.Width = max(10, min(m.width-39, 88))
 		if m.picker != nil {
 			m.picker.SetHeight(max(4, m.height-10))
 		}
-		return m, nil
+		cmd := m.updateFolder(v)
+		return m, cmd
 	case snapshotMsg:
 		interval := 250 * time.Millisecond
 		if j := m.job(); j.State == dm.Running || j.State == dm.Verifying {
@@ -396,6 +420,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	key, ok := msg.(tea.KeyMsg)
 	if ok && key.String() == "ctrl+c" {
 		return m, tea.Quit
+	}
+	if ok {
+		if key.String() == "f2" || m.page != pageMain || m.showFolders {
+			cmd := m.navigate(key)
+			return m, cmd
+		}
 	}
 	if m.picker != nil {
 		cmd := m.updatePicker(msg)

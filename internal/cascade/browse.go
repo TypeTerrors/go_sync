@@ -317,7 +317,7 @@ func (m model) helpScreen(l []string) {
 		hints("/", "Search or paste link", "Ctrl+O", "Open local file"),
 		hints("←→", "Category", "↑↓", "Move", "o", "Sort", "Space", "Mark"),
 		hints("d", "Download", "D", "Choose folder", "Enter", "Details"),
-		hints("s", "Sources", "u", "Choose receivers", "b", "Peer sidebar"),
+		hints("s", "Sources", "u", "Choose receivers", "b", "Peer sidebar", "F2", "Go to"),
 		"",
 		hot("Transfers"),
 		hints("j", "Jobs", "[ ]", "Previous / next", "↑↓", "Peer", "Enter", "Inspect"),

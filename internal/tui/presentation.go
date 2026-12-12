@@ -221,7 +221,7 @@ func (m model) View() string {
 	if len(lines) > height {
 		hint = fmt.Sprintf("PgUp/PgDn · %d–%d/%d", start+1, min(len(lines), start+height), len(lines))
 	}
-	foot := ansi.Truncate("q / Ctrl+C Detach · transfers keep running", width, "…")
+	foot := ansi.Truncate("q / Ctrl+C Detach · transfers keep running · F2 Go to", width, "…")
 	foot += "\n" + versionFooter(width, hint, clean(m.buildVersion))
 	return lipgloss.NewStyle().Padding(1, 2).Render(body + "\n\n" + mutedStyle.Render(foot))
 }
