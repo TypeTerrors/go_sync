@@ -66,6 +66,7 @@ def exercise(lab, name, other, label, native):
     status = lambda: lab.command(name, "peer", "status", "--profile", lab.profile(name))
     before = status()
     assert before["running"] and not before["permanent"]["configured"]
+    assert before["role"] == "service"
     hits = sum(lab.feed.hits.values())
     lab.feed.limit = 3*MIB
     with tray(lab, name, native) as menu:
@@ -73,6 +74,7 @@ def exercise(lab, name, other, label, native):
             check_terminal(lab, name, menu)
         with lab.terminal(name, "--mode=terminal", "--profile", lab.profile(name)) as ui:
             ui.wait("Search or paste")
+            ui.wait("Connected to service")
             ui.send(lab.feed.url(label) + "\r")
             ui.wait(label + ".bin")
             job_id = until("job ID", lambda: next((j["id"] for j in status()["downloads"].get("jobs", [])
@@ -135,7 +137,10 @@ def check_order(binary):
             if order == "background":
                 lab.command("Atlas", "--mode=background", "--profile", profile)
             if order == "terminal":
-                stack.enter_context(launch_terminal())
+                first_window = stack.enter_context(launch_terminal())
+                first_window.wait("Send only")
+                original = status()
+                assert original["role"] == "interactive"
             with ThreadPoolExecutor(max_workers=1) as pool:
                 concurrent = pool.submit(launch_terminal) if order == "simultaneous" else None
                 stack.enter_context(tray(lab, "Atlas", True))
@@ -143,6 +148,11 @@ def check_order(binary):
                 if order != "terminal":
                     stack.enter_context(concurrent.result() if concurrent else launch_terminal())
             last = status()
+            assert last["role"] == "service" and first["role"] == "service"
+            if order == "terminal":
+                first_window.wait("Connected to service")
+                assert original["pid"] == last["pid"]
+                assert original["downloads"]["device"]["id"] == last["downloads"]["device"]["id"]
             assert all(first[k] == last[k] for k in ("pid", "socket", "group"))
             log = (profile / "host.log").read_text()
             assert "another GoSync daemon" not in log and log.count("GoSync listening") == 1
@@ -160,7 +170,7 @@ def fresh_tray(binary):
         lab.command("Studio", "--mode=background", "--name", "Studio")
         with tray(lab, "Atlas", True, default_launch=True) as menu:
             host = status(lab, "Atlas")
-            assert host["lan"] == "open"
+            assert host["lan"] == "open" and host["role"] == "service"
             connected(lab, "Atlas", "Studio")
             lab.feed.limit = 4*MIB
             job = lab.downloads("Studio", "add", lab.feed.url("Horizon"))["id"]

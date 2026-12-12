@@ -124,11 +124,21 @@ def coords(node):
 
 
 def panel_button():
+    slots = set()
     for n in nodes():
-        if n.get_role_name() == "push button":
+        role = n.get_role_name()
+        if role in ("push button", "filler"):
             a, b, w, h = coords(n)
             if a > 1250 and 0 <= b < 32 and w > 8 and h > 8:
-                return a + w // 2, b + h // 2
+                if role == "push button":
+                    return a + w // 2, b + h // 2
+                if w == 37 and h == 36 and b == 0:
+                    slots.add((a + w // 2, b + h // 2))
+    # At login the Xfce wrapper may expose only its container to AT-SPI.
+    # This fixture has a single-icon tray. Confirm the installed D-Bus owner
+    # and the exact occupied slot before opening it.
+    if len(slots) == 1 and exported_menu():
+        return slots.pop()
 
 
 def panel():
@@ -494,7 +504,7 @@ def desktop_start():
         prerequisite="After the first launch, select GoSync from Applications or use the desktop flag shown here.",
     )
     new_shell()
-    command(c, "gosync --mode=desktop", "Start the tray for the selected profile.", run=False)
+    command(c, "gosync --tray", "Start the tray for the selected profile.", run=False)
     key("Return")
     until("icon", panel_button)
     until("ready", lambda: any("Peer ready" in item for item in exported_menu() or []))
@@ -528,7 +538,7 @@ def install():
         "A03",
         "Install the Ubuntu desktop package",
         size=(904, 650),
-        prerequisite="Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.",
+        prerequisite="Use a verified .deb for your CPU. Launch with gosync --tray for automatic discovery. This example chooses the optional invitation setup. The guest already has a terminal and indicator.",
     )
     new_shell()
     command(
@@ -542,12 +552,12 @@ def install():
     until("shell prompt", lambda: tty_text().strip().endswith("$"))
     c.add("Enter", "Review the package name and wait for setup.")
     command(c, "gosync --version", "Check the installed build before launching it.", "commit ")
-    command(c, "gosync --mode=desktop --setup", "Open the optional first-launch menu.", run=False)
+    command(c, "gosync --tray --setup", "Open the optional first-launch menu.", run=False)
     key("Return")
     wait_window("This device")
     c.add("Enter", "Choose how this device will receive files on first launch.")
     key("Home", "Down")
-    c.add("↓", "Select Create a group to pair devices later.")
+    c.add("↓", "Choose Create a group for invitation-only sharing.")
     key("Return")
     until("secure startup", lambda: status().get("group"))
     key("ctrl+d")
@@ -846,7 +856,7 @@ def welcome():
             Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "gosync" / "selected-peer.json"
         ).exists()
         subprocess.run(
-            ["gosync", "--mode=desktop", "--setup"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            ["gosync", "--tray", "--setup"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
     wait_window("This device")
     a, b, w, h = geometry()
@@ -856,7 +866,7 @@ def welcome():
 def local_only():
     welcome()
     c = Native("E42", "Keep the first desktop launch local", size=(854, 676))
-    c.add("Launch", "Run gosync --mode=desktop --setup on a fresh profile.")
+    c.add("Launch", "Run gosync --tray --setup on a fresh profile.")
     key("Home")
     a, b, w, h = geometry()
     pointer(a + w - 55, b + 96)
@@ -1561,7 +1571,7 @@ def desktop_join():
                 "Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.",
                 size=(921, 824),
             )
-            c.add("Launch", "Run gosync --mode=desktop --setup on the new device.")
+            c.add("Launch", "Run gosync --tray --setup on the new device.")
             key("Down")
             c.add("↓", "Create a group is for the first device in a new group.")
             key("Down")
@@ -2055,7 +2065,7 @@ def start_group():
             "On the first device, use a fresh profile. Each other device should join using its own invitation.",
             size=(884, 770),
         )
-        c.add("Launch", "Run gosync --mode=desktop --setup on the first device.")
+        c.add("Launch", "Run gosync --tray --setup on the first device.")
         key("Home", "Down")
         c.add("↓", "Choose Create a group for a new set of devices.")
         key("Return")
@@ -2096,7 +2106,7 @@ def welcome_folders(existing):
             else "Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
             size=(927, 805),
         )
-        c.add("Launch", "Run gosync --mode=desktop --setup on a fresh profile.")
+        c.add("Launch", "Run gosync --tray --setup on a fresh profile.")
         key("End")
         if not existing:
             key("Up")

@@ -20,18 +20,21 @@ For the animations, extract the separate `gosync-walkthroughs.zip` with its medi
 
 ## Start a peer
 
-Pick a starting point. The terminal and tray control the same selected profile. They can stay open together.
+Use the same binary on every machine. On a laptop, run `gosync` in a terminal. On each machine that should receive and keep files, run `gosync --service`. A trusted LAN needs no invitation or folder selection. For Docker on a Plex server, follow the [Linux container guide](DOCKER.md).
 
 | Start from | What happens |
 | --- | --- |
-| **GoSync** in Applications or `gosync --mode=desktop` | Open desktop controls. **Search & Download…** opens the terminal on this peer. [Ubuntu example](walkthroughs/startup.md#a04-ubuntu) |
-| `gosync --mode=terminal` or `gosync downloads` | [Open Downloads](walkthroughs/startup.md#a05). A fresh profile [discovers download peers automatically](walkthroughs/startup.md#a23). Existing profiles keep their settings. |
-| `gosync --mode=background` or `gosync peer start` | [Start the selected downloads peer](walkthroughs/startup.md#a06) with no window. On a clean machine this starts Open LAN. |
-| `gosync --mode=background --network -` | [Enter a shared phrase](walkthroughs/startup.md#a24) once on each device to restrict membership. Use `--mode=terminal` to open Search too. |
-| `gosync --mode=terminal --setup` or `gosync --mode=desktop --setup` | On a new profile, choose local use or [an invitation-only group](DOWNLOADS.md#invitation-only-groups). |
-| `gosync peer status` | [Check without starting](walkthroughs/startup.md#a18). Add `--json` for structured output. `peer attach` can start a peer and print status. |
-| `gosync downloads host --profile DIR` | [Keep the host in the foreground](walkthroughs/startup.md#a07) for a supervisor. Use its controls to stop it. |
-| `gosync` or `gosync --config FILE` | Run the saved permanent workspace as a foreground service. Existing scripts keep their original behavior. |
+| `gosync` in a fresh interactive terminal | [Search opens](walkthroughs/startup.md#a05) on a temporary **Send only** peer. It [discovers services](walkthroughs/startup.md#a23) and sends what you start here. Files from elsewhere stay off this device. |
+| `gosync` on a running downloads service | **Connected to service** means the terminal controls the existing host and keeps its receiving policy. Closing the terminal leaves the service running. |
+| `gosync --service` | [Start or reuse a persistent peer](walkthroughs/startup.md#a06). A fresh profile receives automatically. Starting it while a temporary download runs keeps the same process, identity and transfer. |
+| `gosync --service --foreground` | [Run under a supervisor](walkthroughs/startup.md#a07) or Docker. Use that supervisor to stop it. |
+| **GoSync** in Applications or `gosync --tray` | Open [desktop controls](walkthroughs/startup.md#a04-ubuntu) for a persistent peer. **Search & Download…** opens the terminal on it. |
+| `gosync --status` | [Check without starting](walkthroughs/startup.md#a18). Add `--json` for the role, process owner and delivery details. |
+| `gosync --service --network -` | [Enter a shared phrase](walkthroughs/startup.md#a24) once per device to restrict membership. On the laptop use `gosync --mode=terminal --network -`. |
+| `gosync --mode=terminal --setup` or `gosync --tray --setup` | On a new profile, optionally choose local use or [an invitation group](DOWNLOADS.md#invitation-only-groups). |
+| `gosync` with a saved default permanent workspace, or `gosync --config FILE` | Run the existing foreground sync service. Use `gosync --mode=terminal` for the download interface. Bare non-interactive scripts retain the workspace startup path. |
+
+The original commands still work. `downloads` and `--mode=terminal` open the terminal, `--mode=desktop` opens the tray, and `--mode=background` or `peer start` starts a service. `downloads host` runs in the foreground. `peer status` is read-only. `peer attach` can start a service.
 
 **For a receiver that needs no attention**, [start the peer](DOWNLOADS.md#connect-your-computers) and enable **Start peer at login** in Settings. Leave receiving on **Automatic**. You can keep the tray hidden. For one session, `gosync --mode=background` is sufficient.
 
@@ -43,7 +46,8 @@ If you have several saved setups, select one in the startup chooser. From a shel
 
 | Action | Background work | Interface and next login |
 | --- | --- | --- |
-| **q** in navigation, **Ctrl+C** in the TUI, or closing its terminal | Downloads, relays, folder sessions and sync continue on the host. | Reopen [the same job](walkthroughs/downloads-cli.md#f35) from the tray or terminal. |
+| **Ctrl+C** or **q** in navigation on a temporary peer | The last terminal checks for unfinished work and a fresh service copy for every shared job. **Keep running** is the default if either check fails. | **Quit and resume later** keeps local progress. In Transfers use **p** to resume or **r** to retry delivery of a retained file. Closing the terminal window abruptly can skip the warning. |
+| Close a terminal attached to a service | Downloads, relays, folder sessions and sync continue on the host. | Reopen [the same job](walkthroughs/downloads-cli.md#f35) from the tray or terminal. |
 | Close Settings or Activity | No change. | The tray stays available. |
 | **Quit Tray · keep peer running** | No change. [See the running peer](walkthroughs/desktop.md#e23-ubuntu). | The tray closes. Its login setting stays as selected. |
 | **Pause or Resume Sync** | Only permanent sync pauses. Downloads and temporary transfers continue. | Resume from the same control. |
@@ -64,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh
 
 The installer selects a compatible published package, checks its SHA-256 digest and opens GoSync when a graphical session is available. Ubuntu asks for administrator access during package installation. macOS installs in `~/Applications/GoSync.app` by default. Review the options below before using this on a machine with an existing installation.
 
-**Trust matters.** By default any compatible GoSync peer on your reachable private LAN can send and receive new downloads. Use a strong shared phrase on every device before downloading on a shared network. The older **Open LAN** option for permanent folders lets other peers in the same LAN group read, edit and delete shared files without authentication or encryption. Only use it on an isolated, trusted network. Keep separate backups and use [mutual TLS](GUIDE.md#trusted-lan-setup) for authenticated folder sync.
+**Trust matters.** On Open LAN, nearby GoSync installations can receive your shared downloads. An automatic service can also receive theirs. Use a strong shared phrase on every device before downloading on a shared network. The older **Open LAN** option for permanent folders lets other peers in the same LAN group read, edit and delete shared files without authentication or encryption. Only use it on an isolated, trusted network. Keep separate backups and use [mutual TLS](GUIDE.md#trusted-lan-setup) for authenticated folder sync.
 
 ## Platform notes
 
@@ -85,12 +89,16 @@ If `curl` is missing, install it with Ubuntu's package manager first.
 
 ## Updating an existing installation
 
+**Changed terminal lifetime.** Earlier versions left a downloads host running after the last window closed. A new standalone terminal now ends with its last window. For unattended receiving or relay, start `gosync --service` or use the login service. Existing background hosts continue until stopped. Older receivers can transfer data but cannot prove a saved copy to the new sender. Upgrade the receiving services before depending on **Safe to disconnect**.
+
 1. Check `gosync peer status` and finish active moves. Choose **Stop GoSync**, then **Quit Tray**. Stop any separate CLI daemon through its owner.
 2. Keep the previous binaries. Back up the stopped profile including identity, private state, configuration and any data you need to restore. Keep this backup private and separate from synchronized folders.
 3. Install the matching package. Use the same release installer only when updating to a published release.
 4. Open GoSync. Check the selected profile before choosing **Start GoSync**. Compare the device and group, inbox, policy, login settings and history with your previous setup. Try a small test transfer.
 
 For rollback, stop the new host and keep its current data separately. Restore the previous program and its matching stopped state together. Preserve files created since the backup. Avoid opening a newer database with an older binary. Never run the restored identity and the upgraded one at the same time.
+
+Restore the original inbox **in place** on the original volume. Recreating a directory with the same name can change its identity. **Needs folder** protects a paused download from writing to the wrong disk. Reconnect the original volume and retry. A different folder must be chosen through the receiving controls, never by editing a saved volume identifier.
 
 Updates preserve configuration, synchronized files, security settings, and state.
 A running daemon/tray or loaded Mac LaunchAgent blocks replacement. On macOS an

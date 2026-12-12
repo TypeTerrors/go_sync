@@ -55,7 +55,7 @@ The receiver got its first chunks before the source finished. Both files have th
 
 Ubuntu · [Play 16 s GIF](../media/walkthroughs/a03-ubuntu.gif) · [Full-size still](../media/walkthroughs/a03-ubuntu.png)
 
-This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.
+Use a verified .deb for your CPU. Launch with gosync --tray for automatic discovery. This example chooses the optional invitation setup. The guest already has a terminal and indicator.
 
 [![Install the Ubuntu desktop package](../media/walkthroughs/a03-ubuntu.png)](../media/walkthroughs/a03-ubuntu.gif)
 
@@ -72,14 +72,14 @@ This recording shows an earlier first launch. To see this optional menu now, run
    gosync --version
    ```
 
-4. **Type** · Use the Applications entry or start it from your shell.
+4. **Type** · Open the optional first-launch menu.
 
    ```sh
-   gtk-launch gosync-desktop
+   gosync --tray --setup
    ```
 
 5. **Enter** · Choose how this device will receive files on first launch.
-6. **↓** · Select Create a group to pair devices later.
+6. **↓** · Choose Create a group for invitation-only sharing.
 7. **Tray** · Confirm with Enter, then open the indicator at the top right.
 
 The installed desktop package starts a peer without requiring a permanent sync folder.
@@ -97,7 +97,7 @@ After the first launch, select GoSync from Applications or use the desktop flag 
 1. **Type** · Start the tray for the selected profile.
 
    ```sh
-   gosync --mode=desktop
+   gosync --tray
    ```
 
 2. **Tray** · Open the new indicator. Read the device name and status.
@@ -407,9 +407,7 @@ Studio connected to the paired device by address with multicast disabled.
 
 ## Attach the terminal to a busy tray peer
 
-Ubuntu · [Play 14 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png)
-
-This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.
+Ubuntu · [Play 20 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png)
 
 [![Attach the terminal to a busy tray peer](../media/walkthroughs/a15-ubuntu.png)](../media/walkthroughs/a15-ubuntu.gif)
 
@@ -418,7 +416,10 @@ This recording uses an earlier Settings screen. To check the process ID now, cho
 3. **Point** · Choose Search & Download to attach a second interface.
 4. **Click** · The same job is active in the terminal.
 5. **3** · Expand Transfers. The verified byte count has increased.
-6. **Settings** · Use F2 then 4 to check which process owns this job.
+6. **F2** · Open the terminal menu to find Settings.
+7. **4** · Open Settings and check the device name.
+8. **↑** · Highlight Connection details.
+9. **Enter** · Confirm the original process ID in Connection details.
 
 The tray and terminal shared one job, one peer process and one upstream request.
 

@@ -49,8 +49,8 @@
     "title": "Download once and watch both copies grow"
   },
   "a03-ubuntu": {
-    "build": "GoSync dev-d72f08 (commit d72f08d1a1cc69bba1e6e0f7e88b4c469f9998a3)",
-    "bytes": 135334,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 197938,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "a03-ubuntu.gif",
@@ -60,10 +60,10 @@
       758
     ],
     "platform": "ubuntu",
-    "poster_sha256": "d620cec7e4193d9471c0085253762ff8f9a5ebbc861dc82c4a465f60720043e3",
-    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.",
+    "poster_sha256": "2b081bcc2068f0ed4f9015856370ef367069af574d04be41f47d94cd323a9690",
+    "prerequisite": "Use a verified .deb for your CPU. Launch with gosync --tray for automatic discovery. This example chooses the optional invitation setup. The guest already has a terminal and indicator.",
     "result": "The installed desktop package starts a peer without requiring a permanent sync folder.",
-    "sha256": "f2bf8d89be668ab7e82c06162ed7dfe4369b997814d1f01229453d41b74ffa89",
+    "sha256": "6fbb53f08d33dca60c7d74f0068d4726ea67fed4db76b3c896da23874e86d673",
     "steps": [
       {
         "command": "sudo apt install --no-install-recommends -y ./gosync-desktop-linux-arm64.deb",
@@ -80,9 +80,9 @@
         "text": "Check the installed build before launching it."
       },
       {
-        "command": "gtk-launch gosync-desktop",
+        "command": "gosync --tray --setup",
         "key": "Type",
-        "text": "Use the Applications entry or start it from your shell."
+        "text": "Open the optional first-launch menu."
       },
       {
         "key": "Enter",
@@ -90,7 +90,7 @@
       },
       {
         "key": "↓",
-        "text": "Select Create a group to pair devices later."
+        "text": "Choose Create a group for invitation-only sharing."
       },
       {
         "key": "Tray",
@@ -101,8 +101,8 @@
     "title": "Install the Ubuntu desktop package"
   },
   "a04-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 144168,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 151352,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "a04-ubuntu.gif",
@@ -112,13 +112,13 @@
       796
     ],
     "platform": "ubuntu",
-    "poster_sha256": "758cf43e84f2bcc5b1280116e6375e26911a414b8cd0089d8decae6ef6e5205c",
+    "poster_sha256": "7d30c115f90ed8fe9a2ecff8d694809bff12621356572a29a187053d4a446d64",
     "prerequisite": "After the first launch, select GoSync from Applications or use the desktop flag shown here.",
     "result": "Desktop mode attached to the same peer. A sync folder is optional.",
-    "sha256": "f2f4ea37f3519443da44b05d5b24be7319216cbd02075748a23173ef24f26224",
+    "sha256": "7a209f18b767f15e0f23168d03bd9ed789d68625d52b0a260732aa118be5e305",
     "steps": [
       {
-        "command": "gosync --mode=desktop",
+        "command": "gosync --tray",
         "key": "Type",
         "text": "Start the tray for the selected profile."
       },
@@ -638,10 +638,10 @@
     "title": "Connect by address without multicast"
   },
   "a15-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 195366,
-    "duration_ms": 13900,
-    "frames": 6,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 248931,
+    "duration_ms": 20200,
+    "frames": 9,
     "gif": "a15-ubuntu.gif",
     "id": "A15",
     "pixels": [
@@ -649,10 +649,10 @@
       932
     ],
     "platform": "ubuntu",
-    "poster_sha256": "3afe9474bb482f728deb472115c2fe85dc844d79daf54de79784fedb43141f0d",
-    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.",
+    "poster_sha256": "5fe28f2e710cb0190a9e2a267eb68707e07878c12d609ea4cce602ab4bf111bf",
+    "prerequisite": "",
     "result": "The tray and terminal shared one job, one peer process and one upstream request.",
-    "sha256": "11be0ea2a51c4c6dc99f8ec7d4b325f89946f27979cc7776763b55cf0118df9b",
+    "sha256": "4fe6e7862440043d3cf9848d3b5a806da7ce67524e19950d21dd450e6cbf52c7",
     "steps": [
       {
         "key": "Activity",
@@ -675,16 +675,28 @@
         "text": "Expand Transfers. The verified byte count has increased."
       },
       {
-        "key": "Settings",
-        "text": "Use F2 then 4 to check which process owns this job."
+        "key": "F2",
+        "text": "Open the terminal menu to find Settings."
+      },
+      {
+        "key": "4",
+        "text": "Open Settings and check the device name."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm the original process ID in Connection details."
       }
     ],
     "still": "a15-ubuntu.png",
     "title": "Attach the terminal to a busy tray peer"
   },
   "a16-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 163043,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 172768,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "a16-ubuntu.gif",
@@ -694,10 +706,10 @@
       932
     ],
     "platform": "ubuntu",
-    "poster_sha256": "cddb1f853770fd2057cbd6383d417fb141b4679047bd1d0d100e2f4091e19157",
+    "poster_sha256": "9679c78684f5e52c5480302ff6903887bfdb5428ad4f142af3c19d5f13579e85",
     "prerequisite": "",
     "result": "The tray joined a running peer without restarting its download.",
-    "sha256": "fe00e4e8fc7585582b2a1bb81ccdb78278fcabe05bc8a5168c4b98b1a29597e7",
+    "sha256": "f8e01f405cd5b412b2e56a3d3bdf2420090bdb18232987247aabc402ffeaa0d3",
     "steps": [
       {
         "key": "Paste",
@@ -876,8 +888,8 @@
     "title": "Stop the peer that owns a running job"
   },
   "a20-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 109196,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 110877,
     "duration_ms": 14800,
     "frames": 6,
     "gif": "a20-ubuntu.gif",
@@ -887,10 +899,10 @@
       804
     ],
     "platform": "ubuntu",
-    "poster_sha256": "0476338844fcc9ce3c677378e11cd0cc224ea02743d66a19c943061890ee063b",
+    "poster_sha256": "00b084bfde78ca2ac902d46694440b0a2bb488aac7a2b48720dbdb5e09f22872",
     "prerequisite": "In this Ubuntu account, Start peer at login and Show tray at login are on. The user manager has no lingering and this is the last session. Other desktop and logout policies can differ.",
     "result": "The service ended after the last logout and started again with the same device identity. The tray reopened independently through desktop autostart.",
-    "sha256": "bc5036ca266ba5cda58542d630a0a6728d0493e8fd38e38f1fa1a5b1e8c37c1c",
+    "sha256": "9f7233a0edd42c9fd1859eecdba4402421300c3ef8300bf7b45bd03d087839bf",
     "steps": [
       {
         "command": "systemctl --user is-enabled gosync",
@@ -3754,8 +3766,8 @@
     "title": "Add a destination with the folder picker"
   },
   "d09-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 138182,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 141180,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "d09-ubuntu.gif",
@@ -3765,10 +3777,10 @@
       886
     ],
     "platform": "ubuntu",
-    "poster_sha256": "01b11f3d2e39d1dd71e3d37fec69d60a1f265f380a7542af59cc042ce7b2b3de",
+    "poster_sha256": "2cab70d1a211edba8baca8698d13c5c31484051e9bbe072e2c2ae5779f0aac70",
     "prerequisite": "Start with the peer running. Open Settings from the tray.",
     "result": "Media is saved locally. No sender has access yet.",
-    "sha256": "e5be85fef4b8650f4e75f96ae8d6bfa5908f779bb0fd9e45c45c444c538a897d",
+    "sha256": "bf46ed9c8ca8037f487520f4ce8ccf9e0bd604793dee6f1214370b37f3b8afa9",
     "steps": [
       {
         "key": "Settings",
@@ -5347,8 +5359,8 @@
     "title": "Use the current directory as the inbox"
   },
   "e01-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 82337,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 86576,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e01-ubuntu.gif",
@@ -5358,10 +5370,10 @@
       912
     ],
     "platform": "ubuntu",
-    "poster_sha256": "145d96111a12711582cafa3f86b1a82dbcabfdd33f48eb449f96ef4272c1828e",
+    "poster_sha256": "40fda7c356fec348a1d94b2cf3ebb21efb8b8ab784a6090b01b4079a98696314",
     "prerequisite": "",
     "result": "The dashboard showed live activity, then returned to idle. Both files match.",
-    "sha256": "bf9dcde1cc3c73defa1aa170983ca613f911ddb78b4f977a2b83041161300f91",
+    "sha256": "9ee35ccbf4681b98ed17337bee8244fd37072e8fff6d87f1b7f89dd325525e0b",
     "steps": [
       {
         "key": "Tray",
@@ -5392,10 +5404,10 @@
     "title": "Open the Ubuntu dashboard"
   },
   "e02-ubuntu": {
-    "build": "GoSync dev-d72f08 (commit d72f08d1a1cc69bba1e6e0f7e88b4c469f9998a3)",
-    "bytes": 106040,
-    "duration_ms": 13900,
-    "frames": 6,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 142333,
+    "duration_ms": 18100,
+    "frames": 8,
     "gif": "e02-ubuntu.gif",
     "id": "E02",
     "pixels": [
@@ -5403,10 +5415,10 @@
       762
     ],
     "platform": "ubuntu",
-    "poster_sha256": "4b19f2bb44bf086a97b9be37ee8ba14b0d3457043e9a5bf4d009e63f9c141cde",
-    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.",
+    "poster_sha256": "a0cd8147397487bfcb85bcae3ad3e4d9574bde980248b0ee300fa69e2d661a0e",
+    "prerequisite": "",
     "result": "The terminal attached to the host that was already running behind the tray.",
-    "sha256": "cc52ab96c9de5b90704607ca549a5b09150bff06fc3b6a0ee4c3495f8cc3b90b",
+    "sha256": "91abc31b41e2dca86e2c6d177c9d7bb77a0d84e1446fb4a54d5e37c9d08a00c3",
     "steps": [
       {
         "key": "Tray",
@@ -5426,19 +5438,27 @@
       },
       {
         "key": "F2",
-        "text": "Use Go to when you want to confirm the attached device."
+        "text": "Open the terminal menu to find Settings."
       },
       {
         "key": "4",
-        "text": "Check the peer name and process ID in Settings."
+        "text": "Open Settings and check the device name."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm the original process ID in Connection details."
       }
     ],
     "still": "e02-ubuntu.png",
     "title": "Open Downloads from the Ubuntu tray"
   },
   "e03-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 149470,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 156364,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e03-ubuntu.gif",
@@ -5448,10 +5468,10 @@
       958
     ],
     "platform": "ubuntu",
-    "poster_sha256": "6e3c4a8491e69b6a41b30912e6f992b15429541df233bd5d172d184a80d06dd9",
+    "poster_sha256": "3fbc72d90a3d0b6f3943cb6df8c04596025d91c5a14bb1ad201017a6ff0a0323",
     "prerequisite": "",
     "result": "The Activity graph and transfer list updated on the original host. Both files match.",
-    "sha256": "9dc26444574e3863fe861a5b6e524b076d109de02c5babdcff0b203edf90948f",
+    "sha256": "a6b6f39202a2a68532d9f9dadba86b68cf24f93ea0b52417b7ac71bc4533763f",
     "steps": [
       {
         "key": "Tray",
@@ -5482,8 +5502,8 @@
     "title": "Read live traffic in Activity"
   },
   "e04-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 122624,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 120116,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e04-ubuntu.gif",
@@ -5493,10 +5513,10 @@
       958
     ],
     "platform": "ubuntu",
-    "poster_sha256": "96660ee434838c9acf76cad0ff2431964b465cfae31e25b119d3816b923f3d32",
+    "poster_sha256": "e0026dd187b0e056561cb55b9ee8e6984574ff8c4c5a1d7e7c78549511d19a00",
     "prerequisite": "",
     "result": "Studio changed from online to offline. Its identity stayed selected.",
-    "sha256": "9e4c3920daf13f69e1d7c067185dd155f46d33b81e79a6b3a65fc7bf3d1e609e",
+    "sha256": "235bef4bdba649ef1f6e5c72b0cd001f79432f1ec9a70598472f0d6b851ec4f8",
     "steps": [
       {
         "key": "Activity",
@@ -5523,8 +5543,8 @@
     "title": "Identify a paired peer"
   },
   "e05-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 163942,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 169332,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e05-ubuntu.gif",
@@ -5534,10 +5554,10 @@
       958
     ],
     "platform": "ubuntu",
-    "poster_sha256": "991bb0f5274b179703cc279d01ed0550be7a6fabce988ec78c2436caf0a0fc3f",
+    "poster_sha256": "697fa01b10547158922ec9ac67a66fdb47f4bb0ac37845215614f033c144f130",
     "prerequisite": "",
     "result": "The selected download opened in the terminal and both devices verified the file.",
-    "sha256": "cb9dd79639eed063e074bafee723cafbe83b39ec9ff9ffbfacf7b2551d2a4993",
+    "sha256": "5efc0bd8548be3e8adb482a00d21b4080b6e1a9497b32ede559bf9da71fc3da7",
     "steps": [
       {
         "key": "Activity",
@@ -5564,8 +5584,8 @@
     "title": "Open a specific download from Activity"
   },
   "e06-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 196644,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 206458,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "e06-ubuntu.gif",
@@ -5575,10 +5595,10 @@
       953
     ],
     "platform": "ubuntu",
-    "poster_sha256": "224eabc4f6f72acd1b0f6b597c2b1deae2d9e0e72be60fabe3c8da2ba641f2f4",
+    "poster_sha256": "c2d9bb930d461a9000c6d08ae66b1d367432a87a85518eda6d013277bf4164d4",
     "prerequisite": "This receiver uses Manual. Automatic receivers normally skip this step.",
     "result": "Approval cleared the alert and the local file matches the sender’s copy.",
-    "sha256": "0dac29f24563e66e904c57f4fea928efdcfa10e42d738f4e08e08fc5bd5924bb",
+    "sha256": "759a26b13b9557af100a23816576f08bb95d7f630d82ce7517dde1f0046d1f55",
     "steps": [
       {
         "key": "Tray",
@@ -5613,8 +5633,8 @@
     "title": "Review a download that needs attention"
   },
   "e07-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 90637,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 94206,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e07-ubuntu.gif",
@@ -5624,10 +5644,10 @@
       790
     ],
     "platform": "ubuntu",
-    "poster_sha256": "ed612a47061c094265e202bb4267357d5b8d73d75564d17a009f0d6d7b387510",
+    "poster_sha256": "7dbb123e3bcd545c6662104e12ef9936a7e3f7791f77b0cd2a9c77401f8e744e",
     "prerequisite": "",
     "result": "This terminal shares the tray’s peer. Closing it keeps sessions running.",
-    "sha256": "4aba1e6e648aa4770d1d5f0b786fe03bbc0efe1b0491a2dc99cfffb61c3679f3",
+    "sha256": "f767fa25761264c89efc60e8b60e7d6278a61ec0482a4f5f2bc1cdf93e0999ae",
     "steps": [
       {
         "key": "Tray",
@@ -5654,8 +5674,8 @@
     "title": "Open Transfer Manager from the tray"
   },
   "e08-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 74559,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 78524,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e08-ubuntu.gif",
@@ -5665,10 +5685,10 @@
       790
     ],
     "platform": "ubuntu",
-    "poster_sha256": "1a55f54e1dd23120cc682a547d37ce5a9436e905e2ad1cff5f54c9674e1a5079",
+    "poster_sha256": "ade3aca9a7701c6fb18f5a435b6e192b3d806b96e16aba90ad279b06cc0e6169",
     "prerequisite": "",
     "result": "GoSync opened the source picker. No session starts before review.",
-    "sha256": "4f44a97da7dca3a60e49064d2887180e386805b28cb46d5a3d68483c9df00a3e",
+    "sha256": "d30d92ceca5dfc5caeaf4e85500f62e76c77761c903bc6cdcad8cb3ec92f7add",
     "steps": [
       {
         "key": "Tray",
@@ -5695,8 +5715,8 @@
     "title": "Open the folder picker from the tray"
   },
   "e09-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 76949,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 76844,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e09-ubuntu.gif",
@@ -5706,10 +5726,10 @@
       776
     ],
     "platform": "ubuntu",
-    "poster_sha256": "1b4cfe91a7d5fb1514de355cc9dac48447a47f7a7d5720fca06c8607717e329b",
+    "poster_sha256": "f5ca20976ca6248e7eb49fa738ea64197c9d007f2747d7da5e38f823f2743628",
     "prerequisite": "",
     "result": "This is the current inbox. For a job saved elsewhere, use f in Transfers.",
-    "sha256": "192dfa67a35b6cad105b61f0cc02ae8c61aea358c44a728d5987f791663bce06",
+    "sha256": "390ca105bc128affc5155d3e5f62aadf10cd480ca18d8d472bdbaa2188b249ac",
     "steps": [
       {
         "key": "Tray",
@@ -5736,8 +5756,8 @@
     "title": "Find the current download inbox"
   },
   "e10-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 116924,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 117112,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e10-ubuntu.gif",
@@ -5747,10 +5767,10 @@
       788
     ],
     "platform": "ubuntu",
-    "poster_sha256": "75ad33f2d16e4946e87f7136e8086e109471a19b07ef9de9775d984536e6d2f2",
+    "poster_sha256": "934981570352d29f638506059ec5a77e8d13b9af01ce641abac1de75c0b1870c",
     "prerequisite": "",
     "result": "The opened directory is the same permanent root the live service reported.",
-    "sha256": "9dd8aeb97b15462e3e1f3ba780d26e94db3536c3a9a3d9276d89ebcf49c981b0",
+    "sha256": "6ebbe47500cca485a6ec1de48e93c4e3ff6fe8d89d66be16c764c78fc07489f9",
     "steps": [
       {
         "key": "Tray",
@@ -5777,8 +5797,8 @@
     "title": "Open the permanent sync folder"
   },
   "e11-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 122933,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 123085,
     "duration_ms": 13100,
     "frames": 5,
     "gif": "e11-ubuntu.gif",
@@ -5788,10 +5808,10 @@
       793
     ],
     "platform": "ubuntu",
-    "poster_sha256": "fb508775f2ec781a65a563f4f3bdb47e77ed1e86c0f62bad7948eccf5ce3d613",
+    "poster_sha256": "b83687938352ba5ce3cae3ff96b687de065f12f9548ee9887e9e25f953e20b0b",
     "prerequisite": "",
     "result": "The local scan timestamp advanced on the same service process.",
-    "sha256": "db6470881e0ae24e3559a9a500ec7281876fd9b0af9d202d394a30d7c52140bc",
+    "sha256": "8527dd7f96abf8b37de7512c4c1de662b2d60edd0cdb6392088b09c08fc47d8c",
     "steps": [
       {
         "key": "Tray",
@@ -5818,8 +5838,8 @@
     "title": "Ask the service to rescan now"
   },
   "e12-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 147331,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 151249,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e12-ubuntu.gif",
@@ -5829,10 +5849,10 @@
       802
     ],
     "platform": "ubuntu",
-    "poster_sha256": "499110329b2307fb95d5aacd9d38943bed76f6f12af8ebca72bd46cf8badb28a",
+    "poster_sha256": "657fe240d89e6065a9df935b18e66ecef476a04f66860edaa589cc2a62871ee4",
     "prerequisite": "",
     "result": "The new service process retained the device identity and job ID. The completed file matched the source.",
-    "sha256": "291a59b004d86d17e66d49b69049b4d864c2fc079925f6f6e8d000078a06f4f8",
+    "sha256": "f743742ff02b29a49ca4f9f84cc72ef6179cabcb56559fb8edc39e29e9ef1e72",
     "steps": [
       {
         "key": "Tray",
@@ -5863,8 +5883,8 @@
     "title": "Start the selected Ubuntu service"
   },
   "e13-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 81431,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 81561,
     "duration_ms": 12700,
     "frames": 5,
     "gif": "e13-ubuntu.gif",
@@ -5874,10 +5894,10 @@
       790
     ],
     "platform": "ubuntu",
-    "poster_sha256": "e846b3cbc207f474ab9a15be5a5a617dd2f9a564b8701b27af3d3dbc10f9170c",
+    "poster_sha256": "c35ef0ab5a533616ec149dbaec796eccb3948d3404a7c32cfdfad15c05231560",
     "prerequisite": "Use Stop when you intend to interrupt work on this computer. Quit Tray keeps the peer running.",
     "result": "The selected service stopped and its active download paused until the next start.",
-    "sha256": "9e24541079f1d5eaf92b566b7607b07054ba0d33aeffdaa530866b22ade93ffe",
+    "sha256": "5b666839c1966c5058c4a52e1d4a81ead5f92863421ce55f4cf03cf7656a7696",
     "steps": [
       {
         "key": "Tray",
@@ -5904,8 +5924,8 @@
     "title": "Stop the Ubuntu peer and its jobs"
   },
   "e14-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 124131,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 128524,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e14-ubuntu.gif",
@@ -5915,10 +5935,10 @@
       911
     ],
     "platform": "ubuntu",
-    "poster_sha256": "a5ac50ecf6fce74f9d22ce4014e0a1fe8e63a1eaaf2da25506d53408f612a4ed",
+    "poster_sha256": "4e8fa1349b0e1a958306820ddefc84c0178117f1f97422e299b9d56c60eeafec",
     "prerequisite": "",
     "result": "You can identify the active host, policy and profile without changing any settings.",
-    "sha256": "6e09bce6ea1c08b1b0fc32d814002027951973fc0b14aa0cf976a72980b5df16",
+    "sha256": "457f18ec440e4e2f1ac4f082ea42c27dccf93c22d1b79174ae6151ac4fd15257",
     "steps": [
       {
         "key": "Tray",
@@ -5949,8 +5969,8 @@
     "title": "Check the active profile in Settings"
   },
   "e15-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 195572,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 170148,
     "duration_ms": 18300,
     "frames": 7,
     "gif": "e15-ubuntu.gif",
@@ -5963,7 +5983,7 @@
     "poster_sha256": "c923c27884f83e1d0e1efeadb129d1dc19402562d6e38483cd2478d9b9e80448",
     "prerequisite": "Stop the current peer before switching profiles. Choose Folder creates an Open LAN configuration. Use Existing lets you select a configuration with mutual TLS.",
     "result": "GoSync prepared a separate folder profile. No files were sent. Start is a separate action.",
-    "sha256": "2ef20b4e858c8eb8be2f00fb3f74110bfbf12ca8278f9dd989204292d9690128",
+    "sha256": "5901700a1af7e5ab065286ad7e1527d8306db41f7360193b2957b761faff0dc0",
     "steps": [
       {
         "key": "Settings",
@@ -5998,8 +6018,8 @@
     "title": "Prepare a permanent folder without starting"
   },
   "e16-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 258443,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 256461,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "e16-ubuntu.gif",
@@ -6012,7 +6032,7 @@
     "poster_sha256": "932d594b01ee2386df136c1ae29ed754390a625eb52f8f6bbad6dbd178f04b95",
     "prerequisite": "Use a trusted local configuration with the original state and identity files. Stop the current peer before switching.",
     "result": "The imported configuration kept its previous job, device identity and history.",
-    "sha256": "58b0c7422aa9279fd394437be6043880b8efe5dd09732b100ec88562c0c49296",
+    "sha256": "2744e698271041c0ed81cf0b66d7087308f611daf2c95e6ceccb5d6ff00acd19",
     "steps": [
       {
         "key": "Settings",
@@ -6047,8 +6067,8 @@
     "title": "Reuse an existing secure configuration"
   },
   "e17-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 176061,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 152088,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e17-ubuntu.gif",
@@ -6061,7 +6081,7 @@
     "poster_sha256": "71427dde36bf6628e9d4e5f0fd60984d7bd4624dc27a74769e911a7a580ee5d8",
     "prerequisite": "Stop this peer first. Existing sessions keep their own paths.",
     "result": "New automatic folder transfers will use Incoming. Existing jobs and the download inbox are unchanged.",
-    "sha256": "10cba903a4ff7f395a527d4676079ac53cef2751a4d8503a2dcd5fbeb70418b3",
+    "sha256": "93637385b8ce353ac1939d01c479bad7ee4bade29e8a050e0c6dd0a2ca3bd4b5",
     "steps": [
       {
         "key": "Settings",
@@ -6092,8 +6112,8 @@
     "title": "Change the temporary transfer inbox"
   },
   "e18-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 106895,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 106982,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "e18-ubuntu.gif",
@@ -6103,10 +6123,10 @@
       886
     ],
     "platform": "ubuntu",
-    "poster_sha256": "980f9b9bc9b8fbd848e771cd7dd196efffb33da95166c1cb10d3bca5354fe420",
+    "poster_sha256": "8d9e8c2748b0884ace032b9c849db8b6f6421ea92f392b6bec78457ff71d39b4",
     "prerequisite": "",
     "result": "New automatic folder sessions get their own subfolders here. Download destinations are separate.",
-    "sha256": "b19bc7a9ad185a3f12b604cf4be37acc68d4946942ddc232d75bd193aa77b2b0",
+    "sha256": "226ae1881aeeddd96a72f990503065448c8ee938d3e96d0a9974d38da31b7577",
     "steps": [
       {
         "key": "Settings",
@@ -6129,8 +6149,8 @@
     "title": "Open the incoming folder in Ubuntu"
   },
   "e19-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 158435,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 158323,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "e19-ubuntu.gif",
@@ -6140,10 +6160,10 @@
       886
     ],
     "platform": "ubuntu",
-    "poster_sha256": "8ec81db5c0a781c4ab8ac387f97d9f7f32eeebb6cbac540f18e367fd7be1a8ba",
+    "poster_sha256": "698ed6f512273935dd79feea438899d854e40048c7bcfb708ed2c7899ea1b33f",
     "prerequisite": "",
     "result": "The selected profile is open. Keep identity files and private state off shared drives.",
-    "sha256": "6ca87fd56de5048596d98fd52fd6025200ebd4e3d46df5c81b7319abd47899e0",
+    "sha256": "0d3103d4530889ac84a1e22a8aa3fc3c4c714a995a56bf45557d2cd6019e6802",
     "steps": [
       {
         "key": "Settings",
@@ -6166,8 +6186,8 @@
     "title": "Find the private profile folder"
   },
   "e20-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 96057,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 76882,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "e20-ubuntu.gif",
@@ -6177,10 +6197,10 @@
       776
     ],
     "platform": "ubuntu",
-    "poster_sha256": "4de9e661a872caeb8d46dd9039968fbf8ffa0b57e95c999889b465feeb6a74ba",
+    "poster_sha256": "3176df53fc4e1966a9abb51a49c81c788f125cd37371d65951b012daaea0f5d0",
     "prerequisite": "",
     "result": "The last startup event matches the current service PID and port. Review logs for private fields before sharing.",
-    "sha256": "2ba8efb6c384583f12ccd277ec66d7d53037b096d60d0adbc184efabbdf4fa16",
+    "sha256": "6e08e88b7816ad267d1eb5b12933b8a0b7bd95ff2feb88a9c8886faeb11f634a",
     "steps": [
       {
         "key": "Tray",
@@ -6203,8 +6223,8 @@
     "title": "Read recent service events"
   },
   "e21-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 90383,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 90446,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e21-ubuntu.gif",
@@ -6217,7 +6237,7 @@
     "poster_sha256": "f9148aba83e702c25278a514e9bef096e40898a70e5d554edbc1f754d19a781a",
     "prerequisite": "",
     "result": "The user service is enabled for future logins. The current host and tray preference stayed unchanged.",
-    "sha256": "4acc9c5288ed02d28f453ee7c860b076bd3359dc3be07fd4f498742b505181f2",
+    "sha256": "bcf7f82946ebc8d81efcc2cb93bde45717559bfc1c42442f28c237da5834517a",
     "steps": [
       {
         "key": "Tray",
@@ -6244,8 +6264,8 @@
     "title": "Start the Ubuntu peer at login"
   },
   "e22-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 88359,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 88374,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e22-ubuntu.gif",
@@ -6258,7 +6278,7 @@
     "poster_sha256": "1ec0b3657ff84bdb1db6f70845d68314492abe8afaaffe55b7dc65be9b327c39",
     "prerequisite": "",
     "result": "The desktop autostart entry is installed. The peer’s user service preference stayed unchanged.",
-    "sha256": "4f266c337e75f8cb17f0209a38a1766618c04323bcbe7170b3ac84ba4348295b",
+    "sha256": "f7e68afbab2a9214fd573888bdf972b977f9bf7eee86c62d8d27dc5eeba9d24a",
     "steps": [
       {
         "key": "Tray",
@@ -6285,10 +6305,10 @@
     "title": "Show the Ubuntu tray at login"
   },
   "e23-ubuntu": {
-    "build": "GoSync dev-d72f08 (commit d72f08d1a1cc69bba1e6e0f7e88b4c469f9998a3)",
-    "bytes": 112277,
-    "duration_ms": 12000,
-    "frames": 5,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 168245,
+    "duration_ms": 18100,
+    "frames": 8,
     "gif": "e23-ubuntu.gif",
     "id": "E23",
     "pixels": [
@@ -6296,10 +6316,10 @@
       768
     ],
     "platform": "ubuntu",
-    "poster_sha256": "2d3a83e75bd93c13c0ccd71b7730287978b2989fd5e6df07c62844d31e7852bd",
-    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.",
+    "poster_sha256": "6326c8984f03860875f97f1a97bc8e3b73e23525f0efb40b3f3031414333da59",
+    "prerequisite": "",
     "result": "Closing the tray left the host running. The same job reached both devices and their files match.",
-    "sha256": "81ee5ff41a71811e5edc1fad3cf4ae840e596193147546bc875335ae75b789dc",
+    "sha256": "f3e36e7254cd87ac72cfae77485e36eefd3e3e9f42f27fbb5e68db417d981cc8",
     "steps": [
       {
         "key": "Tray",
@@ -6318,16 +6338,28 @@
         "text": "Both peers finish verification while the tray is closed."
       },
       {
-        "key": "Settings",
-        "text": "Use F2 then 4 to check the original process ID."
+        "key": "F2",
+        "text": "Open the terminal menu to find Settings."
+      },
+      {
+        "key": "4",
+        "text": "Open Settings and check the device name."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm the original process ID in Connection details."
       }
     ],
     "still": "e23-ubuntu.png",
     "title": "Quit the tray and keep a transfer running"
   },
   "e24-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 145045,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 145309,
     "duration_ms": 15300,
     "frames": 6,
     "gif": "e24-ubuntu.gif",
@@ -6337,10 +6369,10 @@
       892
     ],
     "platform": "ubuntu",
-    "poster_sha256": "6c0d9b43107476fcb9be80878d9fcd5063ef29e67e192c79962206bf2c639ce3",
+    "poster_sha256": "758f32441d0f7836b78cedba6e0fe308c786cddc33bfd002608b27b267888f9e",
     "prerequisite": "Use this on your own test installation after transfers finish. This action stops the managed peer and removes login integration.",
     "result": "The service and autostart entry are gone. The profile settings and downloaded file are byte-for-byte unchanged.",
-    "sha256": "e56418ef28df603d7252cc3c0d99f28588ba17a94cb9e3899c27ce11b3cb045c",
+    "sha256": "b654cd1a8827d545e184ea180aac3217c68ea6e362b93be30e1410c7d554baa1",
     "steps": [
       {
         "key": "Settings",
@@ -6373,10 +6405,10 @@
     "title": "Remove the Ubuntu user service"
   },
   "e25-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 155143,
-    "duration_ms": 15200,
-    "frames": 6,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 246226,
+    "duration_ms": 21500,
+    "frames": 9,
     "gif": "e25-ubuntu.gif",
     "id": "E25",
     "pixels": [
@@ -6384,10 +6416,10 @@
       796
     ],
     "platform": "ubuntu",
-    "poster_sha256": "3c08089cdb538250495bf148712120acaf67083749549a08c1470ccefb8fc463",
-    "prerequisite": "This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**. The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.",
+    "poster_sha256": "919853596030b14405f723688be9437eed7ec0b828fe19eb3cef487c07252f1c",
+    "prerequisite": "The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.",
     "result": "The existing shell connected successfully without changing the running peer.",
-    "sha256": "1781a35d9cf4ec1d3a1e4e9d9f9dbc72aee09c05ceac8fa7b81935020c4b23d9",
+    "sha256": "ac40ef91c2e06015825ae20e7c66f290022aeca0ef6ae9e7ae9f96ad65e19e09",
     "steps": [
       {
         "key": "Tray",
@@ -6411,16 +6443,28 @@
         "text": "The terminal interface opens on your running peer."
       },
       {
-        "key": "Check",
-        "text": "Verify the device and process ID in Settings."
+        "key": "F2",
+        "text": "Open the terminal menu to find Settings."
+      },
+      {
+        "key": "4",
+        "text": "Open Settings and check the device name."
+      },
+      {
+        "key": "↑",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm the original process ID in Connection details."
       }
     ],
     "still": "e25-ubuntu.png",
     "title": "Use an existing terminal on Ubuntu"
   },
   "e26-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 152136,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 166151,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e26-ubuntu.gif",
@@ -6430,10 +6474,10 @@
       877
     ],
     "platform": "ubuntu",
-    "poster_sha256": "88ea7c1d3026ee8e70a189f4195bed021ff3f5877023cfdcf1a8d6879cec0bcc",
+    "poster_sha256": "883c2d36452d0d91b154fe8ea6d216a91e0e50cf8dcf768736a2a767f238fd1c",
     "prerequisite": "",
     "result": "Use the original terminal or supervisor to stop the foreground process. The tray left it running.",
-    "sha256": "66edc1aa188560ab817d1005613fc8495c1d4643e706fc5452f9d31081283e6a",
+    "sha256": "63f9768ad347185f19b6035827b175a687833c43b7e65a37742091d528637d05",
     "steps": [
       {
         "key": "Tray",
@@ -6461,8 +6505,8 @@
     "title": "Identify an externally supervised peer"
   },
   "e27-ubuntu": {
-    "build": "GoSync dev-026041 (commit 02604179325f87a1692e5b4ada713d48d83b00ba)",
-    "bytes": 202854,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 207189,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e27-ubuntu.gif",
@@ -6472,10 +6516,10 @@
       772
     ],
     "platform": "ubuntu",
-    "poster_sha256": "b77007d56419031a6cecd79346be4c3a56f27c624ec3aa6b1b93dcf0759d0f79",
+    "poster_sha256": "89850ad7d7030544e5f41f492e0d825b78c1666707e582f705116524853d9439",
     "prerequisite": "",
     "result": "Pausing the permanent folder left the peer and its download running.",
-    "sha256": "59fca57c50b9c4a5a4a2be313767127bc3a78f29842801fc2c029ad7f4841d64",
+    "sha256": "9dd614b3c5f53e7a6159dd74a69bccb566b3d5170e7559e7a164879204071459",
     "steps": [
       {
         "key": "Tray",
@@ -6506,8 +6550,8 @@
     "title": "Pause only the permanent sync folder"
   },
   "e28-ubuntu": {
-    "build": "GoSync dev-026041 (commit 02604179325f87a1692e5b4ada713d48d83b00ba)",
-    "bytes": 139587,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 141208,
     "duration_ms": 12700,
     "frames": 5,
     "gif": "e28-ubuntu.gif",
@@ -6517,10 +6561,10 @@
       776
     ],
     "platform": "ubuntu",
-    "poster_sha256": "ab031d8f3edcf53661b0c84c0da12c72e2b442c87f292d3bdf14f0a48abd7247",
+    "poster_sha256": "c1014ba3ff52fba0ef5e286083103aadf41c8d248fedbf7ecca629b4fc34d67e",
     "prerequisite": "",
     "result": "The folder resumed on the same host. The completed download stayed in place.",
-    "sha256": "d745ae22dccfc9aa8a66c5c0f5564922d72d2693ce842d00621f93a74d233222",
+    "sha256": "5fb7fc92b5f17eb064ff4d8a698374efd02daec4bd526e4835cde9413e5f0004",
     "steps": [
       {
         "key": "Tray",
@@ -6547,8 +6591,8 @@
     "title": "Resume permanent sync from the tray"
   },
   "e29-ubuntu": {
-    "build": "GoSync dev-026041 (commit 02604179325f87a1692e5b4ada713d48d83b00ba)",
-    "bytes": 162669,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 159644,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e29-ubuntu.gif",
@@ -6558,10 +6602,10 @@
       948
     ],
     "platform": "ubuntu",
-    "poster_sha256": "01d916439c0a919f0a820338ff660e6da2b16cf9d4089d87fc4bfd44b4693439",
+    "poster_sha256": "cfd189f2a84947c3e7cfdf6eced53224c85fd005696843b2a45af7905b69cf1e",
     "prerequisite": "",
     "result": "Activity opened the selected session by ID. The manifest digests and both files match.",
-    "sha256": "892fa2e6e645592d6bcbb57a218a5bc9fec66e3841c500605fc8e2b1e04b4ee7",
+    "sha256": "119a831fcb170d291e98b41bbe2fd0980541e10c70a26ce238166cff6bead153",
     "steps": [
       {
         "key": "Transfers",
@@ -6588,8 +6632,8 @@
     "title": "Inspect a folder session from Activity"
   },
   "e30-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 158742,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 166131,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e30-ubuntu.gif",
@@ -6599,10 +6643,10 @@
       886
     ],
     "platform": "ubuntu",
-    "poster_sha256": "f41d34bf5892fd198db52f2974351d41db2530ec75f24987940ab4f4e2650e06",
+    "poster_sha256": "73c3a8fc2f359f6a64fe35e607f91678d244e2f0113c861afc953025d499f988",
     "prerequisite": "Start with the peer running. Open Settings from the tray.",
     "result": "A download started on Studio arrived in the new default inbox without a folder prompt.",
-    "sha256": "9663198130548bf67645a8f88f8f4ec7d5a8312437aab4ae0db76f2f9e85a12a",
+    "sha256": "06bfbdb889bff3b0fa7a95aa512521e279cf34f819f33aab0a60c1a65c55032b",
     "steps": [
       {
         "key": "Settings",
@@ -6633,8 +6677,8 @@
     "title": "Set the receiver’s download inbox"
   },
   "e31-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 163784,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 171373,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e31-ubuntu.gif",
@@ -6644,10 +6688,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "a6245c6a2fb1d457a722f8ecb9f9dc7624f6b77523c2ac877f4f03295b39ac93",
+    "poster_sha256": "8925c193d8aa823a9e9aa6835c1c11b0dba4d29e67363a8ee8602b52d99e62ac",
     "prerequisite": "Open Settings on the receiver. This preference controls new downloads.",
     "result": "This peer now waits for approval on new download offers. Temporary folder transfers kept their original receiving policy.",
-    "sha256": "51e56e432744817cc0a15ce8dfe7efdfc2fb0eef73087a7c56a21b60bd2421f3",
+    "sha256": "4f0e794fc18e811b181ff477a61eacfbfe3a8c396cf01ecb19d6e1c01c119a60",
     "steps": [
       {
         "key": "Settings",
@@ -6678,8 +6722,8 @@
     "title": "Ask before accepting downloads"
   },
   "e32-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 165847,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 175974,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e32-ubuntu.gif",
@@ -6689,10 +6733,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "218c1eb5665492c04b0c37c55ed15da6713c13e0ba0fc11b2fd4a171aac0f2b6",
+    "poster_sha256": "49d1ba15654f9721341d9125725e02a5cf5eedfa1b663af564a626f09f40e04e",
     "prerequisite": "Open Settings on the receiver. This preference controls new downloads.",
     "result": "New incoming jobs are skipped. This device can still start downloads. Temporary folder transfers kept their original receiving policy.",
-    "sha256": "a4c30e370e0925c9fd1b89a1de49d520a658f6c1eed1262140fb26f284429783",
+    "sha256": "b85147ad55c5db0b57baf7228b8fcdfdecd5de15a853cbe03ef3cb9e705841f4",
     "steps": [
       {
         "key": "Settings",
@@ -6723,8 +6767,8 @@
     "title": "Turn off incoming downloads"
   },
   "e33-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 111014,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 116418,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e33-ubuntu.gif",
@@ -6734,10 +6778,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "fb88d7f98b972b6597c0e56e14e76d274991a896b1f80bfba0e5c013e810b661",
+    "poster_sha256": "89975d3de8dce5fe33a7883e1af1baf9a7a7255ff1efa4d14e98d61a5ab2f745",
     "prerequisite": "Open Settings on the receiver. This preference controls new downloads.",
     "result": "The next incoming download will start without an approval prompt. Temporary folder transfers kept their original receiving policy.",
-    "sha256": "8bdc5cceb64c72304fa7e122d83d4bece50e042305e73bf36175a5f632849441",
+    "sha256": "aaa5f5ecacce004d90106c5a53a20213dd5ccd14264d1536fe3a7bf1baadff37",
     "steps": [
       {
         "key": "Settings",
@@ -6764,8 +6808,8 @@
     "title": "Restore automatic receiving"
   },
   "e34-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 117296,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 122039,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e34-ubuntu.gif",
@@ -6775,10 +6819,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "1d1f34e680a5c912f29f3b02a928edc6e26b984a6bc3eb522f430cb4c2261e00",
+    "poster_sha256": "81f73056d6f4e5130a1fcbccd3c2ff220a7f8b41793aedc3a9480f949b8a4c58",
     "prerequisite": "Open Settings on the receiver. This example has one named destination.",
     "result": "Studio can request this folder. The full filesystem path remains private.",
-    "sha256": "8c03452cea6a7994a4c62e73855c48e824da6cb976898b406084d2e35486ec00",
+    "sha256": "eedcac112f39cfab0e70ea6dae60d4288d34c3840038f754b30bb16b1a6e75e1",
     "steps": [
       {
         "key": "Settings",
@@ -6805,8 +6849,8 @@
     "title": "Share a destination with a sender"
   },
   "e35-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 116671,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 121726,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e35-ubuntu.gif",
@@ -6816,10 +6860,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "8dbc8612b23fe3e74c77d184c9470bc0c87e1e7b36ab94dc2c6f66029e38e9b8",
+    "poster_sha256": "5022700c04e4da88f3bcbc2a9ace00a27b0ddf86e611024c158119a4ec8cfb75",
     "prerequisite": "Open Settings on the receiver. This example has one named destination.",
     "result": "Studio can no longer select this location for new jobs.",
-    "sha256": "2207bed2f35e24256df50391fe2d8a2331bb891ed89316bfd69a6cd8bc2d0004",
+    "sha256": "f8e4b115999c28ce2d2026baa04dfb88f337bfbbc53eb4125066b44865802b67",
     "steps": [
       {
         "key": "Settings",
@@ -6846,8 +6890,8 @@
     "title": "Revoke a sender’s access"
   },
   "e36-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 118884,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 123219,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e36-ubuntu.gif",
@@ -6857,10 +6901,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "a5f4fd4149028b2e517c532a5488113709c9305c442660a136ac1945a9a88038",
+    "poster_sha256": "dbee6961e54e3060517d35bd078f0b91e5f9780a1fcddddb55b96ba53d878754",
     "prerequisite": "Open Settings on the receiver. This example has one named destination.",
     "result": "The location’s ID and path stayed the same. Its new name is Films.",
-    "sha256": "285e3d4a75b6925a24742b9a631804e6cbedae8341224375aa940a5c6bfea03f",
+    "sha256": "8fcb5e7a790fad9c35bde17727e0dd14b8ae2e698b2c84d359fbb20141e8f7e2",
     "steps": [
       {
         "key": "Settings",
@@ -6887,8 +6931,8 @@
     "title": "Rename a location in Settings"
   },
   "e37-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 108326,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 113468,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "e37-ubuntu.gif",
@@ -6898,10 +6942,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "e4fff272ae9ad5e9dffbfca2bdf98ab724dd6ec89ebce5bf50c9f81d6a75d504",
+    "poster_sha256": "511eba7616642febd14954ec0323f2e90f314638aed03371d94ebc8a8bbd5264",
     "prerequisite": "Open Settings on the receiver. This example has one named destination.",
     "result": "Studio can see the final folder name, Cinema, alongside the label. It cannot browse the parent folder.",
-    "sha256": "4e7d4ad22bd3dd0c210074042e16b8570b1b40a33d69ab022a89da8cc0a98705",
+    "sha256": "09483dff902f5418860aecd9edda61ea897f58340a8cf02e6ca4199b31c03845",
     "steps": [
       {
         "key": "Settings",
@@ -6924,8 +6968,8 @@
     "title": "Share a short folder hint"
   },
   "e38-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 105111,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 110165,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "e38-ubuntu.gif",
@@ -6935,10 +6979,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "0de9623c8e297f19ea19c9074a85fb7e6b01c86f880698775d915ddbcd682cc0",
+    "poster_sha256": "1ea0c97179902a570fa14c351728d6c9b463bc40a13844361c339927a64cd7f6",
     "prerequisite": "Open Settings on the receiver. This example has one named destination.",
     "result": "Studio still has access. Its list no longer includes the folder hint.",
-    "sha256": "54be03ee3d2f90393d0c904add39028bf625ebbd26f70fe98827b394f30992a0",
+    "sha256": "ddd6450f709975aaa6fe7be958d3c467cfe410e4be636cf5391753119cc1e93a",
     "steps": [
       {
         "key": "Settings",
@@ -6961,8 +7005,8 @@
     "title": "Return to labels only"
   },
   "e39-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 123410,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 128877,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e39-ubuntu.gif",
@@ -6972,10 +7016,10 @@
       883
     ],
     "platform": "ubuntu",
-    "poster_sha256": "b5e87339180ac806c00fdda15f9f6549bb8592442d6158e2177118976715d0fc",
+    "poster_sha256": "0d797dcdf04514922bd13dfe2213596d892b052a825c46c6e4887cd125e16d1c",
     "prerequisite": "Open Settings on the receiver. This example has one named destination.",
     "result": "The destination is gone from the list. Its existing file is intact.",
-    "sha256": "a920895f79d63d8477eee90bb9ff74e169379cffff0d65a2ccd4013c90d26ca2",
+    "sha256": "f08f09937f1067d1642796c4af7bd43080177c752daaf8a4342d68a0e4575041",
     "steps": [
       {
         "key": "Settings",
@@ -7006,8 +7050,8 @@
     "title": "Remove a destination and keep its files"
   },
   "e40-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 89241,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 89185,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e40-ubuntu.gif",
@@ -7020,7 +7064,7 @@
     "poster_sha256": "102882b6384325bc9ec888018cb1408f5e97f82f85e345af78ec757d18c07c42",
     "prerequisite": "",
     "result": "The service is disabled for future logins. This does not stop the active peer.",
-    "sha256": "9037d2c6bd19affd3e052712fa351646beab9f668c34d0555ae1ddcb16f8addd",
+    "sha256": "961849ee0ab46417075cae799f72257f3dba81df70591184e22d791121aa79fd",
     "steps": [
       {
         "key": "Tray",
@@ -7047,8 +7091,8 @@
     "title": "Disable automatic peer startup"
   },
   "e41-ubuntu": {
-    "build": "GoSync dev-32d775 (commit 32d77552ebad6a67e3c1b9f15b941fcdec78f5c6)",
-    "bytes": 88882,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 88935,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e41-ubuntu.gif",
@@ -7061,7 +7105,7 @@
     "poster_sha256": "f596a9c6be349b86978c6fba807e3f45e41c521741478b9a74a9466e279ed3f6",
     "prerequisite": "",
     "result": "The tray will stay hidden on the next login. The background service preference stayed unchanged.",
-    "sha256": "c9eb47390e518cda4467a2097a40247b7f9bb855ebc621ea9b8f92925e7288a7",
+    "sha256": "135e5cd45a1b1b8986f382e3c202b9133528c89dfbe05ad32dd67d6df2be8ebe",
     "steps": [
       {
         "key": "Tray",
@@ -7088,8 +7132,8 @@
     "title": "Hide the Ubuntu tray at login"
   },
   "e42-ubuntu": {
-    "build": "GoSync dev-316774 (commit 31677482ff48aac0870fd9826b27908e47a34a38)",
-    "bytes": 110295,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 109219,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e42-ubuntu.gif",
@@ -7099,14 +7143,14 @@
       784
     ],
     "platform": "ubuntu",
-    "poster_sha256": "1fe5872221b855b188ffbae8b70eff1df2cc40a5f2380ca6b407d8b40216b5eb",
-    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery.",
+    "poster_sha256": "616136fbadd14e9024e533a1c0bd3e733cc25ed9c675000dd1650e289b5d2d4c",
+    "prerequisite": "",
     "result": "This device can start downloads with LAN discovery and mirroring disabled.",
-    "sha256": "888f5448d24704f948ca57403cc04e2f8a60fef37a5ae7e3b0d8eea74d51b79a",
+    "sha256": "d0b553d93ec63553c62a056e934b1c071fd462390d79c1bff6778ba664af1dfd",
     "steps": [
       {
         "key": "Launch",
-        "text": "Open GoSync from Applications with no existing profile."
+        "text": "Run gosync --tray --setup on a fresh profile."
       },
       {
         "key": "Home",
@@ -7129,8 +7173,8 @@
     "title": "Keep the first desktop launch local"
   },
   "e43-ubuntu": {
-    "build": "GoSync dev-13caf8 (commit 13caf8fa0f1995b1b1f0b6e70e1b062d1ff5fb53)",
-    "bytes": 121763,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 123313,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "e43-ubuntu.gif",
@@ -7140,14 +7184,14 @@
       932
     ],
     "platform": "ubuntu",
-    "poster_sha256": "005295f7bdbde8b9de95e73c7cd9a749d5b8db39070fe0277cf4008c99a84878",
-    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.",
+    "poster_sha256": "b2a32cc6e709ef08dc7bcfcdec5a76fa4f188a348d2531194763104b78d066f2",
+    "prerequisite": "Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.",
     "result": "The devices share one trust group, have different identities and verified the same file.",
-    "sha256": "76b1049ce964f3c2789a1a8e6bb89fc88f5c703af264180f8674d65d609e56bc",
+    "sha256": "6621a4061d738dbb46ae5c7411cda53f52f661eeea9297835c83cb8be38e382f",
     "steps": [
       {
         "key": "Launch",
-        "text": "Open GoSync for the first time on the new device."
+        "text": "Run gosync --tray --setup on the new device."
       },
       {
         "key": "↓",
@@ -7178,8 +7222,8 @@
     "title": "Join a trusted group from Ubuntu"
   },
   "e44-ubuntu": {
-    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
-    "bytes": 115635,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 115146,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e44-ubuntu.gif",
@@ -7190,13 +7234,13 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "b30ff19a164771e0a207bae61ab742937b8eec239a03abbcfb1c52ef596ff136",
-    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. On the first device, use a fresh profile. Each other device should join using its own invitation.",
+    "prerequisite": "On the first device, use a fresh profile. Each other device should join using its own invitation.",
     "result": "The desktop created a paired-downloads profile and began discovery. The first peer can now issue invitations. Login startup stayed off.",
-    "sha256": "e5a3d35a38164a06af879a7c672ab72c090b286656026b80b33dd68fb2704d14",
+    "sha256": "334394e626eb39047fce7e41aba636fcf135a6bf7ce2635eb0ec3e7707724f40",
     "steps": [
       {
         "key": "Launch",
-        "text": "Open GoSync from Applications on the first device."
+        "text": "Run gosync --tray --setup on the first device."
       },
       {
         "key": "↓",
@@ -7219,8 +7263,8 @@
     "title": "Create a group at desktop startup"
   },
   "e45-ubuntu": {
-    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
-    "bytes": 124766,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 124321,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e45-ubuntu.gif",
@@ -7231,13 +7275,13 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "d239848417d07031d5f39bd6f5ec515142a2be8c41b369f90e4211ff3b21c297",
-    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
+    "prerequisite": "Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
     "result": "The wizard closed without creating a workspace. The peer and login service remain stopped.",
-    "sha256": "77d406e4bf7c64b71934a46a32c6eba8b74a12653b2d8821f7a1070112a166d6",
+    "sha256": "a89bd8083a9cb942cab7963bf37f83fa1d112f474776f0572a0f34694010b003",
     "steps": [
       {
         "key": "Launch",
-        "text": "Open GoSync from Applications on a fresh profile."
+        "text": "Run gosync --tray --setup on a fresh profile."
       },
       {
         "key": "End ↑",
@@ -7260,8 +7304,8 @@
     "title": "Open folder setup at first launch"
   },
   "e46-ubuntu": {
-    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
-    "bytes": 101271,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 101093,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "e46-ubuntu.gif",
@@ -7272,13 +7316,13 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "d1528dd01817dfbf9f1f602531fbbc4137ddef7896d5ae55160bb260be6592b0",
-    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a trusted local configuration with its original history.",
+    "prerequisite": "Use a trusted local configuration with its original history.",
     "result": "GoSync selected the original workspace without starting it or enabling login.",
-    "sha256": "4f1b6dbab17dd2fd54184e1d749129c2b78b4f468cd6eb0f65fc36ba06208e67",
+    "sha256": "b39d24ba3b30de5633075e0aaccd3f1e61210ca565baee0b1c5e27b96b9f02d3",
     "steps": [
       {
         "key": "Launch",
-        "text": "Open GoSync from Applications on a fresh profile."
+        "text": "Run gosync --tray --setup on a fresh profile."
       },
       {
         "key": "End",
@@ -7305,8 +7349,8 @@
     "title": "Import a workspace at first launch"
   },
   "e47-ubuntu": {
-    "build": "GoSync dev-d53b69 (commit d53b69a939dfa389a28768135a7fef98ec8b6231)",
-    "bytes": 118808,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 118871,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "e47-ubuntu.gif",
@@ -7316,10 +7360,10 @@
       884
     ],
     "platform": "ubuntu",
-    "poster_sha256": "dc7a025f80bc88e9072b4400a5712ce191f9d59eba2af07accd5402d24df5128",
+    "poster_sha256": "227bf0b95202b3b107224684e41f12d2c8d2fd630e01a6ec43aecaa50f27b303",
     "prerequisite": "This upgrade has two existing profiles and no saved preference. Check each path before choosing.",
     "result": "The tray and CLI use the selected downloads profile. The other workspace stayed stopped.",
-    "sha256": "bcc9602bb332c46131add3fe89c4bccc0490157d9167bb517dde76fd8497e069",
+    "sha256": "b232c1000e1977bc2019a5a64f2a84e00a9428ff88b504f19f785246742c637b",
     "steps": [
       {
         "key": "Launch",
@@ -7346,8 +7390,8 @@
     "title": "Choose among existing desktop profiles"
   },
   "e53-ubuntu": {
-    "build": "GoSync dev-0a8783 (commit 0a87830b560b864e459ec1eacd1744373a3081ac)",
-    "bytes": 100278,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 100386,
     "duration_ms": 12400,
     "frames": 5,
     "gif": "e53-ubuntu.gif",
@@ -7357,10 +7401,10 @@
       908
     ],
     "platform": "ubuntu",
-    "poster_sha256": "6d207f73fef3d32d33b131ccc52fc39665734d4b7438f303b31eec25ef9de8f8",
+    "poster_sha256": "9084eeb1f647ca8c25684e5a8677040423d23ae03e6aefd5ce14275abdfdae28",
     "prerequisite": "Use an initialized downloads profile. This Ubuntu guest has one login and no lingering.",
     "result": "The tray started by itself. Use Start GoSync when you want to receive files.",
-    "sha256": "a7b1c5fbe65a67d8753d2e032194f0fc3413b0e1e8011eb8d08dc7384b79c4fe",
+    "sha256": "92da7a16498405ec552e7c39096188e521c9a824a96c7997ef80518c178a98b0",
     "steps": [
       {
         "key": "Settings",
@@ -7388,8 +7432,8 @@
     "title": "Show only the tray at login"
   },
   "e54-ubuntu": {
-    "build": "GoSync dev-0a8783 (commit 0a87830b560b864e459ec1eacd1744373a3081ac)",
-    "bytes": 103864,
+    "build": "GoSync dev-425871 (commit 425871e447b56c7df2be20194748392431b3b12f)",
+    "bytes": 105220,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "e54-ubuntu.gif",
@@ -7399,10 +7443,10 @@
       908
     ],
     "platform": "ubuntu",
-    "poster_sha256": "c6bb1bb9cdbe64022e737b161481e8ad94fe9be6c0a8c44e66a1b8908d500a37",
+    "poster_sha256": "2b08e2f31062c87f93ff265467f370138327447775e686246b9de510e9288bd4",
     "prerequisite": "Use an initialized downloads profile. This Ubuntu guest has one login and no lingering.",
     "result": "The user service started on its own. You can open the terminal or tray later.",
-    "sha256": "431a4486559a0c7ffe1ecf9d27161ad48f71eb11961a9ec6526eda10aa64fff6",
+    "sha256": "9ee2c57d1edab7fc721829b01b699e957d1a3666c34ef9f571f273513f03176c",
     "steps": [
       {
         "key": "Settings",

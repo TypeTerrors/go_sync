@@ -73,3 +73,24 @@ GOSYNC_DISPOSABLE_GUEST=1 GOSYNC_IMAGE=gosync-roles-lab:phase6 python3 -u integr
 ```
 
 The suite exercised missing bind directories, a read-only profile, offline bootstrap, saved identity, HTTPS roots, real mDNS, PID 1 foreground ownership and a 12 MiB transfer stalled at 4 MiB. After SIGTERM and SIGKILL on different hosts, the HTTP source resumed at a nonzero verified offset. Both copies matched SHA-256, a service proved delivery and a second restart retained the files. A non-writable inbox blocked confirmation until repair and retry. A phrase read from stdin survived a normal service restart. An invitation pair worked over the address override with multicast disabled. The original permanent configuration also synchronized a file and returned a later edit over mutual TLS after a restart. No Plex installation is needed for these checks.
+
+## Installed Ubuntu desktop
+
+The clean `425871e` checkout produced an ARM64 desktop package with Go 1.25.5. Its SHA-256 matched before and after transfer. A fresh Ubuntu 24.04.5 KVM guest installed it through APT. Two disposable accounts ran the [Ubuntu display and login procedure](../demo/UBUNTU.md). This exercises systemd user services, logind, XDG autostart, GTK, StatusNotifier, an Xfce indicator and GNOME Terminal on X11.
+
+- Tray first, terminal first, simultaneous launch and background first each had exactly one listening host. Promoting the running send-only terminal to a service preserved the process and device ID. Three transfers continued after tray and terminal detach, both directions and solo. Their hashes matched with one upstream GET each.
+- Turning on both login switches produced a new service PID and the same device, group and version after a full logout. Each of six session boundaries was checked from the other account. The user manager was inactive with no remaining processes. With only the tray enabled, the indicator appeared and status stayed stopped. With only the peer enabled, the user service ran without an indicator.
+- Explicit stop, restart, settings, destination access, unavailable launcher, foreground supervision, permanent-folder pause and service removal were exercised. The native captures include both success and recovery workflows. The [55 Ubuntu walkthroughs](../walkthroughs/README.md) each use the installed build and real desktop windows.
+- The fresh tray Open LAN test ran in a separate network and hostname namespace in the guest. It verified discovery, bytes before EOF, Activity, the same terminal host and completion after both interfaces closed. The GTK destination test also passed.
+
+```sh
+CGO_ENABLED=1 go test -race -tags desktop ./internal/desktop/... ./cmd/tray
+make desktop
+# Inside the isolated desktop with the installed build
+python3 integration/peer_lifetime.py /usr/lib/gosync/gosync --ubuntu
+python3 integration/linux_desktop.py /usr/lib/gosync/gosync
+# In a private multicast namespace with the fixture hostname Atlas
+python3 integration/peer_lifetime.py /usr/lib/gosync/gosync --fresh-tray
+```
+
+Physical Ubuntu and Mac handoff, macOS tray and LaunchAgent checks, and the Mac walkthrough variants remain open. These guest runs do not establish native macOS or physical hardware behavior.

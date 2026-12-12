@@ -77,9 +77,7 @@ The dashboard showed live activity, then returned to idle. Both files match.
 
 ## Open Downloads from the Ubuntu tray
 
-Ubuntu · [Play 14 s GIF](../media/walkthroughs/e02-ubuntu.gif) · [Full-size still](../media/walkthroughs/e02-ubuntu.png)
-
-This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.
+Ubuntu · [Play 18 s GIF](../media/walkthroughs/e02-ubuntu.gif) · [Full-size still](../media/walkthroughs/e02-ubuntu.png)
 
 [![Open Downloads from the Ubuntu tray](../media/walkthroughs/e02-ubuntu.png)](../media/walkthroughs/e02-ubuntu.gif)
 
@@ -87,8 +85,10 @@ This recording uses an earlier Settings screen. To check the process ID now, cho
 2. **Point** · Select Search & Download. Keep the current peer running.
 3. **Click** · The selected peer opens in GNOME Terminal with search focused.
 4. **Type** · Begin a search without clicking into the input field.
-5. **F2** · Use Go to when you want to confirm the attached device.
-6. **4** · Check the peer name and process ID in Settings.
+5. **F2** · Open the terminal menu to find Settings.
+6. **4** · Open Settings and check the device name.
+7. **↑** · Highlight Connection details.
+8. **Enter** · Confirm the original process ID in Connection details.
 
 The terminal attached to the host that was already running behind the tray.
 
@@ -433,9 +433,7 @@ The desktop autostart entry is installed. The peer’s user service preference s
 
 ## Quit the tray and keep a transfer running
 
-Ubuntu · [Play 12 s GIF](../media/walkthroughs/e23-ubuntu.gif) · [Full-size still](../media/walkthroughs/e23-ubuntu.png)
-
-This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**.
+Ubuntu · [Play 18 s GIF](../media/walkthroughs/e23-ubuntu.gif) · [Full-size still](../media/walkthroughs/e23-ubuntu.png)
 
 [![Quit the tray and keep a transfer running](../media/walkthroughs/e23-ubuntu.png)](../media/walkthroughs/e23-ubuntu.gif)
 
@@ -443,7 +441,10 @@ This recording uses an earlier Settings screen. To check the process ID now, cho
 2. **Point** · Choose Quit Tray. Stop GoSync would interrupt the transfer.
 3. **Reopen** · Run gosync --mode=terminal. The same job has progressed.
 4. **Ready** · Both peers finish verification while the tray is closed.
-5. **Settings** · Use F2 then 4 to check the original process ID.
+5. **F2** · Open the terminal menu to find Settings.
+6. **4** · Open Settings and check the device name.
+7. **↑** · Highlight Connection details.
+8. **Enter** · Confirm the original process ID in Connection details.
 
 Closing the tray left the host running. The same job reached both devices and their files match.
 
@@ -480,9 +481,9 @@ The service and autostart entry are gone. The profile settings and downloaded fi
 
 ## Use an existing terminal on Ubuntu
 
-Ubuntu · [Play 15 s GIF](../media/walkthroughs/e25-ubuntu.gif) · [Full-size still](../media/walkthroughs/e25-ubuntu.png)
+Ubuntu · [Play 22 s GIF](../media/walkthroughs/e25-ubuntu.gif) · [Full-size still](../media/walkthroughs/e25-ubuntu.png)
 
-This recording uses an earlier Settings screen. To check the process ID now, choose **F2 → Settings → Connection details**. The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.
+The tray on this test desktop cannot locate a supported terminal launcher. A shell is already available.
 
 [![Use an existing terminal on Ubuntu](../media/walkthroughs/e25-ubuntu.png)](../media/walkthroughs/e25-ubuntu.gif)
 
@@ -496,7 +497,10 @@ This recording uses an earlier Settings screen. To check the process ID now, cho
    ```
 
 5. **Enter** · The terminal interface opens on your running peer.
-6. **Check** · Verify the device and process ID in Settings.
+6. **F2** · Open the terminal menu to find Settings.
+7. **4** · Open Settings and check the device name.
+8. **↑** · Highlight Connection details.
+9. **Enter** · Confirm the original process ID in Connection details.
 
 The existing shell connected successfully without changing the running peer.
 
@@ -790,11 +794,9 @@ The tray will stay hidden on the next login. The background service preference s
 
 Ubuntu · [Play 12 s GIF](../media/walkthroughs/e42-ubuntu.gif) · [Full-size still](../media/walkthroughs/e42-ubuntu.png)
 
-This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery.
-
 [![Keep the first desktop launch local](../media/walkthroughs/e42-ubuntu.png)](../media/walkthroughs/e42-ubuntu.gif)
 
-1. **Launch** · Open GoSync from Applications with no existing profile.
+1. **Launch** · Run gosync --tray --setup on a fresh profile.
 2. **Home** · Select Use this computer only for a local download host.
 3. **Confirm** · Confirm this choice with OK.
 4. **Tray** · Check for Local downloads only in the indicator.
@@ -808,11 +810,11 @@ This device can start downloads with LAN discovery and mirroring disabled.
 
 Ubuntu · [Play 16 s GIF](../media/walkthroughs/e43-ubuntu.gif) · [Full-size still](../media/walkthroughs/e43-ubuntu.png)
 
-This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.
+Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.
 
 [![Join a trusted group from Ubuntu](../media/walkthroughs/e43-ubuntu.png)](../media/walkthroughs/e43-ubuntu.gif)
 
-1. **Launch** · Open GoSync for the first time on the new device.
+1. **Launch** · Run gosync --tray --setup on the new device.
 2. **↓** · Create a group is for the first device in a new group.
 3. **↓** · Highlight Join a group on this device.
 4. **Enter** · Choose the invitation directory without opening any key files.
@@ -828,11 +830,11 @@ The devices share one trust group, have different identities and verified the sa
 
 Ubuntu · [Play 12 s GIF](../media/walkthroughs/e44-ubuntu.gif) · [Full-size still](../media/walkthroughs/e44-ubuntu.png)
 
-This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. On the first device, use a fresh profile. Each other device should join using its own invitation.
+On the first device, use a fresh profile. Each other device should join using its own invitation.
 
 [![Create a group at desktop startup](../media/walkthroughs/e44-ubuntu.png)](../media/walkthroughs/e44-ubuntu.gif)
 
-1. **Launch** · Open GoSync from Applications on the first device.
+1. **Launch** · Run gosync --tray --setup on the first device.
 2. **↓** · Choose Create a group for a new set of devices.
 3. **Enter** · Confirm, then open the tray to check the new peer.
 4. **Point** · Find Settings to review the receiving policy.
@@ -846,11 +848,11 @@ The desktop created a paired-downloads profile and began discovery. The first pe
 
 Ubuntu · [Play 12 s GIF](../media/walkthroughs/e45-ubuntu.gif) · [Full-size still](../media/walkthroughs/e45-ubuntu.png)
 
-This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.
+Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.
 
 [![Open folder setup at first launch](../media/walkthroughs/e45-ubuntu.png)](../media/walkthroughs/e45-ubuntu.gif)
 
-1. **Launch** · Open GoSync from Applications on a fresh profile.
+1. **Launch** · Run gosync --tray --setup on a fresh profile.
 2. **End ↑** · Select Set up folder sync.
 3. **Enter** · Settings opens. Locate Choose Folder for a new workspace.
 4. **Click** · Review the folder browser. No job starts while you browse.
@@ -864,11 +866,11 @@ The wizard closed without creating a workspace. The peer and login service remai
 
 Ubuntu · [Play 14 s GIF](../media/walkthroughs/e46-ubuntu.gif) · [Full-size still](../media/walkthroughs/e46-ubuntu.png)
 
-This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a trusted local configuration with its original history.
+Use a trusted local configuration with its original history.
 
 [![Import a workspace at first launch](../media/walkthroughs/e46-ubuntu.png)](../media/walkthroughs/e46-ubuntu.gif)
 
-1. **Launch** · Open GoSync from Applications on a fresh profile.
+1. **Launch** · Run gosync --tray --setup on a fresh profile.
 2. **End** · Highlight Use existing configuration.
 3. **Enter** · Choose your existing JSON or YAML file.
 4. **Ctrl+L** · Choose the original local workspace configuration.
