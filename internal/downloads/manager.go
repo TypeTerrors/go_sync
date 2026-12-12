@@ -23,6 +23,7 @@ import (
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
+	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc"
 )
 
@@ -41,6 +42,9 @@ type Config struct {
 	Budget                 *servers.TransferBudget
 	Dial                   []grpc.DialOption
 	Addresses              func() []string
+	// SessionPeer shares verified, direct endpoints with the folder picker.
+	// Each protocol keeps its own identity and receiving policy.
+	SessionPeer func(address string, device *pb.SessionDevice)
 }
 
 // Registry and endpoint changes use mu. Each job owns its writer, progress

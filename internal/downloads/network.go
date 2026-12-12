@@ -15,6 +15,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/statefile"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/peer"
 )
 
 const offlineAfter = 5 * time.Second
@@ -90,6 +91,8 @@ func (m *Manager) connect(addr string) {
 		defer m.network.Done()
 		defer conn.Close()
 		delay := time.Duration(0)
+		var observed string
+		var refresh time.Time
 		for {
 			select {
 			case <-m.ctx.Done():
@@ -98,11 +101,34 @@ func (m *Manager) connect(addr string) {
 			}
 			if err := m.poll(l); err != nil {
 				delay = 2 * time.Second
+				observed = ""
 			} else {
 				delay = 350 * time.Millisecond
+				if m.cfg.SessionPeer != nil {
+					m.mu.Lock()
+					id := l.device.ID
+					m.mu.Unlock()
+					if id != observed || time.Now().After(refresh) {
+						observed = id
+						refresh = time.Now().Add(30 * time.Second)
+						m.network.Go(func() { m.checkSession(conn, addr, id) })
+					}
+				}
 			}
 		}
 	}()
+}
+
+// Reuse the authenticated connection for a single capability query. Folder
+// support is optional. A slow or older endpoint must not stall List or chunks.
+func (m *Manager) checkSession(conn *grpc.ClientConn, address, id string) {
+	ctx, cancel := context.WithTimeout(m.ctx, 2*time.Second)
+	defer cancel()
+	var remote peer.Peer
+	device, err := pb.NewTransferSessionServiceClient(conn).Device(ctx, &pb.Empty{}, grpc.Peer(&remote))
+	if err == nil && ctx.Err() == nil && authenticated(ctx, &remote, id) {
+		m.cfg.SessionPeer(address, device)
+	}
 }
 
 func (m *Manager) poll(l *link) error {

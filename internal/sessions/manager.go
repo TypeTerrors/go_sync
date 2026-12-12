@@ -200,8 +200,7 @@ func (m *Manager) copySessionLocked(r *record) Session {
 	return s
 }
 
-// PeerAddresses returns endpoints discovered by session mDNS or added by
-// local controls without polling metrics for every active transfer.
+// PeerAddresses returns direct endpoints without polling each job's metrics.
 func (m *Manager) PeerAddresses() []string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -702,16 +701,21 @@ func (m *Manager) addPeer(ctx context.Context, address, expectedID string) (Peer
 	if err != nil {
 		return Peer{}, err
 	}
-	if !validHex(info.Id, 16) || !validLabel(info.Name) || info.Protocol != Protocol || info.Port == 0 || info.Port > 65535 {
+	return m.recordPeer(address, expectedID, info)
+}
+
+// ObservePeer consumes the folder service's response on an authenticated
+// download link. As with discovery, this grants no access to any folder.
+func (m *Manager) ObservePeer(address string, info *pb.SessionDevice) {
+	if host, port, err := net.SplitHostPort(address); err != nil || host == "" || port == "" {
+		return
+	}
+	_, _ = m.recordPeer(address, "", info)
+}
+
+func folderPeer(address string, info *pb.SessionDevice) (Peer, error) {
+	if info == nil || !validHex(info.Id, 16) || !validLabel(info.Name) || info.Protocol != Protocol || info.Port == 0 || info.Port > 65535 {
 		return Peer{}, fmt.Errorf("device does not support this transfer-session protocol")
-	}
-	if expectedID != "" && info.Id != expectedID {
-		return Peer{}, fmt.Errorf("advertised device identity does not match its endpoint")
-	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if info.Id == m.device.ID {
-		return Peer{}, fmt.Errorf("this is the local GoSync device")
 	}
 	mode := info.ReceiveMode
 	if mode == "" {
@@ -720,7 +724,25 @@ func (m *Manager) addPeer(ctx context.Context, address, expectedID string) (Peer
 	if mode != "automatic" && mode != "manual" && mode != "off" || info.ReceiveFolder != "" && !validLabel(info.ReceiveFolder) || info.ReceiveError != "" && !validLabel(info.ReceiveError) {
 		return Peer{}, fmt.Errorf("device returned invalid receiving capabilities")
 	}
-	p := Peer{ID: info.Id, Name: info.Name, Address: address, LastSeen: time.Now(), Compatible: true, ReceiveMode: mode, ReceiveFolder: info.ReceiveFolder, ReceiveError: info.ReceiveError}
+	return Peer{ID: info.Id, Name: info.Name, Address: address, LastSeen: time.Now(), Compatible: true, ReceiveMode: mode, ReceiveFolder: info.ReceiveFolder, ReceiveError: info.ReceiveError}, nil
+}
+
+func (m *Manager) recordPeer(address, expectedID string, info *pb.SessionDevice) (Peer, error) {
+	p, err := folderPeer(address, info)
+	if err != nil {
+		return Peer{}, err
+	}
+	if expectedID != "" && info.Id != expectedID {
+		return Peer{}, fmt.Errorf("advertised device identity does not match its endpoint")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed {
+		return Peer{}, fmt.Errorf("GoSync is stopping")
+	}
+	if info.Id == m.device.ID {
+		return Peer{}, fmt.Errorf("this is the local GoSync device")
+	}
 	m.peers[p.ID] = p
 	// Refresh saved endpoints after DHCP/restart without changing participant identity.
 	for _, r := range m.jobs {

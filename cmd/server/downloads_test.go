@@ -32,6 +32,7 @@ import (
 
 type downloadNode struct {
 	*downloads.Manager
+	folders  *sessions.Manager
 	addr, id string
 	cfg      conf.Config
 	close    func()
@@ -136,9 +137,11 @@ func (n *downloadNode) serve(t *testing.T, name string) {
 		t.Fatal(err)
 	}
 	n.Manager = m
+	n.folders = session
 	n.id = m.Snapshot().Device.ID
 	server := grpc.NewServer(grpc.Creds(serverCreds), grpc.WaitForHandlers(true))
 	m.Register(server)
+	session.Register(server)
 	go func() { _ = server.Serve(l) }()
 	n.close = sync.OnceFunc(func() { cancel(); server.Stop(); m.Close(); _ = session.Close() })
 	t.Cleanup(n.close)
@@ -360,5 +363,38 @@ func TestDownloadRetriesFromIntactHolder(t *testing.T) {
 	}
 	if b, err := os.ReadFile(source.Path); err != nil || string(b) != "local changes" {
 		t.Error("overwrote local changes")
+	}
+}
+
+// The two tools use different identifiers. A single configured address
+// should make both direct peers available without inferring a relay address.
+func TestOneManualAddressPopulatesBothTools(t *testing.T) {
+	ca := authority(t)
+	a := startNode(t, ca, "Atlas", "automatic")
+	b := startNode(t, ca, "Studio", "manual", a)
+	c := startNode(t, ca, "Mini", "automatic", b)
+	for _, pair := range [][2]*downloadNode{{a, b}, {b, a}, {b, c}, {c, b}} {
+		local, remote := pair[0], pair[1]
+		device := remote.folders.Snapshot().Device
+		matched := false
+		for end := time.Now().Add(7 * time.Second); time.Now().Before(end) && !matched; {
+			for _, p := range local.folders.Snapshot().Peers {
+				if p.ID == device.ID {
+					if p.ID == remote.id || p.Address != remote.addr || p.Name != device.Name || p.ReceiveMode != device.ReceiveMode || !p.Compatible {
+						t.Fatalf("incorrect folder device: %+v", p)
+					}
+					matched = true
+				}
+			}
+			if !matched {
+				time.Sleep(20 * time.Millisecond)
+			}
+		}
+		if !matched {
+			t.Fatalf("missing folder peer %s at %s", device.Name, local.addr)
+		}
+	}
+	if len(a.folders.Snapshot().Peers) != 1 || len(c.folders.Snapshot().Peers) != 1 {
+		t.Fatal("relayed devices must not be offered as a direct folder destination")
 	}
 }
