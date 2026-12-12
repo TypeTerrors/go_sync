@@ -89,11 +89,14 @@ class PermanentLab(Lab):
         def healthy():
             if p.poll() is not None:
                 raise AssertionError((self.home(name) / "peer.log").read_text()[-1000:])
-            state = self.status(name)
-            return state.get("pid") == p.pid and state["permanent"]["running"]
+            return self.ready(name, p.pid)
 
         until(name + " owns its service and folder", healthy)
         return p.pid
+
+    def ready(self, name, pid):
+        state = self.status(name)
+        return state.get("pid") == pid and state["permanent"]["running"]
 
     def stop(self, name):
         p = self.processes.pop(name, None)

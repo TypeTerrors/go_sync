@@ -5,7 +5,7 @@ Run with the Python dependencies in docs/demo/session-requirements.txt.
 The only binaries started are the supplied GoSync build and its child hosts.
 """
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from html import escape
@@ -44,6 +44,7 @@ class Feed:
         self.limit = size
         self.closed = threading.Event()
         self.hits = Counter()
+        self.offsets = defaultdict(list)
         self.catalog_hits = Counter()
         self.sections = {}
         self.section_delays = {}
@@ -88,6 +89,7 @@ class Feed:
                     self.send_header("Content-Range", f"bytes {offset}-{fixture.size-1}/{fixture.size}")
                 else:
                     self.send_response(200)
+                fixture.offsets[url.path].append(offset)
                 if not fixture.unknown_size:
                     self.send_header("Content-Length", str(fixture.size-offset))
                 self.send_header("ETag", '"fixture-1"')
