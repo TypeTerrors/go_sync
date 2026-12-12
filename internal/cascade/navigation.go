@@ -296,6 +296,16 @@ func (m model) navigationView() string {
 		}
 		body[10] = rule(w)
 		body[12] = dim("  Closing the terminal keeps this peer running.")
+		if p.Insecure {
+			body[12] = hot("  This workspace uses unauthenticated LAN sync.")
+			body[13] = dim("  Use gosync trust init and trust issue to set up a secure workspace.")
+			body[14] = dim("  Keep your original configuration until the new peers are verified.")
+		} else if p.LocalOnly {
+			body[12] = dim("  Only this computer receives downloads.")
+			body[13] = dim("  Pair devices in a secure group to enable automatic mirrors.")
+		} else if p.Group != "" {
+			body[9] = dim(pad("  Trust group", 21)) + clean(p.Group, w-22)
+		}
 		footer = hints("d", "Destinations", "s", "Sources", "r", "Refresh", "F2", "Go to", "Esc", "Back")
 	}
 	if m.connectionError != "" {
