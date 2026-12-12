@@ -22,7 +22,9 @@ from PIL import Image
 
 from clips import Clip, BG, REPO
 
-sys.path.insert(1, str(REPO / "integration"))
+# linux_terminal imports integration/sessions.py. Keep it ahead of the
+# historical demo script with the same name on a direct script launch.
+sys.path.insert(0, str(REPO / "integration"))
 from linux_desktop import isolated, x, key, click, point, write, find, locate, nodes, choose_directory
 from peer_lab import Lab, MIB, until
 from linux_terminal import TrayMenu

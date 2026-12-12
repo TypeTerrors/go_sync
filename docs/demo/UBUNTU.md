@@ -84,3 +84,24 @@ python docs/demo/guides.py
 ```
 
 The importer decodes each GIF, checks its still, build stamp, timings, size and hashes, rejects duplicate variants, and regenerates the task pages. Keep macOS checks separate. Shut down and discard the guest after qualification.
+
+## Repeat the first download on two installed desktops
+
+Use two **independent** recording guests with separate blank tester accounts, network addresses and GoSync identities. Keep each guest hostname `mirror` for the safety check. Give each a second virtual Ethernet adapter. Connect only those two adapters to a private multicast network, with distinct IP addresses on the same subnet. Keep management access separate. Set up each desktop as above and install matching native packages.
+
+[Create one group and join the second device](../DOWNLOADS.md#connect-your-computers). Give the hosts distinct names. Leave automatic receipt enabled, skip permanent sync and let multicast find the other device. Use one shell on each guest over its management link. Leave the display clear of unrelated terminals. The two roles drive the installed tray, Activity and GNOME Terminal.
+
+```sh
+cd "$HOME"
+. ./.display
+export GOSYNC_DISPOSABLE_GUEST=1
+python3 guide/docs/demo/ubuntu_pair.py source Harbor
+```
+
+On the other guest use the same setup and replace `source Harbor` with `receiver Harbor`. Start the two scripts within 90 seconds of one another. Use a fresh label on each run. Wait at each of the following prompts until **both** machines have reached it.
+
+1. At **Detached** each has verified 8 MiB. Both GoSync terminals and trays have closed. Press **Enter** at the source and then at the receiver.
+2. At **Advanced** each has verified 16 MiB while both interfaces are still closed. Check that the job ID is the same on both and that each retained its own PID and identity. Press **Enter** on both to reopen Activity and follow the live transfer into its terminal tree.
+3. At **Reopened** compare the jobs. Press **Enter** at the source and then at the receiver. Require two matching SHA-256 values for 24 MiB, one upstream request, two passing results and the same running peers. Repeat with reversed roles and a new label.
+
+For an interrupted LAN run, disconnect only the receiver’s test adapter at the first hold. Release the source and confirm that the receiver stays at 8 MiB. Reconnect within 90 seconds and require it to catch up before opening either interface. For a drive test use the [controlled fixture and removal procedure](MACOS.md#repeat-the-first-download-in-both-directions) with the same test LAN. Record guest results separately from physical machines.
