@@ -1,17 +1,57 @@
 # Recording GoSync
 
-Use the [walkthroughs](../walkthroughs/README.md) for the current terminal. Each animation in that set comes from the running program. The capture waits for the intended state in a 96 × 28 terminal, saves the presentation timing separately and checks the result against the host or the saved setting. The [manifest](walkthroughs.json) records steps, results, exact builds, hashes and durations.
+[Current walkthroughs](../walkthroughs/README.md) · [Topics](topics.csv) · [Ubuntu capture](UBUNTU.md) · [macOS capture](MACOS.md)
 
-From the repository root, use Go 1.25+, a Python environment with `session-requirements.txt`, JetBrains Mono and DejaVu Sans Mono. Set `JETBRAINS_MONO` to the folder containing both regular and bold TTFs if needed. Use a clean committed application revision.
+Each guide covers one action. The [manifest](walkthroughs.json) stores the exact build, platform, steps, commands, result, dimensions, timing and digests. Shared clips come from a real terminal. Native clips use the installed desktop. Each still links to a GIF so motion is optional.
+
+## Recording environment
+
+Use a disposable Linux environment with Go 1.25.1+, Python 3.10+, Bash, jq, OpenSSL, coreutils, iproute2, util-linux and unprivileged user namespaces. Install JetBrains Mono and DejaVu Sans Mono. Set `JETBRAINS_MONO` to the directory containing `JetBrainsMono-Regular.ttf` and `JetBrainsMono-Bold.ttf`, and `DEJAVU_MONO` to the fallback TTF if they are outside their usual Linux locations. Use an isolated desktop guest for native settings or login changes.
+
+From the repository root, create a private environment. Checking an existing recording set needs Go and the Python dependencies only.
 
 ```sh
-go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" -o /tmp/gosync ./cmd/server
-python3 docs/demo/walkthroughs.py /tmp/gosync B09 B10 B11 C16 C18
-python3 docs/demo/guides.py --write
-python3 docs/demo/guides.py
+work=$(mktemp -d)
+python3 -m venv "$work/env"
+. "$work/env/bin/activate"
+python3 -m pip install -r docs/demo/session-requirements.txt
+make check-guides
 ```
 
-Only the last command is needed to check an existing set. Use `--tracker PATH` with the guide generator to update a project coverage CSV. Review new frames at guide width before committing.
+This matches current CLI flags, menu labels and actions to [topics](topics.csv) via [controls.json](controls.json), checks [reviewed source files](review.json), decodes every GIF, checks the still against an actual frame, verifies pacing and hashes, and checks local links and generated pages. The default check reports remaining Mac variants. `python3 docs/demo/controls.py --strict-native` requires every variant. A new action needs a topic and a reviewed recording.
+
+## Capture the terminal
+
+Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The four magnet examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
+
+```sh
+go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
+  -o "$work/gosync" ./cmd/server
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 B09 C06 D16 D23
+docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" B15 B16 B21 C07
+```
+
+To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The four seeder topics always use `swarm.sh`.
+
+```sh
+awk -F, '$3=="shared" && $1!~/^(B15|B16|B21|C07)$/ {print $1}' docs/demo/topics.csv
+```
+
+The harness waits for each expected screen and checks the host, files or setting. Most screens use 96 × 28 cells on a 904 × 664 canvas. Compact demos retain the same cell size at 80 × 24. The title and keys stay outside the grid. Reading time is independent of network speed. Give selections about two seconds and results at least three. Split recordings longer than 25 seconds. Keep each GIF below 1 MiB.
+
+## Review and regenerate
+
+Follow [Ubuntu](UBUNTU.md) and [Mac](MACOS.md) separately for native variants. For every changed screen, compare the recording with the running build at full width and 820 px. Inspect the glyphs, focus, result, privacy of every frame and copyable commands. Rerecord changed controls before accepting updated fingerprints.
+
+```sh
+python3 docs/demo/guides.py --write
+python3 docs/demo/controls.py
+# Only after reviewing the affected clips, if the source fingerprints changed
+python3 docs/demo/controls.py --accept-views
+make check-guides
+```
+
+If the project has an external progress tracker, add `--tracker ../walkthroughs/progress.csv` to the guide update. A native topic stays partially recorded until every required variant is present. Keep raw native captures, invitation directories, logs and temporary accounts private. Use the platform-specific import commands to add only finished GIFs, stills and results.
 
 ## Original README demo
 

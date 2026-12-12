@@ -1,15 +1,38 @@
 """Regression tests for the guide audit. Run via make check-guides."""
+import argparse
 import tempfile
 import unittest
+from hashlib import sha256
 from pathlib import Path
 
 from clips import BASE, verify
 from controls import differences
 from links import ROOT, broken
+from mac_capture import area, load_frames
 from PIL import Image
 
 
 class TestCoverage(unittest.TestCase):
+    def test_native_import_preserves_pixels_and_rejects_replacements(self):
+        self.assertEqual(area("10,20,820,740"), "10,20,820,740")
+        for invalid in ("-i", "0,0,10,10", "0,0,8192,6000"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                area(invalid)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            images = [Image.new("RGB", (750, 620), "red"), Image.new("RGB", (920, 700), "blue")]
+            steps = []
+            for index, im in enumerate(images):
+                path = root / f"frame-{index:02d}.png"
+                im.save(path)
+                steps.append({"sha256": sha256(path.read_bytes()).hexdigest()})
+            frames = load_frames(root, {"steps": steps})
+            self.assertEqual([f.size for f in frames], [(920, 700)]*2)
+            self.assertEqual(frames[0].crop((85, 40, 835, 660)).tobytes(), images[0].tobytes())
+            path.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "changed screenshot"):
+                load_frames(root, {"steps": steps})
+
     def test_new_renamed_missing_and_unlinked(self):
         current = {"cli": ["peer", "request", "downloads"]}
         mapping = {"cli": {"peer": "F60", "retired": "F60", "downloads": "Z99"}}
