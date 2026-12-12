@@ -237,7 +237,7 @@ def exercise(q):
             code = interrupted.process.wait(timeout=.1)
             interrupted.drain(.05)
             diagnostic = interrupted.stderr_path.read_text()
-            if code not in (0, 1) or (code == 1 and "context canceled" not in diagnostic):
+            if code != 0 or "context canceled" in diagnostic:
                 raise AssertionError(f"signal-detached terminal {index} exited unexpectedly: {code}; "
                                      f"stderr: {diagnostic[-2000:]!r}; "
                                      f"terminal output: {interrupted.text()[-2000:]!r}")

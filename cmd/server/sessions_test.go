@@ -3,10 +3,27 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 )
+
+func TestTerminalExitOnlySuppressesExpectedCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	wrapped := fmt.Errorf("detach: %w", context.Canceled)
+	if err := terminalExit(ctx, wrapped); err != wrapped {
+		t.Fatal("an unrelated cancellation was hidden", err)
+	}
+	cancel()
+	if err := terminalExit(ctx, wrapped); err != nil {
+		t.Fatal("normal detach returned an error", err)
+	}
+	if err := terminalExit(ctx, context.DeadlineExceeded); err != context.DeadlineExceeded {
+		t.Fatal("unexpected failure was hidden", err)
+	}
+}
 
 func TestControlStateUsesConfigRelativePathWithoutCreatingHistory(t *testing.T) {
 	root := t.TempDir()

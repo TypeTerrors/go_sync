@@ -235,5 +235,6 @@ func tuiCommand(args []string) error {
 		catalogPath = filepath.Dir(resolved)
 	}
 	settings, loadErr := catalog.Load(catalogPath)
-	return cascade.RunFolders(ctx, client, settings, loadErr, tui.Options{StartAtNew: *newSession, SessionID: *id})
+	err = cascade.RunFolders(ctx, client, settings, loadErr, tui.Options{StartAtNew: *newSession, SessionID: *id})
+	return terminalExit(ctx, err)
 }

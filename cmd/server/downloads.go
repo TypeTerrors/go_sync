@@ -212,16 +212,35 @@ func downloadsCommand(args []string) error {
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	err = o.execute(ctx)
+	if o.action == "" {
+		return terminalExit(ctx, err)
+	}
+	return err
+}
+
+// A signal detaches the UI. Logging normal cancellation after Bubble Tea
+// releases the TTY can start a second terminal color query during shutdown.
+// Preserve unrelated failures and interruptions of non-interactive commands.
+func terminalExit(ctx context.Context, err error) error {
+	if ctx.Err() == context.Canceled && errors.Is(err, context.Canceled) {
+		return nil
+	}
+	return err
+}
+
+func (o downloadOptions) execute(ctx context.Context) error {
 	if o.action == "desktop" {
 		return openDesktop(o)
 	}
-	if err = o.resolve(ctx); err != nil {
+	if err := o.resolve(ctx); err != nil {
 		if errors.Is(err, context.Canceled) {
 			return nil
 		}
 		return err
 	}
 	var settings catalog.Settings
+	var err error
 	switch o.action {
 	case "host":
 		o.owner = "foreground"

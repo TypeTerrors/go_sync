@@ -103,7 +103,10 @@ func Setup(ctx context.Context, choices []string) (int, string, error) {
 	if len(choices) == 0 {
 		return 0, "", fmt.Errorf("no setup choices")
 	}
-	result, err := tea.NewProgram(setup{choices: choices, width: 76}, tea.WithAltScreen(), tea.WithContext(ctx)).Run()
+	// The CLI already handles SIGINT and SIGTERM through ctx. A second
+	// signal handler can try to send a message after the event loop exits.
+	result, err := tea.NewProgram(setup{choices: choices, width: 76},
+		tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
 	if err != nil {
 		return 0, "", err
 	}

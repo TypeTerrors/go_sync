@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+import signal
 import threading
 
 from peer_lab import Lab
@@ -97,9 +98,32 @@ def ambiguous(binary):
         print("PASS · conflicting legacy selections, explicit override, remembered choice")
 
 
+def signal_detach(binary):
+    # A genuine terminal on stderr used to trigger a new terminal color
+    # query while logging normal cancellation, after the UI had detached.
+    with Lab(binary) as lab:
+        lab.setup(["Atlas"])
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with lab.terminal("Atlas", "--mode=terminal") as screen:
+                screen.wait("Use this computer only")
+                screen.process.send_signal(sig)
+                assert screen.process.wait(timeout=3) == 0, screen.text()
+            assert not (lab.profile("Atlas") / "group").exists()
+        lab.start("Atlas")
+        host = lab.command("Atlas", "peer", "status")
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with lab.terminal("Atlas", "downloads", "--profile", lab.profile("Atlas")) as screen:
+                screen.wait("Search or paste")
+                screen.process.send_signal(sig)
+                assert screen.process.wait(timeout=3) == 0, screen.text()
+                assert b"context canceled" not in screen.raw
+            assert lab.command("Atlas", "peer", "status")["pid"] == host["pid"]
+        print("PASS · both stop signals exited setup and downloads cleanly without stopping the peer")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     binary = parser.parse_args().binary
-    for check in (competing, selected, launch_modes, ambiguous):
+    for check in (competing, selected, launch_modes, ambiguous, signal_detach):
         check(binary)
