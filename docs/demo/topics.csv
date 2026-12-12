@@ -21,6 +21,8 @@ A19,Stop the background peer,shared
 A20,Linux login and logout,Ubuntu
 A21,macOS login and logout,macOS
 A22,Back out of first launch,shared
+A23,Discover download peers automatically,shared
+A24,Use a shared LAN phrase,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared

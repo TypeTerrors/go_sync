@@ -2,7 +2,7 @@
 
 [Install and start](INSTALLING.md) · [Receiving](#receiving-and-final-locations) · [Shortcuts](#keyboard-guide) · [Shell examples](#background-operation-and-scripting) · [Troubleshooting](#troubleshooting)
 
-Any paired computer can start the next download. The others can relay verified data as soon as they receive it. Leave the peers running and use the defaults for unattended downloads. There is no folder to select before each transfer.
+Any connected computer can start the next download. The others can relay verified data as soon as they receive it. Leave the peers running and use the defaults for unattended downloads. There is no folder to select before each transfer.
 
 [![A source and receiver making progress at different speeds](media/walkthroughs/a01.png)](walkthroughs/startup.md#a01)
 
@@ -17,13 +17,40 @@ Open **Search & Download…** from GoSync Desktop or run `gosync --mode=terminal
 | [HTTP(S) file URL](walkthroughs/search.md#b17) | Paste and press **Enter**. For any pasted direct input, **Ctrl+D** lets you [choose the local folder first](walkthroughs/search.md#b18). |
 | [Local file](walkthroughs/search.md#b19) | **Ctrl+O** opens the picker. You can also enter an absolute path, `~/…` or a local `file:///` URL. GoSync copies the regular file. |
 | [Batch](walkthroughs/search.md#b07) | Mark results with **Space**, then press **d**. Review the batch and press **Enter** to start or **Esc** to back out. |
-| [Folder being written by another app](TRANSFER_SESSIONS.md) | Open **F2 → 2** for Folder Transfers. This lets GoSync follow changes in a directory until you finish the session. |
+| [Folder being written by another app](TRANSFER_SESSIONS.md) | Use an [invitation-only profile](#invitation-only-groups) or managed workspace. Open **F2 → 2** for Folder Transfers to follow a directory until you finish the session. |
 
 The seven built-in search sources start enabled. [Change sources](#search-sources) with **s**. Pasting a recognized direct input bypasses search. Only use files you have permission to download and share.
 
 ## Connect your computers
 
-1. On the first computer, choose **[Create a group](walkthroughs/startup.md#a08)** at first launch. Use **Ctrl+C** to close the terminal if you want to use the same shell. The peer stays up.
+On a fresh profile, [open Search on one computer and leave the other running](walkthroughs/startup.md#a23). Either can start the next download. The peer list is optional. **F2 → 3** shows devices and **F2 → 4** shows how this computer connects.
+
+| Who should receive downloads? | How to start each device |
+| --- | --- |
+| Anyone running compatible GoSync on a trusted private LAN | `gosync --mode=terminal` opens Search. `gosync --mode=background` runs without a window. The desktop app uses the same default. |
+| Only devices with your shared phrase | [`gosync --mode=terminal --network -`](walkthroughs/startup.md#a24) or `gosync --mode=background --network -`. Enter the same strong phrase once per device. |
+| Only this computer | [`gosync --mode=terminal --setup`](walkthroughs/startup.md#a11) and choose **Use this computer only**, or `gosync --mode=background --local-only`. |
+| Individually provisioned devices | [Create or join a group](#invitation-only-groups) before the first regular launch. |
+
+**Open LAN** allows any compatible participant on a reachable private LAN to send and receive new downloads. Use it only if you trust every connected network. A computer connected to several LANs can relay between them. GoSync checks that each peer holds the key for its advertised certificate and encrypts each hop. Anyone can generate a new identity or use another computer’s name. The key alone cannot tell you who owns the computer.
+
+**Named LAN** adds proof of the shared phrase. Use a password manager to generate a long, unique secret. A Wi-Fi name, hostname or short nickname is easy to guess. `--network -` hides input in a terminal and accepts one line from a pipe. A literal `--network "phrase"` can appear in shell history and process lists. The profile saves a derived key in `group/lan.json`. Protect this file like the phrase itself. `--name` only changes the device label.
+
+Both modes use mDNS on directly connected private networks. Compatibility depends on the LAN protocol, independent of the application version, Wi-Fi name or whether a device uses Ethernet. New peers on Open LAN can join live jobs and briefly discover fast downloads during the first 15 seconds of a copy. Existing participants can reconnect. Named peers can also catch up on completed jobs from their network. Use a private profile for sensitive downloads. Neither mode shares watched folders or permanent sync directories.
+
+**Changing an existing setup.** Stop an Open LAN peer with `gosync peer stop`, then run `gosync --mode=background --network -`. Repeat on each device. Reopen the terminal normally. Open LAN history stays on disk and is excluded from the new network. The peer remembers the key across launches. A different phrase needs a fresh profile. Older invitation groups and local-only choices keep their own settings.
+
+To try automatic discovery separately, stop the old downloads peer and choose an unused directory on each device. Add `--network -` to the first command for a private network.
+
+```sh
+gosync --mode=background --profile "$HOME/.gosync-lan"
+gosync peer select --profile "$HOME/.gosync-lan"
+gosync --mode=terminal
+```
+
+### Invitation-only groups
+
+1. On the first computer, run `gosync --mode=terminal --setup` and choose **[Create a group](walkthroughs/startup.md#a08)**. For a headless issuer use [`gosync --mode=background --invite-only`](walkthroughs/peers-cli.md#f67). Use **Ctrl+C** to close the terminal if you want to use the same shell. The peer stays up.
 2. On that computer, [make one invitation](walkthroughs/startup.md#a09) for the next device. Use a new output directory.
 
    ```sh
@@ -31,7 +58,7 @@ The seven built-in search sources start enabled. [Change sources](#search-source
    ```
 
 3. Transfer **only** this directory to Studio through a private channel. It contains Studio’s private key, its certificate and the public CA certificate. Keep the authority on the issuing machine. Make a separate invitation for every device.
-4. Start GoSync on Studio, choose **[Join a group](walkthroughs/startup.md#a10)** and select or paste the invitation directory. Remove the temporary transport copies after enrollment. For a receiver with no display, use the shell instead.
+4. On a fresh profile on Studio, run `gosync --mode=terminal --setup`, choose **[Join a group](walkthroughs/startup.md#a10)** and select or paste the invitation directory. Remove the temporary transport copies after enrollment. For a receiver with no display, use the shell instead.
 
    ```sh
    gosync downloads join --identity "$HOME/Studio-invite"
@@ -238,9 +265,9 @@ gosync --mode=background --name Studio --folder "$HOME/Downloads/GoSync" --recei
 - `--receive-mode automatic|manual|off` sets the standalone host's incoming policy. Use `gosync destinations mode` to change only download mirroring while running. `--incoming-folder` can keep [temporary transfers separate](walkthroughs/peers-cli.md#f91).
 - `--fanout 2` sets preferred relay fanout. Zero uses a full mesh, allowing
   any reachable holder to supply the next chunk without a preferred parent.
-- `--port 0` uses an available port. A fixed port and
+- `--port 0` uses an available port. For invitation groups, a fixed port and
   `--peers mac.local:7443,studio.local:7443` help on networks without multicast.
-  Allow the chosen TCP port between the devices. `--no-mdns` disables discovery.
+  Allow the chosen TCP port between the devices. `--no-mdns` disables discovery. Automatic LAN profiles require multicast to mirror.
 - `--no-dht` turns off DHT lookup for magnets. Bare hashes normally require
   DHT. A magnet with explicit peers or trackers can work without it.
 
@@ -250,7 +277,9 @@ gosync --mode=background --name Studio --folder "$HOME/Downloads/GoSync" --recei
 
 | Symptom | What to check |
 | --- | --- |
-| No paired devices appear | Run `gosync peer status` on both devices. Compare the group, check local network permission and check that receiving is on. With multicast blocked, [add a direct address](walkthroughs/startup.md#a14). A device in local-only mode cannot mirror. |
+| No devices appear | Run `gosync peer status` on both devices. Check local network permission, multicast, the LAN mode and the shared phrase or group. Guest Wi-Fi can isolate clients. A local-only peer cannot mirror. |
+| Multicast is blocked | Use an invitation-only group and [add a direct address](walkthroughs/startup.md#a14). |
+| A peer appears but receives nothing | Check Receiving and the selected devices. Try a new download. Open LAN does not broadcast your entire history to new participants. |
 | Search is empty | Try **s** and enable the desired sources. [A provider can be unavailable](walkthroughs/search.md#b14) even if direct links still work. |
 | Magnet is waiting for metadata | Check for reachable swarm peers. A bare hash has no tracker list. [Retry](walkthroughs/search.md#b21) once connectivity returns. |
 | **Needs destination** before the download starts | Review the location on the source with **u**. A renamed, revoked or unavailable choice may need a new reservation. Check remembered choices for later jobs too. |

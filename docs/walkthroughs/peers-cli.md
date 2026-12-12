@@ -266,7 +266,7 @@ Use a fresh profile on the first device. Additional devices should join this gro
 2. **Run** · Check Network and Receiving on the new peer.
 
    ```sh
-   gosync --mode=background --name Atlas
+   gosync --mode=background --name Atlas --invite-only
    ```
 
 3. **Run** · Find the group ID to compare with invited devices.

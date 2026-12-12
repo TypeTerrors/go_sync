@@ -20,7 +20,7 @@ make check-guides
 
 This matches current CLI flags, menu labels and actions to [topics](topics.csv) via [controls.json](controls.json), checks [reviewed source files](review.json), decodes every GIF, checks the still against an actual frame, verifies pacing and hashes, and checks local links and generated pages. The default check reports remaining Mac variants. `python3 docs/demo/controls.py --strict-native` requires every variant. A new action needs a topic and a reviewed recording.
 
-On Linux, run `make check-peer` to exercise the same isolated peers, both versions of the relay, folder permissions, interrupted moves, a full disk and rollback. See [test results and prerequisites](../results/UNIFIED_PEER.md#repeat-on-linux).
+On Linux, run `make check-peer` to exercise [automatic discovery and address changes](../results/AUTOMATIC_LAN.md), both versions of the relay, folder permissions, interrupted moves, a full disk and rollback. See [test results and prerequisites](../results/UNIFIED_PEER.md#repeat-on-linux).
 
 ## Capture the terminal
 
@@ -29,7 +29,7 @@ Start from a clean committed build. The commands below replace recordings with t
 ```sh
 go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
   -o "$work/gosync" ./cmd/server
-docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 B09 C06 D16 D23
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 D16 D23
 docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" B15 B16 B21 C07
 ```
 

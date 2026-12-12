@@ -1,9 +1,9 @@
 {
   "a01": {
-    "build": "GoSync dev-f1d622 (commit f1d622c248913cf3080ce26997958bba19cc3ee6)",
-    "bytes": 128791,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 129269,
     "duration_ms": 16200,
-    "frames": 19,
+    "frames": 18,
     "gif": "a01.gif",
     "id": "A01",
     "pixels": [
@@ -11,14 +11,14 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b10c6693ffc4a54c8e758734975bc5abc2f9b9e5bb1b5d9d758bbd73a0d9facc",
-    "prerequisite": "Start GoSync on two paired devices. Leave Receiving set to Automatic.",
+    "poster_sha256": "ab60a61716796eb1f7b1f4ff60d15b2bd6b830e5916516c0223e560cc8121f6d",
+    "prerequisite": "Start GoSync on two devices on a trusted LAN. Leave Receiving set to Automatic.",
     "result": "The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.",
-    "sha256": "3e84735f0b9bb4b34595e6ae29d93cd1fad8a6b51e0f05d6fef348c4f523b986",
+    "sha256": "b430b8b102dd4be2797f64d747266845e2098d20e3fe8413cd4908c26fb0abd9",
     "steps": [
       {
         "key": "Start",
-        "text": "Atlas has one paired peer. Search is ready for input."
+        "text": "Atlas found one peer. Search is ready for input."
       },
       {
         "key": "Type",
@@ -61,7 +61,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "d620cec7e4193d9471c0085253762ff8f9a5ebbc861dc82c4a465f60720043e3",
-    "prerequisite": "Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.",
+    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.",
     "result": "The installed desktop package starts a peer without requiring a permanent sync folder.",
     "sha256": "f2bf8d89be668ab7e82c06162ed7dfe4369b997814d1f01229453d41b74ffa89",
     "steps": [
@@ -287,8 +287,8 @@
     "title": "Run under a foreground supervisor"
   },
   "a08": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 84744,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 84855,
     "duration_ms": 12000,
     "frames": 5,
     "gif": "a08.gif",
@@ -298,10 +298,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "58bccdd4aa910cea4369077bea246aec01bbe3dcb2239dc0b40723308fed646f",
-    "prerequisite": "Run `gosync --mode=terminal` on a new profile.",
+    "poster_sha256": "05755328bb580092fc5c6184ed8fd30b7ab44fbc878baae4d192094bf5093921",
+    "prerequisite": "Run `gosync --mode=terminal --setup` on a new profile.",
     "result": "Atlas now owns this group. Issue a separate invitation for each additional device.",
-    "sha256": "78dd3294a16e28d0acad4aad87420fa83cdb004a0cef5b04610686272cafa37b",
+    "sha256": "54aa352557aea5271ee28865755298058b49fb5c491758796d478b46b9da0a2b",
     "steps": [
       {
         "key": "Start",
@@ -328,8 +328,8 @@
     "title": "Create a trusted group"
   },
   "a09": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 47216,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 47118,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "a09.gif",
@@ -339,10 +339,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a4dd99d950bf77c191852dcf315ba4c08d2b3d598370af4e4310cd66d2641187",
+    "poster_sha256": "143b65a5e746c72e26fcab8b2ec55949c9d809490ed7ca42a412005d204d4dc6",
     "prerequisite": "Use the computer that created the group. Each new device needs its own invitation.",
     "result": "The invitation contains a private device key. Never share it with another device or send the group authority. Remove transport copies after enrolling Studio.",
-    "sha256": "a7b2709d831ac35bd7fefda1177dd99ec82abd88d09705a2844b391fa3f36793",
+    "sha256": "77169a7f491772aa20d1f738bc5215a69d372a1ba94de1dfdd397e4784143210",
     "steps": [
       {
         "command": "gosync peer status",
@@ -368,8 +368,8 @@
     "title": "Invite a device to your group"
   },
   "a10": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 96216,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 96880,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "a10.gif",
@@ -379,14 +379,14 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "ad96f7fe05eee634f22e8873b3b25be00635ba583586823838e89dee94b89783",
+    "poster_sha256": "35b6d3b7b758d0213b3ed9a47cf4b833dac7918f3cb487064a2abc13e662c27d",
     "prerequisite": "Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.",
     "result": "Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.",
-    "sha256": "5e2754688abdef398805f2d632469bdf3f4bc8af3735ea42994703c0a7383244",
+    "sha256": "e46691a86ee8c8bc64b7cdd49d73dad1a7cac21cb0be1902a8e43286df10c263",
     "steps": [
       {
         "key": "Start",
-        "text": "Run gosync --mode=terminal on a fresh device."
+        "text": "Run gosync --mode=terminal --setup on a fresh device."
       },
       {
         "key": "↓",
@@ -425,8 +425,8 @@
     "title": "Join a group and discover its peers"
   },
   "a11": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 97845,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 97987,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "a11.gif",
@@ -436,10 +436,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "35c1a71c715e463390eec96d42a935bee81d4d8c13c0455fe39a47df7a2b78e1",
-    "prerequisite": "Run `gosync --mode=terminal` on a new profile.",
+    "poster_sha256": "73ba9edda66728588dfb6a686a36bb93a8934659654e350c8571a7aba0882337",
+    "prerequisite": "Run `gosync --mode=terminal --setup` on a new profile.",
     "result": "The verified file is in the local inbox. This profile does not advertise or mirror downloads.",
-    "sha256": "0204abffc030e16a2ed6f6d3bd4b7cddc73f0d56f1b9700e657219ce8e64bc7d",
+    "sha256": "9b7516ce5f6aca44ac04c9a8aecfd50bb1e092128599b886892923fe3c1cbeb2",
     "steps": [
       {
         "key": "Start",
@@ -910,8 +910,8 @@
     "title": "Check the Linux service across logout"
   },
   "a22": {
-    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
-    "bytes": 71601,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 73098,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "a22.gif",
@@ -924,12 +924,12 @@
     "poster_sha256": "cdc8c3b0f64b42ee01e1b61c8c051666930ce3574210fb666abd03b368cc1428",
     "prerequisite": "Use a new profile before choosing how to connect.",
     "result": "No identity or profile choice was created. Reopen GoSync when you have the private invitation.",
-    "sha256": "85fa01c4a5faaaa30827573fe03332483aaad078c569c56c93eb2234d4245412",
+    "sha256": "9b60dd267d2e397ecb85c5fe221b3b16dd474c20ae200b2167b8bae4ad70aaf1",
     "steps": [
       {
-        "command": "gosync --mode=terminal",
+        "command": "gosync --mode=terminal --setup",
         "key": "Type",
-        "text": "Open the terminal for the first time."
+        "text": "Open the optional setup menu on a new profile."
       },
       {
         "key": "Enter",
@@ -964,6 +964,110 @@
     ],
     "still": "a22.png",
     "title": "Leave first launch without enrolling"
+  },
+  "a23": {
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 149386,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "a23.gif",
+    "id": "A23",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "4714934576da4d9b7087f0e34b6f3ae484fd5a75dcadc601fa30bcbe829b8ef1",
+    "prerequisite": "Use a trusted private LAN. Studio is running `gosync --mode=background`. Both devices have fresh profiles.",
+    "result": "Atlas automatically received a download started on Studio. Both copies match and only Studio fetched the original.",
+    "sha256": "c2dc1c843f68015fc155a3e8e03ded66346131f8ad693c515626b023e10ff463",
+    "steps": [
+      {
+        "command": "gosync --mode=terminal",
+        "key": "Type",
+        "text": "Start GoSync on the second computer."
+      },
+      {
+        "key": "Enter",
+        "text": "Open LAN lets nearby peers send and receive downloads."
+      },
+      {
+        "key": "Online",
+        "text": "The header counts the other computer automatically."
+      },
+      {
+        "key": "F2",
+        "text": "Open the Go to menu."
+      },
+      {
+        "key": "3",
+        "text": "Find Studio in Peers. No invitation was needed."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to Downloads while Studio is downloading."
+      },
+      {
+        "key": "Esc",
+        "text": "Leave the search field to use navigation shortcuts."
+      },
+      {
+        "key": "3",
+        "text": "Expand Transfers to see the first chunks on Atlas."
+      },
+      {
+        "key": "Ready",
+        "text": "Both copies are verified."
+      }
+    ],
+    "still": "a23.png",
+    "title": "Discover download peers automatically"
+  },
+  "a24": {
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 73236,
+    "duration_ms": 13900,
+    "frames": 6,
+    "gif": "a24.gif",
+    "id": "A24",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "d5412c90a4bd300dbca432f6bd9fc3b3fdc1da14411c8a9c1e8a0e2c870e5dc8",
+    "prerequisite": "Start Studio with `gosync --mode=background --network -`. Pick a long, random phrase. Use the same phrase on Atlas.",
+    "result": "The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.",
+    "sha256": "00d5ff62262db1ddb9f96683c9cdab95c38fa5f246baf47780d78ade150ec343",
+    "steps": [
+      {
+        "command": "gosync --mode=terminal --network -",
+        "key": "Type",
+        "text": "Use a dash to keep the phrase out of shell history."
+      },
+      {
+        "key": "Enter",
+        "text": "Type the shared phrase. The terminal hides your input."
+      },
+      {
+        "key": "Enter",
+        "text": "Check for Named LAN at the top of Search."
+      },
+      {
+        "key": "Online",
+        "text": "Studio has proved it knows the same phrase."
+      },
+      {
+        "key": "F2",
+        "text": "Open the Go to menu."
+      },
+      {
+        "key": "3",
+        "text": "Check the other computer in Peers."
+      }
+    ],
+    "still": "a24.png",
+    "title": "Use a shared LAN phrase"
   },
   "b01": {
     "build": "GoSync dev-8366a1 (commit 8366a1eb4dd48f5006650f89fbf40adb3c99e9e4)",
@@ -1623,8 +1727,8 @@
     "title": "Review an unavailable search provider"
   },
   "b15": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 115276,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 116265,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b15.gif",
@@ -1634,10 +1738,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5b82fb77074ecc0efd44f9cdda52989be917cc81e4ee9b31eb9731ada5dffe71",
+    "poster_sha256": "472837cea208937bb89745183ad28e095b620f77c7f1757c5e1ea1fbf2fd6d1c",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
-    "sha256": "c883dc69a88294a3545e3075ee699a145c5cc1e097550b206268353281a043c9",
+    "sha256": "c2e1e8c34557df38cb884013767253f525189b89998707bed21fe5af4e859688",
     "steps": [
       {
         "key": "Start",
@@ -1668,8 +1772,8 @@
     "title": "Paste a magnet and see what it contains"
   },
   "b16": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 114701,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 114961,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b16.gif",
@@ -1679,10 +1783,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0318896c346999174d10be722b3a52ce835675e39a8cab00c7be9dd928e8e049",
+    "poster_sha256": "6247c064c5aa4a44c9f2648fbb4dcf22377e8ea60264e71145d05763b61d5816",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
-    "sha256": "89fc8c85265fdd279720111d107f022f3a0a54d2f8b9c9e723e42b2ce1bd5417",
+    "sha256": "dfd9c0543eeee2ce6bb572a005bd9bbcd13fd891a6a3e10d749138d87effaebc",
     "steps": [
       {
         "key": "Start",
@@ -1905,8 +2009,8 @@
     "title": "Paste a local file path"
   },
   "b21": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 146533,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 147286,
     "duration_ms": 18800,
     "frames": 8,
     "gif": "b21.gif",
@@ -1916,10 +2020,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "eb3659d95c604ad4122d7557d3948e63412b0492b30e73f80789c9d204b2a18c",
+    "poster_sha256": "ef7b83d8554713aff0871b97642349e4f8f96803e6cecefbf5e5ebdde4f48434",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.",
-    "sha256": "024d74102968a33a1bd75f4fd87c019ee653e32ffc973a88df68bc21784df618",
+    "sha256": "390a69b0a48c5304d043dd3d418f45bcc71c706b0d6d562539905a43d8d17eb6",
     "steps": [
       {
         "key": "Start",
@@ -2289,8 +2393,8 @@
     "title": "Follow a relay and inspect its chunks"
   },
   "c07": {
-    "build": "GoSync dev-7e606b (commit 7e606b45183eb5062cd72e28ebd31754579cb233)",
-    "bytes": 149943,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 150052,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "c07.gif",
@@ -2300,10 +2404,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "e4c65ff52d5ed498ba1876eb2d4ba208afd6e68e757bc0685e8e5030e1f7be9b",
+    "poster_sha256": "03eac61b02c7cf017aeabcb3f1c00d94d0fc29daa433eccc1ab10386bcca5e94",
     "prerequisite": "This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.",
     "result": "Both devices verified all 30 files. The list spans multiple pages.",
-    "sha256": "ac254aabd47c3adcb8129843d0e154e3e9a7681ca500f16362c88ca812c55ca6",
+    "sha256": "8db8acf14eb9f91a30643ea96427e6f9899a2918afaaee3c36e1a8b7c3dfb0c8",
     "steps": [
       {
         "key": "Select",
@@ -6907,7 +7011,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "1fe5872221b855b188ffbae8b70eff1df2cc40a5f2380ca6b407d8b40216b5eb",
-    "prerequisite": "",
+    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery.",
     "result": "This device can start downloads with LAN discovery and mirroring disabled.",
     "sha256": "888f5448d24704f948ca57403cc04e2f8a60fef37a5ae7e3b0d8eea74d51b79a",
     "steps": [
@@ -6948,7 +7052,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "005295f7bdbde8b9de95e73c7cd9a749d5b8db39070fe0277cf4008c99a84878",
-    "prerequisite": "Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.",
+    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.",
     "result": "The devices share one trust group, have different identities and verified the same file.",
     "sha256": "76b1049ce964f3c2789a1a8e6bb89fc88f5c703af264180f8674d65d609e56bc",
     "steps": [
@@ -6997,7 +7101,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "b30ff19a164771e0a207bae61ab742937b8eec239a03abbcfb1c52ef596ff136",
-    "prerequisite": "On the first device, use a fresh profile. Each other device should join using its own invitation.",
+    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. On the first device, use a fresh profile. Each other device should join using its own invitation.",
     "result": "The desktop created a paired-downloads profile and began discovery. The first peer can now issue invitations. Login startup stayed off.",
     "sha256": "e5a3d35a38164a06af879a7c672ab72c090b286656026b80b33dd68fb2704d14",
     "steps": [
@@ -7038,7 +7142,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "d239848417d07031d5f39bd6f5ec515142a2be8c41b369f90e4211ff3b21c297",
-    "prerequisite": "Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
+    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
     "result": "The wizard closed without creating a workspace. The peer and login service remain stopped.",
     "sha256": "77d406e4bf7c64b71934a46a32c6eba8b74a12653b2d8821f7a1070112a166d6",
     "steps": [
@@ -7079,7 +7183,7 @@
     ],
     "platform": "ubuntu",
     "poster_sha256": "d1528dd01817dfbf9f1f602531fbbc4137ddef7896d5ae55160bb260be6592b0",
-    "prerequisite": "Use a trusted local configuration with its original history.",
+    "prerequisite": "This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a trusted local configuration with its original history.",
     "result": "GoSync selected the original workspace without starting it or enabling login.",
     "sha256": "4f1b6dbab17dd2fd54184e1d749129c2b78b4f468cd6eb0f65fc36ba06208e67",
     "steps": [
@@ -10356,8 +10460,8 @@
     "title": "Start a local-only peer from the shell"
   },
   "f67": {
-    "build": "GoSync dev-5d2bcf (commit 5d2bcf4a8229cdf31fbc4d3c6e6114b252689b24)",
-    "bytes": 46866,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 47380,
     "duration_ms": 12010,
     "frames": 3,
     "gif": "f67.gif",
@@ -10367,10 +10471,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "4741db3630b173a5c4920316399b5b1dbf7985f9a003e6fc84a0800ce35d185b",
+    "poster_sha256": "a52870a4ae10e8302c4f105e25e01268349277433ed12140216dcab210c25bed",
     "prerequisite": "Use a fresh profile on the first device. Additional devices should join this group with individual invitations.",
     "result": "Atlas created a new trust group. Use downloads invite on this device to add another peer.",
-    "sha256": "47d1df82e1c2544ecc1d64f37e5e60fbd305426e0563714b44b50f134466cdd7",
+    "sha256": "39547eb0787b34eb3e5e63d61d5014025634ce46548fa1c8a1dfb665cc348808",
     "steps": [
       {
         "command": "gosync peer status",
@@ -10379,7 +10483,7 @@
         "text": "Begin with a fresh, stopped profile."
       },
       {
-        "command": "gosync --mode=background --name Atlas",
+        "command": "gosync --mode=background --name Atlas --invite-only",
         "exit_code": 0,
         "key": "Run",
         "text": "Check Network and Receiving on the new peer."
@@ -10395,8 +10499,8 @@
     "title": "Create a group in the background"
   },
   "f68": {
-    "build": "GoSync dev-99bc6d (commit 99bc6d279b7b261956cd4ee6338431b855355278)",
-    "bytes": 42013,
+    "build": "GoSync dev-f354ba (commit f354ba0273a3903ea23189b329942f3608b5c443)",
+    "bytes": 46408,
     "duration_ms": 12000,
     "frames": 2,
     "gif": "f68.gif",
@@ -10406,10 +10510,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "022440f2faf49bd887102d97d6dbb834d9f2c70461093dc6f9a855c58dbf91a7",
+    "poster_sha256": "2ead6d66a70fdc1bb758cebac06a4afa1cd8af7c2f93db32d22a4ab3a1c23cf6",
     "prerequisite": "Run the installed CLI. The revision varies with the build.",
     "result": "Both commands returned without starting a peer.",
-    "sha256": "a49f1952b51cc175b9ca71804e464e6ceb6cfa779797971efa5ba425c5c96250",
+    "sha256": "d99ce700a27da538cfce47834c107e3819c1473dd44d6f21fc6e6cf19a18e7bb",
     "steps": [
       {
         "command": "gosync --version",

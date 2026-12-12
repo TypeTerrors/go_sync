@@ -23,11 +23,15 @@ def metadata(binary, topic, ready, screen):
                 fixture.stdin.flush()
                 return int(fixture.stdout.readline())
             with Lab(binary) as lab:
-                lab.setup()
-                lab.reservations.pop("Atlas").close()
-                lab.downloads("Atlas","start","--name","Atlas","--port",str(lab.ports["Atlas"]),"--no-mdns")
-                lab.start("Studio","Atlas")
-                ready(lab)
+                # No invitations or manual addresses. Only the source can
+                # query the fixture DHT. Studio must use the LAN protocol.
+                for name in ("Atlas", "Studio"):
+                    lab.setup([name])
+                    flags = ["--no-dht"] if name == "Studio" else []
+                    host = lab.command(name, "--mode=background", "--name", name, *flags)
+                    assert host["lan"] == "open"
+                for name in ("Atlas", "Studio"):
+                    ready(lab, name)
                 value=data["hash"]
                 if topic=="B15":
                     value="magnet:?xt=urn:btih:"+value

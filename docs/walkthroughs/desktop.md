@@ -786,6 +786,8 @@ The tray will stay hidden on the next login. The background service preference s
 
 Ubuntu · [Play 12 s GIF](../media/walkthroughs/e42-ubuntu.gif) · [Full-size still](../media/walkthroughs/e42-ubuntu.png)
 
+This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery.
+
 [![Keep the first desktop launch local](../media/walkthroughs/e42-ubuntu.png)](../media/walkthroughs/e42-ubuntu.gif)
 
 1. **Launch** · Open GoSync from Applications with no existing profile.
@@ -802,7 +804,7 @@ This device can start downloads with LAN discovery and mirroring disabled.
 
 Ubuntu · [Play 16 s GIF](../media/walkthroughs/e43-ubuntu.gif) · [Full-size still](../media/walkthroughs/e43-ubuntu.png)
 
-Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.
+This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.
 
 [![Join a trusted group from Ubuntu](../media/walkthroughs/e43-ubuntu.png)](../media/walkthroughs/e43-ubuntu.gif)
 
@@ -822,7 +824,7 @@ The devices share one trust group, have different identities and verified the sa
 
 Ubuntu · [Play 12 s GIF](../media/walkthroughs/e44-ubuntu.gif) · [Full-size still](../media/walkthroughs/e44-ubuntu.png)
 
-On the first device, use a fresh profile. Each other device should join using its own invitation.
+This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. On the first device, use a fresh profile. Each other device should join using its own invitation.
 
 [![Create a group at desktop startup](../media/walkthroughs/e44-ubuntu.png)](../media/walkthroughs/e44-ubuntu.gif)
 
@@ -840,7 +842,7 @@ The desktop created a paired-downloads profile and began discovery. The first pe
 
 Ubuntu · [Play 12 s GIF](../media/walkthroughs/e45-ubuntu.gif) · [Full-size still](../media/walkthroughs/e45-ubuntu.png)
 
-Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.
+This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.
 
 [![Open folder setup at first launch](../media/walkthroughs/e45-ubuntu.png)](../media/walkthroughs/e45-ubuntu.gif)
 
@@ -858,7 +860,7 @@ The wizard closed without creating a workspace. The peer and login service remai
 
 Ubuntu · [Play 14 s GIF](../media/walkthroughs/e46-ubuntu.gif) · [Full-size still](../media/walkthroughs/e46-ubuntu.png)
 
-Use a trusted local configuration with its original history.
+This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use a trusted local configuration with its original history.
 
 [![Import a workspace at first launch](../media/walkthroughs/e46-ubuntu.png)](../media/walkthroughs/e46-ubuntu.gif)
 

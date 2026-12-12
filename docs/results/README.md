@@ -1,7 +1,8 @@
 # Local qualification reports
 
-Start with [One peer for downloads, mirroring and desktop controls](UNIFIED_PEER.md)
-for the two installed Ubuntu desktops, source-selected moves, rollback tests,
+See [automatic LAN qualification](AUTOMATIC_LAN.md) for the current default, optional shared phrase, relay recovery and access checks.
+
+The earlier [One peer for downloads, mirroring and desktop controls](UNIFIED_PEER.md) report covers the two installed Ubuntu desktops, source-selected moves, rollback tests,
 walkthrough coverage and outstanding Mac checks.
 
 The [Downloads report](DOWNLOADS.md) covers magnet metadata lookup, the

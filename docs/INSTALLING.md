@@ -25,13 +25,15 @@ Pick a starting point. The terminal and tray control the same selected profile. 
 | Start from | What happens |
 | --- | --- |
 | **GoSync** in Applications or `gosync --mode=desktop` | Open desktop controls. **Search & Download…** opens the terminal on this peer. [Ubuntu example](walkthroughs/startup.md#a04-ubuntu) |
-| `gosync --mode=terminal` or `gosync downloads` | [Open Downloads](walkthroughs/startup.md#a05). A new profile offers local use, creating a group or joining one. A paired standalone profile starts or attaches to its peer. |
-| `gosync --mode=background` or `gosync peer start` | [Start the selected downloads peer](walkthroughs/startup.md#a06) with no window. On a clean machine this initializes a new group. **Join first** on an invited machine. |
+| `gosync --mode=terminal` or `gosync downloads` | [Open Downloads](walkthroughs/startup.md#a05). A fresh profile [discovers download peers automatically](walkthroughs/startup.md#a23). Existing profiles keep their settings. |
+| `gosync --mode=background` or `gosync peer start` | [Start the selected downloads peer](walkthroughs/startup.md#a06) with no window. On a clean machine this starts Open LAN. |
+| `gosync --mode=background --network -` | [Enter a shared phrase](walkthroughs/startup.md#a24) once on each device to restrict membership. Use `--mode=terminal` to open Search too. |
+| `gosync --mode=terminal --setup` or `gosync --mode=desktop --setup` | On a new profile, choose local use or [an invitation-only group](DOWNLOADS.md#invitation-only-groups). |
 | `gosync peer status` | [Check without starting](walkthroughs/startup.md#a18). Add `--json` for structured output. `peer attach` can start a peer and print status. |
 | `gosync downloads host --profile DIR` | [Keep the host in the foreground](walkthroughs/startup.md#a07) for a supervisor. Use its controls to stop it. |
 | `gosync` or `gosync --config FILE` | Run the saved permanent workspace as a foreground service. Existing scripts keep their original behavior. |
 
-**For a receiver that needs no attention**, [join the group](DOWNLOADS.md#connect-your-computers) once and enable **Start peer at login** in Settings. Leave receiving on **Automatic**. You can keep the tray hidden. For one session, `gosync --mode=background` is sufficient.
+**For a receiver that needs no attention**, [start the peer](DOWNLOADS.md#connect-your-computers) and enable **Start peer at login** in Settings. Leave receiving on **Automatic**. You can keep the tray hidden. For one session, `gosync --mode=background` is sufficient.
 
 A deliberate stop stays in effect when you reopen the tray or terminal. Use **Start GoSync** or `gosync --mode=background` to restart a downloads profile. A stopped permanent workspace needs **Start GoSync** or its original supervisor. Opening the terminal does not silently start syncing shared folders.
 
@@ -62,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh
 
 The installer selects a compatible published package, checks its SHA-256 digest and opens GoSync when a graphical session is available. Ubuntu asks for administrator access during package installation. macOS installs in `~/Applications/GoSync.app` by default. Review the options below before using this on a machine with an existing installation.
 
-**Trust matters.** Download mirroring requires paired devices. The older **Open LAN** option for permanent folders lets other peers in the same LAN group read, edit and delete shared files without authentication or encryption. Only use it on an isolated, trusted network. Keep separate backups and use [mutual TLS](GUIDE.md#trusted-lan-setup) for authenticated folder sync.
+**Trust matters.** By default any compatible GoSync peer on your reachable private LAN can send and receive new downloads. Use a strong shared phrase on every device before downloading on a shared network. The older **Open LAN** option for permanent folders lets other peers in the same LAN group read, edit and delete shared files without authentication or encryption. Only use it on an isolated, trusted network. Keep separate backups and use [mutual TLS](GUIDE.md#trusted-lan-setup) for authenticated folder sync.
 
 ## Platform notes
 

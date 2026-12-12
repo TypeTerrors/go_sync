@@ -1,4 +1,5 @@
 """The first download and its two more detailed views."""
+import os
 from clips import Clip
 from peer_lab import Lab, MIB, until
 from peer_routes import destinations
@@ -8,8 +9,17 @@ def first(binary, topic, ready, screen):
     relay = topic == "C06"
     with Lab(binary, size=(112 if relay else 36)*MIB, delay=.0015) as lab:
         names = ["Atlas", "Studio"] + (["Mini"] if relay else [])
-        lab.setup(names)
-        destinations(lab, {"Studio": "Media"} if topic == "D14" else {"Studio": "Archive"})
+        if topic == "A01":
+            if os.getenv("GOSYNC_PRIVATE_LAN") != "1":
+                raise RuntimeError("Use docs/demo/isolated.sh for this recording")
+            for name in names:
+                lab.setup([name])
+                lab.command(name, "--mode=background", "--name", name)
+            for name in names:
+                ready(lab, name)
+        else:
+            lab.setup(names)
+            destinations(lab, {"Studio": "Media"} if topic == "D14" else {"Studio": "Archive"})
         if relay:
             lab.start("Mini", "Studio")
             ready(lab, "Studio", 2)
@@ -19,8 +29,8 @@ def first(binary, topic, ready, screen):
         with screen(lab) as ui:
             if topic == "A01":
                 c = Clip(binary, topic, "Download once and watch both copies grow", ui,
-                         prerequisite="Start GoSync on two paired devices. Leave Receiving set to Automatic.")
-                c.show("Start", "Atlas has one paired peer. Search is ready for input.")
+                         prerequisite="Start GoSync on two devices on a trusted LAN. Leave Receiving set to Automatic.")
+                c.show("Start", "Atlas found one peer. Search is ready for input.")
                 c.type("coast", "Search by title. You can also paste a link or a hash.")
                 c.press("Enter", "Read the matches and check the highlighted title.", "Coastline After Dark")
                 c.press("d", "Start the selected result. Studio joins automatically.", "Coastline.bin")

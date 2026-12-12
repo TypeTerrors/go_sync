@@ -176,7 +176,7 @@ def host(binary, topic):
                 execute(c, STATUS, "Begin with a fresh, stopped profile.", "Stopped")
                 execute(
                     c,
-                    "gosync --mode=background --name Atlas" + (" --local-only" if local else ""),
+                    "gosync --mode=background --name Atlas" + (" --local-only" if local else " --invite-only"),
                     "Check Network and Receiving on the new peer.",
                     "Local only" if local else "mDNS discovery",
                 )

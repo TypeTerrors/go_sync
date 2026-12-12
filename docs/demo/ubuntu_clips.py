@@ -534,7 +534,7 @@ def install():
     until("shell prompt", lambda: tty_text().strip().endswith("$"))
     c.add("Enter", "Review the package name and wait for setup.")
     command(c, "gosync --version", "Check the installed build before launching it.", "commit ")
-    command(c, "gtk-launch gosync-desktop", "Use the Applications entry or start it from your shell.", run=False)
+    command(c, "gosync --mode=desktop --setup", "Open the optional first-launch menu.", run=False)
     key("Return")
     wait_window("This device")
     c.add("Enter", "Choose how this device will receive files on first launch.")
@@ -840,7 +840,7 @@ def welcome():
             Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "gosync" / "selected-peer.json"
         ).exists()
         subprocess.run(
-            ["gtk-launch", "gosync-desktop"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            ["gosync", "--mode=desktop", "--setup"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
     wait_window("This device")
     a, b, w, h = geometry()
@@ -850,7 +850,7 @@ def welcome():
 def local_only():
     welcome()
     c = Native("E42", "Keep the first desktop launch local", size=(854, 676))
-    c.add("Launch", "Open GoSync from Applications with no existing profile.")
+    c.add("Launch", "Run gosync --mode=desktop --setup on a fresh profile.")
     key("Home")
     a, b, w, h = geometry()
     pointer(a + w - 55, b + 96)
@@ -1555,7 +1555,7 @@ def desktop_join():
                 "Use a fresh invitation created for this computer. Transfer it privately and keep the issuer key on the first device.",
                 size=(921, 824),
             )
-            c.add("Launch", "Open GoSync for the first time on the new device.")
+            c.add("Launch", "Run gosync --mode=desktop --setup on the new device.")
             key("Down")
             c.add("↓", "Create a group is for the first device in a new group.")
             key("Down")
@@ -2051,7 +2051,7 @@ def start_group():
             "On the first device, use a fresh profile. Each other device should join using its own invitation.",
             size=(884, 770),
         )
-        c.add("Launch", "Open GoSync from Applications on the first device.")
+        c.add("Launch", "Run gosync --mode=desktop --setup on the first device.")
         key("Home", "Down")
         c.add("↓", "Choose Create a group for a new set of devices.")
         key("Return")
@@ -2092,7 +2092,7 @@ def welcome_folders(existing):
             else "Choose Folder creates an Open LAN workspace. For mutual TLS, use an existing secure configuration instead.",
             size=(927, 805),
         )
-        c.add("Launch", "Open GoSync from Applications on a fresh profile.")
+        c.add("Launch", "Run gosync --mode=desktop --setup on a fresh profile.")
         key("End")
         if not existing:
             key("Up")

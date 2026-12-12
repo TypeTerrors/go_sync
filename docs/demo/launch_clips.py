@@ -1,6 +1,7 @@
 """Record launch, identity, startup and detach behavior on the selected profile."""
 import json
 import os
+import secrets
 import subprocess
 from clips import Clip
 from commands import shell, line, prompt, execute
@@ -16,7 +17,55 @@ def stopped_pair(lab):
     assert not lab.command("Atlas","peer","status")["running"]
 
 
+def automatic(binary, topic, ready):
+    if os.getenv("GOSYNC_PRIVATE_LAN") != "1":
+        raise RuntimeError("Use docs/demo/isolated.sh for this recording")
+    named = topic == "A24"
+    phrase = secrets.token_hex(20)
+    with Lab(binary, size=8*MIB, delay=.002) as lab:
+        for name in ("Atlas", "Studio"):
+            lab.setup([name])  # Keep independent identities. No invitations.
+        args = ["--network", phrase] if named else []
+        lab.command("Studio", "--mode=background", "--name", "Studio", *args)
+        with shell(lab) as term:
+            if named:
+                c = Clip(binary, topic, "Use a shared LAN phrase", term,
+                         prerequisite="Start Studio with `gosync --mode=background --network -`. Pick a long, random phrase. Use the same phrase on Atlas.")
+                prompt(c, "gosync --mode=terminal --network -", "Use a dash to keep the phrase out of shell history.")
+                c.press("Enter", "Type the shared phrase. The terminal hides your input.", "Shared network phrase")
+                term.send(phrase+"\r", .1)
+                c.show("Enter", "Check for Named LAN at the top of Search.", "Named LAN")
+                ready(lab)
+                c.show("Online", "Studio has proved it knows the same phrase.", "1 peer")
+                c.press("F2", "Open the Go to menu.", "Folder Transfers")
+                c.press("3", "Check the other computer in Peers.", "Studio")
+                assert phrase.encode() not in term.raw
+                c.finish("The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.")
+            else:
+                c = Clip(binary, topic, "Discover download peers automatically", term,
+                         prerequisite="Use a trusted private LAN. Studio is running `gosync --mode=background`. Both devices have fresh profiles.")
+                prompt(c, "gosync --mode=terminal", "Start GoSync on the second computer.")
+                c.press("Enter", "Open LAN lets nearby peers send and receive downloads.", "Open LAN")
+                ready(lab)
+                c.show("Online", "The header counts the other computer automatically.", "1 peer")
+                c.press("F2", "Open the Go to menu.", "Folder Transfers")
+                c.press("3", "Find Studio in Peers. No invitation was needed.", "Studio")
+                lab.feed.limit = 3*MIB
+                job = lab.downloads("Studio", "add", lab.feed.url("Harbor"))["id"]
+                until("partial copy on Atlas", lambda: lab.job("Atlas", job, minimum=3*MIB))
+                c.press("Esc", "Return to Downloads while Studio is downloading.", "Harbor.bin")
+                c.press("Esc", "Leave the search field to use navigation shortcuts.")
+                c.press("3", "Expand Transfers to see the first chunks on Atlas.", "Harbor.bin")
+                lab.feed.limit = lab.feed.size
+                lab.verify(job, "Studio", "Atlas")
+                assert sum(lab.feed.hits.values()) == 1
+                c.show("Ready", "Both copies are verified.", "All copies ready")
+                c.finish("Atlas automatically received a download started on Studio. Both copies match and only Studio fetched the original.", poster=-2)
+
+
 def startup(binary, topic, ready, screen):
+    if topic in ("A23", "A24"):
+        return automatic(binary, topic, ready)
     title = {"A05": "Start a peer from the terminal",
              "A06": "Run in the background and attach to it",
              "A07": "Run under a foreground supervisor",
@@ -116,7 +165,7 @@ def identity(lab, topic, title, ready, screen):
     if topic == "A22":
         with shell(lab) as term:
             c = Clip(lab.binary,topic,title,term,prerequisite="Use a new profile before choosing how to connect.")
-            prompt(c,"gosync --mode=terminal","Open the terminal for the first time.")
+            prompt(c,"gosync --mode=terminal --setup","Open the optional setup menu on a new profile.")
             c.press("Enter","Read the startup choices.","Use this computer only")
             c.press("↓","Move past Create a group if you were invited.")
             c.press("↓","Highlight Join a group.")
@@ -130,7 +179,7 @@ def identity(lab, topic, title, ready, screen):
             c.finish("No identity or profile choice was created. Reopen GoSync when you have the private invitation.",poster=4)
         return
     if topic == "A09":
-        lab.command("Atlas", "--mode=background", "--name", "Atlas")
+        lab.command("Atlas", "--mode=background", "--invite-only", "--name", "Atlas")
         with shell(lab) as term:
             c = Clip(lab.binary, topic, title, term, prerequisite="Use the computer that created the group. Each new device needs its own invitation.")
             line(c,"gosync peer status","Check the issuing device and profile.", "Running  ·  PID")
@@ -147,9 +196,9 @@ def identity(lab, topic, title, ready, screen):
         invitation = lab.home("Studio")/"Invitation"
         lab.run("Atlas","downloads","invite","--name","Studio","--out",invitation)
         source = lab.command("Atlas","--mode=background","--name","Atlas")
-        with lab.terminal("Studio","--mode=terminal") as term:
+        with lab.terminal("Studio","--mode=terminal","--setup") as term:
             c=Clip(lab.binary,topic,title,term,prerequisite="Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.")
-            c.show("Start","Run gosync --mode=terminal on a fresh device.","Join a group")
+            c.show("Start","Run gosync --mode=terminal --setup on a fresh device.","Join a group")
             c.press("↓","Pass Create a group. The group already exists.")
             c.press("↓","Highlight Join a group.")
             c.press("Enter","Open the private invitation prompt.","Paste the directory")
@@ -164,8 +213,8 @@ def identity(lab, topic, title, ready, screen):
             assert source["downloads"]["device"]["id"]!=peer["downloads"]["device"]["id"]
             c.finish("Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.")
         return
-    with lab.terminal("Atlas","--mode=terminal") as term:
-        c=Clip(lab.binary,topic,title,term, prerequisite="Run `gosync --mode=terminal` on a new profile.")
+    with lab.terminal("Atlas","--mode=terminal","--setup") as term:
+        c=Clip(lab.binary,topic,title,term, prerequisite="Run `gosync --mode=terminal --setup` on a new profile.")
         c.show("Start","Review the three choices for this device.","Use this computer only")
         if topic=="A08":
             c.press("↓","Highlight Create a group.")

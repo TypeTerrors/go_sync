@@ -41,17 +41,23 @@ Use GNOME Terminal, Konsole, Xfce Terminal or xterm. If launching a terminal fai
 
 ## First launch
 
+Opening the desktop app starts a downloads peer on a fresh profile. The tray and terminal share it. [Open LAN](DOWNLOADS.md#connect-your-computers) allows compatible nearby devices to exchange downloads automatically. It gives them no access to your sync folders. Only use it where you trust every connected network.
+
+To restrict membership, run `gosync --mode=desktop --network -` in a terminal on each new device and enter the same long, random phrase. The profile remembers a derived key. Later you can launch from Applications.
+
+For the optional choices below, run `gosync --mode=desktop --setup` on a new profile. Older Ubuntu recordings show this dialog opening directly.
+
 | Choose | Result |
 | --- | --- |
 | [Use this computer only](walkthroughs/desktop.md#e42-ubuntu) | Search and download locally. LAN mirroring and discovery stay off. |
-| [Create a group](walkthroughs/desktop.md#e44-ubuntu) | Start a peer and create a private trust group. [Invite each additional device once](DOWNLOADS.md#connect-your-computers). |
+| [Create a group](walkthroughs/desktop.md#e44-ubuntu) | Start a peer and create a private trust group. [Invite each additional device once](DOWNLOADS.md#invitation-only-groups). |
 | [Join a group](walkthroughs/desktop.md#e43-ubuntu) | Select the private invitation directory from the issuing device. This computer can receive automatically. |
 | [Set up folder sync](walkthroughs/desktop.md#e45-ubuntu) | Open Settings. **Choose Folder…** prepares a permanent Open LAN workspace. Read the warning before continuing. |
 | [Use existing configuration](walkthroughs/desktop.md#e46-ubuntu) | Select a YAML or JSON workspace. This preserves its original configuration, state and security mode. |
 
 Existing users with more than one saved setup can [select a profile](walkthroughs/desktop.md#e47-ubuntu). Opening or importing a permanent folder leaves it stopped until you choose **Start**. A previously stopped downloads profile also waits for an explicit start.
 
-**Open LAN** allows other computers in the same LAN group to read, modify and delete files in your shared folder without authentication or encryption. Automatic folder transfers can also write to the incoming folder. Use only a trusted network, keep backups and [configure mutual TLS](GUIDE.md#provision-trusted-peers) for authenticated access. Download mirroring requires mutual TLS even on a legacy workspace.
+**Permanent folder sync has its own Open LAN setting.** That setting allows other computers in the same LAN group to read, modify and delete files in your shared folder without authentication or encryption. Automatic folder transfers can also write to the incoming folder. Use only a trusted network, keep backups and [configure mutual TLS](GUIDE.md#provision-trusted-peers) for authenticated access. Download mirroring requires mutual TLS even on a legacy workspace.
 
 ## Reading the menu
 
@@ -83,7 +89,7 @@ To let a particular sender request an automatic final move, [add a named folder]
 
 ### Temporary transfers
 
-For a directory that changes over time, use **Send a Folder…**. Start with a populated or empty directory. Select receiving peers with **Space**, review and start. Once the other program has finished writing, choose **Finish and Verify**. [See the folder steps](walkthroughs/folders.md).
+Use an [invitation-only profile](DOWNLOADS.md#invitation-only-groups) or a managed folder workspace for temporary transfers. For a directory that changes over time, use **Send a Folder…**. Start with a populated or empty directory. Select receiving peers with **Space**, review and start. Once the other program has finished writing, choose **Finish and Verify**. [See the folder steps](walkthroughs/folders.md).
 
 Use **Open Incoming Folder** for the [temporary session inbox](walkthroughs/desktop.md#e18-ubuntu). To change it, stop the peer first and use **[Choose Incoming Folder…](walkthroughs/desktop.md#e17-ubuntu)**. Older sessions keep their destinations. The [temporary transfer policy](TRANSFER_SESSIONS.md#receiving-policies) is independent of download destination rules.
 

@@ -2,7 +2,7 @@
 
 Start a download on any of your computers. The others can start receiving verified chunks **while the first computer is still downloading**. A receiver can pass those chunks on to another device. With no peers online, the download continues locally.
 
-[Install](docs/INSTALLING.md) · [Pair devices](docs/DOWNLOADS.md#connect-your-computers) · [All walkthroughs](docs/walkthroughs/README.md) · [Test results](docs/results/README.md) · [Apache 2.0](LICENSE)
+[Install](docs/INSTALLING.md) · [Connect devices](docs/DOWNLOADS.md#connect-your-computers) · [All walkthroughs](docs/walkthroughs/README.md) · [Test results](docs/results/README.md) · [Apache 2.0](LICENSE)
 
 [![Atlas is 33% through a download. Studio has already verified the first chunks. Select the picture to play the demonstration.](docs/media/walkthroughs/a01.png)](docs/media/walkthroughs/a01.gif)
 
@@ -14,17 +14,21 @@ Start a download on any of your computers. The others can start receiving verifi
 
 **Development build for macOS and Linux.** The public installer follows published releases. To try the features on this branch, use its matching desktop package or build from this checkout with Go 1.25.1 or newer.
 
+**Use Open LAN only on a network you trust.** New profiles automatically exchange downloads with any compatible GoSync peer on the reachable private LAN. To restrict access, start each device with [`./gosync --mode=terminal --network -`](docs/walkthroughs/startup.md#a24) and enter the same strong, private phrase once.
+
 ```sh
 go build -o gosync ./cmd/server
 ./gosync --mode=terminal
 ```
 
-1. On the first device, choose **Create a group**. For a single computer, choose **Use this computer only**.
-2. [Invite each other device once](docs/DOWNLOADS.md#connect-your-computers). Leave its peer running. GoSync discovers paired devices over mDNS.
+1. [Start GoSync on each device](docs/walkthroughs/startup.md#a23). For an unattended receiver use `./gosync --mode=background`. New profiles discover each other without invitations.
+2. Press **F2 → 3** to see peers or start downloading immediately. No peers online? Your download still works.
 3. Paste a magnet, info hash, file URL or local path and press **Enter**. To search, type a title, press **Enter**, select a result and press **d**.
-4. Press **3** for the transfer tree. Select a device and press **Enter** to inspect its chunks. **F2** opens Downloads, Folder Transfers, Peers and Settings.
+4. If Search has focus, press **Esc**. Press **3** for the transfer tree. Select a device and press **Enter** to inspect its chunks. **F2** opens Downloads, Folder Transfers, Peers and Settings.
 
-The source fetches the original. GoSync handles each hop between your paired devices over mutual TLS. Magnets use the embedded Go torrent client on the source. Use sources and files you have permission to access and share.
+For local-only use or an invitation-only group, run `./gosync --mode=terminal --setup` on a fresh profile. [Existing setups keep their settings](docs/DOWNLOADS.md#connect-your-computers).
+
+The source fetches the original. GoSync encrypts each hop between devices with mutual TLS. Magnets use the embedded Go torrent client on the source. Use sources and files you have permission to access and share.
 
 ## Where will the copy go?
 

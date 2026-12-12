@@ -4,6 +4,8 @@
 
 **For a browser, camera or another downloader writing into a directory**, start a session to follow its output. If GoSync itself starts the download, [automatic mirroring](DOWNLOADS.md) already handles it. You can skip these steps.
 
+For standalone folder sessions, use an [invitation-only profile](DOWNLOADS.md#invitation-only-groups) on each device or an existing folder workspace. Open LAN and Named LAN downloads profiles exchange download jobs only. They cannot send or receive watched folders.
+
 Transfer sessions copy a watched folder to selected computers without creating
 another daemon or changing a permanent synchronization profile. The source folder
 can be empty when the session starts. Files already present and later creations,

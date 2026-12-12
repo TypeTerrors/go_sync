@@ -26,6 +26,8 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Stop the peer that owns a running job](#a19)
 - [Check the Linux service across logout](#a20-ubuntu) · Ubuntu
 - [Leave first launch without enrolling](#a22)
+- [Discover download peers automatically](#a23)
+- [Use a shared LAN phrase](#a24)
 
 <a id="a01"></a>
 
@@ -33,11 +35,11 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 
 [Play 16 s GIF](../media/walkthroughs/a01.gif) · [Full-size still](../media/walkthroughs/a01.png)
 
-Start GoSync on two paired devices. Leave Receiving set to Automatic.
+Start GoSync on two devices on a trusted LAN. Leave Receiving set to Automatic.
 
 [![Download once and watch both copies grow](../media/walkthroughs/a01.png)](../media/walkthroughs/a01.gif)
 
-1. **Start** · Atlas has one paired peer. Search is ready for input.
+1. **Start** · Atlas found one peer. Search is ready for input.
 2. **Type** · Search by title. You can also paste a link or a hash.
 3. **Enter** · Read the matches and check the highlighted title.
 4. **d** · Start the selected result. Studio joins automatically.
@@ -53,7 +55,7 @@ The receiver got its first chunks before the source finished. Both files have th
 
 Ubuntu · [Play 16 s GIF](../media/walkthroughs/a03-ubuntu.gif) · [Full-size still](../media/walkthroughs/a03-ubuntu.png)
 
-Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.
+This recording shows an earlier first launch. To see this optional menu now, run `gosync --mode=desktop --setup` on a new profile. A regular launch starts automatic discovery. Use the verified .deb for your CPU. This guest already has a terminal and a tray indicator. For a standard Ubuntu installation, keep APT’s recommended packages enabled.
 
 [![Install the Ubuntu desktop package](../media/walkthroughs/a03-ubuntu.png)](../media/walkthroughs/a03-ubuntu.gif)
 
@@ -213,7 +215,7 @@ GoSync respected the external owner. The first shell controlled this host.
 
 [Play 12 s GIF](../media/walkthroughs/a08.gif) · [Full-size still](../media/walkthroughs/a08.png)
 
-Run `gosync --mode=terminal` on a new profile.
+Run `gosync --mode=terminal --setup` on a new profile.
 
 [![Create a trusted group](../media/walkthroughs/a08.png)](../media/walkthroughs/a08.gif)
 
@@ -267,7 +269,7 @@ Transfer a private invitation to the second device. Confirm the issuing group ov
 
 [![Join a group and discover its peers](../media/walkthroughs/a10.png)](../media/walkthroughs/a10.gif)
 
-1. **Start** · Run gosync --mode=terminal on a fresh device.
+1. **Start** · Run gosync --mode=terminal --setup on a fresh device.
 2. **↓** · Pass Create a group. The group already exists.
 3. **↓** · Highlight Join a group.
 4. **Enter** · Open the private invitation prompt.
@@ -285,7 +287,7 @@ Both peers discovered each other without a manual address. The certificates belo
 
 [Play 14 s GIF](../media/walkthroughs/a11.gif) · [Full-size still](../media/walkthroughs/a11.png)
 
-Run `gosync --mode=terminal` on a new profile.
+Run `gosync --mode=terminal --setup` on a new profile.
 
 [![Download on this computer only](../media/walkthroughs/a11.png)](../media/walkthroughs/a11.gif)
 
@@ -607,10 +609,10 @@ Use a new profile before choosing how to connect.
 
 [![Leave first launch without enrolling](../media/walkthroughs/a22.png)](../media/walkthroughs/a22.gif)
 
-1. **Type** · Open the terminal for the first time.
+1. **Type** · Open the optional setup menu on a new profile.
 
    ```sh
-   gosync --mode=terminal
+   gosync --mode=terminal --setup
    ```
 
 2. **Enter** · Read the startup choices.
@@ -627,3 +629,54 @@ Use a new profile before choosing how to connect.
 
 
 No identity or profile choice was created. Reopen GoSync when you have the private invitation.
+
+<a id="a23"></a>
+
+## Discover download peers automatically
+
+[Play 20 s GIF](../media/walkthroughs/a23.gif) · [Full-size still](../media/walkthroughs/a23.png)
+
+Use a trusted private LAN. Studio is running `gosync --mode=background`. Both devices have fresh profiles.
+
+[![Discover download peers automatically](../media/walkthroughs/a23.png)](../media/walkthroughs/a23.gif)
+
+1. **Type** · Start GoSync on the second computer.
+
+   ```sh
+   gosync --mode=terminal
+   ```
+
+2. **Enter** · Open LAN lets nearby peers send and receive downloads.
+3. **Online** · The header counts the other computer automatically.
+4. **F2** · Open the Go to menu.
+5. **3** · Find Studio in Peers. No invitation was needed.
+6. **Esc** · Return to Downloads while Studio is downloading.
+7. **Esc** · Leave the search field to use navigation shortcuts.
+8. **3** · Expand Transfers to see the first chunks on Atlas.
+9. **Ready** · Both copies are verified.
+
+Atlas automatically received a download started on Studio. Both copies match and only Studio fetched the original.
+
+<a id="a24"></a>
+
+## Use a shared LAN phrase
+
+[Play 14 s GIF](../media/walkthroughs/a24.gif) · [Full-size still](../media/walkthroughs/a24.png)
+
+Start Studio with `gosync --mode=background --network -`. Pick a long, random phrase. Use the same phrase on Atlas.
+
+[![Use a shared LAN phrase](../media/walkthroughs/a24.png)](../media/walkthroughs/a24.gif)
+
+1. **Type** · Use a dash to keep the phrase out of shell history.
+
+   ```sh
+   gosync --mode=terminal --network -
+   ```
+
+2. **Enter** · Type the shared phrase. The terminal hides your input.
+3. **Enter** · Check for Named LAN at the top of Search.
+4. **Online** · Studio has proved it knows the same phrase.
+5. **F2** · Open the Go to menu.
+6. **3** · Check the other computer in Peers.
+
+The profile remembers a derived key. Future launches can omit `--network`. A different phrase cannot join this LAN.
