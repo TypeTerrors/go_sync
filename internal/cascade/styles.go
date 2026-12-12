@@ -1,0 +1,290 @@
+package cascade
+
+import (
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/internal/catalog"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	lip "github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
+)
+
+const (
+	bg        = "#10192A"
+	text      = "#F3F4FF"
+	muted     = "#9CAEC9"
+	lineColor = "#32445F"
+	accent    = "#FFB680"
+	sky       = "#81CAFF"
+	mint      = "#66DFC1"
+	highlight = "#303548"
+	track     = "#30415C"
+)
+
+func paint(c, s string) string  { return lip.NewStyle().Foreground(lip.Color(c)).Render(s) }
+func strong(c, s string) string { return lip.NewStyle().Foreground(lip.Color(c)).Bold(true).Render(s) }
+func label(background, fg, s string) string {
+	return lip.NewStyle().Background(lip.Color(background)).Foreground(lip.Color(fg)).Bold(true).Render(s)
+}
+func dim(s string) string { return paint(muted, s) }
+func hot(s string) string { return strong(accent, s) }
+func rule(n int) string   { return paint(lineColor, strings.Repeat("─", n)) }
+func pad(s string, n int) string {
+	s = ansi.Truncate(s, n, "…")
+	return s + strings.Repeat(" ", max(0, n-lip.Width(s)))
+}
+func right(s string, n int) string          { return strings.Repeat(" ", max(0, n-lip.Width(s))) + s }
+func ends(left, right string, w int) string { return pad(left, max(0, w-lip.Width(right))) + right }
+func clean(s string, n int) string          { return ansi.Truncate(catalog.Clean(s), n, "…") }
+func bar(pct, n int) string {
+	n = max(0, n)
+	missing := "━"
+	if lip.ColorProfile() == termenv.Ascii {
+		missing = "─"
+	}
+	if pct < 0 {
+		return paint(track, strings.Repeat(missing, n))
+	}
+	filled := n * min(pct, 100) / 100
+	return paint(accent, strings.Repeat("━", filled)) + paint(track, strings.Repeat(missing, n-filled))
+}
+
+func missingGlyph() string {
+	if lip.ColorProfile() == termenv.Ascii {
+		return "·"
+	}
+	return "▮"
+}
+func size(n int64) string {
+	if n < 0 {
+		return "—"
+	}
+	for _, unit := range []struct {
+		suffix string
+		scale  int64
+	}{{"TB", 1e12}, {"GB", 1e9}, {"MB", 1e6}, {"KB", 1e3}} {
+		if n >= unit.scale {
+			return fmt.Sprintf("%s %s", decimal(float64(n)/float64(unit.scale)), unit.suffix)
+		}
+	}
+	return fmt.Sprintf("%d B", n)
+}
+func decimal(n float64) string { return strings.TrimSuffix(fmt.Sprintf("%.1f", n), ".0") }
+func speed(n int64) string     { return size(n) + "/s" }
+func elapsed(d time.Duration) string {
+	switch {
+	case d < time.Minute:
+		return fmt.Sprintf("%ds", max(0, int(d.Seconds())))
+	case d < time.Hour:
+		return fmt.Sprintf("%dm%02ds", int(d.Minutes()), int(d.Seconds())%60)
+	default:
+		return fmt.Sprintf("%dh%02dm", int(d.Hours()), int(d.Minutes())%60)
+	}
+}
+
+// Apply the palette to unstyled text and spaces as well as colored spans.
+// Lip Gloss resets attributes between spans, including the background.
+func canvas(lines []string, width int) string {
+	style := lip.NewStyle().Background(lip.Color(bg)).Foreground(lip.Color(text))
+	base := strings.TrimSuffix(style.Render("x"), "x\x1b[0m")
+	if !strings.HasPrefix(base, "\x1b[") {
+		base = ""
+	}
+	for i, s := range lines {
+		s = pad(s, width)
+		if base != "" {
+			s = base + strings.ReplaceAll(s, "\x1b[0m", "\x1b[0m"+base) + "\x1b[0m"
+		}
+		lines[i] = s
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m model) View() string {
+	if m.width < 72 || m.height < 20 {
+		return ansi.Truncate("GoSync · enlarge terminal to 72 × 20 · Ctrl+C exits", max(1, m.width), "")
+	}
+	return canvas(m.screen(), m.width)
+}
+
+func (m model) header() string {
+	items := []string{}
+	for i, name := range []string{"Search", "Split", "Transfers"} {
+		tab := fmt.Sprintf(" %d %s ", i+1, name)
+		if i == m.layout {
+			items = append(items, label(accent, bg, tab))
+		} else {
+			items = append(items, dim(tab))
+		}
+	}
+	count := 0
+	for _, p := range m.visiblePeers() {
+		if p.Online {
+			count++
+		}
+	}
+	online := fmt.Sprintf("%d peers online", count)
+	if count == 1 {
+		online = "1 peer online"
+	}
+	if m.width < 88 {
+		online = fmt.Sprintf("%d peers", count)
+	}
+	logo := "▞▞ GOSYNC   "
+	if m.width < 80 {
+		logo = "▞▞  "
+	}
+	left := hot(logo) + strings.Join(items, " ")
+	rates := paint(sky, fmt.Sprintf("↓ %.1f", float64(m.snap.Down)/1e6)) + "  " + hot(fmt.Sprintf("↑ %.1f", float64(m.snap.Up)/1e6)) + dim(" MB/s")
+	return ends(left, paint(mint, "● ")+strong(text, online)+"   "+rates, m.width)
+}
+
+func hints(parts ...string) string {
+	var output []string
+	for i := 0; i < len(parts); i += 2 {
+		output = append(output, hot(parts[i])+" "+dim(parts[i+1]))
+	}
+	return strings.Join(output, "  ")
+}
+func (m model) footer() string {
+	switch {
+	case m.confirm != nil:
+		return hints("y", "Confirm", "Esc", "Keep")
+	case m.history:
+		left := hints("↑↓", "Job", "Enter", "Open", "Esc", "Back")
+		if i := m.historyRow(); i >= 0 {
+			if terminal(m.snap.Jobs[i]) {
+				return left + "  " + hints("x", "Forget")
+			}
+			return left + "  " + hints("c", "Cancel")
+		}
+		return left
+	case m.disabled != nil:
+		return hints("↑↓", "Select", "Space", "Toggle", "a", "All", "Enter", "Apply", "Esc", "Cancel")
+	case m.selectPeers:
+		return hints("↑↓", "Select", "Space", "Toggle", "Enter", "Done", "Esc", "Cancel")
+	case m.files:
+		return hints("↑↓", "File", "PgUp/PgDn", "Scroll", "Esc", "Back")
+	case m.help:
+		return hints("Esc", "Back")
+	case m.picker != nil:
+		if m.picker.DirAllowed {
+			return hints("→", "Open", "←", "Back", "Ctrl+D", "Use current folder", "Esc", "Cancel")
+		}
+		return hints("Enter", "Choose", "←", "Back", "Esc", "Cancel")
+	case m.input.Focused():
+		if catalog.Direct(m.input.Value()) {
+			return hints("Enter", "Add", "Ctrl+D", "Choose folder", "Esc", "Navigate", "Ctrl+C", "Quit")
+		}
+		return hints("Enter", "Search / add", "Ctrl+O", "File", "Esc", "Navigate", "Ctrl+C", "Quit")
+	case m.detail && !m.transfer:
+		return hints("d", "Download", "D", "Choose folder", "u", "Devices", "Esc", "Back")
+	}
+	left := hints("/", "Search", "←→", "Tabs", "Space", "Mark", "d", "Download", "Tab", "Transfers")
+	if len(m.filtered) == 0 {
+		left = hints("/", "Search", "Ctrl+O", "File", "Tab", "Transfers")
+	}
+	if m.transfer {
+		left = hints("Tab", "Search")
+		if j := m.job(); j.ID != "" {
+			parts := []string{"↑↓", "Peer", "Enter", "Inspect"}
+			if m.detail {
+				parts = []string{"←→", "Range", "Esc", "Back"}
+			}
+			switch j.State {
+			case dm.Paused:
+				parts = append(parts, "p", "Resume")
+			case dm.Failed:
+				parts = append(parts, "r", "Retry")
+			case dm.Offered:
+				parts = append(parts, "a", "Accept")
+			case dm.Running, dm.Queued, dm.Waiting, dm.Verifying:
+				parts = append(parts, "p", "Pause")
+			}
+			left = hints(append(parts, "f", "Files", "Tab", "Search")...)
+		}
+		if len(m.snap.Jobs) > 1 {
+			left += "  " + hints("[]", "Next", "j", "Jobs")
+		}
+	}
+	controls := hints("b", "Peers", "s", "Sources", "?", "Help", "q", "Quit")
+	if lip.Width(left)+lip.Width(controls)+1 > m.width {
+		controls = hints("?", "Help", "q", "Quit")
+	}
+	if lip.Width(left)+lip.Width(controls)+1 > m.width && m.transfer && len(m.snap.Jobs) > 1 {
+		left = hints("↑↓", "Peer", "Enter", "Inspect", "f", "Files", "j", "Jobs", "Tab", "Search")
+	}
+	return ends(left, controls, m.width)
+}
+
+func (m model) screen() []string {
+	l := make([]string, m.height)
+	l[0] = m.header()
+	l[1] = rule(m.width)
+	body := l[2 : m.height-2]
+	switch {
+	case m.confirm != nil:
+		body[2] = hot("Cancel the local download and remove its partial data?")
+		if m.confirm.Action == "forget" {
+			body[2] = hot("Forget this job and stop sharing it on this device?")
+			body[6] = dim("Finished files will stay on disk.")
+		}
+		for _, j := range m.snap.Jobs {
+			if j.ID == m.confirm.ID {
+				body[4] = strong(text, clean(j.Name, m.width))
+			}
+		}
+	case m.history:
+		m.historyScreen(body)
+	case m.picker != nil:
+		body[0] = hot(clean(m.picker.CurrentDirectory, m.width))
+		// Filenames and symlink targets may contain terminal controls.
+		// Apply our own selection styling after stripping those sequences.
+		for i, line := range strings.Split(ansi.Strip(m.picker.View()), "\n") {
+			if i+2 >= len(body) {
+				break
+			}
+			if strings.HasPrefix(line, m.picker.Cursor) {
+				body[i+2] = label(highlight, accent, pad(clean(line, m.width), m.width))
+			} else {
+				body[i+2] = "  " + clean(line, m.width-2)
+			}
+		}
+	case m.disabled != nil:
+		m.sourceScreen(body)
+	case m.selectPeers:
+		m.targetScreen(body)
+	case m.help:
+		m.helpScreen(body)
+	case m.files:
+		m.filesScreen(body)
+	case m.detail && !m.transfer:
+		m.resultDetails(body)
+	default:
+		w := m.width
+		panel := m.sidebar && w >= 92 && len(body) >= 20
+		if panel {
+			w -= 22
+		}
+		if m.layout == transferView {
+			m.transferScreen(body, w)
+		} else {
+			m.browse(body, w)
+		}
+		if panel {
+			m.peerPanel(body)
+		}
+	}
+	l[m.height-2] = rule(m.width)
+	if m.notice != "" {
+		l[m.height-2] = hot(clean(m.notice, m.width))
+	}
+	if m.connectionError != "" {
+		l[m.height-2] = hot(m.connectionError)
+	}
+	l[m.height-1] = m.footer()
+	return l
+}

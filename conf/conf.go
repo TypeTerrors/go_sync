@@ -19,6 +19,7 @@ type Config struct {
 	Port                   string
 	Peers                  string
 	NoMDNS                 bool
+	NoDHT                  bool
 	Insecure               bool
 	TLSCert, TLSKey, TLSCA string
 }

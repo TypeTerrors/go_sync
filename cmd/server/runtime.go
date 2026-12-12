@@ -14,6 +14,7 @@ import (
 
 	"github.com/TypeTerrors/go_sync/conf"
 	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/downloads"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/sessions"
 	pb "github.com/TypeTerrors/go_sync/proto"
@@ -135,7 +136,16 @@ func (h *hostController) Snapshot() sessions.Snapshot {
 	return s
 }
 
-func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds credentials.TransportCredentials, sessionsOnly bool, deviceName string) error {
+type hostMode int
+
+const (
+	folderHost hostMode = iota
+	sessionHost
+	downloadHost
+)
+
+func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds credentials.TransportCredentials, mode hostMode, deviceName string) error {
+	sessionsOnly := mode != folderHost
 	if sessionsOnly && !control.Supported() {
 		return fmt.Errorf("session-only mode currently requires macOS or Linux")
 	}
@@ -171,6 +181,7 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		return err
 	}
 	defer listener.Close()
+	port = listener.Addr().(*net.TCPAddr).Port
 	folderID := cfg.FolderID
 	if job.engine != nil {
 		folderID = job.engine.FolderID()
@@ -181,6 +192,7 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		pb.RegisterFileSyncServiceServer(grpcServer, &servers.Service{Engine: job.engine, ChunkSize: int(cfg.ChunkSize)})
 	}
 	var manager *sessions.Manager
+	var transfers *downloads.Manager
 	if endpoint != nil {
 		roots := []string{cfg.StateDir}
 		if job.engine != nil {
@@ -198,6 +210,20 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		}
 		defer manager.Close()
 		manager.Register(grpcServer)
+		transfers, err = openDownloads(ctx, cfg, manager, roots, port, clientCreds, budget, mode)
+		if err != nil {
+			if mode == downloadHost {
+				return err
+			}
+			// A bad download record must not stop established folder
+			// replication or prevent the session controller from starting.
+			log.Errorf("Downloads unavailable: %v", err)
+		} else {
+			defer transfers.Close()
+			if !cfg.Insecure {
+				transfers.Register(grpcServer)
+			}
+		}
 	}
 	serverDone := make(chan struct{})
 	go func() {
@@ -218,7 +244,10 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	var stopDiscovery func()
 	if manager != nil && !cfg.NoMDNS {
 		stopDiscovery, err = manager.Discover(ctx)
-		if err != nil {
+		if err != nil && mode == downloadHost {
+			log.Warnf("LAN discovery unavailable, continuing locally and retrying: %v", err)
+			stopDiscovery = retryDiscovery(ctx, manager)
+		} else if err != nil {
 			cancel()
 			_ = job.set(context.Background(), false)
 			grpcServer.Stop()
@@ -228,9 +257,17 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	}
 	var local *control.Server
 	if manager != nil {
-		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job}, job.set)
+		var stop context.CancelFunc
+		if mode == downloadHost {
+			stop = cancel
+		}
+		var hosts []control.DownloadHost
+		if transfers != nil {
+			hosts = append(hosts, downloadController{transfers, stop})
+		}
+		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job}, job.set, hosts...)
 	}
-	log.Infof("GoSync listening on port %s; permanent synchronization=%t", cfg.Port, job.engine != nil)
+	log.Infof("GoSync listening on port %d; permanent synchronization=%t", port, job.engine != nil)
 	if job.engine != nil {
 		log.Infof("permanent folder=%s node=%s", job.engine.FolderID(), job.engine.ID())
 	}

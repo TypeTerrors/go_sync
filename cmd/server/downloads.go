@@ -1,0 +1,305 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"net"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/internal/cascade"
+	"github.com/TypeTerrors/go_sync/internal/catalog"
+	"github.com/TypeTerrors/go_sync/internal/control"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/mattn/go-isatty"
+)
+
+type downloadOptions struct {
+	action, arg, state, config                   string
+	profile                                      downloadProfile
+	explicit                                     bool
+	folder, name, mode, addresses, identity, out string
+	noMDNS, noDHT                                bool
+	port, fanout                                 int
+	peers                                        peerFlags
+	hostFlags                                    []string
+}
+
+const downloadsUsage = `gosync downloads [options]             Open search and live transfers
+gosync downloads search [QUERY]        Search enabled sources (empty to browse)
+gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info hash
+gosync downloads list                  Print devices, files, jobs and verified ranges
+gosync downloads pause|resume|retry|accept|cancel|forget ID
+gosync downloads start|stop            Manage the standalone background host
+gosync downloads host                  Run the standalone host in the foreground
+gosync downloads invite --name NAME --out NEW_DIR
+gosync downloads join --identity DIR   Enroll a fresh profile with an invitation
+
+Put options after the command and its input. Quote magnets and URLs.
+`
+
+func parseDownloadOptions(args []string) (downloadOptions, error) {
+	var o downloadOptions
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		o.action, args = args[0], args[1:]
+	}
+	switch o.action {
+	case "search", "add", "pause", "resume", "retry", "accept", "cancel", "forget":
+		if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+			o.arg, args = args[0], args[1:]
+		} else if o.action != "search" {
+			return o, fmt.Errorf("downloads %s needs an input or job ID before flags", o.action)
+		}
+	case "help":
+		args = []string{"--help"}
+	case "", "start", "host", "stop", "invite", "join", "list":
+	default:
+		return o, fmt.Errorf("unknown downloads command %q, see gosync downloads --help", o.action)
+	}
+	flags := flag.NewFlagSet("downloads "+o.action, flag.ContinueOnError)
+	flags.Usage = func() { fmt.Fprint(flags.Output(), downloadsUsage); flags.PrintDefaults() }
+	profile := flags.String("profile", "", "Standalone profile directory (default: user config / gosync / cascade)")
+	switch o.action {
+	case "invite":
+		flags.StringVar(&o.out, "out", "", "New private output directory")
+		flags.StringVar(&o.name, "name", "", "Device name")
+	case "join":
+		flags.StringVar(&o.identity, "identity", "", "Invitation directory from the first device")
+	case "host", "start":
+		flags.StringVar(&o.name, "name", "", "Device name")
+		flags.StringVar(&o.folder, "folder", "", "Download directory (default: ~/Downloads/GoSync)")
+		flags.StringVar(&o.mode, "receive-mode", "automatic", "automatic, manual or off")
+		flags.IntVar(&o.port, "port", 0, "Listen port (0 for an available port)")
+		flags.IntVar(&o.fanout, "fanout", 2, "Preferred relay fanout, 0 for direct")
+		flags.BoolVar(&o.noMDNS, "no-mdns", false, "Disable multicast discovery")
+		flags.BoolVar(&o.noDHT, "no-dht", false, "Disable DHT for magnet downloads")
+		flags.StringVar(&o.addresses, "peers", "", "Additional comma-separated host:port addresses")
+	case "stop", "search":
+	default:
+		flags.StringVar(&o.state, "state-dir", "", "Attach to a running daemon by state directory")
+		flags.StringVar(&o.config, "config", "", "Attach to a running daemon by configuration")
+		if o.action == "add" {
+			flags.StringVar(&o.folder, "folder", "", "Destination directory")
+			flags.Var(&o.peers, "peer", "Restrict mirroring to this device ID (repeatable)")
+		}
+	}
+	if err := flags.Parse(args); err != nil {
+		return o, err
+	}
+	if flags.NArg() != 0 {
+		return o, errors.New("unexpected argument, quote inputs containing spaces")
+	}
+	if o.state != "" && o.config != "" || *profile != "" && (o.state != "" || o.config != "") {
+		return o, errors.New("choose one of --state-dir, --config or --profile")
+	}
+	if o.action == "start" || o.action == "host" {
+		if o.port < 0 || o.port > 65535 || o.fanout < 0 || o.fanout > 32 {
+			return o, errors.New("port must be 0–65535 and fanout must be 0–32")
+		}
+		switch o.mode {
+		case "automatic", "manual", "off":
+		default:
+			return o, errors.New("choose automatic, manual or off for --receive-mode")
+		}
+		if o.addresses != "" {
+			for _, addr := range strings.Split(o.addresses, ",") {
+				host, service, err := net.SplitHostPort(addr)
+				port, parseErr := strconv.ParseUint(service, 10, 16)
+				if err != nil || host == "" || parseErr != nil || port == 0 {
+					return o, fmt.Errorf("invalid peer %q, use host:port", addr)
+				}
+			}
+		}
+	}
+	if o.folder != "" {
+		abs, err := filepath.Abs(o.folder)
+		if err != nil {
+			return o, err
+		}
+		o.folder = abs
+	}
+	if o.action == "start" {
+		flags.Visit(func(f *flag.Flag) {
+			if f.Name != "profile" {
+				o.hostFlags = append(o.hostFlags, "--"+f.Name+"="+f.Value.String())
+			}
+		})
+	}
+	o.explicit = *profile != ""
+	if !o.explicit {
+		dir, err := os.UserConfigDir()
+		if err != nil {
+			return o, err
+		}
+		*profile = filepath.Join(dir, "gosync", "cascade")
+	}
+	path, err := filepath.Abs(*profile)
+	o.profile = downloadProfile(path)
+	return o, err
+}
+
+func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
+	// Explicit daemon selection never falls back to a different host.
+	specified := o.state != "" || o.config != ""
+	if specified || (!o.explicit && o.action != "stop" && o.action != "start") {
+		state, err := controlState(o.state, o.config)
+		if err == nil {
+			c := control.NewClient(control.SocketPath(state))
+			if specified {
+				return c, nil
+			}
+			probe, cancel := context.WithTimeout(ctx, time.Second)
+			s, err := c.Snapshot(probe)
+			if err == nil && !s.Insecure {
+				if _, err = c.DownloadView(probe, ""); err == nil {
+					cancel()
+					return c, nil
+				}
+			}
+			cancel()
+			c.Close()
+		} else if specified {
+			return nil, err
+		}
+	}
+	c := o.profile.client()
+	probe, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	_, err := c.DownloadView(probe, "")
+	if err == nil {
+		if len(o.hostFlags) > 0 {
+			c.Close()
+			return nil, errors.New("host is running, stop it before changing startup options")
+		}
+		return c, nil
+	}
+	if errors.Is(err, control.ErrUnavailable) && o.action != "stop" {
+		err = o.profile.launch(ctx, c, o.hostFlags)
+	}
+	if err != nil {
+		c.Close()
+		return nil, err
+	}
+	return c, nil
+}
+
+func downloadsCommand(args []string) error {
+	o, err := parseDownloadOptions(args)
+	if err != nil {
+		return err
+	}
+	if !control.Supported() {
+		return errors.New("downloads currently requires macOS or Linux")
+	}
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	var settings catalog.Settings
+	switch o.action {
+	case "host":
+		return o.profile.run(o)
+	case "invite":
+		if o.name == "" || o.out == "" {
+			return errors.New("invite requires --name and --out")
+		}
+		if err = o.profile.init(""); err != nil {
+			return err
+		}
+		if _, err = os.Stat(o.profile.path("group", "authority")); os.IsNotExist(err) {
+			return errors.New("create invitations on the device that started this group")
+		}
+		return issuePeer(o.profile.path("group", "authority"), o.out, o.name, 3650)
+	case "join":
+		if o.identity == "" {
+			return errors.New("join requires --identity")
+		}
+		if err = o.profile.init(o.identity); err != nil {
+			return err
+		}
+		fmt.Println("Enrolled. Run gosync downloads to connect.")
+		return nil
+	case "", "search":
+		settings, err = catalog.Load(string(o.profile))
+		if err != nil {
+			return err
+		}
+		if o.action == "search" {
+			var results []catalog.Result
+			for b := range catalog.Search(ctx, settings, o.arg) {
+				if b.Err != nil {
+					fmt.Fprintf(os.Stderr, "%s: %v\n", b.Provider, b.Err)
+				}
+				results = append(results, b.Results...)
+			}
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			return json.NewEncoder(os.Stdout).Encode(catalog.Merge(results, catalog.BySeeds))
+		}
+		if !isatty.IsTerminal(os.Stdin.Fd()) || !isatty.IsTerminal(os.Stdout.Fd()) {
+			return errors.New("open downloads in a terminal, or use gosync downloads list")
+		}
+	}
+	c, err := o.attach(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	if o.action == "" {
+		return cascade.Run(ctx, c, settings, catalog.Search)
+	}
+
+	ctx, stop := context.WithTimeout(ctx, 30*time.Second)
+	defer stop()
+	if o.action == "start" || o.action == "list" {
+		var snapshot dm.Snapshot
+		if o.action == "start" {
+			snapshot, err = c.DownloadView(ctx, "")
+		} else {
+			snapshot, err = c.Downloads(ctx)
+		}
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(snapshot)
+	}
+	req := dm.Request{Action: o.action, ID: o.arg, Folder: o.folder, Peers: o.peers}
+	if o.action == "add" {
+		req.Source, req.ID = o.arg, ""
+		if !catalog.Direct(o.arg) {
+			req.Source, err = filepath.Abs(o.arg)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if req.Action == "retry" {
+		req.Action = "resume"
+	}
+	id, err := c.Download(ctx, req)
+	if err != nil {
+		return err
+	}
+	if o.action == "stop" {
+		tick := time.NewTicker(50 * time.Millisecond)
+		defer tick.Stop()
+		for {
+			if _, err := os.Stat(control.SocketPath(o.profile.path("state"))); os.IsNotExist(err) {
+				break
+			}
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-tick.C:
+			}
+		}
+	}
+	return json.NewEncoder(os.Stdout).Encode(map[string]string{"action": o.action, "id": id})
+}

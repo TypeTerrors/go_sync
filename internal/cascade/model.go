@@ -1,0 +1,443 @@
+// Package cascade implements the downloads screen. The local daemon owns jobs
+// so that closing a terminal or losing an SSH session leaves transfers running.
+package cascade
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/internal/catalog"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/charmbracelet/bubbles/filepicker"
+	"github.com/charmbracelet/bubbles/textinput"
+	tea "github.com/charmbracelet/bubbletea"
+)
+
+const (
+	searchView = iota
+	splitView
+	transferView
+)
+
+type Client interface {
+	DownloadView(context.Context, string) (dm.Snapshot, error)
+	Download(context.Context, dm.Request) (string, error)
+}
+
+type Search func(context.Context, catalog.Settings, string) <-chan catalog.Batch
+
+type model struct {
+	ctx                                          context.Context
+	client                                       Client
+	search                                       Search
+	settings                                     catalog.Settings
+	width, height                                int
+	layout                                       int
+	input                                        textinput.Model
+	query                                        string
+	searching, submitted                         bool
+	cancelSearch                                 context.CancelFunc
+	generation                                   int
+	batches                                      <-chan catalog.Batch
+	failures                                     []string
+	sourceErrors                                 map[string]string
+	results, filtered                            []catalog.Result
+	order                                        catalog.Sort
+	row, category, sourceRow, targetRow          int
+	marked                                       map[string]bool
+	disabled                                     map[string]bool
+	targets                                      map[string]bool
+	sidebar, transfer, detail, selectPeers, help bool
+	files                                        bool
+	history                                      bool
+	historyID                                    string
+	confirm                                      *dm.Request
+	fileRow, zoomOffset                          int
+	pendingID                                    string
+	targetDraft                                  map[string]bool
+	picker                                       *filepicker.Model
+	pending                                      []dm.Request
+	snap                                         dm.Snapshot
+	jobID, deviceID                              string
+	tree                                         []node
+	notice, connectionError                      string
+	busy                                         bool
+}
+
+func newModel(ctx context.Context, client Client, settings catalog.Settings, search Search) model {
+	field := textinput.New()
+	field.Prompt = ""
+	field.Placeholder = "Search or paste a magnet, info hash or URL"
+	field.Width = 54
+	field.CharLimit = 32 << 10
+	field.Focus()
+	return model{ctx: ctx, client: client, settings: settings, search: search, layout: splitView, input: field,
+		width: 92, height: 27, marked: map[string]bool{}, targets: map[string]bool{}}
+}
+
+func Run(ctx context.Context, client Client, settings catalog.Settings, search Search) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	_, err := tea.NewProgram(newModel(ctx, client, settings, search), tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
+	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return err
+}
+
+type snapshotMsg struct {
+	snapshot dm.Snapshot
+	err      error
+}
+type actionMsg struct {
+	id, action string
+	count      int
+	err        error
+}
+type batchMsg struct {
+	generation int
+	batch      catalog.Batch
+	done       bool
+}
+
+func (m model) poll() tea.Msg {
+	ctx, cancel := context.WithTimeout(m.ctx, 3*time.Second)
+	defer cancel()
+	snapshot, err := m.client.DownloadView(ctx, m.jobID)
+	return snapshotMsg{snapshot, err}
+}
+
+func (m model) Init() tea.Cmd { return tea.Batch(textinput.Blink, m.poll) }
+
+func (m model) job() dm.Job {
+	for _, j := range m.snap.Jobs {
+		if j.ID == m.jobID {
+			return j
+		}
+	}
+	return dm.Job{}
+}
+
+func (m *model) refresh(snapshot dm.Snapshot) {
+	target := ""
+	if m.selectPeers && m.targetRow > 0 && m.targetRow <= len(m.snap.Peers) {
+		target = m.snap.Peers[m.targetRow-1].ID
+	}
+	if m.pendingID != "" && slices.ContainsFunc(snapshot.Jobs, func(j dm.Job) bool { return j.ID == m.pendingID }) {
+		m.jobID, m.pendingID = m.pendingID, ""
+	} else if len(snapshot.Jobs) > 0 && m.pendingID == "" && !m.transfer && !m.files && !m.history && m.confirm == nil && terminal(m.job()) {
+		// A receiver can sit at a blank search box for hours. Bring a new
+		// arrival into view without interrupting someone inspecting a job.
+		newest := snapshot.Jobs[0]
+		if !slices.ContainsFunc(m.snap.Jobs, func(j dm.Job) bool { return j.ID == newest.ID }) {
+			m.jobID, m.deviceID = newest.ID, snapshot.Device.ID
+		}
+	}
+	m.snap = snapshot
+	if len(snapshot.Jobs) == 0 {
+		m.files = false
+		m.jobID = ""
+	}
+	if m.job().ID == "" && len(m.snap.Jobs) > 0 {
+		m.jobID = m.snap.Jobs[0].ID
+		for _, j := range m.snap.Jobs {
+			if !terminal(j) {
+				m.jobID = j.ID
+				break
+			}
+		}
+	}
+	m.tree = treeFor(m.job())
+	if m.job().Device(m.deviceID).ID == "" {
+		m.deviceID = m.snap.Device.ID
+	}
+	m.targetRow = min(m.targetRow, len(m.snap.Peers))
+	if target != "" {
+		m.targetRow = slices.IndexFunc(m.snap.Peers, func(p dm.Peer) bool { return p.ID == target }) + 1
+	}
+	m.fileRow = max(0, min(m.fileRow, len(m.job().Files)-1))
+	if m.history && m.historyRow() < 0 {
+		m.historyID = m.jobID
+	}
+}
+
+func (m *model) filter(keepID string) {
+	m.filtered = nil
+	m.row = 0
+	for _, r := range m.results {
+		if m.category != 0 && !slices.Contains(r.Categories, catalog.Categories[m.category]) {
+			continue
+		}
+		if r.ID() == keepID {
+			m.row = len(m.filtered)
+		}
+		m.filtered = append(m.filtered, r)
+	}
+}
+
+func (m model) selection() catalog.Result {
+	if m.row < len(m.filtered) {
+		return m.filtered[m.row]
+	}
+	return catalog.Result{}
+}
+
+func (m model) nextBatch() tea.Msg {
+	select {
+	case b, ok := <-m.batches:
+		return batchMsg{generation: m.generation, batch: b, done: !ok}
+	case <-m.ctx.Done():
+		return nil
+	}
+}
+
+func (m *model) beginSearch() tea.Cmd {
+	if m.cancelSearch != nil {
+		m.cancelSearch()
+	}
+	m.generation++
+	m.row = 0
+	m.results, m.filtered, m.failures = nil, nil, nil
+	m.sourceErrors = map[string]string{}
+	m.marked = map[string]bool{}
+	m.submitted = true
+	m.searching = true
+	m.notice = ""
+	var ctx context.Context
+	ctx, m.cancelSearch = context.WithCancel(m.ctx)
+	m.batches = m.search(ctx, m.settings, m.query)
+	return m.nextBatch
+}
+
+func (m *model) send(reqs []dm.Request) tea.Cmd {
+	if m.busy || len(reqs) == 0 {
+		return nil
+	}
+	m.busy = true
+	ctx, client := m.ctx, m.client
+	return func() tea.Msg {
+		result := actionMsg{action: reqs[0].Action}
+		for _, r := range reqs {
+			timeout, cancel := context.WithTimeout(ctx, 15*time.Second)
+			id, err := client.Download(timeout, r)
+			cancel()
+			if err != nil {
+				result.err = err
+				break
+			}
+			result.count++
+			result.id = id
+		}
+		return result
+	}
+}
+
+func (m model) request(source string) dm.Request {
+	req := dm.Request{Action: "add", Source: source}
+	for id, selected := range m.targets {
+		if selected {
+			req.Peers = append(req.Peers, id)
+		}
+	}
+	slices.Sort(req.Peers)
+	return req
+}
+
+func (m *model) queue(chooseFolder bool) tea.Cmd {
+	var reqs []dm.Request
+	for _, r := range m.results {
+		if m.marked[r.ID()] {
+			reqs = append(reqs, m.request(r.Link))
+		}
+	}
+	if len(reqs) == 0 && m.selection().ID() != "" {
+		reqs = append(reqs, m.request(m.selection().Link))
+	}
+	if len(reqs) == 0 {
+		m.notice = "Select a result first"
+		return nil
+	}
+	if chooseFolder {
+		return m.pick(reqs)
+	}
+	return m.send(reqs)
+}
+
+func (m *model) pick(requests []dm.Request) tea.Cmd {
+	fp := filepicker.New()
+	fp.Cursor = "›"
+	fp.CurrentDirectory, _ = os.UserHomeDir()
+	if fp.CurrentDirectory == "" {
+		fp.CurrentDirectory = "."
+	}
+	fp.SetHeight(max(4, m.height-10))
+	fp.ShowPermissions = false
+	fp.DirAllowed = len(requests) > 0
+	fp.FileAllowed = !fp.DirAllowed
+	m.pending = requests
+	m.picker = &fp
+	return fp.Init()
+}
+
+func (m *model) updatePicker(msg tea.Msg) tea.Cmd {
+	if k, ok := msg.(tea.KeyMsg); ok {
+		switch k.String() {
+		case "esc":
+			m.picker = nil
+			m.pending = nil
+			return nil
+		case "ctrl+d":
+			if len(m.pending) > 0 {
+				return m.useFolder(m.picker.CurrentDirectory)
+			}
+		}
+	}
+	updated, cmd := m.picker.Update(msg)
+	m.picker = &updated
+	if ok, path := updated.DidSelectFile(msg); ok {
+		if len(m.pending) > 0 {
+			return m.useFolder(path)
+		}
+		m.picker = nil
+		return m.send([]dm.Request{m.request(path)})
+	}
+	return cmd
+}
+
+func (m *model) useFolder(path string) tea.Cmd {
+	reqs := m.pending
+	for i := range reqs {
+		reqs[i].Folder = path
+	}
+	m.picker = nil
+	m.pending = nil
+	return m.send(reqs)
+}
+
+func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch v := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.width, m.height = v.Width, v.Height
+		m.input.Width = max(10, min(m.width-39, 88))
+		if m.picker != nil {
+			m.picker.SetHeight(max(4, m.height-10))
+		}
+		return m, nil
+	case snapshotMsg:
+		interval := 250 * time.Millisecond
+		if j := m.job(); j.State == dm.Running || j.State == dm.Verifying {
+			interval = 100 * time.Millisecond
+		}
+		if v.err != nil {
+			m.connectionError = "Reconnecting to local service"
+			interval = time.Second
+		} else {
+			m.connectionError = ""
+			m.refresh(v.snapshot)
+			if m.job().Summary {
+				// Selection changed while the previous refresh was in flight.
+				return m, m.poll
+			}
+		}
+		return m, tea.Tick(interval, func(time.Time) tea.Msg { return m.poll() })
+	case batchMsg:
+		if v.generation != m.generation {
+			return m, nil
+		}
+		if v.done {
+			m.searching = false
+			return m, nil
+		}
+		if v.batch.Err != nil {
+			m.failures = append(m.failures, v.batch.Provider)
+			if m.sourceErrors == nil {
+				m.sourceErrors = map[string]string{}
+			}
+			m.sourceErrors[v.batch.Provider] = v.batch.Err.Error()
+		}
+		selected := m.selection().ID()
+		m.results = catalog.Merge(append(m.results, v.batch.Results...), m.order)
+		m.filter(selected)
+		return m, m.nextBatch
+	case actionMsg:
+		m.busy = false
+		if v.err != nil {
+			m.notice = v.err.Error()
+			if v.count > 0 {
+				m.notice = fmt.Sprintf("Queued %d · %s", v.count, m.notice)
+			}
+		} else if v.action == "add" {
+			m.pendingID = v.id
+			m.refresh(m.snap)
+			m.deviceID = m.snap.Device.ID
+			m.marked = map[string]bool{}
+			m.targets = map[string]bool{}
+			m.detail = false
+			m.notice = fmt.Sprintf("Queued %d   ·   f Files   ·   3 Transfers", v.count)
+		} else {
+			m.notice = ""
+		}
+		return m, nil
+	}
+	key, ok := msg.(tea.KeyMsg)
+	if ok && key.String() == "ctrl+c" {
+		return m, tea.Quit
+	}
+	if m.picker != nil {
+		cmd := m.updatePicker(msg)
+		return m, cmd
+	}
+	if m.input.Focused() {
+		if ok {
+			switch key.String() {
+			case "enter", "ctrl+d":
+				m.input.Blur()
+				q := strings.TrimSpace(m.input.Value())
+				if catalog.Direct(q) {
+					m.input.SetValue(m.query)
+					if key.String() == "ctrl+d" {
+						cmd := m.pick([]dm.Request{m.request(q)})
+						return m, cmd
+					}
+					cmd := m.send([]dm.Request{m.request(q)})
+					return m, cmd
+				}
+				if key.String() == "ctrl+d" {
+					m.notice = "Paste a link or hash first"
+					return m, m.input.Focus()
+				}
+				m.query = q
+				cmd := m.beginSearch()
+				return m, cmd
+			case "esc":
+				m.input.Blur()
+				m.input.SetValue(m.query)
+				return m, nil
+			case "ctrl+o":
+				m.input.Blur()
+				cmd := m.pick(nil)
+				return m, cmd
+			case "tab":
+				m.input.Blur()
+				m.input.SetValue(m.query)
+				if len(m.snap.Jobs) > 0 {
+					m.key("tab")
+				}
+				return m, nil
+			}
+		}
+		var cmd tea.Cmd
+		m.input, cmd = m.input.Update(msg)
+		return m, cmd
+	}
+	if !ok {
+		return m, nil
+	}
+	cmd := m.key(key.String())
+	return m, cmd
+}

@@ -40,6 +40,8 @@ func run() error {
 	}
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
+		case "downloads":
+			return downloadsCommand(os.Args[2:])
 		case "session":
 			return sessionCommand(os.Args[2:])
 		case "tui":
@@ -75,7 +77,7 @@ func runDaemon(arguments []string, describe bool) error {
 	flags.Usage = func() {
 		fmt.Fprintln(flags.Output(), "GoSync "+version.Summary())
 		fmt.Fprintln(flags.Output())
-		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete, session, tui")
+		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete, session, tui, downloads")
 		fmt.Fprintln(flags.Output(), "Version: gosync --version")
 		flags.PrintDefaults()
 	}
@@ -104,6 +106,7 @@ func runDaemon(arguments []string, describe bool) error {
 	flags.StringVar(&cfg.Port, "port", "50051", "Listening port")
 	flags.StringVar(&cfg.Peers, "peers", "", "Optional comma-separated peer host:port addresses")
 	flags.BoolVar(&cfg.NoMDNS, "no-mdns", false, "Disable multicast discovery")
+	flags.BoolVar(&cfg.NoDHT, "no-dht", false, "Disable DHT for magnet downloads")
 	flags.BoolVar(&cfg.Insecure, "insecure", false, "Allow automatic LAN access without peer authentication or encryption")
 	flags.StringVar(&cfg.TLSCert, "tls-cert", "", "PEM certificate for this peer")
 	flags.StringVar(&cfg.TLSKey, "tls-key", "", "PEM private key for this peer")
@@ -145,7 +148,7 @@ func runDaemon(arguments []string, describe bool) error {
 		return fmt.Errorf("--sync-interval must be positive")
 	}
 	port, err := servers.ParsePort(cfg.Port)
-	if err != nil {
+	if err != nil && !(sessionsOnly && cfg.Port == "0") {
 		return err
 	}
 	serverCreds, clientCreds, err := transport(cfg)
@@ -195,7 +198,11 @@ func runDaemon(arguments []string, describe bool) error {
 	if cfg.ReceiveMode == "automatic" && cfg.ReceiveFolder == "" {
 		log.Warn("Automatic incoming transfers are unavailable: no home directory is configured; set --receive-folder explicitly. Permanent synchronization remains available.")
 	}
-	return runHost(cfg, folder, port, serverCreds, clientCreds, sessionsOnly, deviceName)
+	mode := folderHost
+	if sessionsOnly {
+		mode = sessionHost
+	}
+	return runHost(cfg, folder, port, serverCreds, clientCreds, mode, deviceName)
 }
 
 func transport(cfg conf.Config) (credentials.TransportCredentials, credentials.TransportCredentials, error) {

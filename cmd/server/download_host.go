@@ -1,0 +1,99 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"crypto/tls"
+	"fmt"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/conf"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/downloads"
+	"github.com/TypeTerrors/go_sync/internal/servers"
+	"github.com/TypeTerrors/go_sync/internal/sessions"
+	"github.com/charmbracelet/log"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
+)
+
+type downloadController struct {
+	*downloads.Manager
+	stop context.CancelFunc
+}
+
+// An offline laptop can still open files and inspect downloads. Start
+// advertising when an interface appears, under the host's normal lifetime.
+func retryDiscovery(parent context.Context, host *sessions.Manager) func() {
+	ctx, cancel := context.WithCancel(parent)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(10 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if stop, err := host.Discover(ctx); err == nil {
+					log.Info("LAN discovery is available")
+					<-ctx.Done()
+					stop()
+					return
+				}
+			}
+		}
+	}()
+	return func() { cancel(); <-done }
+}
+
+// Only a standalone downloads host accepts a local stop command. The
+// permanent sync daemon stays under the control of its own supervisor.
+func (d downloadController) Action(ctx context.Context, req dm.Request) (string, error) {
+	if req.Action != "stop" {
+		return d.Manager.Action(ctx, req)
+	}
+	if d.stop == nil {
+		return "", fmt.Errorf("this is a managed GoSync daemon")
+	}
+	context.AfterFunc(ctx, d.stop)
+	return "", nil
+}
+
+func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager, reserved []string, port int, creds credentials.TransportCredentials, budget *servers.TransferBudget, mode hostMode) (*downloads.Manager, error) {
+	device := host.Snapshot().Device
+	opts := downloads.Config{
+		StateDir: filepath.Join(cfg.StateDir, "downloads"),
+		Reserved: reserved,
+		Device:   dm.Peer{ID: device.ID, Name: device.Name, Mode: "off", Online: true},
+		Port:     port, Fanout: cfg.Fanout, Budget: budget, NoDHT: cfg.NoDHT,
+	}
+	if cfg.ReceiveFolder != "" {
+		opts.Folder = filepath.Join(cfg.ReceiveFolder, "Downloads")
+	}
+	if mode == downloadHost {
+		opts.Folder = cfg.ReceiveFolder
+		opts.Reserved = append(opts.Reserved, filepath.Dir(cfg.StateDir))
+	}
+	if !cfg.Insecure {
+		cert, err := tls.LoadX509KeyPair(cfg.TLSCert, cfg.TLSKey)
+		if err != nil {
+			return nil, err
+		}
+		sum := sha256.Sum256(cert.Certificate[0])
+		opts.Device.ID = fmt.Sprintf("%x", sum[:16])
+		opts.Device.Mode = cfg.ReceiveMode
+		opts.Dial = []grpc.DialOption{grpc.WithTransportCredentials(creds)}
+		opts.Addresses = func() []string {
+			addrs := host.PeerAddresses()
+			if cfg.Peers != "" {
+				addrs = append(addrs, strings.Split(cfg.Peers, ",")...)
+			}
+			return addrs
+		}
+	}
+	return downloads.Open(ctx, opts)
+}

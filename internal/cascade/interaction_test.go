@@ -1,0 +1,241 @@
+package cascade
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/TypeTerrors/go_sync/internal/catalog"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	tea "github.com/charmbracelet/bubbletea"
+	lip "github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
+)
+
+type testClient struct{ requests []dm.Request }
+
+func (c *testClient) Download(_ context.Context, r dm.Request) (string, error) {
+	c.requests = append(c.requests, r)
+	return "new-job", nil
+}
+func (*testClient) DownloadView(context.Context, string) (dm.Snapshot, error) {
+	return dm.Snapshot{}, nil
+}
+
+func TestIndirectPeersAndNewArrival(t *testing.T) {
+	m := reference(t)
+	m.width, m.height, m.sidebar = 92, 27, true
+	s := m.snap
+	s.Peers = s.Peers[:1]
+	s.Jobs[0].Progress[2].Mode = ""
+	s.Jobs[0].Progress[2].Latency = 0
+	s.Jobs[0].State = dm.Complete
+	m.refresh(s)
+	if view := ansi.Strip(m.View()); !strings.Contains(view, "3 peers online") || !strings.Contains(view, "Relayed") {
+		t.Fatalf("indirect peer missing\n%s", view)
+	}
+	newJob := s.Jobs[0]
+	newJob.ID, newJob.State = "second", dm.Running
+	next := s
+	next.Jobs = []dm.Job{newJob, s.Jobs[0]}
+	m.refresh(next)
+	if m.jobID != newJob.ID {
+		t.Fatal("new arrival hidden behind old completed job")
+	}
+	m.refresh(s)
+	m.key("3")
+	m.key("enter")
+	m.refresh(next)
+	if m.jobID != s.Jobs[0].ID {
+		t.Fatal("arrival interrupted chunk inspection")
+	}
+}
+
+func TestLocalPicker(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("requires Unix filenames and home directory")
+	}
+	m := reference(t)
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	file := filepath.Join(home, "file\x1b[2J.txt")
+	if err := os.WriteFile(file, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	m.width, m.height = 92, 27
+	c := &testClient{}
+	m.client = c
+	m.updatePicker(m.pick(nil)())
+	if view := m.View(); strings.Contains(view, "\x1b[2J") || !strings.Contains(ansi.Strip(view), "file.txt") {
+		t.Fatalf("bad file listing: %q", view)
+	}
+	command := m.updatePicker(tea.KeyMsg{Type: tea.KeyEnter})
+	if command == nil {
+		t.Fatal("file was not selected")
+	}
+	updated, _ := m.Update(command())
+	m = updated.(model)
+	if len(c.requests) != 1 || c.requests[0].Source != file {
+		t.Fatal("picker did not preserve the original path")
+	}
+	m.updatePicker(m.pick([]dm.Request{{Source: "http://example.org/file"}})())
+	command = m.updatePicker(tea.KeyMsg{Type: tea.KeyCtrlD})
+	if command == nil || command().(actionMsg).err != nil || len(c.requests) != 2 || c.requests[1].Folder != home {
+		t.Fatal("picker did not select the current folder")
+	}
+}
+
+func TestPasteAndHandleLateSnapshot(t *testing.T) {
+	m := reference(t)
+	c := &testClient{}
+	m.client = c
+	m.key("/")
+	m.input.Reset()
+	link := "magnet:?xt=urn:btih:" + strings.Repeat("1", 40) + "&dn=Demo"
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(link), Paste: true})
+	next, cmd := next.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if cmd == nil {
+		t.Fatal("paste did not start download")
+	}
+	next, _ = next.Update(cmd())
+	m = next.(model)
+	if len(c.requests) != 1 || c.requests[0].Source != link || len(c.requests[0].Peers) > 0 {
+		t.Fatal("incorrect paste request")
+	}
+	s := m.snap
+	m.refresh(s) // An earlier IPC response can be in flight when add returns.
+	s.Jobs = append(s.Jobs, dm.Job{ID: "new-job", Kind: "Magnet", Total: -1, Name: "Demo", State: dm.Waiting})
+	m.refresh(s)
+	if m.job().Name != "Demo" {
+		t.Fatal("lost newly queued job")
+	}
+	m.key("f")
+	if !strings.Contains(m.View(), "File names and sizes") {
+		t.Fatal("missing metadata status")
+	}
+	m.key("esc")
+	m.key("j")
+	m.key("home")
+	m.key("enter")
+	if m.jobID != "first" || m.layout != transferView {
+		t.Fatal("job list navigation failed")
+	}
+	m.key("c")
+	if m.confirm == nil {
+		t.Fatal("cancel had no confirmation")
+	}
+	m.key("esc")
+	if m.confirm != nil || len(c.requests) != 1 {
+		t.Fatal("esc did not preserve transfer")
+	}
+}
+
+func TestBatchMarkingAndReceiverChoice(t *testing.T) {
+	m := reference(t)
+	c := &testClient{}
+	m.client = c
+	m.key(" ")
+	m.key("down")
+	m.key(" ")
+	m.key("u")
+	m.key("down")
+	m.key(" ")
+	id := m.snap.Peers[0].ID
+	s := m.snap
+	s.Peers = slices.Clone(s.Peers)
+	slices.Reverse(s.Peers)
+	m.refresh(s)
+	if m.snap.Peers[m.targetRow-1].ID != id {
+		t.Fatal("lost receiver on peer refresh")
+	}
+	m.key("enter")
+	m.key("u")
+	m.key(" ")
+	m.key("esc")
+	m.key("o")
+	m.key("3")
+	m.key("2")
+	cmd := m.key("d")
+	if cmd == nil {
+		t.Fatal("expected queue action")
+	}
+	cmd()
+	if len(c.requests) != 2 {
+		t.Fatal(c.requests)
+	}
+	for _, r := range c.requests {
+		if !slices.Equal(r.Peers, []string{id}) {
+			t.Fatal("escaped selection or reordered peers changed targets")
+		}
+	}
+}
+
+func TestSearchKeepsStableIDsAcrossBatches(t *testing.T) {
+	m := reference(t)
+	m.row = 3
+	before := m.selection().ID()
+	next, _ := m.Update(batchMsg{generation: m.generation, batch: catalog.Batch{Results: []catalog.Result{{Title: "New", Seeds: 900, Link: "new"}}}})
+	m = next.(model)
+	if m.selection().ID() != before || m.row != 4 {
+		t.Error("late response moved selection")
+	}
+	next, _ = m.Update(batchMsg{generation: m.generation - 1, batch: catalog.Batch{Results: []catalog.Result{{Title: "Old", Seeds: 950, Link: "old"}}}})
+	if next.(model).results[0].Title != "New" {
+		t.Error("stale response reached the screen")
+	}
+}
+
+func TestFileProgressCrossesChunkBoundaries(t *testing.T) {
+	p := dm.Progress{State: dm.Running}
+	p.Verified.Set(1)
+	for _, tc := range []struct {
+		offset, length int64
+		want           int
+	}{
+		{0, dm.ChunkSize, 0}, {dm.ChunkSize / 2, dm.ChunkSize, 50},
+		{dm.ChunkSize + 220, 320, 100}, {0, 3 * dm.ChunkSize, 33},
+		{dm.ChunkSize + dm.ChunkSize/4, dm.ChunkSize, 75},
+	} {
+		if got := fileProgress(p, tc.offset, tc.length); got != tc.want {
+			t.Errorf("%+v: got %d", tc, got)
+		}
+	}
+}
+
+func TestColorAndUnicodeReflow(t *testing.T) {
+	old := lip.ColorProfile()
+	defer lip.SetColorProfile(old)
+	for _, profile := range []termenv.Profile{termenv.TrueColor, termenv.Ascii} {
+		lip.SetColorProfile(profile)
+		m := reference(t)
+		for i := range m.snap.Jobs[0].Progress {
+			m.snap.Jobs[0].Progress[i].Name = strings.Repeat("界🌐", 36) + "\x1b[2J"
+		}
+		m.snap.Jobs[0].Files = make([]dm.File, 100)
+		for i := range m.snap.Jobs[0].Files {
+			m.snap.Jobs[0].Files[i] = dm.File{Name: strings.Repeat("映画", 80), Size: 100000000}
+		}
+		m.refresh(m.snap)
+		for _, wh := range [][2]int{{72, 20}, {80, 24}, {92, 27}, {140, 40}} {
+			m.width, m.height = wh[0], wh[1]
+			for _, k := range []string{"1", "b", "2", "3", "down", "enter", "right", "f", "end", "esc", "j", "esc", "b"} {
+				m.key(k)
+				v := m.View()
+				if strings.Contains(v, "\x1b[2J") || lip.Width(v) != m.width || lip.Height(v) != m.height {
+					t.Fatalf("unsafe render at %v after %s", wh, k)
+				}
+				if profile == termenv.TrueColor && !strings.Contains(v, "48;2;16;25;42") {
+					t.Fatal("missing navy canvas")
+				}
+				if profile == termenv.Ascii && v != ansi.Strip(v) {
+					t.Fatal("unexpected ANSI in uncolored output")
+				}
+			}
+		}
+	}
+}

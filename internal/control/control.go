@@ -13,18 +13,26 @@ import (
 	"net/http"
 	"time"
 
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	sessions "github.com/TypeTerrors/go_sync/internal/sessionmodel"
 )
 
 var ErrUnavailable = errors.New("GoSync local controller is unavailable")
 
 type request struct {
-	Action  string                 `json:"action"`
-	ID      string                 `json:"id,omitempty"`
-	Folder  string                 `json:"folder,omitempty"`
-	Address string                 `json:"address,omitempty"`
-	Create  sessions.CreateRequest `json:"create,omitempty"`
-	Enabled bool                   `json:"enabled,omitempty"`
+	Action   string                 `json:"action"`
+	ID       string                 `json:"id,omitempty"`
+	Folder   string                 `json:"folder,omitempty"`
+	Address  string                 `json:"address,omitempty"`
+	Create   sessions.CreateRequest `json:"create,omitempty"`
+	Enabled  bool                   `json:"enabled,omitempty"`
+	Download *dm.Request            `json:"download,omitempty"`
+}
+
+type DownloadHost interface {
+	Snapshot() dm.Snapshot
+	DownloadView(string) dm.Snapshot
+	Action(context.Context, dm.Request) (string, error)
 }
 
 type response struct {
@@ -51,7 +59,7 @@ func (l userListener) Accept() (net.Conn, error) {
 
 // Serve does not own the controller's lifetime. Closing a client or this server
 // never stops a job. The host shuts jobs down explicitly during daemon exit.
-func Serve(listener net.Listener, controller sessions.Controller, permanent func(context.Context, bool) error) *Server {
+func Serve(listener net.Listener, controller sessions.Controller, permanent func(context.Context, bool) error, downloads ...DownloadHost) *Server {
 	mux := http.NewServeMux()
 	write := func(w http.ResponseWriter, result any, err error) {
 		w.Header().Set("Content-Type", "application/json")
@@ -98,6 +106,18 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 		var result any
 		var err error
 		switch req.Action {
+		case "downloads", "download-view", "download":
+			if len(downloads) == 0 {
+				err = errors.New("downloads unavailable on this daemon")
+			} else if req.Action == "downloads" {
+				result = downloads[0].Snapshot()
+			} else if req.Action == "download-view" {
+				result = downloads[0].DownloadView(req.ID)
+			} else if req.Download == nil {
+				err = errors.New("missing download request")
+			} else {
+				result, err = downloads[0].Action(r.Context(), *req.Download)
+			}
 		case "create":
 			result, err = controller.Create(r.Context(), req.Create)
 		case "accept":
@@ -172,7 +192,13 @@ func (c *Client) call(ctx context.Context, req *request, output any) error {
 	}
 	defer resp.Body.Close()
 	var result response
-	if err = json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&result); err != nil {
+	limit := int64(8 << 20)
+	if req != nil && (req.Action == "downloads" || req.Action == "download-view") {
+		// Up to 64 devices can each send two 128 KiB bitmaps, encoded
+		// in base64, in addition to the file metadata for a large job.
+		limit = 64 << 20
+	}
+	if err = json.NewDecoder(io.LimitReader(resp.Body, limit)).Decode(&result); err != nil {
 		return fmt.Errorf("invalid local control response: %w", err)
 	}
 	if result.Error != "" {
@@ -193,6 +219,24 @@ func (c *Client) Snapshot(ctx context.Context) (sessions.Snapshot, error) {
 		err = fmt.Errorf("incompatible local control protocol %d", out.Protocol)
 	}
 	return out, err
+}
+
+func (c *Client) Downloads(ctx context.Context) (dm.Snapshot, error) {
+	var out dm.Snapshot
+	err := c.call(ctx, &request{Action: "downloads"}, &out)
+	return out, err
+}
+
+func (c *Client) DownloadView(ctx context.Context, id string) (dm.Snapshot, error) {
+	var out dm.Snapshot
+	err := c.call(ctx, &request{Action: "download-view", ID: id}, &out)
+	return out, err
+}
+
+func (c *Client) Download(ctx context.Context, cmd dm.Request) (string, error) {
+	var id string
+	err := c.call(ctx, &request{Action: "download", Download: &cmd}, &id)
+	return id, err
 }
 func (c *Client) Create(ctx context.Context, req sessions.CreateRequest) (sessions.Session, error) {
 	var out sessions.Session
