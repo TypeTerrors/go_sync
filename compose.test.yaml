@@ -1,5 +1,4 @@
 x-peer: &peer
-  image: gosync-regression:local
   build:
     context: .
     dockerfile: integration/Dockerfile

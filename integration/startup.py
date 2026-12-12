@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise init + bare startup, gonfig YAML, and automatic three-peer LAN sync."""
+"""Exercise init + bare startup, config YAML, and automatic three-peer LAN sync."""
 import json
 import os
 from pathlib import Path
@@ -19,15 +19,15 @@ results = []
 for name, folder in folders.items():
     (root / name / folder).mkdir(parents=True)
     services[name] = {
-        "image": "gosync-startup:local", "user": f"{os.getuid()}:{os.getgid()}",
+        "build": {"context": str(repo), "dockerfile": "integration/Dockerfile"},
+        "user": f"{os.getuid()}:{os.getgid()}",
         "environment": {"XDG_CONFIG_HOME": "/work/config", "GOSYNC_TEST_INTERVAL": "250ms"},
         "working_dir": "/work", "volumes": [f"{root / name}:/work"],
         "stop_grace_period": "10s",
     }
-services["a"]["build"] = {"context": str(repo), "dockerfile": "integration/Dockerfile"}
 config = root / "compose.json"
 config.write_text(json.dumps({"services": services, "networks": {"default": {"internal": True}}}))
-base = ["docker", "compose", "-p", f"gosync-startup-{os.getpid()}", "-f", str(config)]
+base = ["docker", "compose", "-p", root.name.replace("_", "0"), "-f", str(config)]
 peers = [root / name / folder for name, folder in folders.items()]
 
 
@@ -63,7 +63,7 @@ def equals(filename, content, selected=None):
 
 try:
     (peers[0] / "existing.txt").write_bytes(b"already here before setup")
-    compose("build", "a")
+    compose("build")
     for name, folder in folders.items():
         compose("run", "--rm", "--no-deps", name, "init", "--sync-folder", f"/work/{folder}")
         saved = root / name / "config/gosync/default.yaml"
@@ -98,6 +98,6 @@ finally:
     try:
         (root / "compose.log").write_text(compose("logs", "--no-color"))
     finally:
-        compose("down", "--remove-orphans")
+        compose("down", "--remove-orphans", "--rmi", "local")
     (root / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     print(f"Logs and results: {root}", flush=True)

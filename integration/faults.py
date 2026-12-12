@@ -13,6 +13,7 @@ import time
 repo = Path(__file__).resolve().parents[1]
 root = Path(tempfile.mkdtemp(prefix="gosync-faults-"))
 binary = repo / ".test-bin/gosync"
+network_image = "gosync-network-tools:" + root.name
 names = "abc"
 folders = {n: root / n / "files" for n in names}
 services = {}
@@ -21,14 +22,14 @@ report = {"environment": {"platform": platform.platform(), "logical_cpus": os.cp
 for n in names:
     folders[n].mkdir(parents=True)
     (root / n / "state").mkdir()
-    services[n] = {"image": "gosync-regression:local", "build": {"context": str(repo), "dockerfile": "integration/Dockerfile"},
+    services[n] = {"build": {"context": str(repo), "dockerfile": "integration/Dockerfile"},
                    "user": f"{os.getuid()}:{os.getgid()}", "command": ["--sync-folder=/files", "--state-dir=/state", "--sync-interval=250ms", "--insecure", "--no-mdns", "--peers=" + ",".join(f"{p}:50051" for p in names if p != n)],
                    "volumes": [f"{folders[n]}:/files", f"{root / n / 'state'}:/state"], "stop_grace_period": "10s"}
 config = root / "compose.json"
 def save_config():
     config.write_text(json.dumps({"services": services, "networks": {"default": {"internal": True}}}))
 save_config()
-base = ["docker", "compose", "-p", f"gosync-faults-{os.getpid()}", "-f", str(config)]
+base = ["docker", "compose", "-p", root.name.replace("_", "0"), "-f", str(config)]
 
 def command(args):
     result = subprocess.run(args, capture_output=True, text=True)
@@ -80,7 +81,7 @@ def transfer(name, data):
     return round(time.monotonic() - started, 3)
 
 def netem(peer, *args):
-    return command(["docker", "run", "--rm", "--network", f"container:{ids[peer]}", "--cap-add=NET_ADMIN", "gosync-network-tools:local", "tc", *args])
+    return command(["docker", "run", "--rm", "--network", f"container:{ids[peer]}", "--cap-add=NET_ADMIN", network_image, "tc", *args])
 
 def resource_snapshot():
     raw = command(["docker", "stats", "--no-stream", "--format", "{{json .}}", *ids.values()])
@@ -101,7 +102,7 @@ try:
     # The test image starts FROM scratch, without a host dynamic loader.
     subprocess.run(["go", "build", "-o", str(binary), "./cmd/server"], cwd=repo,
                    env=dict(os.environ, CGO_ENABLED="0"), check=True)
-    command(["docker", "build", "-f", str(repo / "integration/Dockerfile.network"), "-t", "gosync-network-tools:local", str(repo)])
+    command(["docker", "build", "-f", str(repo / "integration/Dockerfile.network"), "-t", network_image, str(repo)])
     compose("up", "-d", "--build")
     ids = {n: compose("ps", "-q", n).strip() for n in names}
     check("fault-test peers start", lambda: all((root / n / "state/status.json").exists() and status(n)["running"] for n in names))
@@ -188,6 +189,10 @@ finally:
     try:
         (root / "compose.log").write_text(compose("logs", "--no-color"))
     finally:
-        compose("down", "--remove-orphans")
+        try:
+            compose("down", "--remove-orphans", "--rmi", "local")
+        finally:
+            # The helper belongs to this test only. Never overwrite a saved :local fixture.
+            subprocess.run(["docker", "image", "rm", "--no-prune", network_image], capture_output=True)
     (root / "results.json").write_text(json.dumps(report, indent=2))
     print(f"Logs and results: {root}", flush=True)

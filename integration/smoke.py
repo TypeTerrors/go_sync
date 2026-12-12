@@ -12,7 +12,7 @@ import time
 repo = Path(__file__).resolve().parents[1]
 root = Path(tempfile.mkdtemp(prefix="gosync-regression-"))
 env = dict(os.environ, TEST_ROOT=str(root), TEST_UID=str(os.getuid()), TEST_GID=str(os.getgid()))
-command = ["docker", "compose", "-p", f"gosync-test-{os.getpid()}", "-f", str(repo / "compose.test.yaml")]
+command = ["docker", "compose", "-p", root.name.replace("_", "0"), "-f", str(repo / "compose.test.yaml")]
 results = []
 peers = [root / n / "files" for n in "abc"]
 for n in "abc":
@@ -259,6 +259,6 @@ finally:
     try:
         (root / "compose.log").write_text(compose("logs", "--no-color"))
     finally:
-        compose("down", "--remove-orphans")
+        compose("down", "--remove-orphans", "--rmi", "local")
     (root / "results.json").write_text(json.dumps(results, indent=2))
     print(f"Logs and results: {root}", flush=True)
