@@ -95,6 +95,8 @@ and source modification flag. Ubuntu exposes the tag/revision in the package's
 numeric for Apple compatibility. Development DEBs use a `~dev` version suffix.
 These metadata files supplement the executable's built-in identity.
 
+The Ubuntu packager uses the commit time as `SOURCE_DATE_EPOCH` for `dpkg-deb` unless the caller sets it. To compare a repeat build, use the same clean revision, platform, toolchain and dependencies. Compare `sha256sum dist/gosync-desktop-linux-*.deb` from both builds.
+
 Previously published assets are immutable. Older releases without embedded tags
 are not relabeled or rebuilt in place; this behavior begins with the release
 that introduces it.

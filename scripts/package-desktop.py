@@ -2,6 +2,7 @@
 """Package already built native binaries. No installation or user-state changes."""
 import pathlib
 import json
+import os
 import plistlib
 import shutil
 import subprocess
@@ -77,8 +78,12 @@ Description: GoSync desktop tray and synchronization daemon
  Downloads, mirrors and transfers files across paired devices.
  Can also keep a selected folder synchronized on the local network.
 """)
+    # dpkg-deb uses this for the archive header and caps file mtimes.
+    # Honor a caller's reproducible-build setting when one was supplied.
+    env = os.environ.copy()
+    env.setdefault("SOURCE_DATE_EPOCH", str(epoch))
     subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(package),
-                    f"dist/gosync-desktop-linux-{arch}.deb"], check=True)
+                    f"dist/gosync-desktop-linux-{arch}.deb"], check=True, env=env)
 elif system == "darwin":
     app = stage / "GoSync.app"
     if app.exists():
