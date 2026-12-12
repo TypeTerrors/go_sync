@@ -4,6 +4,7 @@ package control
 
 import (
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -45,6 +46,33 @@ type Endpoint struct {
 	lock *os.File
 	path string
 	info os.FileInfo
+}
+
+// A closed listener may belong to a host that is still saving checkpoints.
+// The host removes the socket and releases its lock after its last write.
+// A crash leaves the path behind but the kernel releases the lock.
+func endpointOwned(socket string) (bool, error) {
+	info, err := os.Lstat(socket)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil || info.Mode()&os.ModeSocket == 0 {
+		return false, err
+	}
+	// Observing a stopped peer must never create a profile or lock file.
+	fd, err := unix.Open(socket+".lock", unix.O_RDONLY|unix.O_CLOEXEC|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
+	if errors.Is(err, unix.ENOENT) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	defer unix.Close(fd)
+	err = unix.Flock(fd, unix.LOCK_SH|unix.LOCK_NB)
+	if errors.Is(err, unix.EWOULDBLOCK) || errors.Is(err, unix.EAGAIN) {
+		return true, nil
+	}
+	return false, err
 }
 
 func Listen(state string) (*Endpoint, error) {

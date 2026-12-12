@@ -187,6 +187,7 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 func (s *Server) Close() error { return s.server.Close() }
 
 type Client struct {
+	socket    string
 	http      *http.Client
 	transport *http.Transport
 	release   func()
@@ -205,7 +206,7 @@ func NewClient(socket string) *Client {
 		}
 		return conn, nil
 	}}
-	return &Client{http: &http.Client{Transport: transport}, transport: transport}
+	return &Client{socket: socket, http: &http.Client{Transport: transport}, transport: transport}
 }
 func (c *Client) Close() {
 	if c.release != nil {

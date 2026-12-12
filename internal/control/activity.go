@@ -2,6 +2,7 @@ package control
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -49,6 +50,27 @@ func (a Activity) Busy() bool {
 func (c *Client) Activity(ctx context.Context) (Activity, error) {
 	var out Activity
 	err := c.call(ctx, &request{Action: "activity"}, &out)
+	if errors.Is(err, ErrUnavailable) {
+		// Only retry a read. Replaying a control action here could start a
+		// second download or change a destination twice.
+		wait, cancel := context.WithTimeout(ctx, 3*time.Second)
+		defer cancel()
+		for errors.Is(err, ErrUnavailable) {
+			owned, checkErr := endpointOwned(c.socket)
+			if checkErr != nil {
+				return out, fmt.Errorf("check peer ownership: %w", checkErr)
+			}
+			if !owned {
+				return out, err
+			}
+			select {
+			case <-wait.Done():
+				return out, fmt.Errorf("peer still owns its state during startup or shutdown: %w", wait.Err())
+			case <-time.After(25 * time.Millisecond):
+			}
+			err = c.call(wait, &request{Action: "activity"}, &out)
+		}
+	}
 	if err == nil && (out.PID <= 0 || out.Owner == "" || out.StateDir == "") {
 		err = fmt.Errorf("invalid GoSync peer response")
 	}

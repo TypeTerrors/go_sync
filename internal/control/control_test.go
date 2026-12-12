@@ -341,3 +341,32 @@ func TestPermanentControlIsIndependent(t *testing.T) {
 		t.Fatal("permanent control canceled a session")
 	}
 }
+
+func TestActivityWaitsForFinalCheckpoints(t *testing.T) {
+	endpoint, err := Listen(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer endpoint.Close()
+	c := NewClient(endpoint.path)
+	defer c.Close()
+	// Model the gap between closing the local API and finishing all writes.
+	if err := endpoint.Listener.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 125*time.Millisecond)
+	defer cancel()
+	if _, err := c.Activity(ctx); !errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrUnavailable) {
+		t.Fatalf("reported a stopped host before it finished: %v", err)
+	}
+	// A dead process no longer holds its lock. Its stale socket must not
+	// prevent a new start or make a status probe wait for a live host.
+	if err := endpoint.lock.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel = context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	if _, err := c.Activity(ctx); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("stale endpoint: %v", err)
+	}
+}

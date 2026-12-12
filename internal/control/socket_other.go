@@ -8,8 +8,9 @@ import (
 	"path/filepath"
 )
 
-func Supported() bool                { return false }
-func SocketPath(state string) string { return filepath.Join(state, "control.sock") }
+func Supported() bool                    { return false }
+func SocketPath(state string) string     { return filepath.Join(state, "control.sock") }
+func endpointOwned(string) (bool, error) { return false, nil }
 
 type Endpoint struct{ net.Listener }
 
