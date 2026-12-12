@@ -9,6 +9,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Add a destination with the folder picker](#d08)
 - [Rename a destination](#d11)
 - [Allow a sender and show a folder hint](#d12)
+- [Choose where one receiver will save a copy](#d14)
 
 <a id="d04"></a>
 
@@ -111,3 +112,26 @@ On the receiver, open **F2 → 4 Settings**. Both devices are paired.
 7. **p** · Optionally share a short folder hint with allowed senders.
 
 Only Atlas has permission. Press p again to hide the hint.
+
+<a id="d14"></a>
+
+## Choose where one receiver will save a copy
+
+[Play 22 s GIF](../media/walkthroughs/d14.gif) · [Full-size still](../media/walkthroughs/d14.png)
+
+Studio has shared Media with Atlas. The other devices keep their own defaults.
+
+[![Choose where one receiver will save a copy](../media/walkthroughs/d14.png)](../media/walkthroughs/d14.gif)
+
+1. **Select** · Highlight a title in the search results.
+2. **u** · Open Receivers. Leave All eligible devices checked.
+3. **↓** · Highlight Studio without changing who receives a copy.
+4. **→** · See the locations Studio has approved for Atlas.
+5. **↓** · Highlight Media. No remote filesystem is exposed.
+6. **Enter** · Use this choice for the selected receiver.
+7. **Enter** · Keep the receiver list and return to results.
+8. **d** · Review the destination before starting.
+9. **Enter** · Start the job after Studio confirms the location.
+10. **Ready** · Both devices have finished checking their files.
+
+Studio staged the file in its inbox, then moved the verified copy to Media.

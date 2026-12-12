@@ -40,6 +40,8 @@ def chapter(entries, group):
         page.extend([f"[![{data['title']}]({still})]({gif})", ""])
         for i, step in enumerate(data["steps"], 1):
             page.append(f"{i}. **{step['key']}** · {step['text']}")
+            if step.get("command"):
+                page.extend(["", "   ```sh", "   "+step["command"], "   ```", ""])
         page.extend(["", data["result"]])
     return DOCS / (path + ".md"), "\n".join(page) + "\n"
 

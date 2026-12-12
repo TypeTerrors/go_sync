@@ -4,8 +4,31 @@
 
 Select a title to jump to the steps. Each still opens its own animation.
 
+- [Follow a relay and inspect its chunks](#c06)
 - [Switch tools without losing your place](#c16)
 - [Keep typing during an incoming transfer](#c18)
+
+<a id="c06"></a>
+
+## Follow a relay and inspect its chunks
+
+[Play 20 s GIF](../media/walkthroughs/c06.gif) · [Full-size still](../media/walkthroughs/c06.png)
+
+In this example Atlas can reach Studio. Mini is connected through Studio.
+
+[![Follow a relay and inspect its chunks](../media/walkthroughs/c06.png)](../media/walkthroughs/c06.gif)
+
+1. **Start** · Read the branches under the source in Split view.
+2. **3** · Expand the transfer tree.
+3. **↓** · Select Studio, the peer forwarding chunks to Mini.
+4. **↓** · Follow the branch to the last receiver.
+5. **Enter** · Inspect Mini’s current range of verified chunks.
+6. **→** · Move right by 32 chunks. Empty cells still need data.
+7. **←** · Return to the earlier range.
+8. **Esc** · Return to the full file map and tree.
+9. **Ready** · All three copies have finished verification.
+
+Mini received data from Studio while Atlas was still downloading. All three files match.
 
 <a id="c16"></a>
 

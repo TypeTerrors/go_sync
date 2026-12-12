@@ -1,4 +1,53 @@
 {
+  "a01": {
+    "build": "GoSync dev-f1d622 (commit f1d622c248913cf3080ce26997958bba19cc3ee6)",
+    "bytes": 128791,
+    "duration_ms": 16200,
+    "frames": 19,
+    "gif": "a01.gif",
+    "id": "A01",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b10c6693ffc4a54c8e758734975bc5abc2f9b9e5bb1b5d9d758bbd73a0d9facc",
+    "prerequisite": "Start GoSync on two paired devices. Leave Receiving set to Automatic.",
+    "result": "The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.",
+    "sha256": "3e84735f0b9bb4b34595e6ae29d93cd1fad8a6b51e0f05d6fef348c4f523b986",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Atlas has one paired peer. Search is ready for input."
+      },
+      {
+        "key": "Type",
+        "text": "Search by title. You can also paste a link or a hash."
+      },
+      {
+        "key": "Enter",
+        "text": "Read the matches and check the highlighted title."
+      },
+      {
+        "key": "d",
+        "text": "Start the selected result. Studio joins automatically."
+      },
+      {
+        "key": "3",
+        "text": "Expand Transfers. Studio already has verified chunks."
+      },
+      {
+        "key": "Watch",
+        "text": "Follow the two progress bars as the source keeps downloading."
+      },
+      {
+        "key": "Ready",
+        "text": "Both devices have finished checking their files."
+      }
+    ],
+    "still": "a01.png",
+    "title": "Download once and watch both copies grow"
+  },
   "b09": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
     "bytes": 98182,
@@ -141,6 +190,63 @@
     ],
     "still": "b11.png",
     "title": "Discard changes to search sources"
+  },
+  "c06": {
+    "build": "GoSync dev-f1d622 (commit f1d622c248913cf3080ce26997958bba19cc3ee6)",
+    "bytes": 148512,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "c06.gif",
+    "id": "C06",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "871a06aefa4cd8118208f7a569ea9d8eeba5332694b9680afeaa41ff62b45541",
+    "prerequisite": "In this example Atlas can reach Studio. Mini is connected through Studio.",
+    "result": "Mini received data from Studio while Atlas was still downloading. All three files match.",
+    "sha256": "b0ecdc4ef56bb8f36fd14f0e70dd7a226850933d1fc7f864de1215f7b4a85b4f",
+    "steps": [
+      {
+        "key": "Start",
+        "text": "Read the branches under the source in Split view."
+      },
+      {
+        "key": "3",
+        "text": "Expand the transfer tree."
+      },
+      {
+        "key": "↓",
+        "text": "Select Studio, the peer forwarding chunks to Mini."
+      },
+      {
+        "key": "↓",
+        "text": "Follow the branch to the last receiver."
+      },
+      {
+        "key": "Enter",
+        "text": "Inspect Mini’s current range of verified chunks."
+      },
+      {
+        "key": "→",
+        "text": "Move right by 32 chunks. Empty cells still need data."
+      },
+      {
+        "key": "←",
+        "text": "Return to the earlier range."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the full file map and tree."
+      },
+      {
+        "key": "Ready",
+        "text": "All three copies have finished verification."
+      }
+    ],
+    "still": "c06.png",
+    "title": "Follow a relay and inspect its chunks"
   },
   "c16": {
     "build": "GoSync dev-ae697a (commit ae697a482dd4323d66be09d56f73a0e741b0fe7d)",
@@ -488,5 +594,66 @@
     ],
     "still": "d12.png",
     "title": "Allow a sender and show a folder hint"
+  },
+  "d14": {
+    "build": "GoSync dev-f1d622 (commit f1d622c248913cf3080ce26997958bba19cc3ee6)",
+    "bytes": 177423,
+    "duration_ms": 22300,
+    "frames": 10,
+    "gif": "d14.gif",
+    "id": "D14",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "4d7de44df0decc3eefdfbc7a3972d3f8cff5c6ba7fa2d83be76fe0e1a9cb2b09",
+    "prerequisite": "Studio has shared Media with Atlas. The other devices keep their own defaults.",
+    "result": "Studio staged the file in its inbox, then moved the verified copy to Media.",
+    "sha256": "169c951bc1d033a4497bab873aa60aec31524c6f9d6e37e510945d1f07a6e1f3",
+    "steps": [
+      {
+        "key": "Select",
+        "text": "Highlight a title in the search results."
+      },
+      {
+        "key": "u",
+        "text": "Open Receivers. Leave All eligible devices checked."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Studio without changing who receives a copy."
+      },
+      {
+        "key": "→",
+        "text": "See the locations Studio has approved for Atlas."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Media. No remote filesystem is exposed."
+      },
+      {
+        "key": "Enter",
+        "text": "Use this choice for the selected receiver."
+      },
+      {
+        "key": "Enter",
+        "text": "Keep the receiver list and return to results."
+      },
+      {
+        "key": "d",
+        "text": "Review the destination before starting."
+      },
+      {
+        "key": "Enter",
+        "text": "Start the job after Studio confirms the location."
+      },
+      {
+        "key": "Ready",
+        "text": "Both devices have finished checking their files."
+      }
+    ],
+    "still": "d14.png",
+    "title": "Choose where one receiver will save a copy"
   }
 }
