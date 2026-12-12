@@ -19,7 +19,7 @@ class PermanentLab(Lab):
     def config(self, name):
         return self.home(name) / "Sync.json"
 
-    def prepare(self):
+    def prepare(self, *, skip_init=()):
         # Reserve loopback ports and keep any other profile under the
         # temporary homes. No platform service or login entry is involved.
         self.setup(self.names)
@@ -31,6 +31,8 @@ class PermanentLab(Lab):
             self.run(
                 "Atlas", "trust", "issue", "--authority", authority, "--name", name, "--out", local / "Identity"
             )
+            if name in skip_init:
+                continue
             path = self.config(name)
             self.run(
                 name,
@@ -67,14 +69,14 @@ class PermanentLab(Lab):
     def downloads(self, name, *args):
         return self.command(name, "downloads", *args, "--config", self.config(name))
 
-    def start(self, name):
+    def start(self, name, *extra):
         assert name not in self.processes
         sock = self.reservations.pop(name, None)
         if sock:
             sock.close()
         with (self.home(name) / "peer.log").open("ab") as out:
             p = subprocess.Popen(
-                [self.binary, "--config", self.config(name)],
+                [self.binary, "--config", self.config(name), *extra],
                 cwd=self.home(name),
                 env=self.env(name),
                 stdin=subprocess.DEVNULL,

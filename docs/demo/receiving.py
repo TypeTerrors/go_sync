@@ -24,6 +24,7 @@ def inbox(binary, topic, ready, screen):
             return lab.command("Studio", "destinations", *(args or ["list"]))
 
         title = {
+            "D38": "Use the current directory as the inbox",
             "D04": "Receive automatically in your chosen inbox",
             "D07": "Turn off receiving and keep downloading",
             "D08": "Add a destination with the folder picker",
@@ -38,6 +39,22 @@ def inbox(binary, topic, ready, screen):
             settings(ui)
             c.show("Settings", "Check the device name and the current receiving policy.", "Destinations")
             c.press("d", "Open the settings for incoming downloads.", "Default inbox")
+            if topic == "D38":
+                (folder/"Rushes").mkdir()
+                c.press("Enter","Browse from the default inbox row.","Cinema")
+                c.press("→","Open Cinema. The highlighted entry is a subfolder.","Rushes")
+                c.press("Ctrl+D","Select Cinema itself as the inbox.","Default inbox saved")
+                assert book()["default"]["path"] == str(folder)
+                job=lab.downloads("Atlas","add",lab.feed.url("Short"))["id"]
+                lab.verify(job,"Atlas","Studio")
+                assert Path(lab.job("Studio",job)["path"]).parent == folder
+                c.press("Esc","Return to Settings after the automatic transfer.")
+                c.press("Esc","Inspect the incoming download.","Short.bin")
+                c.press("Esc","Leave the search field to use transfer shortcuts.")
+                c.press("f","Check the final path on Studio.","/Cinema/Short.bin")
+                assert not list((folder/"Rushes").iterdir())
+                c.finish("Studio stored the verified file in Cinema. The Rushes subfolder remained empty.",poster=4)
+                return
             if topic == "D04":
                 c.press("d", "Choose a default inbox for future downloads.", "Cinema")
                 c.press("Enter", "Use the highlighted Cinema folder.", "Default inbox saved")

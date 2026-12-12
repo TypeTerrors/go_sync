@@ -104,7 +104,7 @@ def record(binary, topic):
     elif topic.startswith("A"):
         from launch_clips import startup
         startup(binary, topic, ready, screen)
-    elif topic in ("D04", "D07", "D08", "D11", "D12"):
+    elif topic in ("D04", "D07", "D08", "D11", "D12", "D38"):
         from receiving import inbox
         inbox(binary, topic, ready, screen)
     elif topic.startswith("D"):

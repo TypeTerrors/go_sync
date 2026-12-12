@@ -482,7 +482,7 @@ Start the paired host before attaching to its folder controls.
 2. **ID** · Copy its full ID.
 
    ```sh
-   sid=55f018bc581abaa08049d7f5917dfa49
+   sid=83bd4eb081ca133ae40a9a55734fc714
    ```
 
 3. **Type** · Use the folder manager’s direct entry point.

@@ -282,8 +282,9 @@ def direct(binary, topic, lab, screen):
         "B18": "Choose a local folder for a pasted link",
         "B19": "Mirror a local file with the file picker",
         "B20": "Paste a local file path",
+        "B22": "Cancel the file picker without sharing",
     }[topic]
-    local = topic in ("B19", "B20")
+    local = topic in ("B19", "B20", "B22")
     name = "Take-01.raw" if local else "Headland.bin"
     if local:
         folder = lab.home("Atlas") / "Rushes"
@@ -299,9 +300,17 @@ def direct(binary, topic, lab, screen):
     with screen(lab) as ui:
         c = Clip(binary, topic, title, ui, prerequisite="Studio is paired and uses Automatic receiving.")
         c.show("Start", "Start in the search field. Direct inputs skip search providers.")
-        if topic == "B19":
+        if topic in ("B19", "B22"):
             c.press("Ctrl+O", "Browse this device for an existing file.", "Rushes")
             c.press("→", "Open Rushes and check the selected file.", name)
+            if topic=="B22":
+                c.press("←","Return to the parent directory.","Rushes")
+                c.press("Esc","Cancel the picker without selecting a file.","Search or paste")
+                c.press("j","Check that no download was created.","No downloads yet.")
+                assert all(not lab.downloads(n,"list")["jobs"] for n in lab.ports)
+                assert sha256(source.read_bytes()).hexdigest()==lab.feed.digest()
+                c.finish("The file stayed on Atlas and the job lists on both devices remained empty.",poster=2)
+                return
             c.press("Enter", "Start a local job and share it with eligible receivers.", name)
         elif topic == "B20":
             c.paste("~/Rushes/" + name, "Paste an existing file path. You can also use a file URL.")

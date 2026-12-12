@@ -1,11 +1,9 @@
 """Record launch, identity, startup and detach behavior on the selected profile."""
 import json
 import os
-from pathlib import Path
 import subprocess
-import time
 from clips import Clip
-from commands import shell, line, prompt
+from commands import shell, line, prompt, execute
 from peer_lab import Lab, MIB, until
 
 
@@ -31,11 +29,12 @@ def startup(binary, topic, ready, screen):
              "A14": "Connect by address without multicast",
              "A17": "Close the terminal and leave a job running",
              "A18": "Check a stopped peer without starting it",
-             "A19": "Stop the peer that owns a running job"}[topic]
+             "A19": "Stop the peer that owns a running job",
+             "A22": "Leave first launch without enrolling"}[topic]
     with Lab(binary, size=30*MIB, delay=.001) as lab:
         def status():
             return lab.command("Atlas", "peer", "status")
-        if topic in ("A08","A09","A10","A11","A12","A13","A14","A07"):
+        if topic in ("A22","A08","A09","A10","A11","A12","A13","A14","A07"):
             return identity(lab, topic, title, ready, screen)
         stopped_pair(lab)
         with shell(lab) as term:
@@ -114,6 +113,22 @@ def identity(lab, topic, title, ready, screen):
     if topic in ("A07","A12","A13","A14"):
         return profiles(lab, topic, title, ready, screen)
     lab.setup(["Atlas"])
+    if topic == "A22":
+        with shell(lab) as term:
+            c = Clip(lab.binary,topic,title,term,prerequisite="Use a new profile before choosing how to connect.")
+            prompt(c,"gosync --mode=terminal","Open the terminal for the first time.")
+            c.press("Enter","Read the startup choices.","Use this computer only")
+            c.press("↓","Move past Create a group if you were invited.")
+            c.press("↓","Highlight Join a group.")
+            c.press("Enter","Open the invitation field.","Paste the directory")
+            c.press("Esc","Close the prompt if the invitation is not ready.",lambda s:"Paste the directory" not in s)
+            c.press("q","Exit setup without selecting another option.",lambda s:s.count("Atlas $")>=2)
+            execute(c,"gosync peer status","The profile remains stopped.","Stopped")
+            assert not (lab.profile("Atlas")/"group").exists()
+            assert not (lab.profile("Atlas").parent/"selected-peer.json").exists()
+            assert not lab.command("Atlas","peer","status")["running"]
+            c.finish("No identity or profile choice was created. Reopen GoSync when you have the private invitation.",poster=4)
+        return
     if topic == "A09":
         lab.command("Atlas", "--mode=background", "--name", "Atlas")
         with shell(lab) as term:

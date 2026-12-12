@@ -18,6 +18,11 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 - [Run a configured folder peer in the foreground](#f84)
 - [Attach through the peer’s private state path](#f85)
 - [Find commands for folders and trust](#f86)
+- [Run a secure host without permanent sync](#f87)
+- [Set a relay fanout and follow the next hop](#f88)
+- [Limit work on a folder service](#f89)
+- [Set reconciliation and repair intervals](#f90)
+- [Keep temporary folders apart from downloads](#f91)
 
 <a id="f60"></a>
 
@@ -399,3 +404,204 @@ All three entry points reached the same peer and the same permanent sync service
 
 
 Both commands displayed help without creating an identity, starting a peer or changing files.
+
+<a id="f87"></a>
+
+## Run a secure host without permanent sync
+
+[Play 15 s GIF](../media/walkthroughs/f87.gif) · [Full-size still](../media/walkthroughs/f87.png)
+
+Use a private identity issued to this device and a distinct state directory. The example uses explicit addresses. The private key always stays on this host.
+
+[![Run a secure host without permanent sync](../media/walkthroughs/f87.png)](../media/walkthroughs/f87.gif)
+
+1. **Run** · Check the private identity directory without opening keys.
+
+   ```sh
+   ls -d Identity
+   ```
+
+2. **Type** · Review the options before starting this foreground host.
+
+   ```sh
+   gosync --sessions-only --state-dir State --device-name Atlas --receive-folder ~/Incoming --port 0 --no-mdns --tls-ca Identity/ca.pem --tls-cert Identity/peer.pem --tls-key Identity/peer-key.pem
+   ```
+
+3. **Enter** · Start the process and wait for its listening port.
+4. **Run** · Inspect the host from a second shell.
+
+   ```sh
+   gosync peer status --state-dir State
+   ```
+
+5. **Run** · Read the temporary transfer identity.
+
+   ```sh
+   gosync session list --state-dir State --timeout 5s | jq '.device.name'
+   ```
+
+6. **Ctrl+C** · After checking, stop the host in the original shell.
+
+The host answered both commands without configuring permanent sync. The original shell stopped it.
+
+<a id="f88"></a>
+
+## Set a relay fanout and follow the next hop
+
+[Play 18 s GIF](../media/walkthroughs/f88.gif) · [Full-size still](../media/walkthroughs/f88.png)
+
+Start on a stopped, paired downloads profile. In this lab Mini connects through Studio. A fanout of one prefers a single child per relay. The default is two.
+
+[![Set a relay fanout and follow the next hop](../media/walkthroughs/f88.png)](../media/walkthroughs/f88.gif)
+
+1. **Run** · Prefer one child and use explicit addresses for this example.
+
+   ```sh
+   gosync peer start --name Atlas --fanout 1 --no-mdns --no-dht
+   ```
+
+2. **Run** · Check the preference and the local listener.
+
+   ```sh
+   gosync peer status --json | jq '{fanout,discovery,port}'
+   ```
+
+3. **Run** · Check that Studio is connected to Atlas.
+
+   ```sh
+   gosync downloads list
+   ```
+
+4. **Type** · Open the live view during a download.
+
+   ```sh
+   gosync --mode=terminal
+   ```
+
+5. **Enter** · Studio relays verified chunks to Mini.
+6. **Esc** · Leave text entry.
+7. **3** · Follow the two hops under Atlas.
+8. **Ready** · All three peers finished using one upstream request.
+
+Mini received verified bytes from Studio before Atlas finished. Each full file matched the source.
+
+<a id="f89"></a>
+
+## Limit work on a folder service
+
+[Play 15 s GIF](../media/walkthroughs/f89.gif) · [Full-size still](../media/walkthroughs/f89.png)
+
+Use two shells. The example limits folder uploads to 256 KiB per second of payload, one transfer per direction, 128 KiB before yielding and 64 KiB chunks. It does not set a limit on the upstream download client.
+
+[![Limit work on a folder service](../media/walkthroughs/f89.png)](../media/walkthroughs/f89.gif)
+
+1. **Run** · Check units and default limits in help.
+
+   ```sh
+   gosync --help 2>&1 | grep -A1 -E '^  -(transfers|upload-limit|transfer-quantum) '
+   ```
+
+2. **Type** · Review the options before starting this foreground host.
+
+   ```sh
+   gosync --config Sync.json --transfers 1 --upload-limit 262144 --transfer-quantum 131072 --chunk-size 64
+   ```
+
+3. **Enter** · Start the process and wait for its listening port.
+4. **Run** · Check that permanent sync is running in a second shell.
+
+   ```sh
+   gosync peer status --config Sync.json
+   ```
+
+5. **Run** · Read the delivered byte count on Studio.
+
+   ```sh
+   wc -c Shared/Samples.bin
+   ```
+
+6. **Ctrl+C** · After checking, stop the host in the original shell.
+
+The service accepted the explicit limits. Studio received the complete file with matching contents.
+
+<a id="f90"></a>
+
+## Set reconciliation and repair intervals
+
+[Play 15 s GIF](../media/walkthroughs/f90.gif) · [Full-size still](../media/walkthroughs/f90.png)
+
+Use two shells. Here reconciliation runs every two seconds, with periodic full verification after 30 seconds. File watchers may also trigger scans between intervals.
+
+[![Set reconciliation and repair intervals](../media/walkthroughs/f90.png)](../media/walkthroughs/f90.gif)
+
+1. **Run** · Check the effective reconciliation period in seconds.
+
+   ```sh
+   gosync config --config Sync.json --sync-interval 2s | jq '.sync_interval / 1e9'
+   ```
+
+2. **Type** · Review the options before starting this foreground host.
+
+   ```sh
+   gosync --config Sync.json --sync-interval 2s --repair-interval 30s
+   ```
+
+3. **Enter** · Start the process and wait for its listening port.
+4. **Run** · Read the latest completed scan in a second shell.
+
+   ```sh
+   gosync status --state-dir State | jq '{running,last_scan}'
+   ```
+
+5. **Run** · Confirm that the scan timestamp advances.
+
+   ```sh
+   gosync status --state-dir State | jq '{running,last_scan}'
+   ```
+
+6. **Ctrl+C** · After checking, stop the host in the original shell.
+
+The scan timestamp advanced on the same configured service. Command-line overrides left Sync.json unchanged.
+
+<a id="f91"></a>
+
+## Keep temporary folders apart from downloads
+
+[Play 12 s GIF](../media/walkthroughs/f91.gif) · [Full-size still](../media/walkthroughs/f91.png)
+
+Start on a stopped, paired downloads profile. Films will receive downloads and Takes will receive one subfolder per temporary transfer. Use distinct private paths.
+
+[![Keep temporary folders apart from downloads](../media/walkthroughs/f91.png)](../media/walkthroughs/f91.gif)
+
+1. **Run** · Prepare independent folders on this receiving computer.
+
+   ```sh
+   mkdir Films Takes
+   ```
+
+2. **Run** · Choose a distinct inbox for each kind of transfer.
+
+   ```sh
+   gosync peer start --name Atlas --folder ~/Films --incoming-folder ~/Takes
+   ```
+
+3. **Run** · Read both saved paths before starting a transfer.
+
+   ```sh
+   gosync peer status --json | jq '{downloads:.downloads.folder,transfer_folder}'
+   ```
+
+4. **Run** · Studio’s download arrives in Films.
+
+   ```sh
+   ls Films
+   ```
+
+5. **Run** · The temporary session gets a separate directory in Takes.
+
+   ```sh
+   find Takes -name Notes.txt
+   ```
+
+
+Both transfers arrived automatically. The verified download and the folder session used the two different inboxes.

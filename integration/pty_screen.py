@@ -13,13 +13,46 @@ import time
 import pyte
 
 
+class TerminalScreen(pyte.Screen):
+    """Preserve the shell while Bubble Tea owns the alternate buffer.
+
+    pyte 0.8 tracks DEC private mode 1049 as a bit without switching
+    buffers. Discarding the application's cells on exit matters when a
+    walkthrough continues with another command in the original shell.
+    """
+
+    _primary = None
+
+    def set_mode(self, *modes, **kwargs):
+        if kwargs.get("private") and 1049 in modes and self._primary is None:
+            self._primary = (self.buffer, self.cursor, self.margins, self.savepoints, self.lines, self.columns)
+            self.buffer = self.buffer.copy()
+            self.buffer.clear()
+            self.cursor = pyte.screens.Cursor(0, 0, self.default_char)
+            self.margins = None
+            self.savepoints = []
+            self.dirty.update(range(self.lines))
+        super().set_mode(*modes, **kwargs)
+
+    def reset_mode(self, *modes, **kwargs):
+        super().reset_mode(*modes, **kwargs)
+        if kwargs.get("private") and 1049 in modes and self._primary is not None:
+            height, width = self.lines, self.columns
+            self.buffer, self.cursor, self.margins, self.savepoints, self.lines, self.columns = self._primary
+            self._primary = None
+            self.resize(lines=height, columns=width)
+            self.ensure_hbounds()
+            self.ensure_vbounds()
+            self.dirty.update(range(height))
+
+
 class Screen:
     def __init__(self, command, home, cols=96, rows=28, env=None):
         self.home, self.cols, self.rows = home, cols, rows
         self.home.mkdir(exist_ok=True)
         self.master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
-        self.screen = pyte.Screen(cols, rows)
+        self.screen = TerminalScreen(cols, rows)
         self.stream = pyte.Stream(self.screen)
         self.lock = threading.Lock()
         self.raw = bytearray()

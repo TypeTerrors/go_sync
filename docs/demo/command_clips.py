@@ -35,7 +35,11 @@ def paired(lab, mode="automatic"):
 
 def commands(binary, topic):
     n = int(topic[1:])
-    if n == 86:
+    if 87 <= n <= 93:
+        from tuning_clips import tuning
+
+        tuning(binary, topic)
+    elif n == 86:
         from host_clips import find_help
 
         find_help(binary)

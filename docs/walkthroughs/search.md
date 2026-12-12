@@ -25,6 +25,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Mirror a local file with the file picker](#b19)
 - [Paste a local file path](#b20)
 - [Retry when metadata becomes available](#b21)
+- [Cancel the file picker without sharing](#b22)
 
 <a id="b01"></a>
 
@@ -442,3 +443,22 @@ This demonstration uses a private swarm and original test files. A live hash nee
 8. **Verified** · Read the final SHA-256 after all 30 files are complete.
 
 Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.
+
+<a id="b22"></a>
+
+## Cancel the file picker without sharing
+
+[Play 14 s GIF](../media/walkthroughs/b22.gif) · [Full-size still](../media/walkthroughs/b22.png)
+
+Studio is paired and uses Automatic receiving.
+
+[![Cancel the file picker without sharing](../media/walkthroughs/b22.png)](../media/walkthroughs/b22.gif)
+
+1. **Start** · Start in the search field. Direct inputs skip search providers.
+2. **Ctrl+O** · Browse this device for an existing file.
+3. **→** · Open Rushes and check the selected file.
+4. **←** · Return to the parent directory.
+5. **Esc** · Cancel the picker without selecting a file.
+6. **j** · Check that no download was created.
+
+The file stayed on Atlas and the job lists on both devices remained empty.

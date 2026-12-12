@@ -20,6 +20,8 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 - [Retire expired history on a stopped peer](#f80)
 - [Mark a finished external download](#f81)
 - [Check the file against its completion marker](#f82)
+- [Publish existing files on the first peer](#f92)
+- [Archive local files before joining](#f93)
 
 <a id="f69"></a>
 
@@ -520,3 +522,85 @@ Use with a separate writer in a synchronized folder. Close the writer before mar
 
 
 The first check passed. After a same-size edit the old marker failed verification. Wait for the completed version and verify again.
+
+<a id="f92"></a>
+
+## Publish existing files on the first peer
+
+[Play 13 s GIF](../media/walkthroughs/f92.gif) · [Full-size still](../media/walkthroughs/f92.png)
+
+Back up first. This is a new workspace with existing local files and no sync history. Each peer has its own identity and uses the same folder ID. Seed publishes the current files to the group when sync starts.
+
+[![Publish existing files on the first peer](../media/walkthroughs/f92.png)](../media/walkthroughs/f92.gif)
+
+1. **Run** · Inspect the existing local file before initialization.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+2. **Type** · Review the path and the one-time seed policy.
+
+   ```sh
+   gosync init --config Sync.json --identity Identity --sync-folder Shared --folder-id Studio --state-dir State --bootstrap seed
+   ```
+
+3. **Enter** · Initialize the new history using the existing device identity.
+4. **Run** · The original file stays in the published folder.
+
+   ```sh
+   ls Shared
+   ```
+
+5. **Run** · Once both services start, check the file on Studio.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+
+Studio received the file from Atlas. The seed decision applies only during initialization.
+
+<a id="f93"></a>
+
+## Archive local files before joining
+
+[Play 15 s GIF](../media/walkthroughs/f93.gif) · [Full-size still](../media/walkthroughs/f93.png)
+
+Back up first. This is a new workspace with existing local files and no sync history. Each peer has its own identity and uses the same folder ID. Join moves existing local files into a private archive before receiving the shared copy.
+
+[![Archive local files before joining](../media/walkthroughs/f93.png)](../media/walkthroughs/f93.gif)
+
+1. **Run** · Inspect the existing local file before initialization.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+2. **Type** · Review the path and the one-time join policy.
+
+   ```sh
+   gosync init --config Sync.json --identity Identity --sync-folder Shared --folder-id Studio --state-dir State --bootstrap join
+   ```
+
+3. **Enter** · Initialize the new history using the existing device identity.
+4. **Run** · Locate the private archive before allowing shared edits.
+
+   ```sh
+   ls -A Shared
+   ```
+
+5. **Run** · Check the original file inside the private archive.
+
+   ```sh
+   cat Shared/.gosync-local-prejoin-*/Notes.txt
+   ```
+
+6. **Run** · After both services start, check the shared version.
+
+   ```sh
+   cat Shared/Notes.txt
+   ```
+
+
+The group’s copy arrived at Notes.txt. The pre-join copy stayed private on Atlas.

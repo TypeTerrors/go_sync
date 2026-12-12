@@ -41,6 +41,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Send an active copy back to the inbox](#d35)
 - [Discard an unsaved receiver change](#d36)
 - [Back out of a batch before it starts](#d37)
+- [Use the current directory as the inbox](#d38)
 
 <a id="d01"></a>
 
@@ -902,3 +903,25 @@ Start in the results for coast with two receivers online.
 9. **j** · No jobs were submitted.
 
 No payload was requested or mirrored. Return to the results to adjust the selection.
+
+<a id="d38"></a>
+
+## Use the current directory as the inbox
+
+[Play 20 s GIF](../media/walkthroughs/d38.gif) · [Full-size still](../media/walkthroughs/d38.png)
+
+On the receiver, open **F2 → 4 Settings**. Both devices are paired.
+
+[![Use the current directory as the inbox](../media/walkthroughs/d38.png)](../media/walkthroughs/d38.gif)
+
+1. **Settings** · Check the device name and the current receiving policy.
+2. **d** · Open the settings for incoming downloads.
+3. **Enter** · Browse from the default inbox row.
+4. **→** · Open Cinema. The highlighted entry is a subfolder.
+5. **Ctrl+D** · Select Cinema itself as the inbox.
+6. **Esc** · Return to Settings after the automatic transfer.
+7. **Esc** · Inspect the incoming download.
+8. **Esc** · Leave the search field to use transfer shortcuts.
+9. **f** · Check the final path on Studio.
+
+Studio stored the verified file in Cinema. The Rushes subfolder remained empty.

@@ -23,6 +23,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Check a stopped peer without starting it](#a18)
 - [Stop the peer that owns a running job](#a19)
 - [Check the Linux service across logout](#a20-ubuntu)
+- [Leave first launch without enrolling](#a22)
 
 <a id="a01"></a>
 
@@ -587,3 +588,34 @@ In this Ubuntu account, Start peer at login and Show tray at login are on. The u
 
 
 The service ended after the last logout and started again with the same device identity. The tray reopened independently through desktop autostart.
+
+<a id="a22"></a>
+
+## Leave first launch without enrolling
+
+[Play 18 s GIF](../media/walkthroughs/a22.gif) · [Full-size still](../media/walkthroughs/a22.png)
+
+Use a new profile before choosing how to connect.
+
+[![Leave first launch without enrolling](../media/walkthroughs/a22.png)](../media/walkthroughs/a22.gif)
+
+1. **Type** · Open the terminal for the first time.
+
+   ```sh
+   gosync --mode=terminal
+   ```
+
+2. **Enter** · Read the startup choices.
+3. **↓** · Move past Create a group if you were invited.
+4. **↓** · Highlight Join a group.
+5. **Enter** · Open the invitation field.
+6. **Esc** · Close the prompt if the invitation is not ready.
+7. **q** · Exit setup without selecting another option.
+8. **Run** · The profile remains stopped.
+
+   ```sh
+   gosync peer status
+   ```
+
+
+No identity or profile choice was created. Reopen GoSync when you have the private invitation.
