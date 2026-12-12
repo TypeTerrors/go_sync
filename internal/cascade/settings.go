@@ -63,7 +63,7 @@ func (m model) connectionLabel() string {
 		return "Unavailable"
 	case m.host.PID == 0:
 		return "Checking…"
-	case m.host.Permanent != nil:
+	case m.host.Permanent != nil && m.host.Permanent.Configured:
 		return "Sync workspace"
 	default:
 		return "Invitation group"

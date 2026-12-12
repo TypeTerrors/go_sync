@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/sessionmodel"
 	tea "github.com/charmbracelet/bubbletea"
 	lip "github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
@@ -72,6 +73,25 @@ func TestMenuWithOnlyArrows(t *testing.T) {
 		if m.help || m.transfer || !m.input.Focused() || m.input.Value() != "episode 3" {
 			t.Fatal("Tab or Help lost the draft")
 		}
+	}
+}
+
+func TestSettingsIdentifyTheActiveProfile(t *testing.T) {
+	m := reference(t)
+	m.host.PID = 123
+	m.host.Permanent = &sessionmodel.PermanentStatus{}
+	if m.connectionLabel() != "Invitation group" {
+		t.Fatal("an unconfigured folder was reported as a workspace")
+	}
+	m.host.Permanent.Configured = true
+	if m.connectionLabel() != "Sync workspace" {
+		t.Fatal("a paused workspace lost its identity")
+	}
+	m.host.LocalOnly = true
+	m.host.Discovery = true
+	m.page = pageConnection
+	if text := ansi.Strip(m.View()); !strings.Contains(text, "Local downloads only") || strings.Contains(text, "mDNS") {
+		t.Fatal("local downloads should never claim to advertise on the network")
 	}
 }
 

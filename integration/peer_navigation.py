@@ -97,6 +97,7 @@ def menus(binary):
             press("coast", "Enter Search")
             press(F2, "Keyboard shortcuts")
             press(DOWN*3+"\r", "› Receiving")
+            ui.wait("Invitation group")
             assert "PID" not in ui.text() and "--network" not in ui.text()
             press("\r", "Review each offer")
             press(DOWN+"\r", "› Receiving")
