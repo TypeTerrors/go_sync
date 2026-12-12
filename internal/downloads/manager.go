@@ -33,6 +33,7 @@ import (
 const maxJobs = 256
 
 type Config struct {
+	Destinations, Origins  string // Service-only library declarations and authorized device IDs.
 	Signer                 *ecdsa.PrivateKey
 	Lifetime               *peerprofile.Lifetime
 	LAN                    *autolan.Network
@@ -99,6 +100,10 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 	if err := m.loadPolicy(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("read receiving settings: %w", err)
+	}
+	if err := m.loadLibraries(); err != nil {
+		cancel()
+		return nil, fmt.Errorf("configure service destinations: %w", err)
 	}
 	b, err := os.ReadFile(filepath.Join(cfg.StateDir, "forgotten.json"))
 	if err == nil {

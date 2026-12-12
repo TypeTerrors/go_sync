@@ -30,14 +30,16 @@ type DestinationRequest struct {
 }
 
 type Destination struct {
-	ID        string   `json:"id,omitempty"`
-	Label     string   `json:"label"`
-	Path      string   `json:"path,omitempty"`
-	Revision  uint64   `json:"revision,omitempty"`
-	Senders   []string `json:"senders,omitempty"`
-	ShowPath  bool     `json:"show_path,omitempty"`
-	Available bool     `json:"available"`
-	Issue     string   `json:"issue,omitempty"`
+	Managed    bool     `json:"managed,omitempty"`
+	AllOrigins bool     `json:"all_origins,omitempty"`
+	ID         string   `json:"id,omitempty"`
+	Label      string   `json:"label"`
+	Path       string   `json:"path,omitempty"`
+	Revision   uint64   `json:"revision,omitempty"`
+	Senders    []string `json:"senders,omitempty"`
+	ShowPath   bool     `json:"show_path,omitempty"`
+	Available  bool     `json:"available"`
+	Issue      string   `json:"issue,omitempty"`
 }
 
 type DestinationBook struct {

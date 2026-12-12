@@ -256,6 +256,10 @@ func (m *model) receiveUpdate(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	}
+	if d.Managed && (key == "enter" || key == "n" || key == "p" || key == "x") {
+		r.feedback = "Edit this destination in the service configuration."
+		return nil
+	}
 	switch key {
 	case "r":
 		return m.receiveEdit(dm.DestinationRequest{Action: "list"})
@@ -407,6 +411,8 @@ func (m model) receivingView(body []string) string {
 		note := quantity(len(item.Senders), "sender")
 		if i == 0 {
 			note = "Future jobs"
+		} else if item.AllOrigins {
+			note = "All origins"
 		} else if len(item.Senders) == 0 {
 			note = "Private"
 		}
@@ -414,7 +420,9 @@ func (m model) receivingView(body []string) string {
 			note = "Unavailable"
 		}
 		hint := ""
-		if item.ShowPath {
+		if item.Managed {
+			hint = "Service settings"
+		} else if item.ShowPath {
 			hint = "Folder hint shared"
 		}
 		row := pad("  "+clean(item.Label, 26), 31) + pad(note, 18) + hint
@@ -424,6 +432,10 @@ func (m model) receivingView(body []string) string {
 	body[n-5] = strong(text, "  "+clean(d.Path, w-4))
 	if d.Issue != "" {
 		body[n-4] = hot("  " + clean(d.Issue, w-4))
+	}
+	if d.Managed {
+		body[n-3] = dim("  Edit this destination in the service configuration.")
+		return hints("↑↓", "Choose", "a", "Add", "d", "Inbox", "r", "Refresh", "Esc", "Back")
 	}
 	if d.ID != "" {
 		body[n-3] = hints("  n", "Rename", "p", "Toggle folder hint", "x", "Remove")

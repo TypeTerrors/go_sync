@@ -30,8 +30,10 @@ type receiving struct {
 
 type entry struct {
 	location
-	Senders  []string
-	ShowPath bool
+	ServiceGrant string `json:",omitempty"`
+	origins      []string
+	Senders      []string
+	ShowPath     bool
 }
 
 func (m *Manager) policyPath() string { return filepath.Join(m.cfg.StateDir, "receiving.json") }
@@ -165,6 +167,12 @@ func (m *Manager) directory() dm.DestinationBook {
 	for _, e := range p.Entries {
 		d := m.describe(e.location)
 		d.Senders = slices.Clone(e.Senders)
+		if e.ServiceGrant != "" {
+			d.Managed, d.AllOrigins = true, e.allOrigins()
+			if !d.AllOrigins {
+				d.Senders = slices.Clone(e.origins)
+			}
+		}
 		d.ShowPath = e.ShowPath
 		book.Entries = append(book.Entries, d)
 	}
@@ -270,6 +278,9 @@ func (m *Manager) edit(req dm.DestinationRequest) error {
 			return errors.New("unknown destination")
 		}
 		e := &p.Entries[index]
+		if e.ServiceGrant != "" {
+			return errors.New("this destination is managed by the service configuration")
+		}
 		if req.Revision != 0 && req.Revision != e.Revision {
 			return errors.New("destination changed, refresh and select it again")
 		}

@@ -2,6 +2,8 @@
 
 Use this on an always-on NAS or Plex server. Your laptop starts the download. The container receives verified chunks, saves a copy in its own inbox and can relay it to other services. You can close the laptop once **Safe to disconnect** appears and GoSync finishes its exit check. Deleting a laptop download leaves the server copy alone.
 
+Choose [one automatic inbox](#start-on-a-trusted-lan) or [your existing Plex libraries](#use-your-plex-libraries). Start **one** GoSync service per profile. Both options work if you opened GoSync on your laptop first.
+
 For a folder that must propagate later edits and deletions, see [permanent folder sync](GUIDE.md#run-in-the-background) and [its separate Compose file](../deploy/compose.yaml).
 
 ## Start on a trusted LAN
@@ -35,6 +37,78 @@ From a GoSync source checkout, use Docker Engine and the Compose plugin on Linux
 On the Mac open `gosync` in a fresh terminal. If a saved permanent workspace takes precedence, open `gosync --mode=terminal`. Wait for Plex in **F2 → Peers**. Confirm that the header says **Send only** if this computer should never collect the servers’ downloads. Paste a URL, magnet or info hash and press Enter. Check **3 Transfers** for verified bytes and the name of a service holding the finished copy. No destination setup is required.
 
 **Open LAN** lets nearby GoSync installations receive what you share and send downloads to the service. Only use it on a network you trust. The device name is a display label. GoSync checks keys, independently of device names, SSIDs and release versions. Allow mDNS over UDP 5353 and the selected TCP port between participating machines. Avoid router port forwarding. Linux host networking makes the process listen on the host and lets it reach host-local services, so keep the firewall scoped to trusted interfaces.
+
+## Use your Plex libraries
+
+Keep Plex running. Give GoSync a separate inbox for partial files and mount the same two host directories Plex already reads. Once the origin chooses **Movies** or **TV Shows**, GoSync verifies the download and moves it into that library. An unassigned download stays in the inbox.
+
+```text
+Origin (Mac)   ── verified chunks ──►   GoSync on the Plex server
+                                       /downloads    inbox
+                                            ├──► /movies   Movies
+                                            └──► /tv       TV Shows
+```
+
+1. In your existing Plex project, add these values to `.env` using your actual host paths. Set the UID and GID to Plex’s **non-root** account. It needs to own and be able to write all three media directories. Use four separate, non-overlapping directories. Create the private profile and inbox first. Never share the profile with Plex.
+
+   ```dotenv
+   GOSYNC_PROFILE=/srv/gosync/profile
+   GOSYNC_DOWNLOADS=/srv/gosync/inbox
+   GOSYNC_MOVIES=/srv/media/Movies
+   GOSYNC_TV="/srv/media/TV Shows"
+   GOSYNC_UID=1000
+   GOSYNC_GID=1000
+   GOSYNC_ORIGINS="*"
+   ```
+
+   **Use `*` only if every device on this GoSync network may choose these libraries.** On Open LAN that can include a new nearby installation. To restrict folder choices, use the origin's full device ID or a comma-separated list instead. Find it on the origin with `gosync --status --json` under `downloads.device.id`. A device outside the list can still send to the default inbox. Use a [shared phrase](#optional-shared-phrase) to restrict network membership too.
+
+2. With Docker Compose 2.20+ and the GoSync checkout at `./go_sync`, add the top-level `include` to your existing Plex Compose file. Keep your Plex image, settings and current library paths. The example below shows just the relevant lines. The [included GoSync service](../deploy/compose.plex.yaml) uses filesystem bind mounts. No named volumes are needed.
+
+   ```yaml
+   include:
+     - ./go_sync/deploy/compose.plex.yaml
+
+   services:
+     plex:
+       # Keep the existing image, config, ports and other volumes here.
+       volumes:
+         - "${GOSYNC_MOVIES}:/films:ro"
+         - "${GOSYNC_TV}:/series:ro"
+   ```
+
+   | Existing directory on the Ubuntu host | Plex reads | GoSync writes | Origin sees |
+   | --- | --- | --- | --- |
+   | `/srv/media/Movies` | `/films` | `/movies` | Movies |
+   | `/srv/media/TV Shows` | `/series` | `/tv` | TV Shows |
+   | `/srv/gosync/inbox` | Unmounted | `/downloads` | Default inbox |
+   | `/srv/gosync/profile` | Unmounted | `/config` | Private |
+
+   Only the **host paths** need to match. Preserve the paths Plex uses inside its own container so its existing libraries keep working. If Plex already has those binds, add just the `include` and set `GOSYNC_MOVIES` and `GOSYNC_TV` to the same absolute paths in `.env`.
+
+   Start from that project directory. These commands leave Plex running.
+
+   ```sh
+   docker compose up -d --build downloads
+   docker compose exec -T downloads /gosync destinations list
+   ```
+
+   For a separate stack, run `docker compose -f deploy/compose.plex.yaml up -d --build` from the GoSync checkout with the same variables exported. If you started an inbox-only service before switching projects, stop it first. Keep its profile and inbox paths to preserve its identity.
+
+3. On your Mac, run `gosync` and press **Ctrl+P**. Select **Plex**, press **→**, choose **Movies** or **TV Shows**, then press **Enter**. This origin remembers that choice for future downloads when Plex is connected. Select **Default inbox** to clear the preference. You can change the destination of a running download in Transfers. Finished files stay where they were saved.
+
+Only the labels cross the network. To add another library, bind a separate host directory and add a line such as `Music=/music` to `GOSYNC_DESTINATIONS` in the service configuration. Keep the folder names unique and use absolute **container** paths. Apply changes with `docker compose up -d downloads`. Separate bind mounts can require a verified copy even on the same disk, so leave room for the inbox and library copy during the move. A replaced drive stays unavailable until the original returns or you intentionally remove the mapping, restart once, then configure the replacement. Re-select any changed destination on the origin.
+
+### The same folders without Docker
+
+On a stopped receiver, point the same two settings at existing local folders. Supply them on every service launch.
+
+```sh
+GOSYNC_DESTINATIONS="Movies=$HOME/Media/Movies
+TV Shows=$HOME/Media/TV Shows" GOSYNC_ORIGINS='*' gosync --service
+```
+
+The same trust rules apply. With no library settings, `gosync --service` alone provides an automatic inbox. The ordinary laptop command stays `gosync`.
 
 ## Build on a different machine
 

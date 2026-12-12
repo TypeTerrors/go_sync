@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 )
@@ -172,30 +173,36 @@ func (j *job) publishMove(ctx context.Context, p *payload, h manifest) error {
 	if err != nil {
 		return folderError(err)
 	}
-	mv.SourceID = srcID
-	copyFirst := from.Volume.Device != mv.Target.Volume.Device
-	base := p.base
+	mv.SourceID, mv.Token = srcID, srcID
 	if _, err = j.host.bind(mv.Target, false, 0); err != nil {
 		return err
 	}
-	if copyFirst {
-		stage := p.at(mv.Target, mv.Stage)
-		if _, err := stage.stamp(); errors.Is(err, os.ErrNotExist) {
-			if _, err = j.host.bind(mv.Target, false, h.Total); err != nil {
-				return err
-			}
-		}
-		if err = copyVerified(ctx, p, stage, h); err != nil {
+	if from.Volume.Device == mv.Target.Volume.Device {
+		// Linux can return EXDEV between two bind mounts even when both
+		// report the same device. Fall back to the verified copy journal.
+		err = j.publishCandidate(ctx, p, h, mv, from, p.base)
+		if !errors.Is(err, syscall.EXDEV) {
 			return err
 		}
-		from, base = mv.Target, mv.Stage
-		mv.Token, err = stage.stamp()
-		if err != nil {
-			return folderError(err)
-		}
-	} else {
-		mv.Token = srcID
 	}
+	stage := p.at(mv.Target, mv.Stage)
+	if _, err := stage.stamp(); errors.Is(err, os.ErrNotExist) {
+		if _, err = j.host.bind(mv.Target, false, h.Total); err != nil {
+			return err
+		}
+	}
+	if err = copyVerified(ctx, p, stage, h); err != nil {
+		return err
+	}
+	mv.Token, err = stage.stamp()
+	if err != nil {
+		return folderError(err)
+	}
+	return j.publishCandidate(ctx, p, h, mv, mv.Target, mv.Stage)
+}
+
+func (j *job) publishCandidate(ctx context.Context, p *payload, h manifest, mv moveIntent, from location, base string) error {
+	var err error
 	for i := 0; i < 10000; i++ {
 		if err = ctx.Err(); err != nil {
 			return err
@@ -284,7 +291,9 @@ func (j *job) adopt(ctx context.Context, mv moveIntent) error {
 		j.mu.Unlock()
 		return folderError(errors.New("moved copy was replaced"))
 	}
-	if old.Assigned.Volume.Device != mv.Target.Volume.Device {
+	// An exclusive rename retains the source identity. A verified copy
+	// gets a new one, even across bind mounts on the same filesystem.
+	if mv.SourceID != mv.Token {
 		j.rec.Previous = &previousCopy{From: old.Assigned, Name: before, Token: mv.SourceID}
 	}
 	j.rec.Assigned, j.rec.Folder = mv.Target, mv.Target.Folder

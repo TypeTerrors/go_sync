@@ -190,9 +190,16 @@ func destinationsCommand(args []string) error {
 		if d.ID != "" {
 			fmt.Printf("    %s  ·  revision %d", d.ID, d.Revision)
 			if req.Peer == "" {
-				fmt.Printf("  ·  %d sender", len(d.Senders))
-				if len(d.Senders) != 1 {
-					fmt.Print("s")
+				if d.Managed {
+					fmt.Print("  ·  Service configuration")
+				}
+				if d.AllOrigins {
+					fmt.Print("  ·  All origins")
+				} else {
+					fmt.Printf("  ·  %d sender", len(d.Senders))
+					if len(d.Senders) != 1 {
+						fmt.Print("s")
+					}
 				}
 			}
 			fmt.Println()

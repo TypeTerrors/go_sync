@@ -9,7 +9,6 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"slices"
 	"time"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
@@ -72,7 +71,7 @@ func (m *Manager) loadReservations() error {
 func (m *Manager) allowed(origin, id string, rev uint64) (location, error) {
 	p := m.current()
 	for _, e := range p.Entries {
-		if e.ID == id && e.Revision == rev && slices.Contains(e.Senders, origin) && p.Mode != "off" {
+		if e.ID == id && e.Revision == rev && e.permits(origin) && p.Mode != "off" {
 			return e.location, nil
 		}
 	}

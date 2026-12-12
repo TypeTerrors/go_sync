@@ -5,7 +5,6 @@ import (
 	"errors"
 	"maps"
 	"path/filepath"
-	"slices"
 	"strings"
 	"time"
 
@@ -60,7 +59,7 @@ func (s *service) Destinations(ctx context.Context, q *pb.DestinationQuery) (*pb
 	}
 	menu := &pb.DestinationMenu{Receiver: m.cfg.Device.ID, Mode: p.Mode}
 	for _, e := range p.Entries {
-		if !slices.Contains(e.Senders, id) {
+		if !e.permits(id) {
 			continue
 		}
 		if err := ctx.Err(); err != nil {
@@ -125,7 +124,7 @@ func (j *job) publicLabel() string {
 		return "Receiver choice"
 	}
 	for _, e := range j.host.current().Entries {
-		if e.ID == loc.ID && slices.Contains(e.Senders, j.rec.Header.Origin) {
+		if e.ID == loc.ID && e.permits(j.rec.Header.Origin) {
 			return e.Label
 		}
 	}

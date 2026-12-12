@@ -44,6 +44,9 @@ func (a *App) destinations(ctx context.Context) error {
 	items := []string{"Add a destination…", "Choose default inbox…", "Change receiving mode…"}
 	for _, d := range book.Entries {
 		row := "Edit   ·   " + d.Label
+		if d.Managed {
+			row = "Service settings   ·   " + d.Label
+		}
 		if !d.Available {
 			row += "   ·   Unavailable"
 		}
@@ -80,7 +83,15 @@ func (a *App) destinations(ctx context.Context) error {
 		req.Action = "mode"
 		req.Mode = []string{"automatic", "manual", "off"}[mode]
 	default:
-		req, err = a.editDestination(book.Entries[i-3], host.Downloads.Peers)
+		d := book.Entries[i-3]
+		if d.Managed {
+			access := fmt.Sprintf("%d allowed origins", len(d.Senders))
+			if d.AllOrigins {
+				access = "All origins"
+			}
+			return a.showMessage(d.Label, catalog.Clean(d.Path)+"\n"+access+"\nEdit this destination in the service configuration.", false)
+		}
+		req, err = a.editDestination(d, host.Downloads.Peers)
 	}
 	if err != nil {
 		return err

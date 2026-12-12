@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"crypto/tls"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -86,6 +87,9 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 		opts.Folder = filepath.Join(cfg.ReceiveFolder, "Downloads")
 	}
 	if mode == downloadHost {
+		if !opts.Lifetime.Temporary() {
+			opts.Destinations, opts.Origins = os.Getenv("GOSYNC_DESTINATIONS"), os.Getenv("GOSYNC_ORIGINS")
+		}
 		opts.Folder = cfg.ReceiveFolder
 		if profile != nil {
 			opts.Folder = profile.folder
