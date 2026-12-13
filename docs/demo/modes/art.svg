@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="720" viewBox="0 0 1280 720">
+  <!-- Original scalable artwork. All screens use the same 300 by 180 canvas. -->
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#101530"/><stop offset=".72" stop-color="#222457"/><stop offset="1" stop-color="#353174"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".3" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".42" stop-color="#b7d6fa"/><stop offset="1" stop-color="#7b94dc"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".5" y2="1">
+      <stop stop-color="#182d5e"/><stop offset="1" stop-color="#213972"/>
+    </linearGradient>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#6846ce"/><stop offset=".36" stop-color="#ec639a"/>
+      <stop offset=".68" stop-color="#ff8c5b"/><stop offset="1" stop-color="#ffe486"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#98fff4"/><stop offset="1" stop-color="#2ab3d5"/>
+    </linearGradient>
+    <linearGradient id="folder" x2="0" y2="1">
+      <stop stop-color="#ffe77f"/><stop offset="1" stop-color="#ff994d"/>
+    </linearGradient>
+    <path id="shine" d="M0-15 Q1-1 12 0 Q1 1 0 15 Q-1 1-12 0 Q-1-1 0-15Z"/>
+    <path id="pine" d="M0 0 L-12 0 -7-10 -11-10 -5-21 -9-21 -3-32 -6-32 0-48 6-32 3-32 9-21 5-21 11-10 7-10 12 0Z"/>
+    <g id="grove">
+      <use xlink:href="#pine" transform="translate(5 0) scale(1.6)"/>
+      <use xlink:href="#pine" transform="translate(29 0) scale(1 1.2)"/>
+      <use xlink:href="#pine" transform="translate(46 0) scale(.71)"/>
+      <use xlink:href="#pine" transform="translate(58 0) scale(.55)"/>
+      <use xlink:href="#pine" transform="translate(67 0) scale(.38)"/>
+    </g>
+    <g id="backdrop">
+      <path fill="url(#sky)" d="M0 0H1280V720H0Z"/>
+      <path fill="#302d68" d="M0 451L69 489 150 465 239 516 264 506 360 547 575 510 749 565 908 516 1052 493 1099 505 1250 423 1280 442V720H0Z"/>
+      <path fill="#242657" d="M0 486L93 538 232 559 318 550 507 599 686 562 798 577 899 563 1020 531 1133 520 1280 476V720H0Z"/>
+      <path fill="#1b1e47" d="M0 515Q107 551 180 557T418 592L662 586 922 610 1180 538 1280 529V720H0Z"/>
+      <path fill="#111634" d="M0 557Q183 614 364 608Q637 618 816 612Q1063 606 1280 565V720H0Z"/>
+      <g fill="#111634">
+        <use xlink:href="#grove" transform="translate(0 577) scale(1.2)"/>
+        <use xlink:href="#grove" transform="translate(1290 591) scale(-1.2 1.2)"/>
+      </g>
+      <path fill="#0b1027" d="M0 593Q253 640 605 626T1280 599V720H0Z"/>
+    </g>
+
+    <!-- The file, its fragments and every finished copy share this illustration. -->
+    <clipPath id="bounds"><rect width="300" height="180" rx="6"/></clipPath>
+    <g id="alpine" clip-path="url(#bounds)">
+      <path fill="url(#sunset)" d="M0 0H300V133H0Z"/>
+      <circle cx="172" cy="78" r="46" fill="#fff2a5"/>
+      <path fill="#ffb99c" d="M0 41H42L53 45H0ZM25 54H64L73 57H18ZM215 29H273L280 32H205ZM189 58H249L260 62H178Z"/>
+      <path fill="#dc638b" d="M0 108L72 58 97 77 124 62 168 95 200 73 248 97 300 63V130H0Z"/>
+      <path fill="#763f9d" d="M0 83L39 61 70 77 108 40 156 91 169 86 214 121H0Z"/>
+      <path fill="#ffaa83" d="M108 40L98 69 109 65 108 77 150 103 132 83 142 86Z"/>
+      <path fill="#fff5cf" d="M87 61L108 40 128 61 111 53 107 58 103 55Z"/>
+      <path fill="#493181" d="M93 117L188 88 207 66 216 70 260 24 300 62V130H93Z"/>
+      <path fill="#a9519b" d="M260 24L244 65 249 63 239 87 272 59 267 73 293 68Z"/>
+      <path fill="#ffeacc" d="M229 57L260 24 287 50 269 43 264 49 257 42 251 46 248 43Z"/>
+      <path fill="#2e2a67" d="M0 58L55 76 78 73 155 118H0ZM300 76L256 87 229 89 162 118H300Z"/>
+      <path fill="url(#lake)" d="M0 115H300V181H0Z"/>
+      <path fill="#fff4b7" d="M120 115H212L157 119H192L165 122H129L156 118ZM150 125H213L166 128H137ZM124 133H179L158 136H137ZM162 139H198L184 141H149ZM133 147H176L163 150H139ZM156 157H191L151 160Z"/>
+      <path fill="#5e7cc6" d="M12 119H111L77 123H4ZM76 135H111L96 138H58ZM216 122H298L283 125H201ZM204 156H250L231 159H192ZM88 154H116L99 156H69Z"/>
+      <g fill="#17264f">
+        <use xlink:href="#grove" transform="translate(0 119) scale(1.26 1.01)"/>
+        <use xlink:href="#grove" transform="translate(300 119) scale(-1.16 .86)"/>
+        <path d="M0 114L97 124 0 133ZM300 111L213 126 300 131Z"/>
+      </g>
+      <g fill="#0e173a">
+        <use xlink:href="#grove" transform="translate(3 177) scale(1.42 1.65)"/>
+        <use xlink:href="#grove" transform="translate(286 182) scale(-1.78 1.3)"/>
+        <path d="M0 140L98 177 126 180H0ZM300 149L210 174 182 180H300Z"/>
+      </g>
+      <use xlink:href="#shine" transform="translate(70 24) scale(.65)" fill="#fff7d6"/>
+      <use xlink:href="#shine" transform="translate(39 14) scale(.32)" fill="#fff7d6"/>
+      <path fill="none" stroke="#4d3672" stroke-width="2.1" d="M140 28q6-1 9 4q1-5 8-6M160 18q4-1 7 3q1-4 6-5"/>
+    </g>
+
+    <!-- Display center is (0,0). Moving the lid about its bottom edge leaves the base still. -->
+    <g id="bezel">
+      <rect x="-163" y="-104" width="326" height="208" rx="17" fill="url(#metal)" stroke="#090f28" stroke-width="6"/>
+      <rect x="-159" y="-100" width="318" height="202" rx="14" fill="#090f29"/>
+      <rect x="-151" y="-91" width="302" height="182" rx="7" fill="url(#glass)" stroke="#354d8b" stroke-width="1.5"/>
+      <circle cy="-95" r="2.3" fill="#546593"/>
+    </g>
+    <g id="base" stroke-linejoin="round">
+      <path fill="#5877bd" stroke="#090f28" stroke-width="6" d="M-161 101H161L193 139V144Q193 155 177 155H-177Q-193 155-193 144V139Z"/>
+      <path fill="url(#metal)" d="M-160 102H160L191 139H-191Z"/>
+      <path fill="#d8efff" d="M-191 138H191Q193 145 185 146H-185Q-193 145-191 138Z"/>
+      <path fill="#7592c4" d="M-30 138H30L27 142H-27Z"/>
+      <path fill="#395489" d="M-142 108H142L156 125H-156Z"/>
+      <path d="M-152 113H152M-154 119H154M-116 107L-125 126M-89 107L-96 126M-62 107L-66 126M-35 107L-37 126M-13 107V126M11 107V126M35 107L37 126M62 107L66 126M89 107L96 126M116 107L125 126" stroke="#94afe6" stroke-width="1.8"/>
+      <path d="M-38 128H38L41 136H-41Z" fill="#b3cdf5" stroke="#6f91d2"/>
+    </g>
+    <g id="stand" stroke="#090f28" stroke-width="5" stroke-linejoin="round">
+      <path d="M-31 103H31L40 145H87L96 155H-96L-87 145H-40Z" fill="url(#metal)"/>
+      <path d="M-31 109H31L35 127H-35Z" fill="#718bcc" stroke="none"/>
+      <path d="M-84 147H84" stroke="#edfdff" stroke-width="4"/>
+      <path d="M-163 90H163V102Q163 117 148 117H-148Q-163 117-163 102Z" fill="url(#metal)"/>
+      <circle cy="104" r="5" fill="#526ca8" stroke="none"/>
+    </g>
+    <g id="cloud">
+      <path id="puff" d="M-104 54a49 49 0 0 1-4-98a59 59 0 0 1 92-40a79 79 0 0 1 137 46a48 48 0 0 1-9 92Z"
+            fill="#94baf8" stroke="#101534" stroke-width="7"/>
+      <path d="M-142 4a43 43 0 0 1 42-43a53 53 0 0 1 85-37a73 73 0 0 1 130 44a42 42 0 0 1 37 39Q144 38 112 38H-105Q-138 36-142 4Z" fill="#e7faff"/>
+      <path d="M-124 20Q-124-10-95-15Q-71-78-19-42Q5-91 55-56Q98-56 103-16Q139-23 146 18Q151 27 128 42H-95Z" fill="#c6dcff"/>
+      <path d="M21-88Q69-105 95-59" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    </g>
+    <g id="photo">
+      <rect x="-97" y="-68" width="194" height="147" rx="12" fill="#a3b8ed" stroke="#101431" stroke-width="6"/>
+      <rect x="-96" y="-70" width="192" height="142" rx="10" fill="#fffdf1"/>
+      <use xlink:href="#alpine" transform="translate(-86 -59) scale(.57333)"/>
+      <rect x="-24" y="55" width="48" height="5" rx="2.5" fill="#b4bdee"/>
+    </g>
+    <g id="back">
+      <path d="M-95 53V-56Q-95-69-82-69H-29L-8-49H78Q94-49 94-31V53Z" fill="#e98241" stroke="#0c1833" stroke-width="6"/>
+      <path d="M-90-55Q-90-64-82-64H-32L-14-47H-90Z" fill="#ffbf5b"/>
+    </g>
+    <g id="front">
+      <path d="M-97-21H98L88 57Q87 68 76 68H-76Q-87 68-88 57Z" fill="url(#folder)" stroke="#0c1833" stroke-width="6"/>
+      <path d="M-91-15H91L90-9H-90Z" fill="#fff3bd"/>
+      <path d="M-23 21H23" stroke="#c4693e" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <g id="ok">
+      <circle cy="3" r="30" fill="#0b193d" stroke="#0b193d" stroke-width="4"/>
+      <circle r="28" fill="#64f9cf" stroke="#c1ffef" stroke-width="3"/>
+      <path d="M-12 0L-3 9 13-9" fill="none" stroke="#092a43" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="paper">
+      <path d="M-99-65H61L99-27V56Q99 68 87 68H-87Q-99 68-99 56Z" stroke="#0a1132"
+            stroke-width="6" fill="#f6f6ff" stroke-linejoin="round"/>
+      <path d="M61-65V-36Q61-27 70-27H99" fill="#bbc9fa"/>
+      <path d="M-68-46L-80-35 -68-24 M-35-46L-23-35 -35-24 M-48-47L-56-23"
+            stroke="#6242ba" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <g id="code">
+      <path d="M-51-65H24L54-35V55Q54 65 44 65H-44Q-54 65-54 55V-55Q-54-65-51-65Z"
+            stroke="#0a1132" stroke-width="7" fill="#f6f6ff" stroke-linejoin="round"/>
+      <path d="M24-65V-43Q24-35 32-35H54" fill="#becafa"/>
+      <path d="M-22-11L-38 3 -22 17M22-11L38 3 22 17M7-16L-7 22"
+            stroke="#6242ba" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M-32 41H32" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <g id="pointer">
+      <path d="M0 0L9 52 20 38 33 59 44 52 31 32 48 29Z" stroke="#101636" stroke-width="6" fill="#fffefa" stroke-linejoin="round"/>
+    </g>
+    <g id="pencil" stroke="#101430" stroke-width="5" stroke-linejoin="round">
+      <path d="M0 0L4-27 56-79Q60-83 66-78L79-65Q83-61 78-56L27-4Z" fill="#fdd3af"/>
+      <path d="M4-27L50-73 73-50 27-4Z" fill="#ffb644"/>
+      <path d="M44-67L68-43" stroke="#f5f8ff" stroke-width="7"/>
+      <path d="M49-72L56-79Q60-83 66-78L79-65Q83-61 78-56L73-49Z" fill="#ff668b"/>
+      <path d="M0 0L2-11 11-2Z" fill="#101430"/>
+    </g>
+  </defs>
+</svg>

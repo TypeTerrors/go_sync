@@ -4,6 +4,30 @@
 
 Each guide covers one action. The [manifest](walkthroughs.json) stores the exact build, platform, steps, commands, result, dimensions, timing and digests. Shared clips come from a real terminal. Native clips use the installed desktop. Each still links to a GIF so motion is optional.
 
+## README illustrations
+
+The [Solo, Cascade and Folder Sync animations](../../readme.md#solo) use original
+[vector illustrations](modes/art.svg) and a [scripted sequence](modes/scenes.py).
+They explain how files move. The seven computers illustrate one possible relay
+layout. The timings are for reading the captions. Keep these illustrations
+separate from the recorded walkthroughs and their manifest.
+
+To regenerate on macOS, use Python 3.10+, [Pillow](requirements.txt),
+`rsvg-convert` from librsvg and the Avenir Next system font. From the repository root,
+run the following in the Python environment described below.
+
+```sh
+python3 docs/demo/modes/render.py
+make check-guides
+```
+
+Each GIF opens with its [matching still](../media/modes). Inspect the first frame
+at phone width and watch the pieces move through the group. In Folder Sync, check
+that the green line appears on the desktop first, then on both laptops.
+To export all three in a single silent presentation, add `--movie /tmp/GoSync.mp4`
+with FFmpeg and libx264 available. Use `--out DIR` to preview GIFs and stills outside
+the checkout.
+
 ## Recording environment
 
 Use a disposable Linux environment with Go 1.25.1+, Python 3.10+, Bash, jq, OpenSSL, coreutils, iproute2, util-linux and unprivileged user namespaces. Install JetBrains Mono and DejaVu Sans Mono. Set `JETBRAINS_MONO` to the directory containing `JetBrainsMono-Regular.ttf` and `JetBrainsMono-Bold.ttf`, and `DEJAVU_MONO` to the fallback TTF if they are outside their usual Linux locations. Use an isolated desktop guest for native settings or login changes.
