@@ -237,6 +237,9 @@ def previous_receiver(binary, previous):
         final = Path(lab.job("Mini", jid)["path"])
         assert final.parent == folder
         lab.stop("Mini")
+        # Atlas keeps the last successful poll online briefly. Observe the
+        # disconnect so the next link must belong to the upgraded process.
+        linked(lab, "Atlas", rid, connected=False)
         assert lab.start("Mini", "Atlas")["device"]["id"] == rid
         linked(lab, "Atlas", rid)
         lab.verify(jid, "Mini")

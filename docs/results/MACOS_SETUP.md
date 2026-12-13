@@ -20,6 +20,8 @@ The corrected package at `35562cfa16e723a5c8ee700371555432ac59f6a6` built normal
 
 Two clean builds of `4510aea`, one restored from a local Git bundle, produced identical executables and offline guide ZIPs. The desktop ZIP differed even though all 394 entries matched. `ditto` timestamped its generated `__MACOSX` directories independently. The packaging fix normalizes ZIP headers after collecting the native metadata, using the commit time or `SOURCE_DATE_EPOCH`. Applying it to both archives produced identical ZIPs with unchanged entries and modes. Both extracted apps passed strict signature verification. To repeat, build twice from clean copies of the same commit with the same toolchain and umask, compare the two ZIPs with `cmp` and verify the extracted bundle below.
 
+At `d33243662135460a10452620a278e5a3383fe152` two clean builds produced the same ARM64 desktop ZIP (`e2db919e5f2231b6c45a5388c7c41489f1249d3014f413da15653701f7da8e8a`) and media ZIP (`3ea41012445be3d5c0615d51d509ca45b9042f32140900dc5cc13e08e338ea2c`). Archive Utility extracted both executables intact. LaunchServices opened the staged app and the detached 24 MiB transfer, stop, restart and tray quit passed. Finder wrote a late `.DS_Store` after the host exited. It was the sole remaining file in the disposable directory and was removed with that directory.
+
 ## Reproduced and corrected
 
 | Original observation | Retest |
@@ -42,6 +44,8 @@ Two clean builds of `4510aea`, one restored from a local Git bundle, produced id
 | Folder Sync | The wizard rejected a populated join, accepted an empty one and propagated edits both ways, rename and deletion. A private pair also exercised Finder, Rescan, Pause and Resume. The staged change remained absent for 26 seconds while paused, then arrived on the same running peers. |
 | Receiving and storage | Manual approval, Off, Automatic, inbox selection, label grants, hints, rename, revocation and removal passed. A sender could not read private paths. Stale drafts failed after restart. A `50da724` receiver still delivered and retained identity and files after upgrade with no inherited grants. APFS `/tmp` and `/private/tmp` aliases, directory replacement, blocked restart and one-GET correction passed. |
 | Desktop invitations | For E43/E44 the test processes had additional restrictions denying UDP and outbound IP traffic. Issuance and joining created separate identities under one authority. Discovery was unavailable. With the same identities relaunched on explicit loopback peers, the receiver verified 2 MiB before completion, then all 8 MiB with one GET and a signed receipt. |
+
+One mixed-version run after the receiver restart showed **offline** instead of the expected **access refused**. The old test passed eight immediate repeats, but a separate probe showed the stopped receiver still listed online for 5.01 seconds. The upgrade test now waits for Atlas to observe Mini offline before starting the new process. It still requires the same identity, the original file, zero grants and an explicit refusal. Four consecutive upgrade runs and the complete settings fixture passed.
 
 Independent file reads produced these SHA-256 values.
 

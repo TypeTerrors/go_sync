@@ -105,6 +105,7 @@ See [builds, failures, per-device results, digests and reproduction steps](resul
 - [x] Route one job to two independent folders over loopback. Interrupt one receiver and require both signed receipts, both hashes, an empty excluded peer and one upstream request. Preserve copies after deleting the test origin.
 - [x] Start with E03 Activity, record 52 of 60 native Mac variants and refresh shared A13. `make check-guides` and native WebKit checks passed in both offline editions.
 - [x] Check stock hardware archives and routes read-only. Require both hardware interfaces in the native Plex test before preflight.
+- [x] Compare two clean builds after restoring the local Git bundle. Verify identical desktop and walkthrough ZIPs at `d332436`, Archive Utility extraction and the upgraded receiver’s authorization after an observed disconnect.
 
 ### Remaining physical checks
 
