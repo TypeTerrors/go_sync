@@ -5,11 +5,12 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import secrets
 import subprocess
 import sys
 
 from peer_automatic import connected
-from peer_lab import Lab, MIB, until
+from peer_lab import Lab, MIB, named_terminal, until
 from peer_roles import confirmed, quit_terminal, status, stopped
 
 
@@ -34,12 +35,37 @@ def seeder():
 MAC, NAS = "Mac", "NAS"
 
 
+class SourceLab(Lab):
+    """Require one fresh Named LAN for each synthetic torrent trial."""
+
+    def __init__(self, binary, **options):
+        super().__init__(binary, **options)
+        self.root = self.root.resolve(strict=True)
+        self.phrase = secrets.token_hex(32)
+
+    def env(self, name):
+        return {k: v for k, v in super().env(name).items() if not k.startswith("GOSYNC_")}
+
+    def run(self, name, *args, **options):
+        if "--profile" not in args:
+            args = (*args, "--profile", self.profile(name))
+        if args[0] == "--service":
+            args = (*args, "--network", "-")
+            options["stdin"] = self.phrase + "\n"
+        return super().run(name, *args, **options)
+
+    def terminal(self, name):
+        ui = super().terminal(name, "--mode=terminal", "--profile", self.profile(name), "--network", "-")
+        return named_terminal(ui, self.phrase)
+
+
 @contextmanager
 def pair(binary):
-    with Lab(binary, size=8*MIB, delay=.003) as lab:
+    with SourceLab(binary, size=8*MIB, delay=.003) as lab:
         for n in (MAC, NAS):
             lab.setup([n])
-        lab.command(NAS, "--service", "--name", NAS, "--no-dht")
+        service = lab.command(NAS, "--service", "--name", NAS, "--no-dht")
+        assert service["lan"] == "named"
         with lab.terminal(MAC) as ui:
             ui.wait("Send only")
             ids = connected(lab, MAC, NAS)
@@ -130,8 +156,8 @@ def swarm(binary, magnet):
 
 
 def interrupted_solo(binary):
-    """Exercise bare startup, a partial magnet, a lost terminal and explicit resume."""
-    with seeder() as (data, command), Lab(binary) as lab:
+    """Exercise startup, a partial magnet, a lost terminal and explicit resume."""
+    with seeder() as (data, command), SourceLab(binary) as lab:
         lab.setup([MAC])
         with lab.terminal(MAC) as ui:
             ui.wait("No receivers yet")
@@ -184,7 +210,7 @@ def check_album(lab, row, data):
 def solo_retry(binary):
     # Use the real timeout. A shortened clock or an explicit peer would hide
     # failures in the default DHT lookup and retry path.
-    with seeder() as (data, command), Lab(binary) as lab:
+    with seeder() as (data, command), SourceLab(binary) as lab:
         lab.setup([MAC])
         with lab.terminal(MAC) as ui:
             ui.wait("No receivers yet")
@@ -207,7 +233,7 @@ def solo_retry(binary):
 
 
 def solo_catalog(binary):
-    with Lab(binary) as lab:
+    with SourceLab(binary) as lab:
         lab.setup([MAC])
         with lab.terminal(MAC) as ui:
             ui.wait("No receivers yet")

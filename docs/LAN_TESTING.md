@@ -77,7 +77,7 @@ For **macOS or the separate-machine test below**, use a test LAN with no interne
 )
 ```
 
-The solo test uses a temporary home for every case. On macOS the test configuration goes under `Library/Application Support` in that home. Repeat the first launch with a fresh account in Terminal and follow the [native desktop procedure](demo/MACOS.md) for privacy prompts, menu-bar actions and attachment.
+The solo test uses a temporary home, an explicit profile and a fresh Named LAN phrase for every case. The harness answers the hidden prompt. On macOS the test configuration goes under `Library/Application Support` in that home. Check the unconfigured first launch separately on a fully isolated machine. Follow the [native desktop procedure](demo/MACOS.md) for privacy prompts, menu-bar actions and attachment.
 
 ## Storage and blocked downloads
 
@@ -109,26 +109,27 @@ python3 integration/compose_plex.py "$image" --reader ubuntu:24.04
 python3 integration/plex_delivery.py "$cli" "$image" "$plex"
 ```
 
-The first check uses container loopback. It exercises an absent bind source, a different directory under the same name, grants, collision handling, recovery and a read-only library reader. The second uses an internal Docker network for a laptop and receiver. It runs an unclaimed Plex server on loopback alone, with read-only binds to empty test libraries. It creates a private torrent with generated video and checks the following.
+The first check uses container loopback. It exercises an absent bind source, a different directory under the same name, grants, collision handling, recovery and a read-only library reader. The second uses an internal Docker network for a laptop and receiver. Both Plex delivery tests prepare a disposable Named LAN on loopback before exposing the service to the test network. They pass the random phrase through standard input and the hidden prompt. An unclaimed Plex server runs on loopback alone with read-only binds to empty test libraries. Each trial uses a private torrent with generated video.
 
 - Start the laptop first and discover the new service by mDNS. Select Movies and interrupt the receiver after both ends verify chunks.
 - Force a full Plex scan during each partial transfer. Require zero items, then wait for the Plex filesystem watcher to index the finished file automatically. Rescan and compare the exact paths and SHA-256 hashes.
 - Remove only the laptop’s copy. Leave the receiver online. Reopen the laptop, select TV Shows and repeat. The old movie must remain on the server and absent on the laptop.
+- Reconnect again. Verify both server hashes and confirm that neither file returns to the laptop, including after the temporary host exits.
 
 For a longer return test, append `--off-seconds 28800` to the second command. The foreground test keeps the disposable containers and private test folders until it finishes. It does not change the system clock. Run the [physical LAN checks](#native-lan-validation) separately. Docker multicast and local Plex indexing do not prove that your router passes mDNS, that external metadata is available or that a TV client can play a file.
 
 ### Native origin and Ubuntu receiver
 
-Use the isolated network and origin DNS from [the solo trial](#solo-torrent-on-a-native-terminal). Keep only the two disposable test machines on this LAN. **Open LAN** admits nearby peers. The test permits every origin on this isolated link to select either generated library. The Linux receiver uses the shipped host network and restart policy. Keep the service port free and leave all production profiles and services outside the trial.
+Use the isolated network and origin DNS from [the solo trial](#solo-torrent-on-a-native-terminal). Keep only the two disposable test machines on this LAN. The test permits every origin with the trial's Named LAN phrase to select either generated library. The Linux receiver uses the shipped host network and restart policy. Keep the service port free and leave all production profiles and services outside the trial.
 
 Run from the **Ubuntu receiver** with the same Docker, Python, FFmpeg and local image prerequisites as above. Configure `test-origin` as an SSH alias for the unprivileged Mac or Linux test account with Python 3.8+ available. Verify the host key beforehand. Use a local Docker Engine and trusted matching ZIPs with their `.zip.sha256` files. The controller builds the seeder for the origin, or accepts `--seed /path/to/native-seeder` compiled from [swarm.go](demo/swarm.go) for its OS and CPU.
 
 ```sh
 python3 -u integration/plex_lan.py test-origin "$image" "$plex" \
-  --packages /path/to/trusted-build --isolated-lan --off-seconds 28800
+  --packages /path/to/trusted-build --isolated-lan
 ```
 
-Omit `--off-seconds` for a quick return test. For an overnight test, start the eight-hour wait late enough to cross local midnight. Keep both systems and the foreground controller running. A separate pseudo-terminal runs bare `gosync` on the origin. The controller selects **Movies** and then **TV Shows** through the UI, checks signed receipts and exact file hashes, closes the terminal and removes only its verified test copy. Before and after the second download it checks that the first copy remains absent on the origin. The independently running Plex scanner sees only read-only test directories. The controller creates its own temporary folders and does not change DNS, install software, update a real library or open a Plex port.
+The default checks two quick reconnects. For a timed trial set `--off-seconds` and keep both systems and the foreground controller running. A separate pseudo-terminal opens the origin's temporary profile with `--network -`. The controller selects **Movies** and then **TV Shows** through the UI, checks signed receipts and exact file hashes, closes the terminal and removes only its verified test copy. Before and after the second download it checks that the first copy remains absent on the origin. The independently running Plex scanner sees only read-only test directories. The controller creates its own temporary folders and does not change DNS, install software, update a real library or open a Plex port.
 
 Record both OS versions and the matching build IDs. A remote terminal exercises the real origin executable and network. Verify the native desktop separately. If the controller loses access to the origin, inspect the test account for leftover temporary files before reusing it.
 

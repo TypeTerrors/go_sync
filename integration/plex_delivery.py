@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import select
 import signal
 import subprocess
@@ -18,7 +19,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from urllib.parse import urlencode
 
-from peer_lab import MIB, until
+from peer_lab import MIB, named_terminal, until
 from pty_screen import Screen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -172,6 +173,9 @@ class Scanner:
 
 
 class Pair:
+    origin_profile = "/origin/.config/gosync/cascade"
+    receiver_profile = "/config/gosync/cascade"
+
     def __init__(self, root, stack, args):
         self.root = root
         self.name = root.name
@@ -219,6 +223,23 @@ class Pair:
 
     def configure_receiver(self, stack, args, *, network):
         root = self.root
+        # Initialize the disposable bind on loopback before the service has
+        # any LAN access. Keep the random phrase off argv and out of Compose.
+        self.phrase = secrets.token_hex(32)
+        self.lan = root / "profile/gosync/cascade/group/lan.json"
+        if any((root / "profile").iterdir()):
+            raise RuntimeError("expected an empty receiver profile")
+        prepared = run(
+            "docker", "run", "--rm", "-i", "--pull=never", "--network=none",
+            "--user", USER, "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+            "--tmpfs", "/tmp:rw,size=32m,mode=1777", "-e", "HOME=/config", "-e", "XDG_CONFIG_HOME=/config",
+            *bind(root / "profile", "/config"), args.image,
+            "--service", "--profile", self.receiver_profile, "--network", "-", "--json",
+            input=self.phrase + "\n",
+        )
+        if json.loads(prepared).get("lan") != "named" or json.loads(self.lan.read_text()).get("mode") != "named":
+            raise RuntimeError("could not prepare a private receiver")
+        self.lan_digest = hashlib.sha256(self.lan.read_bytes()).digest()
         self.plex = Scanner(stack, root, args.plex_image)
         env = dict(
             os.environ,
@@ -264,10 +285,13 @@ class Pair:
         stack.callback(run, *self.compose, "down", "-t", "3", check=False)
 
     def start(self):
+        if self.lan.resolve(strict=True) != self.lan or hashlib.sha256(self.lan.read_bytes()).digest() != self.lan_digest:
+            raise RuntimeError("refusing to start with a changed receiver network")
         run(*self.compose, "up", "-d", "--no-build", "--pull", "never", "downloads")
         self.receiver = run(*self.compose, "ps", "-q", "downloads")
         assert self.receiver
         state = until("service start", lambda: self.status(self.receiver).get("downloads"))
+        assert self.status(self.receiver)["lan"] == "named"
         assert state["folder"] == "/downloads"
         self.rid = state["device"]["id"]
         receiver = run("docker", "exec", self.receiver, "/gosync", "--version")
@@ -279,7 +303,7 @@ class Pair:
 
     def terminal(self):
         # Docker's default detach prefix buffers Ctrl+P instead of passing it to Peers.
-        return Screen(
+        screen = Screen(
             [
                 "docker",
                 "exec",
@@ -289,13 +313,15 @@ class Pair:
                 "TERM=xterm-256color",
                 self.origin,
                 "/gosync",
+                "--mode=terminal", "--profile", self.origin_profile, "--network", "-",
             ],
             self.root,
         )
+        return named_terminal(screen, self.phrase)
 
-    @staticmethod
-    def cli(cid, *args):
-        return json.loads(run("docker", "exec", cid, "/gosync", *args))
+    def cli(self, cid, *args):
+        profile = self.origin_profile if cid == self.origin else self.receiver_profile
+        return json.loads(run("docker", "exec", cid, "/gosync", *args, "--profile", profile))
 
     def status(self, cid):
         return self.cli(cid, "--status", "--json")
@@ -315,7 +341,7 @@ class Pair:
     def discover(self, ui):
         def peers():
             state = self.status(self.origin)
-            assert state["role"] == "interactive" and state["discovery"] and state["lan"] == "open"
+            assert state["role"] == "interactive" and state["discovery"] and state["lan"] == "named"
             return next(
                 (
                     p
@@ -518,9 +544,18 @@ class Pair:
             self.discover(ui)
             assert self.absent(first)
             print("PASS · receiver first · returning laptop discovered the same receiver")
-            self.deliver(ui, "TV Shows", EPISODE)
+            second, episode, episode_digest = self.deliver(ui, "TV Shows", EPISODE)
             assert self.absent(first) and hashlib.sha256(remote.read_bytes()).digest() == digest
             print("PASS · removed laptop file stayed absent and server copy remained intact")
+        with self.terminal() as ui:
+            ui.wait("Send only")
+            self.discover(ui)
+            assert self.absent(first) and self.absent(second)
+            assert hashlib.sha256(remote.read_bytes()).digest() == digest
+            assert hashlib.sha256(episode.read_bytes()).digest() == episode_digest
+        until("temporary origin shutdown", lambda: not self.status(self.origin)["running"], 24)
+        assert self.absent(first) and self.absent(second)
+        print("PASS · two retained hashes and no restored local files after another private reconnect")
 
 
 def trial(parser, pair):

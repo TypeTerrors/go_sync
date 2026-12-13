@@ -2,7 +2,7 @@
 """Run from a disposable Linux receiver against a native Mac or Linux origin.
 
 Both computers must be alone on an isolated test LAN. The receiver uses
-host networking and Open LAN. No production library or existing profile.
+host networking and a fresh Named LAN. No production library or existing profile.
 """
 
 import argparse
@@ -15,6 +15,7 @@ import re
 import shlex
 import subprocess
 
+from peer_lab import named_terminal
 from plex_delivery import EPISODE, MOVIE, Pair, ROOT, Screen, run, trial
 from project_lan import executable
 
@@ -73,6 +74,8 @@ class NativePair(Pair):
             )
         directory, self.token = json.loads(self.remote("python3", "-c", HELPER, "prepare"))
         self.home = Path(directory)
+        config = "Library/Application Support" if system == "Darwin" else ".config"
+        self.origin_profile = self.home / config / "gosync/cascade"
         stack.callback(self.control, "cleanup")
         self.env = [
             "env",
@@ -87,7 +90,7 @@ class NativePair(Pair):
         self.send(binary, "gosync")
         self.send(seed, "seed")
         # The test seeder refuses any non-loopback bootstrap address. Do this
-        # before starting Open LAN or accepting any download on either host.
+        # before starting discovery or accepting any download on either host.
         self.remote(*self.env, self.home / "seed", input="")
         state = self.status(self.origin)
         assert not state["running"]
@@ -116,11 +119,13 @@ class NativePair(Pair):
         return self.remote(*self.env, self.binary, "--version")
 
     def terminal(self):
-        return Screen(self.ssh_command(*self.env, self.binary, terminal=True), self.root)
+        cmd = self.ssh_command(*self.env, self.binary, "--mode=terminal", "--profile",
+                               self.origin_profile, "--network", "-", terminal=True)
+        return named_terminal(Screen(cmd, self.root), self.phrase)
 
     def cli(self, cid, *args):
         if cid == self.origin:
-            return json.loads(self.remote(*self.env, self.binary, *args))
+            return json.loads(self.remote(*self.env, self.binary, *args, "--profile", self.origin_profile))
         return super().cli(cid, *args)
 
     def discover(self, ui):

@@ -6,6 +6,7 @@ The only binaries started are the supplied GoSync build and its child hosts.
 """
 import argparse
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from html import escape
@@ -24,6 +25,15 @@ from pty_screen import Screen
 
 BUILTINS = ["FitGirl", "YTS", "The Pirate Bay", "BitTorrented", "EZTV", "Nyaa", "SubsPlease"]
 MIB = 1 << 20
+
+
+@contextmanager
+def named_terminal(screen, phrase):
+    """The caller includes --network - so a missing secret cannot start Open LAN."""
+    with screen as ui:
+        ui.wait("Shared network phrase:")
+        ui.send(phrase + "\r")
+        yield ui
 
 
 def until(label, probe, timeout=15):
@@ -170,9 +180,9 @@ class Lab:
         base = "Library/Application Support" if sys.platform == "darwin" else ".config"
         return self.home(name) / base / "gosync/cascade"
 
-    def run(self, name, *args, check=True):
+    def run(self, name, *args, check=True, stdin=None):
         result = subprocess.run([self.binary, *args], env=self.env(name), cwd=self.home(name),
-                                capture_output=True, text=True, timeout=35)
+                                capture_output=True, text=True, input=stdin, timeout=35)
         if check and result.returncode:
             raise AssertionError(f"{args[0]} failed on {name}: {result.stderr}")
         return result
