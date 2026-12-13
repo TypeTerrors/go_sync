@@ -136,7 +136,19 @@ func (m *Manager) load(id string) (*job, error) {
 		}
 	}
 	if r.Assigned.Folder != "" && r.Folder != r.Assigned.Folder {
-		return nil, errors.New("inconsistent saved destination")
+		// Before pinning, older origins saved the raw default (e.g. /tmp)
+		// beside its validated path (/private/tmp on macOS). Only accept
+		// that exact direction for an unbound, unpublished default inbox.
+		unbound := location{Folder: r.Assigned.Folder, Label: "Default inbox"}
+		if r.Assigned != unbound || len(r.Key) == 0 || r.Header.Origin != m.cfg.Device.ID ||
+			len(r.Signature) != 0 || r.Move != nil || r.FinalName != "" || r.State == dm.Complete {
+			return nil, errors.New("inconsistent saved destination")
+		}
+		folder, err := m.destination(r.Assigned.Folder)
+		if err != nil || folder != r.Folder {
+			return nil, errors.New("inconsistent saved destination")
+		}
+		r.Assigned.Folder = folder
 	}
 	if r.FinalName != "" && (!filepath.IsLocal(r.FinalName) || filepath.Base(r.FinalName) != r.FinalName || r.FinalName == ".") {
 		return nil, errors.New("invalid output name")

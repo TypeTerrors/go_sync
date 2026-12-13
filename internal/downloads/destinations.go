@@ -73,7 +73,7 @@ func (m *Manager) loadPolicy() error {
 	if m.cfg.ResetMode {
 		p.Mode = ""
 	}
-	if m.cfg.ResetFolder && p.Inbox.Folder != m.cfg.Folder {
+	if m.cfg.ResetFolder && !sameInbox(p.Inbox.Folder, m.cfg.Folder) {
 		p.Inbox = location{}
 	}
 	if m.cfg.ResetMode || m.cfg.ResetFolder {
@@ -121,7 +121,7 @@ func (m *Manager) inbox(original location, need int64) (location, error) {
 	if p.Inbox.Folder == "" {
 		p.Inbox = location{Folder: m.cfg.Folder, Label: "Default inbox"}
 	}
-	if original.Folder != p.Inbox.Folder {
+	if !sameInbox(original.Folder, p.Inbox.Folder) {
 		return m.bind(original, true, need)
 	}
 	loc, err := m.bind(p.Inbox, true, need)

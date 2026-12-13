@@ -328,9 +328,6 @@ func canonical(name string) (string, error) {
 }
 
 func (m *Manager) destination(folder string) (string, error) {
-	if folder == "" {
-		folder = m.current().Inbox.Folder
-	}
 	if folder == "" || !filepath.IsAbs(folder) {
 		return "", errors.New("choose an absolute download folder")
 	}
@@ -384,10 +381,17 @@ func (m *Manager) replan(j *job, req dm.Request) (string, error) {
 }
 
 func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
-	folder, err := m.destination(req.Folder)
+	// Keep the pin and path from the same policy snapshot. A reservation
+	// can block and persist this record before the first call to pinLocked.
+	assignment := location{Folder: req.Folder, Label: "Local folder"}
+	if req.Folder == "" {
+		assignment = m.current().Inbox
+	}
+	folder, err := m.destination(assignment.Folder)
 	if err != nil {
 		return "", err
 	}
+	assignment.Folder = folder
 	input := strings.TrimSpace(req.Source)
 	if input == "" || len(input) > 32<<10 {
 		return "", errors.New("a file, URL, magnet or info hash is required")
@@ -482,10 +486,6 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 	routes, err := m.validRoutes(h, choices)
 	if err != nil {
 		return "", err
-	}
-	assignment := location{Folder: folder, Label: "Local folder"}
-	if req.Folder == "" {
-		assignment = m.current().Inbox
 	}
 	rec := record{Shared: m.intendsToShare(h, routes), CatchUp: m.catchUpSet(h), Routes: routes, Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
 	j := m.newJob(rec)

@@ -44,7 +44,7 @@ func storageError(err error) bool {
 
 // Reject traversal before cleaning, including for a not-yet-created suffix.
 // macOS supplies system aliases (/var, /tmp) in os.TempDir and file dialogs.
-func cleanLocation(folder string) (string, error) {
+func folderSpelling(folder, goos string) (string, error) {
 	if !filepath.IsAbs(folder) || slices.Contains(strings.Split(filepath.ToSlash(folder), "/"), "..") {
 		return "", errors.New("choose an absolute folder without parent traversal")
 	}
@@ -54,13 +54,32 @@ func cleanLocation(folder string) (string, error) {
 			return "", errors.New("select a folder outside partial downloads")
 		}
 	}
-	if runtime.GOOS == "darwin" {
+	if goos == "darwin" {
 		for _, alias := range []string{"/tmp", "/var"} {
 			if folder == alias || strings.HasPrefix(folder, alias+"/") {
 				folder = "/private" + folder
 				break
 			}
 		}
+	}
+	return folder, nil
+}
+
+// Compare without following links or requiring a disconnected drive to be
+// present. The pin is still checked by bind before any use of that folder.
+func sameInbox(a, b string) bool {
+	if a == b {
+		return true
+	}
+	x, err := folderSpelling(a, runtime.GOOS)
+	y, otherErr := folderSpelling(b, runtime.GOOS)
+	return err == nil && otherErr == nil && x == y
+}
+
+func cleanLocation(folder string) (string, error) {
+	folder, err := folderSpelling(folder, runtime.GOOS)
+	if err != nil {
+		return "", err
 	}
 	real, err := canonical(folder)
 	if err != nil {
