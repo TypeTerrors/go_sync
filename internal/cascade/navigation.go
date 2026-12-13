@@ -221,6 +221,9 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 		case "up", "down":
 			start := m.firstSetting()
 			count := settingCount - start
+			if m.setupOptions.Apply == nil {
+				count--
+			}
 			m.settingsRow = start + (m.settingsRow-start+step(key)+count)%count
 		case "d":
 			if m.interactive() {

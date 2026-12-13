@@ -32,7 +32,9 @@ type Client interface {
 type Search func(context.Context, catalog.Settings, string) <-chan catalog.Batch
 
 type model struct {
-	exit *exitPrompt
+	exit         *exitPrompt
+	setupOptions SetupOptions
+	wizard       *wizard
 	navigation
 	routing
 	ctx                                          context.Context
@@ -85,13 +87,14 @@ func newModel(ctx context.Context, client Client, settings catalog.Settings, sea
 }
 
 func Run(ctx context.Context, client Client, settings catalog.Settings, search Search) error {
-	return RunAt(ctx, client, settings, search, "", "")
+	return RunAt(ctx, client, settings, search, "", "", SetupOptions{})
 }
 
-func RunAt(ctx context.Context, client Client, settings catalog.Settings, search Search, jobID, deviceID string) error {
+func RunAt(ctx context.Context, client Client, settings catalog.Settings, search Search, jobID, deviceID string, setup SetupOptions) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	m := newModel(ctx, client, settings, search)
+	m.setupOptions = setup
 	if jobID != "" {
 		m.input.Blur()
 		m.layout, m.transfer, m.jobID, m.deviceID = transferView, true, jobID, deviceID
@@ -381,6 +384,19 @@ func (m *model) useFolder(path string) tea.Cmd {
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.wizard != nil {
+		switch msg.(type) {
+		case tea.KeyMsg, setupTick, setupSaved:
+			_, cmd := m.wizard.Update(msg)
+			if m.wizard.canceled {
+				m.wizard = nil
+				return m, nil
+			}
+			return m, cmd
+		case tea.WindowSizeMsg:
+			m.wizard.Update(msg)
+		}
+	}
 	switch v := msg.(type) {
 	case folderExit:
 		cmd := m.requestExit()

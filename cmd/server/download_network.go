@@ -93,6 +93,10 @@ func readNetworkKey(s string) ([]byte, error) {
 			s = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
 		}
 	}
+	return deriveNetworkKey(s)
+}
+
+func deriveNetworkKey(s string) ([]byte, error) {
 	if strings.TrimSpace(s) == "" || !utf8.ValidString(s) || len(s) > 1024 || strings.ContainsAny(s, "\r\n\x00") {
 		return nil, errors.New("use a nonempty single-line network phrase of at most 1024 bytes")
 	}

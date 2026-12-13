@@ -56,6 +56,8 @@ func run() error {
 			return launchMode(os.Args[1:])
 		}
 		switch os.Args[1] {
+		case "--setup":
+			return downloadsCommand(os.Args[1:])
 		case "--service":
 			return downloadsCommand(append([]string{"background"}, os.Args[2:]...))
 		case "--tray":

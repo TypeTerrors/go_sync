@@ -62,7 +62,7 @@ gosync downloads start|stop            Manage the standalone background host
 gosync downloads host                  Run the standalone host in the foreground
 gosync --mode=terminal --network -     Set a shared LAN phrase privately
     [--lan-interface NAME]             Limit Named LAN to one local interface
-gosync --mode=terminal --setup         Optional local or invitation-only setup
+gosync --setup                         Solo, Cascade or Folder Sync
 gosync downloads invite --name NAME --out NEW_DIR
 gosync downloads join --identity DIR   Enroll a fresh profile with an invitation
 
@@ -99,7 +99,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		flags.Var(lanInterfaceFlag{&o}, "lan-interface", "Exact local interface name for Named LAN (gosync peer interfaces)")
 	}
 	if o.action == "" || o.action == "desktop" {
-		flags.BoolVar(&o.setup, "setup", false, "Choose local-only, invitation-only or existing setup on first launch")
+		flags.BoolVar(&o.setup, "setup", false, "Review and apply a new setup without changing existing profiles")
 	}
 	switch o.action {
 	case "status", "attach", "shutdown", "background", "list", "start", "search":
@@ -195,7 +195,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 			givenNetwork = true
 		}
 	})
-	if o.setup && (o.explicit || o.config != "" || o.state != "" || givenNetwork || o.link != nil) {
+	if o.setup && (o.explicit || o.config != "" || o.state != "" || givenNetwork || o.link != nil || o.jobID != "" || o.deviceID != "") {
 		return o, errors.New("--setup requires the default device, without --network or selectors")
 	}
 	if o.link != nil && (o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "" || o.config != "" || o.state != "") {
@@ -281,6 +281,9 @@ func terminalExit(ctx context.Context, err error) error {
 func (o downloadOptions) execute(ctx context.Context) error {
 	if o.action == "desktop" {
 		return openDesktop(ctx, o)
+	}
+	if o.setup {
+		return runSetup(ctx)
 	}
 	if err := o.resolve(ctx); err != nil {
 		if errors.Is(err, context.Canceled) {
@@ -380,7 +383,11 @@ func (o downloadOptions) execute(ctx context.Context) error {
 				return errors.New("that download or device is no longer available")
 			}
 		}
-		return cascade.RunAt(ctx, c, settings, catalog.Search, o.jobID, o.deviceID)
+		dir, err := peerprofile.Dir()
+		if err != nil {
+			return err
+		}
+		return cascade.RunAt(ctx, c, settings, catalog.Search, o.jobID, o.deviceID, setupOptions(dir, true))
 	}
 
 	ctx, stop := context.WithTimeout(ctx, 30*time.Second)

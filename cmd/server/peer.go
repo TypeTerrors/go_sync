@@ -29,7 +29,7 @@ gosync --mode=terminal       Open search and transfers on this peer
 gosync --mode=terminal --network -    Set the shared LAN phrase privately
     [--lan-interface NAME]            Use one interface for Named LAN discovery and transfers
 gosync peer interfaces               List eligible interfaces without starting a peer
-gosync --mode=terminal --setup        Optional local-only or invitation setup
+gosync --setup               Choose Solo, Cascade or Folder Sync in the terminal
 gosync --mode=desktop        Open the installed native tray
 gosync --mode=background     Start this peer or return its current status
 gosync peer status [--json]  Inspect without starting anything
@@ -234,7 +234,7 @@ func (o *downloadOptions) resolve(ctx context.Context) error {
 		}
 		var s peerprofile.Selection
 		if o.action == "" && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
-			s, err = pickStartup(ctx, dir, o.setup)
+			s, err = pickStartup(ctx, dir)
 		} else {
 			s, err = peerprofile.Resolve(dir)
 		}

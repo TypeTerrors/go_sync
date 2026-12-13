@@ -58,7 +58,7 @@ def exercise(binary, interface):
                 ui.wait("Keyboard shortcuts")
                 ui.send(DOWN * 3 + "\r")
                 ui.wait("› Receiving")
-                ui.send(UP + "\r")
+                ui.send(UP * 2 + "\r")
                 for expected in (
                     "Interface",
                     interface,

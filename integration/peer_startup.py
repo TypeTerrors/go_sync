@@ -88,6 +88,8 @@ def launch_modes(binary):
         with lab.terminal("Atlas", "--mode=terminal", "--setup") as term:
             term.wait("Use this computer only")
             term.send("\r")
+            term.wait("Review setup")
+            term.send("a")
             term.wait("Search or paste")
             host = peer("status")
             assert host["local_only"] and not host["discovery"]

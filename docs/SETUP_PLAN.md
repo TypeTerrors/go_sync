@@ -4,10 +4,10 @@ Work from `feature/cascade-downloads` at `50da724` in a separate local branch. K
 
 ## 1. Make setup optional and transactional
 
-- [ ] Connect `gosync --setup` and the terminal setup entry to a real Bubble Tea wizard. Keep bare launch, automatic service attachment and legacy profile selection working. Treat existing profiles as distinct from new ones. Never rewrite one while trying a preset.
-- [ ] Offer **Solo**, **Cascade** and **Folder Sync**. Place choices and plain language on the left, an animated example on the right. Include visible Previous, Next, keyboard controls, a static option and a readable fallback for smaller terminals.
-- [ ] Show a summary and require explicit Apply. Moving, editing, going back and cancelling must leave files, listeners and autostart unchanged. Reject bad inputs without starting a different mode. Test fresh and existing homes through a real terminal.
-- [ ] Solo keeps downloads on this device. Cascade uses a private group, an origin chosen by starting each download, one or more receiving services, verified relays and independent copies. Show at least two labeled destinations. Folder Sync uses trusted identities and a seed or empty join folder. Explain that creates, edits, renames and deletions continue to propagate. A project is one example. Use the existing engines and never silently enable Open LAN from the wizard.
+- [x] Connect `gosync --setup` and the terminal setup entry to a real Bubble Tea wizard. Keep bare launch, automatic service attachment and legacy profile selection working. Treat existing profiles as distinct from new ones. Never rewrite one while trying a preset.
+- [x] Offer **Solo**, **Cascade** and **Folder Sync**. Place choices and plain language on the left, an animated example on the right. Include visible Previous, Next, keyboard controls, a static option and a readable fallback for smaller terminals.
+- [x] Show a summary and require explicit Apply. Moving, editing, going back and cancelling must leave files, listeners and autostart unchanged. Reject bad inputs without starting a different mode. Test fresh and existing homes through a real terminal.
+- [x] Solo keeps downloads on this device. Cascade uses a private group, an origin chosen by starting each download, one or more receiving services, verified relays and independent copies. Show at least two labeled destinations. Folder Sync uses trusted identities and a seed or empty join folder. Explain that creates, edits, renames and deletions continue to propagate. A project is one example. Use the existing engines and never silently enable Open LAN from the wizard.
 
 ## 2. Route a single job to multiple receivers
 
@@ -29,4 +29,8 @@ Work from `feature/cascade-downloads` at `50da724` in a separate local branch. K
 
 ## Evidence
 
-Record each completed phase here with its test entry points and observed results.
+### Setup
+
+- Linux ARM64, isolated private test networks. `integration/setup_wizard.py` drove the real binary in a PTY. Preview, cancel and Back left the profile absent with no sockets. Applied Solo survived a bare restart. In-app setup preserved the selected peer. Two Named LAN peers discovered each other and verified delivery. Two invited Folder Sync peers exchanged creates, edits, renames and deletion after rejecting a nonempty join.
+- The private synthetic torrent recovery test in `integration/peer_sources.py --solo-recovery` repaired an interrupted Solo download and matched all 30 files. Native service attachment, terminal hangup and 72 × 20 menu navigation passed.
+- Wizard and profile tests ran twice with the Go race detector. The tests cover concurrent Apply, a redirected profile slot, missing volumes, unsafe folders, invalid identities, masked input, reduced motion and a hidden review on a small screen. The wizard never installs a login item. A separate profile is created when an existing profile is present.

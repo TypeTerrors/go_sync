@@ -328,6 +328,27 @@ func canonical(name string) (string, error) {
 }
 
 func (m *Manager) destination(folder string) (string, error) {
+	return validateFolder(folder, append([]string{m.cfg.StateDir}, m.cfg.Reserved...)...)
+}
+
+// SetupFolder applies the same storage checks as a transfer, without
+// creating the folder. Only a new local download inbox may be absent.
+func SetupFolder(folder string, mustExist bool, protected ...string) (string, error) {
+	path, err := validateFolder(folder, protected...)
+	if err != nil {
+		return "", err
+	}
+	dir, err := (location{Folder: path}).open(0)
+	if err != nil {
+		if !mustExist && errors.Is(err, os.ErrNotExist) && !unavailableMount(path) {
+			return path, nil
+		}
+		return "", err
+	}
+	return path, dir.Close()
+}
+
+func validateFolder(folder string, protected ...string) (string, error) {
 	if folder == "" || !filepath.IsAbs(folder) {
 		return "", errors.New("choose an absolute download folder")
 	}
@@ -335,7 +356,7 @@ func (m *Manager) destination(folder string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	for _, reserved := range append([]string{m.cfg.StateDir}, m.cfg.Reserved...) {
+	for _, reserved := range protected {
 		if reserved == "" {
 			continue
 		}

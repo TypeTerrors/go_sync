@@ -105,6 +105,9 @@ func canvas(lines []string, width int) string {
 }
 
 func (m model) View() string {
+	if m.wizard != nil {
+		return m.wizard.View()
+	}
 	if m.exit != nil {
 		return m.exitView()
 	}

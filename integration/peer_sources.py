@@ -171,6 +171,9 @@ def solo_recovery(binary):
         with Lab.terminal(lab, MAC, "--mode=terminal", "--setup") as ui:
             ui.wait("Use this computer only")
             ui.send("\r")
+            ui.wait("Review setup")
+            ui.send("a")
+            ui.wait("Search or paste")
             ui.wait("Local downloads only")
             initial = status(lab, MAC)
             assert initial["local_only"] and not initial["discovery"] and initial["role"] == "interactive"

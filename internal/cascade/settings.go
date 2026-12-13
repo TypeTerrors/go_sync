@@ -16,6 +16,7 @@ const (
 	settingDestinations
 	settingSources
 	settingConnection
+	settingSetup
 	settingCount
 )
 
@@ -57,6 +58,12 @@ func (m *model) openSetting() tea.Cmd {
 	case settingConnection:
 		m.page = pageConnection
 		return m.readHost
+	case settingSetup:
+		if m.setupOptions.Apply != nil {
+			m.wizard = newWizard(m.ctx, m.setupOptions, true)
+			m.wizard.width, m.wizard.height = m.width, m.height
+			return m.wizard.Init()
+		}
 	}
 	return nil
 }
@@ -107,14 +114,17 @@ func (m model) settingsView(body []string) string {
 		settingDestinations: {"Destinations", inbox, "Change your inbox or choose which folders a sender can request."},
 		settingSources:      {"Search sources", sources, "Choose which sites GoSync searches."},
 		settingConnection:   {"Connection details", m.connectionLabel(), "Check who can connect and view device information."},
+		settingSetup:        {"Setup wizard", "New profile", "Save a separate Solo, Cascade or Folder Sync profile."},
 	}
 	start := m.firstSetting()
-	if m.interactive() {
-		body[7] = dim("  This terminal sends your downloads to services.")
-		body[8] = dim("  Files started on other devices stay there.")
+	if m.host.LocalOnly {
+		body[9] = dim("  This computer keeps its own downloads. GoSync sharing is off.")
+	} else if m.interactive() {
+		body[9] = dim("  This terminal sends your downloads to services.")
+		body[10] = dim("  Files started on other devices stay there.")
 	}
 	for i, row := range rows {
-		if i < start {
+		if i < start || i == settingSetup && m.setupOptions.Apply == nil {
 			continue
 		}
 		prefix := "    "
@@ -122,7 +132,7 @@ func (m model) settingsView(body []string) string {
 			prefix = "  › "
 		}
 		line := pad(prefix+row.title, 28) + pad(clean(row.value, w-33), w-33) + "  →  "
-		body[3+2*(i-start)] = selectLine(line, i == m.settingsRow, w)
+		body[2+2*(i-start)] = selectLine(line, i == m.settingsRow, w)
 	}
 	body[11] = rule(w)
 	body[12] = dim("  " + rows[m.settingsRow].hint)

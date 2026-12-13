@@ -3,76 +3,283 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode"
 
 	"github.com/TypeTerrors/go_sync/internal/cascade"
+	"github.com/TypeTerrors/go_sync/internal/downloads"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
+	"github.com/mattn/go-isatty"
 )
 
-func pickStartup(ctx context.Context, dir string, setup bool) (peerprofile.Selection, error) {
+func pickStartup(ctx context.Context, dir string) (peerprofile.Selection, error) {
 	choices, err := peerprofile.Choices(dir)
 	if err != nil {
 		return peerprofile.Selection{}, err
 	}
-	if len(choices) == 1 {
-		return choices[0], nil
-	}
-	if len(choices) == 0 && !setup {
+	switch len(choices) {
+	case 0:
 		return peerprofile.Selection{Profile: filepath.Join(dir, "cascade")}, nil
+	case 1:
+		return choices[0], nil
 	}
 	var labels []string
 	for _, s := range choices {
-		kind := "Folder sync"
+		kind := "Folder Sync"
 		if s.Profile != "" {
 			kind = "Downloads"
 		}
 		labels = append(labels, kind+"  ·  "+s.Path())
 	}
-	if len(labels) == 0 {
-		labels = []string{cascade.LocalOnly, cascade.CreateGroup, cascade.JoinGroup}
-	}
-	index, identity, err := cascade.Setup(ctx, labels)
+	index, err := cascade.ChooseProfile(ctx, labels)
 	if err != nil {
 		return peerprofile.Selection{}, err
 	}
-	if len(choices) > 0 {
-		s := choices[index]
-		return s, peerprofile.Save(dir, s)
+	s := choices[index]
+	return s, peerprofile.Save(dir, s)
+}
+
+// Setup never edits a running peer. From Settings it only saves another
+// profile. A separate invocation can open it without promoting this terminal.
+func setupOptions(dir string, existing bool) cascade.SetupOptions {
+	return cascade.SetupOptions{Existing: existing, Apply: func(ctx context.Context, p cascade.SetupPlan) (cascade.SetupResult, error) {
+		return applySetup(ctx, dir, p, existing)
+	}}
+}
+
+func runSetup(ctx context.Context) error {
+	if !isatty.IsTerminal(os.Stdin.Fd()) || !isatty.IsTerminal(os.Stdout.Fd()) {
+		return errors.New("open gosync --setup in a terminal")
 	}
-	if strings.HasPrefix(identity, "~/") {
+	dir, err := peerprofile.Dir()
+	if err != nil {
+		return err
+	}
+	exists, err := hasProfile(dir)
+	if err != nil {
+		return err
+	}
+	s, service, err := cascade.Configure(ctx, setupOptions(dir, exists))
+	if errors.Is(err, context.Canceled) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if s.Config != "" {
+		return runDaemon(s.Args(), false)
+	}
+	o := downloadOptions{profile: downloadProfile(s.Profile), explicit: true}
+	if service {
+		o.action = "background"
+		c, err := o.attach(ctx)
+		if err != nil {
+			return err
+		}
+		c.Close()
+		o.action = ""
+	}
+	return o.execute(ctx)
+}
+
+func hasProfile(dir string) (bool, error) {
+	choices, err := peerprofile.Choices(dir)
+	if err != nil || len(choices) != 0 {
+		return len(choices) > 0, err
+	}
+	// Source preferences alone do not configure a host. Never reuse a
+	// partial profile or overwrite an existing host's settings.
+	for _, file := range []string{"host-options.json", "state", "host.log", "group"} {
+		if _, err := os.Lstat(filepath.Join(dir, "cascade", file)); err == nil {
+			return true, nil
+		} else if !os.IsNotExist(err) {
+			return false, err
+		}
+	}
+	return false, nil
+}
+
+func setupPath(path string) (string, error) {
+	if strings.IndexFunc(path, func(r rune) bool { return !unicode.IsPrint(r) }) >= 0 {
+		return "", errors.New("choose a printable path")
+	}
+	if strings.HasPrefix(path, "~/") {
 		home, err := os.UserHomeDir()
 		if err != nil {
-			return peerprofile.Selection{}, err
+			return "", err
 		}
-		identity = filepath.Join(home, identity[2:])
+		path = home + path[1:]
 	}
-	s := peerprofile.Selection{Profile: filepath.Join(dir, "cascade")}
-	lock, err := peerprofile.Lock(ctx, s.Profile)
+	if !filepath.IsAbs(path) {
+		return "", errors.New("choose an absolute path or start with ~/")
+	}
+	return path, nil
+}
+
+func validateSetup(dir string, p cascade.SetupPlan) (folder, identity string, lan *lanSettings, err error) {
+	folder, err = setupPath(p.Folder)
+	if err != nil {
+		return
+	}
+	if p.Trust == cascade.JoinGroup {
+		identity, err = setupPath(p.Identity)
+		if err != nil {
+			return
+		}
+	}
+	folder, err = downloads.SetupFolder(folder, p.Preset == cascade.FolderSync, dir, identity)
+	if err != nil {
+		return
+	}
+	lan, err = setupTrust(p, folder)
+	return
+}
+
+func setupTrust(p cascade.SetupPlan, folder string) (*lanSettings, error) {
+	switch p.Preset {
+	case cascade.Solo:
+		if p.Trust != "" || p.Receive != "" {
+			return nil, errors.New("Solo uses this computer only")
+		}
+	case cascade.Cascade:
+		if p.Receive != "" && p.Receive != "automatic" && p.Receive != "manual" {
+			return nil, errors.New("choose a receiving policy")
+		}
+		switch p.Trust {
+		case cascade.NamedLAN:
+			key, err := deriveNetworkKey(p.Phrase)
+			if err != nil {
+				return nil, err
+			}
+			return &lanSettings{Mode: "named", Key: key}, nil
+		case cascade.CreateGroup, cascade.JoinGroup:
+		default:
+			return nil, errors.New("choose a private network or invitation")
+		}
+	case cascade.FolderSync:
+		if p.Trust != cascade.CreateGroup && p.Trust != cascade.JoinGroup || p.Receive != "" {
+			return nil, errors.New("choose a private Folder Sync group")
+		}
+		if len(p.FolderID) > 128 || p.FolderID == "" || strings.IndexFunc(p.FolderID, func(r rune) bool {
+			return !(unicode.IsLetter(r) || unicode.IsNumber(r) || strings.ContainsRune("-_.", r))
+		}) >= 0 {
+			return nil, errors.New("use a short folder ID with letters, digits, dots, - or _")
+		}
+		if p.Trust == cascade.JoinGroup {
+			entries, err := os.ReadDir(folder)
+			if err != nil {
+				return nil, err
+			}
+			if len(entries) != 0 {
+				return nil, errors.New("join with an empty folder to keep existing files safe")
+			}
+		}
+	default:
+		return nil, errors.New("unknown preset")
+	}
+	return nil, nil
+}
+
+func applySetup(ctx context.Context, dir string, p cascade.SetupPlan, existing bool) (cascade.SetupResult, error) {
+	var s cascade.SetupResult
+	folder, identity, lan, err := validateSetup(dir, p)
+	if err != nil {
+		return s, err
+	}
+	if err = ctx.Err(); err != nil {
+		return s, err
+	}
+	lock, err := peerprofile.Lock(ctx, dir)
 	if err != nil {
 		return s, err
 	}
 	defer lock.Close()
-	// A second launcher might have completed setup while the prompt was open.
-	current, err := peerprofile.Choices(dir)
+	// A bare launch uses the profile lock rather than the chooser lock.
+	if !existing {
+		launch, err := peerprofile.LockNew(ctx, filepath.Join(dir, "cascade"))
+		if err != nil {
+			return s, err
+		}
+		defer launch.Close()
+		taken, err := hasProfile(dir)
+		if err != nil {
+			return s, err
+		}
+		if taken {
+			return s, errors.New("another window finished setup, reopen to choose a peer")
+		}
+	}
+	// Prepare new identities under an unpublished, private path. Failed
+	// validation cannot leave a joinable half-profile in the default slot.
+	root, err := os.MkdirTemp(dir, "profile-")
 	if err != nil {
 		return s, err
 	}
-	if len(current) != 0 {
-		if len(current) == 1 && identity == "" {
-			return current[0], nil
+	keep := false
+	defer func() {
+		if !keep {
+			_ = os.RemoveAll(root)
 		}
-		return s, errors.New("another window finished setup, reopen to choose a peer")
+	}()
+	draft := downloadProfile(root)
+	if err = draft.initialize(identity, lan); err != nil {
+		return s, fmt.Errorf("prepare identity: %w", err)
 	}
-	if labels[index] == cascade.LocalOnly {
-		if err = statefile.Write(filepath.Join(s.Profile, "host-options.json"), map[string]string{"local-only": "true"}); err != nil {
+	if p.Preset == cascade.FolderSync {
+		s.Config = draft.path("peer.json")
+		args := []string{"--config", s.Config, "--sync-folder", folder, "--state-dir", draft.path("state"), "--identity", draft.path("group", "identity"), "--folder-id", p.FolderID, "--receive-mode", "off"}
+		// An empty join requires no bootstrap. The normal engine refuses a
+		// folder populated after review instead of archiving user data.
+		if p.Trust == cascade.CreateGroup {
+			args = append(args, "--bootstrap", "seed")
+		}
+		if err = initWorkspace(args, io.Discard); err != nil {
 			return s, err
 		}
+		if !existing {
+			target := filepath.Join(dir, "default.json")
+			if err = os.Link(s.Config, target); err != nil {
+				return s, err
+			}
+			_ = os.Remove(s.Config)
+			s.Config = target
+		}
+		if p.Trust == cascade.CreateGroup {
+			s.Authority = draft.path("group", "authority")
+		}
+		keep = true
+		return s, nil
 	}
-	if err = downloadProfile(s.Profile).init(identity); err != nil {
+	options := map[string]string{"folder": folder}
+	if p.Preset == cascade.Solo {
+		options["local-only"] = "true"
+	}
+	if p.Receive != "" {
+		options["receive-mode"] = p.Receive
+	}
+	if err = statefile.Write(draft.path("host-options.json"), options); err != nil {
 		return s, err
 	}
-	return s, peerprofile.Save(dir, s)
+	if existing {
+		keep = true
+		s.Profile = root
+		return s, nil
+	}
+	profile := downloadProfile(filepath.Join(dir, "cascade"))
+	// Publish policy before identity so even a concurrent explicit launcher
+	// cannot start a Solo profile with a sharing policy.
+	if err = os.Link(draft.path("host-options.json"), profile.path("host-options.json")); err != nil {
+		return s, err
+	}
+	if err = os.Rename(draft.path("group"), profile.path("group")); err != nil {
+		_ = os.Remove(profile.path("host-options.json"))
+		return s, err
+	}
+	s.Profile = string(profile)
+	return s, nil
 }

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -95,7 +96,9 @@ func parseConfigFlags(flags *flag.FlagSet, args []string) error {
 	}
 	return flags.Parse(args)
 }
-func initCommand(args []string) error {
+func initCommand(args []string) error { return initWorkspace(args, os.Stdout) }
+
+func initWorkspace(args []string, output io.Writer) error {
 	flags := flag.NewFlagSet("init", flag.ContinueOnError)
 	config := flags.String("config", "", "New YAML or JSON config (default: user config directory/gosync/default.yaml)")
 	folder := flags.String("sync-folder", "", "Folder to synchronize")
@@ -243,25 +246,25 @@ func initCommand(args []string) error {
 		return closeErr
 	}
 	saved = true
-	fmt.Printf("Created %s\nShared folder: %s\nState: %s\n", configPath, root, statePath)
+	fmt.Fprintf(output, "Created %s\nShared folder: %s\nState: %s\n", configPath, root, statePath)
 	if *receiveMode == "automatic" {
 		if incoming == "" {
-			fmt.Println("Incoming transfers: unavailable because no home directory is configured. Set receive-folder explicitly to enable automatic receiving; permanent synchronization remains available.")
+			fmt.Fprintln(output, "Incoming transfers: unavailable because no home directory is configured. Set receive-folder explicitly to enable automatic receiving; permanent synchronization remains available.")
 		} else {
-			fmt.Printf("Incoming transfers: automatic, in separate folders under %s (no per-transfer approval).\n", incoming)
+			fmt.Fprintf(output, "Incoming transfers: automatic, in separate folders under %s (no per-transfer approval).\n", incoming)
 		}
 	} else {
-		fmt.Printf("Incoming transfers: %s.\n", *receiveMode)
+		fmt.Fprintf(output, "Incoming transfers: %s.\n", *receiveMode)
 	}
 	if lan {
-		fmt.Printf("LAN mode: automatic mDNS discovery in group %s; connections are unencrypted and peers are not authenticated.\n", *folderID)
+		fmt.Fprintf(output, "LAN mode: automatic mDNS discovery in group %s; connections are unencrypted and peers are not authenticated.\n", *folderID)
 	} else {
-		fmt.Printf("Mutual TLS enabled; use folder ID %s on the other peers.\n", *folderID)
+		fmt.Fprintf(output, "Mutual TLS enabled; use folder ID %s on the other peers.\n", *folderID)
 	}
 	if defaultPath, err := defaultConfigPath(); err == nil && filepath.Clean(configPath) == filepath.Clean(defaultPath) {
-		fmt.Println("Start syncing: gosync")
+		fmt.Fprintln(output, "Start syncing: gosync")
 	} else {
-		fmt.Printf("Start syncing: gosync --config %q\n", configPath)
+		fmt.Fprintf(output, "Start syncing: gosync --config %q\n", configPath)
 	}
 	return nil
 }

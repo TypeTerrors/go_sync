@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Use actual setup screens, synthetic homes and an isolated test LAN."""
+
+import argparse
+import json
+import os
+import secrets
+import signal
+from pathlib import Path
+
+from peer_lab import Lab, until
+from peer_navigation import DOWN, ESC, F2, UP
+from peer_roles import status, stopped
+
+RIGHT = "\x1b[C"
+LEFT = "\x1b[D"
+
+
+def fresh(lab, *names):
+    for name in names:
+        lab.home(name).mkdir()
+        lab.ports[name] = 0
+
+
+def press(ui, keys, expected):
+    ui.send(keys, 0.08)
+    ui.wait(expected, 6)
+
+
+def no_peer(lab, name, ui):
+    assert not lab.profile(name).parent.exists(), "preview changed settings"
+    home = lab.home(name)
+    assert not any(home.rglob("*.service")) and not any(home.rglob("*.plist"))
+    process = Path("/proc") / str(ui.process.pid)
+    if (process / "fd").exists():
+        for file in (process / "fd").iterdir():
+            try:
+                assert not os.readlink(file).startswith("socket:"), (
+                    "setup opened a socket"
+                )
+            except FileNotFoundError:
+                pass
+    assert not status(lab, name)["running"]
+
+
+def preview_and_solo(binary):
+    with Lab(binary) as lab:
+        name = "Studio"
+        fresh(lab, name)
+        with lab.terminal(name, "--setup", cols=72, rows=20) as ui:
+            ui.wait("Use this computer only")
+            no_peer(lab, name, ui)
+            press(ui, RIGHT, "NAS → Movies")
+            assert "Mini → TV" in ui.text() and "Named LAN" in ui.text()
+            before = ui.text()
+            ui.wait(lambda screen: screen != before)
+            press(ui, RIGHT, "Deletions sync too")
+            press(ui, LEFT, "Origin for this download")
+            press(ui, "\r", "Set a private phrase")
+            no_peer(lab, name, ui)
+            press(ui, "1\r", "Review setup")
+            press(ui, "\r", "Apply")
+            no_peer(lab, name, ui)
+            press(ui, ESC, "Use this computer only")
+            ui.send("q", 0)
+            assert ui.process.wait(timeout=5) == 0
+        assert not lab.profile(name).parent.exists()
+        with lab.terminal(name, "--mode=terminal", "--setup") as ui:
+            ui.wait("Use this computer only")
+            press(ui, "m", "Static")
+            press(ui, " ", "Keep edit")
+            press(ui, "\x15~/Local\r", "~/Local")
+            press(ui, "\r", "Review setup")
+            no_peer(lab, name, ui)
+            press(ui, "a", "Search or paste")
+            ui.wait("Local downloads only")
+            first = status(lab, name)
+            assert first["local_only"] and not first["discovery"]
+            assert lab.downloads(name, "list")["folder"] == str(
+                lab.home(name) / "Local"
+            )
+            press(ui, F2 + "4", "Setup wizard")
+            press(ui, UP + "\r", "Use this computer only")
+            press(ui, "2", "NAS → Movies")
+            press(ui, ESC, "Settings   /   This device")
+            assert not list(lab.profile(name).parent.glob("profile-*"))
+            press(ui, "\r", "Use this computer only")
+            press(ui, "\r", "Save a separate profile")
+            press(ui, "a", "previous profile")
+            press(ui, "\r", "Settings   /   This device")
+            assert len(list(lab.profile(name).parent.glob("profile-*"))) == 1
+            assert status(lab, name)["pid"] == first["pid"]
+        stopped(lab, name)
+        with lab.terminal(name) as ui:
+            ui.wait("Local downloads only")
+            assert (
+                status(lab, name)["downloads"]["device"]["id"]
+                == first["downloads"]["device"]["id"]
+            )
+        stopped(lab, name)
+        print(
+            "PASS · no writes, sockets or autostart in preview, cancel, Solo, extra profile and bare restart"
+        )
+
+
+def cascade(binary):
+    with Lab(binary) as lab:
+        phrase = secrets.token_hex(28)
+        fresh(lab, "Origin", "Vault")
+        for name in ("Vault", "Origin"):
+            with lab.terminal(name, "--setup") as ui:
+                ui.wait("Setup wizard")
+                press(ui, "2", "NAS → Movies")
+                if name == "Vault":
+                    press(ui, " ", "Receive automatically")
+                press(ui, DOWN * 2 + " ", "Private phrase")
+                ui.send(phrase, 0.1)
+                assert phrase.encode() not in ui.raw
+                press(ui, "\r\r", "Review setup")
+                assert phrase.encode() not in ui.raw
+                no_peer(lab, name, ui)
+                press(ui, "a", "Search or paste")
+                current = status(lab, name)
+                assert current["lan"] == "named" and current["discovery"]
+                assert current["role"] == (
+                    "service" if name == "Vault" else "interactive"
+                )
+                for path in lab.profile(name).rglob("*"):
+                    if path.is_file() and path.suffix in {".json", ".log"}:
+                        assert phrase.encode() not in path.read_bytes()
+                if name == "Origin":
+                    peer = status(lab, "Vault")
+                    assert peer["role"] == "service"
+                    ui.wait("Automatic copies", 14)
+                    press(ui, lab.feed.url("Sketch") + "\r", "Sketch.bin")
+                    job = lab.downloads(name, "list")["jobs"][0]["id"]
+                    lab.verify(job, "Origin", "Vault")
+                    ui.wait("Safe to disconnect", 18)
+                assert phrase.encode() not in ui.raw
+        stopped(lab, "Origin")
+        assert status(lab, "Vault")["running"]
+        print(
+            "PASS · hidden Named LAN phrase, persistent receiving service, discovery, transfer and signed handoff"
+        )
+
+
+def sync(binary):
+    with Lab(binary) as lab:
+        fresh(lab, "Seed", "Join")
+        root = lab.home("Seed") / "Work"
+        other = lab.home("Join") / "Work"
+        root.mkdir()
+        other.mkdir()
+        (root / "note.txt").write_text("first")
+        with lab.terminal("Seed", "--setup") as ui:
+            ui.wait("Setup wizard")
+            press(ui, "3" + DOWN + " ", "Keep edit")
+            press(ui, "~/Work\r\r", "Review setup")
+            ui.wait("delete shared files")
+            no_peer(lab, "Seed", ui)
+            press(ui, "a", "Private authority")
+            profile = lab.profile("Seed").parent / "default.json"
+            config = json.loads(profile.read_text())
+            assert config["receive-mode"] == "off" and not config.get("insecure")
+            issuer = Path(config["tls-ca"]).parent.parent / "authority"
+            lab.run(
+                "Seed",
+                "trust",
+                "issue",
+                "--authority",
+                issuer,
+                "--name",
+                "Join",
+                "--out",
+                lab.home("Join") / "Invitation",
+            )
+            press(ui, "\r", "GoSync listening")
+            with lab.terminal("Join", "--setup") as join:
+                join.wait("Setup wizard")
+                press(join, "3 ", "Join a group")
+                press(join, DOWN + " ~/Work\r", "~/Work")
+                press(join, DOWN * 2 + " ~/Invitation\r\r", "Review setup")
+                protect = other / "unrelated"
+                protect.write_text("original")
+                press(join, "a", "empty folder")
+                assert protect.read_text() == "original"
+                assert not (lab.profile("Join").parent / "default.json").exists()
+                protect.unlink()
+                press(join, "\r", "Review setup")
+                press(join, "a", "Saved")
+                join.send(ESC, 0)
+                assert join.process.wait(timeout=5) == 0
+            # Both copies run on one machine, so use a second port.
+            target = lab.profile("Join").parent / "default.json"
+            saved = json.loads(target.read_text())
+            assert saved["folder-id"] == config["folder-id"]
+            assert (
+                Path(config["tls-key"]).read_bytes()
+                != Path(saved["tls-key"]).read_bytes()
+            )
+            assert (
+                Path(config["tls-ca"]).read_bytes()
+                == Path(saved["tls-ca"]).read_bytes()
+            )
+            with lab.terminal("Join", "--config", target, "--port", "50052") as second:
+                second.wait("GoSync listening")
+                note = other / "note.txt"
+                until(
+                    "seed appears",
+                    lambda: note.exists() and note.read_text() == "first",
+                    20,
+                )
+                note.write_text("second")
+                until(
+                    "reverse edit", lambda: (root / "note.txt").read_text() == "second"
+                )
+                note.rename(other / "renamed.txt")
+                until(
+                    "rename",
+                    lambda: (
+                        (root / "renamed.txt").exists()
+                        and not (root / "note.txt").exists()
+                    ),
+                )
+                (root / "renamed.txt").unlink()
+                until("deletion", lambda: not (other / "renamed.txt").exists())
+                second.process.send_signal(signal.SIGTERM)
+                second.process.wait(timeout=6)
+            ui.process.send_signal(signal.SIGTERM)
+            ui.process.wait(timeout=6)
+        print(
+            "PASS · private Folder Sync seed, rejected populated join, empty join, changes both ways and deletion"
+        )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    args = parser.parse_args()
+    if (
+        not __debug__
+        or os.getenv("GOSYNC_PRIVATE_LAN") != "1"
+        or os.uname().nodename != "Atlas"
+    ):
+        raise SystemExit(
+            "Run with docs/demo/isolated.sh and the terminal test dependencies"
+        )
+    for key in list(os.environ):
+        if key.startswith("GOSYNC_"):
+            del os.environ[key]
+    for check in (preview_and_solo, cascade, sync):
+        check(args.binary.resolve(strict=True))

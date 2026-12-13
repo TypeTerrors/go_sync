@@ -6,116 +6,61 @@ import (
 	"strings"
 
 	"github.com/TypeTerrors/go_sync/internal/catalog"
-	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
 
-type setup struct {
-	choices []string
-	row     int
-	prompt  *textinput.Model
-	done    bool
-	width   int
+// A legacy installation can contain multiple unselected profiles. Picking
+// one never creates a new identity or goes through the setup wizard.
+type chooser struct {
+	choices    []string
+	row, width int
+	done       bool
 }
 
-func (setup) Init() tea.Cmd { return nil }
-func (m setup) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (chooser) Init() tea.Cmd { return nil }
+func (m chooser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch key := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = max(20, key.Width-8)
 	case tea.KeyMsg:
-		if key.String() == "ctrl+c" {
+		switch key.String() {
+		case "ctrl+c", "esc", "q":
+			return m, tea.Quit
+		case "up", "k":
+			m.row = max(0, m.row-1)
+		case "down", "j":
+			m.row = min(len(m.choices)-1, m.row+1)
+		case "enter":
+			m.done = true
 			return m, tea.Quit
 		}
-		if m.prompt != nil {
-			switch key.String() {
-			case "esc":
-				m.prompt = nil
-				return m, nil
-			case "enter":
-				if strings.TrimSpace(m.prompt.Value()) != "" {
-					m.done = true
-					return m, tea.Quit
-				}
-			}
-		} else {
-			switch key.String() {
-			case "esc", "q":
-				return m, tea.Quit
-			case "up", "k":
-				m.row = max(0, m.row-1)
-			case "down", "j":
-				m.row = min(len(m.choices)-1, m.row+1)
-			case "enter":
-				if m.choices[m.row] == JoinGroup {
-					t := textinput.New()
-					t.Width = min(64, m.width-4)
-					t.Prompt = "› "
-					t.Placeholder = "Private invitation directory"
-					m.prompt = &t
-					return m, t.Focus()
-				}
-				m.done = true
-				return m, tea.Quit
-			}
-		}
-	}
-	if m.prompt != nil {
-		t, cmd := m.prompt.Update(msg)
-		m.prompt = &t
-		return m, cmd
 	}
 	return m, nil
 }
-
-const (
-	LocalOnly   = "Use this computer only"
-	CreateGroup = "Create a group"
-	JoinGroup   = "Join a group"
-)
-
-func (m setup) View() string {
-	accent := lipgloss.NewStyle().Foreground(lipgloss.Color("#72e0c5")).Bold(true)
-	muted := lipgloss.NewStyle().Foreground(lipgloss.Color("#9ba9be"))
-	hint := "Choose a profile. Existing transfers stay on their current peer."
-	if m.choices[0] == LocalOnly {
-		hint = "Download here or pair your devices. Folder sync is optional."
-	}
-	rows := []string{accent.Render("GoSync  /  This device"), "", hint, ""}
-	for i, label := range m.choices {
+func (m chooser) View() string {
+	rows := []string{strong(mint, "GoSync  /  This device"), "", "Choose a profile. Existing transfers stay on their current peer.", ""}
+	for i, choice := range m.choices {
 		if i == m.row {
-			rows = append(rows, accent.Render("› "+catalog.Clean(label)))
+			rows = append(rows, strong(mint, "› "+catalog.Clean(choice)))
 		} else {
-			rows = append(rows, "  "+catalog.Clean(label))
+			rows = append(rows, "  "+catalog.Clean(choice))
 		}
 	}
-	rows = append(rows, "")
-	if m.prompt != nil {
-		rows = append(rows, "Paste the directory received from the group owner.", m.prompt.View(), "")
-	}
-	rows = append(rows, muted.Render("↑↓  choose     Enter  continue     Esc  back"))
+	rows = append(rows, "", dim("↑↓  choose     Enter  continue     Esc  back"))
 	return lipgloss.NewStyle().Width(m.width).Margin(2, 4).Render(strings.Join(rows, "\n"))
 }
-
-// Setup returns the selected index and an optional local invitation path.
-func Setup(ctx context.Context, choices []string) (int, string, error) {
+func ChooseProfile(ctx context.Context, choices []string) (int, error) {
 	if len(choices) == 0 {
-		return 0, "", fmt.Errorf("no setup choices")
+		return 0, fmt.Errorf("no setup choices")
 	}
-	// The CLI already handles SIGINT and SIGTERM through ctx. A second
-	// signal handler can try to send a message after the event loop exits.
-	result, err := tea.NewProgram(setup{choices: choices, width: 76},
-		tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
+	result, err := tea.NewProgram(chooser{choices: choices, width: 76}, tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
 	if err != nil {
-		return 0, "", err
+		return 0, err
 	}
-	s := result.(setup)
+	s := result.(chooser)
 	if !s.done {
-		return 0, "", context.Canceled
+		return 0, context.Canceled
 	}
-	if s.prompt != nil {
-		return s.row, strings.TrimSpace(s.prompt.Value()), nil
-	}
-	return s.row, "", nil
+	return s.row, nil
 }
