@@ -166,6 +166,8 @@ The default builds fresh CLIs. To check release artifacts instead, add `--packag
 
 The test provisions a private CA, distinct identities and a fresh group under `~/.local/state/gosync-project-lan/`. Exercise a case-sensitive and a case-insensitive volume if possible. The controller reports the observed behavior of each volume. It checks both directions of atomic saves, executable permissions, exclusions, offline changes, restored versions, deletion, conflicts and filenames that differ only by case. It builds only verified fixture bytes in temporary directories outside sync with module downloads disabled. Stop on any failure and inspect the private test directories. Delete them and the controller’s printed temporary directory when finished. They contain test credentials.
 
+For the offline handoff, both services stop before the two editors replace different source files. Each edit preserves the original length and modification time. The test checks that both builds work after reconnect, nested secrets stay local and a rule for `/dist/` leaves `site/dist/kept.ts` accessible. A broken ignore file must block a rescan until repaired. A second reconnect must preserve both versions of a conflicting edit under the same conflict ID.
+
 ## Protected recovery
 
 Use four disposable machines, two per [project inventory](#private-project-handoff), plus a private Linux or macOS controller with Python 3.11+. Use separate test networks for the two pairs. Each host needs a unique address and SSH alias. Keep the controller and its storage inaccessible to both groups. Allow space for several full copies of the test file and the compilers’ caches.

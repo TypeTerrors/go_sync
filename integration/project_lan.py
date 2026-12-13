@@ -38,6 +38,7 @@ PROJECT = {
 }
 IGNORED = [".env", ".env.local", ".git/config", "node_modules/pkg/index.js", "dist/output.js"]
 IGNORED_ROOTS = {path.split("/")[0] for path in IGNORED}
+LOCAL_SITE = ["site/.env.local", "site/node_modules/pkg/index.js"]
 
 
 def sha(text):
@@ -134,6 +135,7 @@ class Project(Peer):
             n: entry
             for n, entry in self.call("manifest").items()
             if n.split("/")[0] not in IGNORED_ROOTS
+            and n != "site/.env.local" and n != "site/node_modules" and not n.startswith("site/node_modules/")
         }
 
 
@@ -189,6 +191,44 @@ class Group:
         print("PASS ·", label, flush=True)
 
 
+def offline_edits(group, project):
+    """Independent offline editor saves must survive even with identical size and timestamp."""
+    a, b = group.peers
+    group.stop()
+    project[GO] = project[GO].replace("price", "scale")
+    project[TS] = project[TS].replace("7 * n", "n * 7")
+    a.project("publish", files={GO: project[GO]}, same_time=True)
+    b.project("publish", files={TS: project[TS]}, same_time=True)
+    # /dist/ applies only at the root. The nested file is a real source.
+    project["site/dist/kept.ts"] = "export const kept = true;\n"
+    a.publish({"site/dist/kept.ts": project["site/dist/kept.ts"]})
+    private = {}
+    for peer, marker in ((a, "A"), (b, "B")):
+        private[peer] = dict.fromkeys(IGNORED + LOCAL_SITE, f"offline on {marker}\n")
+        peer.publish(private[peer])
+    group.start()
+    group.check("independent offline saves with unchanged lengths and timestamps build on both hosts", project)
+    for peer in group.peers:
+        assert peer.matches(private[peer])
+        assert not peer.project("conflict", name=GO) and not peer.project("conflict", name=TS)
+
+    # A broken policy must not publish new files under a weaker default.
+    a.publish({".gosyncignore": "!unsupported\n"})
+    wait("invalid ignore policy reported", lambda: ".gosyncignore" in a.call("status").get("scan_error", ""))
+    private[a]["site/.env.local"] = "local edit during invalid policy\n"
+    a.publish({"site/.env.local": private[a]["site/.env.local"], "pending.txt": "delayed edit\n"})
+    assert "rescan is still pending" in a.project("blocked_refresh")
+    assert not b.call("inspect", names=["pending.txt"])["pending.txt"]
+    assert b.matches(private[b])
+    a.publish({".gosyncignore": project[".gosyncignore"]})
+    project["pending.txt"] = "delayed edit\n"
+    group.check("invalid ignore policy blocked publication, corrected rules retained private files", project, build=False)
+    for peer in group.peers:
+        assert peer.matches(private[peer])
+        assert not peer.project("conflict", name="site/.env.local")
+        assert not any(Path(name).name.startswith(".editor-") for name in peer.tracked())
+
+
 def handoff(group):
     a, b = group.peers
     project = PROJECT.copy()
@@ -229,6 +269,7 @@ def handoff(group):
     group.start()
     group.check("recover the retained version and synchronize the fresh edit", project, build=False)
 
+    offline_edits(group, project)
     group.stop()
     variants = {sha(s): s for s in ("offline work on A\n", "offline work on B\n")}
     for peer, text in zip(group.peers, variants.values(), strict=True):
@@ -245,6 +286,12 @@ def handoff(group):
     conflicts = b.project("conflict", name=NOTES)
     ((cid, digest),) = conflicts.items()
     assert a.matches({NOTES: next(t for h, t in variants.items() if h != digest)})
+    group.start()
+    for peer in group.peers:
+        assert peer.project("conflict", name=NOTES) == conflicts
+        assert set(peer.call("conflicts", name=NOTES)) == set(variants)
+    group.stop()
+    print("PASS · reconnect preserved both offline variants without multiplying conflicts", flush=True)
     b.project("restore", args=["--conflict", cid])
     project[NOTES] = variants[digest]
     group.start()

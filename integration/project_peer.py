@@ -93,12 +93,18 @@ elif op == "publish":
     for name, text in request["files"].items():
         p = target(name)
         p.parent.mkdir(parents=True, exist_ok=True)
+        previous = p.stat() if request.get("same_time") else None
         with tempfile.NamedTemporaryFile(dir=p.parent, prefix=".editor-", delete=False) as f:
             f.write(text.encode())
             os.fchmod(f.fileno(), 0o755 if name == "tools/check" else 0o644)
             f.flush()
+            if previous:
+                assert f.tell() == previous.st_size and p.read_bytes() != text.encode()
+                os.utime(f.fileno(), ns=(previous.st_atime_ns, previous.st_mtime_ns))
             os.fsync(f.fileno())
         os.replace(f.name, p)
+        if previous:
+            assert p.stat().st_mtime_ns == previous.st_mtime_ns and p.stat().st_ino != previous.st_ino
 elif op == "initialize":
     run(
         binary,
@@ -130,6 +136,8 @@ elif op == "build":
     result = build()
 elif op == "refresh":
     result = run(binary, "rescan", "--state-dir", state)
+elif op == "blocked_refresh":
+    result = run(binary, "rescan", "--state-dir", state, "--wait", "1s", fail=True)
 elif op == "conflict":
     result = {}
     for meta in (files / ".gosync-conflicts").glob("*/details.json"):
