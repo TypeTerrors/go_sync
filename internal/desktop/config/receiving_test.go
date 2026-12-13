@@ -19,6 +19,11 @@ func TestIncomingFolderEditPreservesJSONConfigurationAndHistory(t *testing.T) {
 	if err := os.WriteFile(path, original, 0640); err != nil {
 		t.Fatal(err)
 	}
+	// A private umask can remove the group bit during creation. Set the
+	// intended starting mode explicitly before checking that it survives.
+	if err := os.Chmod(path, 0640); err != nil {
+		t.Fatal(err)
+	}
 	folder := filepath.Join(dir, `Incoming ${literal} "quotes"`)
 	if err := SetReceiveFolder(path, folder); err != nil {
 		t.Fatal(err)
