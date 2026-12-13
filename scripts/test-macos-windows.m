@@ -92,6 +92,8 @@ int main(void) {
         check(settings.chooseIncoming.enabled,@"stopped service enables incoming picker");
         [settings.openIncoming performClick:nil];
         check([actions.lastObject isEqualToString:@"incoming-folder"],@"opening incoming folder routes through controller");
+        NSArray<NSString *> *expectedActions = @[@"stop", download, session, @"incoming-folder"];
+        check([actions isEqualToArray:expectedActions],@"only the four requested actions reached the controller");
         for (NSString *mode in @[@"manual",@"off"]) {
             data[@"receiveMode"] = mode; [settings update:data];
             NSString *expected = [mode isEqualToString:@"manual"] ? @"approval required" : @"Receiving off";
@@ -111,8 +113,10 @@ int main(void) {
                 check([[window.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]] isEqualToString:name],@"window follows requested appearance");
             }
         }
+        check([actions isEqualToArray:expectedActions],@"rendering windows dispatches no actions");
+        NSArray<NSString *> *beforeClose = [actions copy];
         [settings.window close]; [activity.window close]; [dashboardWindow close];
-        check(actions.count == 2,@"closing windows never stops the daemon");
+        check([actions isEqualToArray:beforeClose],@"closing windows dispatches no actions");
         puts("AppKit window checks passed: version footer, single status icon, empty, live, historical, incoming policy/actions, tables, light/dark rendering, window closure.");
     }
     return 0;
