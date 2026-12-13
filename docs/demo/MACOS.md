@@ -17,6 +17,8 @@ This drives the wizard in pseudo-terminals with temporary homes. Check preview a
 
 The harness supplies explicit loopback peers with mDNS and DHT disabled. It leaves the networks and login items alone. Run the multicast checks separately on an isolated LAN.
 
+To refresh the shared legacy upgrade walkthrough, run `python3 docs/demo/walkthroughs.py "$CLI" A13` with the recording fonts, Bash and jq. The fixture reads a synthetic legacy file offline. It starts only a new mutual TLS workspace with mDNS and DHT disabled. In Settings, press **↑** twice to reach Connection details from Receiving.
+
 ## Check a terminal attached to a private service
 
 Run this separately from the menu-bar and AppKit checks. Use a disposable account on an isolated LAN with the [terminal test dependencies](session-requirements.txt). The packaged CLI is enough. Leave login items and installed services alone. Run from the source checkout with `CLI` set to the absolute path of the matching executable. Replace `en0` with the interface listed for the test LAN.
@@ -119,7 +121,7 @@ record_mac E03 frame 190,130,860,610 'Transfers' 'Locate the active download and
 record_mac E03 finish 'The live transfer count agreed with the selected peer.' --poster 3
 ```
 
-For a more private capture, replace the rectangle with `window:ID`, for example `record_mac E03 frame window:1234 'Status' 'Check the transfer graph.'`. Use the current WindowServer ID of the test window or menu. Recheck the ID after reopening it. This captures just that window without the pointer or shadow. Check the contents of the window itself for private details.
+To capture a test window, use its current WindowServer ID in place of the rectangle, as in `record_mac E03 frame window:1234 'Status' 'Check the transfer graph.'`. Recheck the ID after reopening the window. The capture excludes the pointer and shadow, but macOS can include attached panels and submenus. Inspect the entire result. For a file picker or Terminal window with unrelated paths or account information, capture only a verified, unobstructed content rectangle.
 
 Use `--delay 8` for slow menus or `--ms 3200` for warnings. The helper checks the installed revision and original PNG hashes, preserves aspect ratio and applies the terminal guide's pacing. Use a fresh output directory for a retake. Review every frame at 820 px and full width for accurate selection, readability and privacy. Only the `guide` subtree contains deliverables.
 

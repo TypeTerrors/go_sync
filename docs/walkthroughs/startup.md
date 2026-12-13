@@ -7,7 +7,9 @@ Select a title to jump to the steps. Each still opens its own animation.
 Desktop clips identify their operating system. See the [desktop guide](../DESKTOP.md) for platform differences.
 
 - [Download once and watch both copies grow](#a01)
+- [Install the Mac app](#a02-macos) · macOS
 - [Install the Ubuntu desktop package](#a03-ubuntu) · Ubuntu
+- [Start the menu bar app](#a04-macos) · macOS
 - [Start the desktop controls on Ubuntu](#a04-ubuntu) · Ubuntu
 - [Start a send-only terminal](#a05)
 - [Run in the background and attach to it](#a06)
@@ -19,7 +21,9 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Choose an existing peer and keep its history](#a12)
 - [Upgrade a legacy workspace deliberately](#a13)
 - [Connect by address without multicast](#a14)
+- [Attach a terminal to a busy peer](#a15-macos) · macOS
 - [Attach the terminal to a busy tray peer](#a15-ubuntu) · Ubuntu
+- [Attach the tray to a running download](#a16-macos) · macOS
 - [Open the tray after starting a download](#a16-ubuntu) · Ubuntu
 - [Close the terminal and leave a job running](#a17)
 - [Check a stopped peer without starting it](#a18)
@@ -65,6 +69,23 @@ On a trusted LAN, run `gosync --service` on Studio, then `gosync` on Atlas. Leav
 
 The receiver got its first chunks before the source finished. Both files have the same SHA-256 digest.
 
+<a id="a02-macos"></a>
+
+## Install the Mac app
+
+macOS · [Play 15 s GIF](../media/walkthroughs/a02-macos.gif) · [Full-size still](../media/walkthroughs/a02-macos.png)
+
+Use the verified Mac archive in a disposable account with Solo already configured.
+
+[![Install the Mac app](../media/walkthroughs/a02-macos.png)](../media/walkthroughs/a02-macos.gif)
+
+1. **Archive** · Verify the checksum of gosync-desktop-darwin-arm64.zip.
+2. **Extract** · Open the ZIP with Archive Utility. Find GoSync beside the archive.
+3. **Move** · Move GoSync into your Applications folder. Open the app from there.
+4. **Launch** · Open the menu bar item. This test profile is set up for Solo.
+
+The extracted app passed signature checks and opened the saved Solo profile.
+
 <a id="a03-ubuntu"></a>
 
 ## Install the Ubuntu desktop package
@@ -100,11 +121,28 @@ Use a verified .deb for your CPU. Launch with gosync --tray for automatic discov
 
 The installed desktop package starts a peer without requiring a permanent sync folder.
 
+<a id="a04-macos"></a>
+
+## Start the menu bar app
+
+macOS · [Play 13 s GIF](../media/walkthroughs/a04-macos.gif) · [Full-size still](../media/walkthroughs/a04-macos.png) · [Watch on Ubuntu](#a04-ubuntu)
+
+Use a verified GoSync.app and an existing Solo profile.
+
+[![Start the menu bar app](../media/walkthroughs/a04-macos.png)](../media/walkthroughs/a04-macos.gif)
+
+1. **Finder** · Find the verified GoSync.app in the test Applications folder.
+2. **Menu** · Open the GoSync menu bar item.
+3. **Activity** · Open Activity from the new GoSync menu bar item.
+4. **Activity** · Confirm that this window belongs to the local-only profile.
+
+The staged app opened in the menu bar and attached to the intended Solo profile.
+
 <a id="a04-ubuntu"></a>
 
 ## Start the desktop controls on Ubuntu
 
-Ubuntu · [Play 14 s GIF](../media/walkthroughs/a04-ubuntu.gif) · [Full-size still](../media/walkthroughs/a04-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/a04-ubuntu.gif) · [Full-size still](../media/walkthroughs/a04-ubuntu.png) · [Watch on macOS](#a04-macos)
 
 After the first launch, select GoSync from Applications or use the desktop flag shown here.
 
@@ -347,50 +385,54 @@ The existing job and PID survived selection. Use gosync peer select to choose an
 
 ## Upgrade a legacy workspace deliberately
 
-[Play 24 s GIF](../media/walkthroughs/a13.gif) · [Full-size still](../media/walkthroughs/a13.png)
+[Play 23 s GIF](../media/walkthroughs/a13.gif) · [Full-size still](../media/walkthroughs/a13.png)
 
-Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.
+Stop and back up the old workspace. Use jq to inspect a copy, a new empty Trusted folder and fresh state. Keep the authority private.
 
 [![Upgrade a legacy workspace deliberately](../media/walkthroughs/a13.png)](../media/walkthroughs/a13.gif)
 
-1. **Check** · Open the legacy profile in a terminal.
-2. **F2** · Open the menu from Downloads.
-3. **4** · Check the warning and the Local downloads only setting.
-4. **Run** · After stopping the old host, create a private authority.
+1. **Run** · Inspect the old file offline. An insecure workspace lacks authentication.
+
+   ```sh
+   gosync config --config legacy.json | jq '{folder, insecure}'
+   ```
+
+2. **Run** · Create a private authority for the new workspace.
 
    ```sh
    gosync trust init --out ./authority
    ```
 
-5. **Run** · Issue an identity to this device only.
+3. **Run** · Issue an identity to this device only.
 
    ```sh
-   gosync trust issue --authority ./authority --name Atlas --out ./Atlas-ID
+   gosync trust issue --authority ./authority --name Atlas --out ./ID
    ```
 
-6. **Run** · Create a separate config with an empty folder and this identity.
+4. **Run** · Create the new config with a separate folder and shared folder ID.
 
    ```sh
-   gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID
+   gosync init --config secure.json --sync-folder Trusted --identity ID --folder-id Reef
    ```
 
-7. **Run** · A dry run rejects mixing open LAN mode and TLS.
+5. **Run** · A dry run rejects mixing open LAN mode and TLS.
 
    ```sh
    gosync config --config secure.json --insecure
    ```
 
-8. **Run** · Inspect the new host after starting gosync --config secure.json.
+6. **Run** · Start the new workspace in another shell and check its status.
 
    ```sh
    gosync peer status --config secure.json
    ```
 
-9. **4** · From the menu, open Settings on the new workspace.
-10. **↑ × 2** · Move past Setup wizard to Connection details. This older clip predates the new row and shows one press.
-11. **Enter** · Verify mutual TLS on the replacement workspace.
+7. **F2** · Open the menu in the terminal attached to secure.json.
+8. **4** · From the menu, open Settings on the new workspace.
+9. **↑ × 2** · Move past Setup wizard to Connection details.
+10. **Enter** · Verify mutual TLS on the replacement workspace.
 
-The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.
+The original configuration and history stayed untouched. For the local test, start the new workspace in another shell with `gosync --config secure.json --no-mdns --no-dht --device-name Atlas`. Attach with `gosync --mode=terminal --config secure.json` to check mutual TLS. Give each additional device its own identity and the same folder ID.
 
 <a id="a14"></a>
 
@@ -426,11 +468,29 @@ Pair both devices first. The local example uses loopback. Substitute the other d
 
 Studio connected to the paired device by address with multicast disabled.
 
+<a id="a15-macos"></a>
+
+## Attach a terminal to a busy peer
+
+macOS · [Play 16 s GIF](../media/walkthroughs/a15-macos.gif) · [Full-size still](../media/walkthroughs/a15-macos.png) · [Watch on Ubuntu](#a15-ubuntu)
+
+Open Activity during a download on the background service.
+
+[![Attach a terminal to a busy peer](../media/walkthroughs/a15-macos.png)](../media/walkthroughs/a15-macos.gif)
+
+1. **Transfers** · Find Northern-Lights.bin and note the 8 MiB received.
+2. **Search & Download** · Choose Search & Download from the same menu.
+3. **Terminal** · Find the same job. Terminal shows decimal megabytes.
+4. **Progress** · Check that more data arrives on this service.
+5. **Complete** · Wait for the verification bar to fill.
+
+The tray and Terminal shared one peer, one job and one upstream request.
+
 <a id="a15-ubuntu"></a>
 
 ## Attach the terminal to a busy tray peer
 
-Ubuntu · [Play 20 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png)
+Ubuntu · [Play 20 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size still](../media/walkthroughs/a15-ubuntu.png) · [Watch on macOS](#a15-macos)
 
 [![Attach the terminal to a busy tray peer](../media/walkthroughs/a15-ubuntu.png)](../media/walkthroughs/a15-ubuntu.gif)
 
@@ -446,11 +506,28 @@ Ubuntu · [Play 20 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size st
 
 The tray and terminal shared one job, one peer process and one upstream request.
 
+<a id="a16-macos"></a>
+
+## Attach the tray to a running download
+
+macOS · [Play 13 s GIF](../media/walkthroughs/a16-macos.gif) · [Full-size still](../media/walkthroughs/a16-macos.png) · [Watch on Ubuntu](#a16-ubuntu)
+
+Start the background peer and open its terminal.
+
+[![Attach the tray to a running download](../media/walkthroughs/a16-macos.png)](../media/walkthroughs/a16-macos.gif)
+
+1. **Search** · Select a result in the terminal. Leave the tray closed.
+2. **d** · Start the download and leave this terminal open.
+3. **Activity** · Open GoSync for this profile. Choose Activity in its menu.
+4. **Transfers** · Find the same job at 16 MiB in the Transfers tab.
+
+The tray joined the running peer and showed the same transfer progressing.
+
 <a id="a16-ubuntu"></a>
 
 ## Open the tray after starting a download
 
-Ubuntu · [Play 14 s GIF](../media/walkthroughs/a16-ubuntu.gif) · [Full-size still](../media/walkthroughs/a16-ubuntu.png)
+Ubuntu · [Play 14 s GIF](../media/walkthroughs/a16-ubuntu.gif) · [Full-size still](../media/walkthroughs/a16-ubuntu.png) · [Watch on macOS](#a16-macos)
 
 [![Open the tray after starting a download](../media/walkthroughs/a16-ubuntu.png)](../media/walkthroughs/a16-ubuntu.gif)
 

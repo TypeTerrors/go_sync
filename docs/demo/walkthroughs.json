@@ -48,6 +48,43 @@
     "still": "a01.png",
     "title": "Download once and watch both copies grow"
   },
+  "a02-macos": {
+    "build": "GoSync dev-c7f214 (commit c7f214ad5365416a6bede702accbb989bfcf9ba9)",
+    "bytes": 166581,
+    "duration_ms": 15400,
+    "frames": 4,
+    "gif": "a02-macos.gif",
+    "id": "A02",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d4bc8d8e522af1d014f14f3eaee1bb9c9fc72430d9dd1aac82a6261fa86d7ef3",
+    "prerequisite": "Use the verified Mac archive in a disposable account with Solo already configured.",
+    "result": "The extracted app passed signature checks and opened the saved Solo profile.",
+    "sha256": "02e941cdfef6aab410c0de490aabfa0b9de76c1b1aeb6501319611426c87d460",
+    "steps": [
+      {
+        "key": "Archive",
+        "text": "Verify the checksum of gosync-desktop-darwin-arm64.zip."
+      },
+      {
+        "key": "Extract",
+        "text": "Open the ZIP with Archive Utility. Find GoSync beside the archive."
+      },
+      {
+        "key": "Move",
+        "text": "Move GoSync into your Applications folder. Open the app from there."
+      },
+      {
+        "key": "Launch",
+        "text": "Open the menu bar item. This test profile is set up for Solo."
+      }
+    ],
+    "still": "a02-macos.png",
+    "title": "Install the Mac app"
+  },
   "a03-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 197499,
@@ -99,6 +136,43 @@
     ],
     "still": "a03-ubuntu.png",
     "title": "Install the Ubuntu desktop package"
+  },
+  "a04-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 151813,
+    "duration_ms": 12800,
+    "frames": 4,
+    "gif": "a04-macos.gif",
+    "id": "A04",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "0bc05f3abe2564cfd5f6cf30a4facda0b08d852ce164452d20726ba821895856",
+    "prerequisite": "Use a verified GoSync.app and an existing Solo profile.",
+    "result": "The staged app opened in the menu bar and attached to the intended Solo profile.",
+    "sha256": "4ba1737666e5beb709fc8fbfa1484db684ff79a4e339b525ca9d256514cc4d2c",
+    "steps": [
+      {
+        "key": "Finder",
+        "text": "Find the verified GoSync.app in the test Applications folder."
+      },
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "Activity",
+        "text": "Open Activity from the new GoSync menu bar item."
+      },
+      {
+        "key": "Activity",
+        "text": "Confirm that this window belongs to the local-only profile."
+      }
+    ],
+    "still": "a04-macos.png",
+    "title": "Start the menu bar app"
   },
   "a04-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -547,10 +621,10 @@
     "title": "Choose an existing peer and keep its history"
   },
   "a13": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 227774,
-    "duration_ms": 24400,
-    "frames": 11,
+    "build": "GoSync dev-f34ca8 (commit f34ca879402079c4b6a47bf7a98f18a7ffac22c0)",
+    "bytes": 233817,
+    "duration_ms": 22750,
+    "frames": 10,
     "gif": "a13.gif",
     "id": "A13",
     "pixels": [
@@ -558,37 +632,31 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "8a3cfaa10e6f569d58a50be43b1c0cb7db7c4738dfd44d79b0588c5a49bc1d51",
-    "prerequisite": "Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.",
-    "result": "The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.",
-    "sha256": "c862e271f834c6e7334b66e80e643c412b665a9346df8501fc591c3686440e44",
+    "poster_sha256": "0d1f701c59bd58a02bcc78ec83aa1c338da13baa2ae7698bfe74d4bff261845a",
+    "prerequisite": "Stop and back up the old workspace. Use jq to inspect a copy, a new empty Trusted folder and fresh state. Keep the authority private.",
+    "result": "The original configuration and history stayed untouched. For the local test, start the new workspace in another shell with `gosync --config secure.json --no-mdns --no-dht --device-name Atlas`. Attach with `gosync --mode=terminal --config secure.json` to check mutual TLS. Give each additional device its own identity and the same folder ID.",
+    "sha256": "148a3ac3b399a0e9471758dc77981b4a195a95bc3d7714ca054e1e6cd5e7488a",
     "steps": [
       {
-        "key": "Check",
-        "text": "Open the legacy profile in a terminal."
-      },
-      {
-        "key": "F2",
-        "text": "Open the menu from Downloads."
-      },
-      {
-        "key": "4",
-        "text": "Check the warning and the Local downloads only setting."
+        "command": "gosync config --config legacy.json | jq '{folder, insecure}'",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Inspect the old file offline. An insecure workspace lacks authentication."
       },
       {
         "command": "gosync trust init --out ./authority",
         "key": "Run",
-        "text": "After stopping the old host, create a private authority."
+        "text": "Create a private authority for the new workspace."
       },
       {
-        "command": "gosync trust issue --authority ./authority --name Atlas --out ./Atlas-ID",
+        "command": "gosync trust issue --authority ./authority --name Atlas --out ./ID",
         "key": "Run",
         "text": "Issue an identity to this device only."
       },
       {
-        "command": "gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID",
+        "command": "gosync init --config secure.json --sync-folder Trusted --identity ID --folder-id Reef",
         "key": "Run",
-        "text": "Create a separate config with an empty folder and this identity."
+        "text": "Create the new config with a separate folder and shared folder ID."
       },
       {
         "command": "gosync config --config secure.json --insecure",
@@ -599,15 +667,19 @@
       {
         "command": "gosync peer status --config secure.json",
         "key": "Run",
-        "text": "Inspect the new host after starting gosync --config secure.json."
+        "text": "Start the new workspace in another shell and check its status."
+      },
+      {
+        "key": "F2",
+        "text": "Open the menu in the terminal attached to secure.json."
       },
       {
         "key": "4",
         "text": "From the menu, open Settings on the new workspace."
       },
       {
-        "key": "↑",
-        "text": "Highlight Connection details."
+        "key": "↑ × 2",
+        "text": "Move past Setup wizard to Connection details."
       },
       {
         "key": "Enter",
@@ -665,6 +737,47 @@
     "still": "a14.png",
     "title": "Connect by address without multicast"
   },
+  "a15-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 203092,
+    "duration_ms": 16200,
+    "frames": 5,
+    "gif": "a15-macos.gif",
+    "id": "A15",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "a1677ad824c53bf3dc8aca65aa667c96b96e312220eaccaf1cff82eea30d59ea",
+    "prerequisite": "Open Activity during a download on the background service.",
+    "result": "The tray and Terminal shared one peer, one job and one upstream request.",
+    "sha256": "06c534cd3b0d348f0c49a583d11278fb2d156696ca2b95382e22326f68ccd174",
+    "steps": [
+      {
+        "key": "Transfers",
+        "text": "Find Northern-Lights.bin and note the 8 MiB received."
+      },
+      {
+        "key": "Search & Download",
+        "text": "Choose Search & Download from the same menu."
+      },
+      {
+        "key": "Terminal",
+        "text": "Find the same job. Terminal shows decimal megabytes."
+      },
+      {
+        "key": "Progress",
+        "text": "Check that more data arrives on this service."
+      },
+      {
+        "key": "Complete",
+        "text": "Wait for the verification bar to fill."
+      }
+    ],
+    "still": "a15-macos.png",
+    "title": "Attach a terminal to a busy peer"
+  },
   "a15-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 247747,
@@ -721,6 +834,43 @@
     ],
     "still": "a15-ubuntu.png",
     "title": "Attach the terminal to a busy tray peer"
+  },
+  "a16-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 189308,
+    "duration_ms": 13050,
+    "frames": 4,
+    "gif": "a16-macos.gif",
+    "id": "A16",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d28814e0f63210a422c516ba6ced7b3d16c39dd7d04c2adb046cd7cdede5a2c8",
+    "prerequisite": "Start the background peer and open its terminal.",
+    "result": "The tray joined the running peer and showed the same transfer progressing.",
+    "sha256": "3e5175f06b2a88e7a60abebfab54a3517cbf0a6de9fbd03056c13b43585b20dc",
+    "steps": [
+      {
+        "key": "Search",
+        "text": "Select a result in the terminal. Leave the tray closed."
+      },
+      {
+        "key": "d",
+        "text": "Start the download and leave this terminal open."
+      },
+      {
+        "key": "Activity",
+        "text": "Open GoSync for this profile. Choose Activity in its menu."
+      },
+      {
+        "key": "Transfers",
+        "text": "Find the same job at 16 MiB in the Transfers tab."
+      }
+    ],
+    "still": "a16-macos.png",
+    "title": "Attach the tray to a running download"
   },
   "a16-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -5015,6 +5165,47 @@
     "still": "d08.png",
     "title": "Add a destination with the folder picker"
   },
+  "d09-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 191154,
+    "duration_ms": 15850,
+    "frames": 5,
+    "gif": "d09-macos.gif",
+    "id": "D09",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "8da97924db3ff5884654341026855ff92d76e127f37a26bbb4a72fa15cbab960",
+    "prerequisite": "Create an empty folder on the receiving Mac and start its peer.",
+    "result": "Short Films was saved on this Mac with no sender access.",
+    "sha256": "54d7606b0c625a79368c6e7e1e980c855e22b645d5647b392814991ddd9a1b3c",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings and choose Download Destinations."
+      },
+      {
+        "key": "Add",
+        "text": "Select Add a destination, then choose OK."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Enter the local folder path, then press Return."
+      },
+      {
+        "key": "Name",
+        "text": "Choose that folder, enter a short label and click OK."
+      },
+      {
+        "key": "Check",
+        "text": "Check the path and zero allowed senders before granting access."
+      }
+    ],
+    "still": "d09-macos.png",
+    "title": "Save a download destination"
+  },
   "d09-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 140418,
@@ -7307,6 +7498,43 @@
     "still": "d51.png",
     "title": "Refresh a stale peer settings draft"
   },
+  "e01-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 126535,
+    "duration_ms": 12050,
+    "frames": 4,
+    "gif": "e01-macos.gif",
+    "id": "E01",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "23c37e5160de26f2995fcc9042f667b8ee14bfbc317fc96ad199459a7c58cc40",
+    "prerequisite": "Start a download on your background peer.",
+    "result": "The menu and Activity both reported one active download.",
+    "sha256": "ae246a466312e5ae7e3197dbebdd3aea087254acf457a7cad458c1a6821ec865",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open GoSync. Check the peer name and transfer count."
+      },
+      {
+        "key": "Rates",
+        "text": "Read receive and send speeds above the one-minute graph."
+      },
+      {
+        "key": "Activity",
+        "text": "Choose Activity for a closer look at this peer."
+      },
+      {
+        "key": "Status",
+        "text": "Match the graph and download count with the menu."
+      }
+    ],
+    "still": "e01-macos.png",
+    "title": "Read the menu bar dashboard"
+  },
   "e01-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 86403,
@@ -7351,6 +7579,47 @@
     ],
     "still": "e01-ubuntu.png",
     "title": "Open the Ubuntu dashboard"
+  },
+  "e02-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 157897,
+    "duration_ms": 15650,
+    "frames": 5,
+    "gif": "e02-macos.gif",
+    "id": "E02",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "cc24c4f987a1f5c525f0978a3e85501e5e9e1cea6d18cbbb17a223fcc2aeec63",
+    "prerequisite": "Start the GoSync menu bar app with a running service.",
+    "result": "Terminal attached to the running service and found Northern Lights.",
+    "sha256": "a39564a79278a550f8fab19d8a127c3c221787170bfff09471b0db4a0dfb90cd",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "Search & Download",
+        "text": "Choose Search & Download to open Terminal."
+      },
+      {
+        "key": "Terminal",
+        "text": "Look for the Service label. Search is ready for input."
+      },
+      {
+        "key": "Type",
+        "text": "Type a title in the search field."
+      },
+      {
+        "key": "Enter",
+        "text": "Find the matching result in the test catalog."
+      }
+    ],
+    "still": "e02-macos.png",
+    "title": "Open Search & Download"
   },
   "e02-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -7405,6 +7674,47 @@
     "still": "e02-ubuntu.png",
     "title": "Open Downloads from the Ubuntu tray"
   },
+  "e03-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 169764,
+    "duration_ms": 15050,
+    "frames": 5,
+    "gif": "e03-macos.gif",
+    "id": "E03",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "f4f9c3baf4c23155958215ada2d28fce25f2c4ab045e657266b53efbcb555c49",
+    "prerequisite": "Start a download and keep its peer running.",
+    "result": "Activity showed one download with 8 MiB verified out of 24 MiB.",
+    "sha256": "b86facaea103c9c97b4f8bd9b635ade221677a6c3619638994d0971a17da6684",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open GoSync in the menu bar. One transfer is running."
+      },
+      {
+        "key": "Activity",
+        "text": "Choose Activity to inspect that transfer."
+      },
+      {
+        "key": "Status",
+        "text": "Read the last minute of activity. Teal shows incoming data."
+      },
+      {
+        "key": "Transfers",
+        "text": "Compare the received bytes with the target size."
+      },
+      {
+        "key": "Select",
+        "text": "Select Coastline.bin to see its status and remote copies."
+      }
+    ],
+    "still": "e03-macos.png",
+    "title": "Read Activity"
+  },
   "e03-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 154874,
@@ -7450,6 +7760,43 @@
     "still": "e03-ubuntu.png",
     "title": "Read live traffic in Activity"
   },
+  "e04-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 163071,
+    "duration_ms": 13300,
+    "frames": 4,
+    "gif": "e04-macos.gif",
+    "id": "E04",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "3611ae4849f6bbbd9db1732b7935179a258e8e53218f3b35014cc45af3c1b89f",
+    "prerequisite": "Connect two devices in the same private group.",
+    "result": "One Studio row went offline and came back with the same device identity.",
+    "sha256": "31a9e88ad04af0cffa4e53e09e86ac16c1324f84dcf0e4659bbff7b6162d5080",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Click View Activity on the receiving Mac."
+      },
+      {
+        "key": "Peers",
+        "text": "Open Peers and find Studio. It is online and receives automatically."
+      },
+      {
+        "key": "Offline",
+        "text": "After Studio stops, check that its last contact is still listed."
+      },
+      {
+        "key": "Online",
+        "text": "When Studio returns, look for the same single peer and its mode."
+      }
+    ],
+    "still": "e04-macos.png",
+    "title": "Check a connected peer"
+  },
   "e04-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 120212,
@@ -7491,6 +7838,43 @@
     "still": "e04-ubuntu.png",
     "title": "Identify a paired peer"
   },
+  "e05-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 180727,
+    "duration_ms": 12350,
+    "frames": 4,
+    "gif": "e05-macos.gif",
+    "id": "E05",
+    "pixels": [
+      930,
+      907
+    ],
+    "platform": "macOS",
+    "poster_sha256": "ae01c658e89af0bbaaf688b84242e4d78ed533199e4ce29e2b7e91305a09d594",
+    "prerequisite": "Have at least one transfer in Activity.",
+    "result": "Terminal opened the selected job on the running peer.",
+    "sha256": "fa3df39f948394d462773749c27304bb87ef81f55bcc57a96ea43efff5779d79",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "Open Activity and find the tabs below the graph."
+      },
+      {
+        "key": "Transfers",
+        "text": "Match the transfer name and its verified size."
+      },
+      {
+        "key": "Select",
+        "text": "Select Spring-Tide.bin and read its details."
+      },
+      {
+        "key": "Double-click",
+        "text": "Double-click that row to open its transfer details in Terminal."
+      }
+    ],
+    "still": "e05-macos.png",
+    "title": "Open a download from Activity"
+  },
   "e05-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 169081,
@@ -7531,6 +7915,47 @@
     ],
     "still": "e05-ubuntu.png",
     "title": "Open a specific download from Activity"
+  },
+  "e06-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 188816,
+    "duration_ms": 16750,
+    "frames": 5,
+    "gif": "e06-macos.gif",
+    "id": "E06",
+    "pixels": [
+      930,
+      907
+    ],
+    "platform": "macOS",
+    "poster_sha256": "cd67c1ecebfdc959b2379ee1eb20374dbd25f11210434d4b6e31b636ccfdb73c",
+    "prerequisite": "Use Manual receiving and wait for another device to offer a download.",
+    "result": "Sunrise.bin arrived in Arrivals. Both hashes matched and Studio received the signed receipt.",
+    "sha256": "80f91eee5a82c774b966f888da2b7fcfcf5a64e55fbb68aee7ac2f2da9c66c4a",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "Look for Needs attention at the top of Activity."
+      },
+      {
+        "key": "Attention",
+        "text": "Select Sunrise.bin and check that the download is still offered."
+      },
+      {
+        "key": "Double-click",
+        "text": "Open the offer in Terminal. Check the origin and destination."
+      },
+      {
+        "key": "a",
+        "text": "Accept the offer. Both peers now have eight verified chunks."
+      },
+      {
+        "key": "Verified",
+        "text": "Wait for the Mac to verify all 24 chunks."
+      }
+    ],
+    "still": "e06-macos.png",
+    "title": "Review a manual offer"
   },
   "e06-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -7581,6 +8006,47 @@
     "still": "e06-ubuntu.png",
     "title": "Review a download that needs attention"
   },
+  "e07-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 164565,
+    "duration_ms": 15200,
+    "frames": 5,
+    "gif": "e07-macos.gif",
+    "id": "E07",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "0b4cb1f3023a2c86a6f0077755cc198f168679bcbccc8572670a641926f07ea1",
+    "prerequisite": "Keep the local peer running in the background.",
+    "result": "Transfer Manager opened on Studio and returned to the same session list.",
+    "sha256": "56ffd6820580d4222bd8676720b0b7ffc8265bde127311e86f2b99794e6f76d0",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "Transfer Manager",
+        "text": "Choose Transfer Manager to inspect folder sessions."
+      },
+      {
+        "key": "Manager",
+        "text": "Check the connected peer and its folder sessions."
+      },
+      {
+        "key": "F2",
+        "text": "Open the menu for Downloads, Peers and Settings."
+      },
+      {
+        "key": "Esc",
+        "text": "Return to the session list without starting a transfer."
+      }
+    ],
+    "still": "e07-macos.png",
+    "title": "Open Transfer Manager"
+  },
   "e07-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 94175,
@@ -7621,6 +8087,47 @@
     ],
     "still": "e07-ubuntu.png",
     "title": "Open Transfer Manager from the tray"
+  },
+  "e08-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 179015,
+    "duration_ms": 17000,
+    "frames": 5,
+    "gif": "e08-macos.gif",
+    "id": "E08",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "308fa68ec24818ef2e383d1e53fc9b4429f307f8be162b82483a7bcc7427d527",
+    "prerequisite": "Connect a private peer with an available incoming folder.",
+    "result": "Studio received the Coastal Study folder and a matching copy of Clouds.txt.",
+    "sha256": "0b0382abdab58338abcf7f5d820947826b9b11443b0d83f3bc18f0131d6f8dc7",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "Send a Folder",
+        "text": "Choose Send a Folder to open the source picker."
+      },
+      {
+        "key": "Tab",
+        "text": "Type the source path. Use Ctrl+N to open it, then Esc to browse."
+      },
+      {
+        "key": "Space",
+        "text": "Choose Use this folder. Mark Studio with Space and press Enter to review."
+      },
+      {
+        "key": "Enter",
+        "text": "Start the transfer. Press Esc to check Coastal Study in the list."
+      }
+    ],
+    "still": "e08-macos.png",
+    "title": "Send a folder to another computer"
   },
   "e08-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -7663,6 +8170,39 @@
     "still": "e08-ubuntu.png",
     "title": "Open the folder picker from the tray"
   },
+  "e09-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 99876,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e09-macos.gif",
+    "id": "E09",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "ead5795d0ef08915d4f8a977d830455facc6928c4ab56d040d50c783babf0598",
+    "prerequisite": "Complete a download on this Mac.",
+    "result": "Finder opened the inbox containing the verified Coastline.bin.",
+    "sha256": "9ddf19b7b502be744feffc32d27b17c45d0010ddd3a5d2501254f4ce1fde9940",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "Open Downloads Folder",
+        "text": "Choose Open Downloads Folder to reveal the inbox in Finder."
+      },
+      {
+        "key": "Finder",
+        "text": "Match the file name and size inside the GoSync download folder."
+      }
+    ],
+    "still": "e09-macos.png",
+    "title": "Find a finished download"
+  },
   "e09-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 76973,
@@ -7703,6 +8243,39 @@
     ],
     "still": "e09-ubuntu.png",
     "title": "Find the current download inbox"
+  },
+  "e10-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 156217,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e10-macos.gif",
+    "id": "E10",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "8c906f72e6c844558f6dd46c7b0639a9867ab2bea818b972c9e7f88b992932ac",
+    "prerequisite": "Select your mutual TLS workspace in Settings.",
+    "result": "Finder opened Field Notes and showed the synced Notes.txt.",
+    "sha256": "399d65fda24f5c7d4c7766f526ee57495e3f996cbcf90544595881007b09f97f",
+    "steps": [
+      {
+        "key": "Folder Sync",
+        "text": "Find Field Notes in the menu, then open Folder Sync."
+      },
+      {
+        "key": "Open",
+        "text": "Choose Open Sync Folder to inspect the selected workspace."
+      },
+      {
+        "key": "Finder",
+        "text": "Compare the folder name and synced file with the selected workspace."
+      }
+    ],
+    "still": "e10-macos.png",
+    "title": "Open the shared folder"
   },
   "e10-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -7745,6 +8318,39 @@
     "still": "e10-ubuntu.png",
     "title": "Open the permanent sync folder"
   },
+  "e11-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 103261,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e11-macos.gif",
+    "id": "E11",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "b18bfcc3809b9519b0287c4a3b86df293d365f2446e6d6cd5eddbb214a6d16ab",
+    "prerequisite": "Start folder sync between two private test workspaces.",
+    "result": "The local rescan completed and Atlas received the same Index.txt.",
+    "sha256": "2c964abac580230f04e6da5fdada141352aea34291d1cbf68d9fd28846b38f67",
+    "steps": [
+      {
+        "key": "Folder Sync",
+        "text": "Open Folder Sync in the GoSync menu."
+      },
+      {
+        "key": "Rescan",
+        "text": "Choose Rescan Now to check the local workspace for changes."
+      },
+      {
+        "key": "Complete",
+        "text": "The local scan finished. Allow time for other devices to catch up."
+      }
+    ],
+    "still": "e11-macos.png",
+    "title": "Rescan the shared folder"
+  },
   "e11-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 123066,
@@ -7785,6 +8391,39 @@
     ],
     "still": "e11-ubuntu.png",
     "title": "Ask the service to rescan now"
+  },
+  "e12-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 169798,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e12-macos.gif",
+    "id": "E12",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "0d3afa27516929333d62b50c12b3ce5b9b8827cd3eb6706a494724160a211b5b",
+    "prerequisite": "Open Settings for a peer you stopped earlier.",
+    "result": "The same profile returned with its completed download intact.",
+    "sha256": "ebce952010639d05c62f1859f228955a801b93cd1cf0cf9c56cf701c63621375",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Check that this is the profile you want to start."
+      },
+      {
+        "key": "Start",
+        "text": "Start the peer. The button changes to Stop."
+      },
+      {
+        "key": "Activity",
+        "text": "Open Activity to check the saved transfer."
+      }
+    ],
+    "still": "e12-macos.png",
+    "title": "Restart a stopped peer"
   },
   "e12-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -7831,6 +8470,39 @@
     "still": "e12-ubuntu.png",
     "title": "Start the selected Ubuntu service"
   },
+  "e13-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 195168,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e13-macos.gif",
+    "id": "E13",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "342b79afb4ce0b201549bf9de811ef5d93b97d669143971a6466f76ac37e4b47",
+    "prerequisite": "Finish active transfers and close their terminals first.",
+    "result": "The peer stopped and the menu bar app stayed open.",
+    "sha256": "dd1b166fea9df36772bc2386d076c8671f73c70b3746636ada23283b5f9c4372",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Find the running peer in Settings."
+      },
+      {
+        "key": "Stop",
+        "text": "Read what will be interrupted before stopping this peer."
+      },
+      {
+        "key": "Continue",
+        "text": "Confirm the stop. Start is available again."
+      }
+    ],
+    "still": "e13-macos.png",
+    "title": "Stop the background peer"
+  },
   "e13-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 81570,
@@ -7871,6 +8543,43 @@
     ],
     "still": "e13-ubuntu.png",
     "title": "Stop the Ubuntu peer and its jobs"
+  },
+  "e14-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 201653,
+    "duration_ms": 12450,
+    "frames": 4,
+    "gif": "e14-macos.gif",
+    "id": "E14",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d5e6e206afd8ef7b0ac5bff380bcee2790e4c5b6381a403c3e6e72ac409410f1",
+    "prerequisite": "Start the menu bar app with your chosen profile.",
+    "result": "Settings and Activity showed the same running local peer.",
+    "sha256": "f98abebdf7653ddd04a33a75b9279fe2c22583448b7bcef52f8da1e86fbf238b",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "Settings",
+        "text": "Choose Settings to check the active profile."
+      },
+      {
+        "key": "Settings",
+        "text": "Check the incoming folder and whether the peer is running."
+      },
+      {
+        "key": "View Activity",
+        "text": "Check the same peer’s live status in Activity."
+      }
+    ],
+    "still": "e14-macos.png",
+    "title": "Check this Mac’s settings"
   },
   "e14-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -7916,6 +8625,39 @@
     ],
     "still": "e14-ubuntu.png",
     "title": "Check the active profile in Settings"
+  },
+  "e15-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 194222,
+    "duration_ms": 12020,
+    "frames": 3,
+    "gif": "e15-macos.gif",
+    "id": "E15",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "2eebeef591efe0f1b7f9e6d542cf50492e4b3913009679f5776b256e7cef7b93",
+    "prerequisite": "Stop syncing and choose a folder already imported with mutual TLS.",
+    "result": "GoSync reused the saved configuration and history. Both workspaces stayed stopped.",
+    "sha256": "be841e5dc24f227e0cbd49a9d16645906e18b83f10c100fa252d69b038e03768",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Choose New Folder to switch away from Storyboards."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Find Field Notes, a folder already known to this Mac."
+      },
+      {
+        "key": "Choose",
+        "text": "Check that Studio.json and its incoming folder are back in Settings."
+      }
+    ],
+    "still": "e15-macos.png",
+    "title": "Return to a known sync folder"
   },
   "e15-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -7966,6 +8708,39 @@
     "still": "e15-ubuntu.png",
     "title": "Prepare a permanent folder without starting"
   },
+  "e16-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 184059,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e16-macos.gif",
+    "id": "E16",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "bdb6ed12c7d34bfc563addcdd8cffbe2f8e01600654c054abe4a9b674fb69cab",
+    "prerequisite": "Prepare a private GoSync configuration and stop the current peer.",
+    "result": "Settings selected Field Notes without rewriting its configuration or history.",
+    "sha256": "3932a7517f1993e7d92de35682bc7188309f6367287ffab30d859b6ce4769af6",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Find Existing configuration and choose Use Existing."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Enter the full path to your saved JSON or YAML configuration."
+      },
+      {
+        "key": "Select",
+        "text": "Click Use Configuration. Check the folder and mutual TLS status."
+      }
+    ],
+    "still": "e16-macos.png",
+    "title": "Select a saved workspace"
+  },
   "e16-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 256465,
@@ -8015,6 +8790,39 @@
     "still": "e16-ubuntu.png",
     "title": "Reuse an existing secure configuration"
   },
+  "e17-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 195766,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e17-macos.gif",
+    "id": "E17",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "94cd82582b771d6140f235e2df43fcedc18c8afc37909af167c6eb80087f722e",
+    "prerequisite": "Stop the selected peer. Choose an empty folder outside the sync root.",
+    "result": "Only the incoming folder changed. Field Notes and its history stayed intact.",
+    "sha256": "16aba998bf8173cc2254d5cc41ba8dee655b391987e0449361268d4a9013a0fe",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Click Choose Incoming Folder for the stopped workspace."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Enter the folder for incoming transfers and press Return."
+      },
+      {
+        "key": "Choose",
+        "text": "Check Dailies under Incoming folder transfers. Manual stays selected."
+      }
+    ],
+    "still": "e17-macos.png",
+    "title": "Change where incoming folders arrive"
+  },
   "e17-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 151502,
@@ -8060,6 +8868,39 @@
     "still": "e17-ubuntu.png",
     "title": "Change the temporary transfer inbox"
   },
+  "e18-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 138648,
+    "duration_ms": 12020,
+    "frames": 3,
+    "gif": "e18-macos.gif",
+    "id": "E18",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "2ff6b9db1d2d02ca9ab6b80fcc182011e36ff8207f8a59320d15a1370b2a58e8",
+    "prerequisite": "Receive a one-way folder transfer on this Mac.",
+    "result": "The received Checklist.txt matched Studio’s original. Its folder was separate from downloads.",
+    "sha256": "c4028bcf397446ade7e7b38f6aea7d6f05de5ec349a0ef09c673fb978c1c3b2e",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Find Incoming folder transfers. Choose Open Incoming Folder."
+      },
+      {
+        "key": "Finder",
+        "text": "Find the new folder inside the incoming location."
+      },
+      {
+        "key": "Open",
+        "text": "Open the transfer folder to find the verified Checklist.txt."
+      }
+    ],
+    "still": "e18-macos.png",
+    "title": "Find a received folder"
+  },
   "e18-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 106982,
@@ -8097,6 +8938,39 @@
     "still": "e18-ubuntu.png",
     "title": "Open the incoming folder in Ubuntu"
   },
+  "e19-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 232838,
+    "duration_ms": 12020,
+    "frames": 3,
+    "gif": "e19-macos.gif",
+    "id": "E19",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "e6887775b2a3cf3e12fc97cff6911240d2c2df798cdc0c62fd49394a14aedb9e",
+    "prerequisite": "Open Settings for the running peer.",
+    "result": "Finder opened the selected profile. The running peer kept its identity.",
+    "sha256": "1cac24ab1d21d5032dd88f73bdaa71241cda8fab8cb28ec6a9251f4775056efb",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Find Existing configuration. Choose Show in Finder."
+      },
+      {
+        "key": "Finder",
+        "text": "Check the profile folder. Leave its private identity and state untouched."
+      },
+      {
+        "key": "Settings",
+        "text": "Return to Settings and check that the peer is still running."
+      }
+    ],
+    "still": "e19-macos.png",
+    "title": "Find the active profile"
+  },
   "e19-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 158323,
@@ -8133,6 +9007,39 @@
     ],
     "still": "e19-ubuntu.png",
     "title": "Find the private profile folder"
+  },
+  "e20-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 86370,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e20-macos.gif",
+    "id": "E20",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "23293cea396627706754c5fd1a5815eeb561446bfc0e5e348b9e4bb91f5584f7",
+    "prerequisite": "Start the temporary background peer first.",
+    "result": "The private TextEdit snapshot matched the running peer’s log.",
+    "sha256": "2d0ed61df8abdfe39464945e97cab479aaabead33fe96e3775cd8245d6361262",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "View Logs",
+        "text": "Choose View Logs to open the current peer’s log in TextEdit."
+      },
+      {
+        "key": "TextEdit",
+        "text": "Find the time of the latest startup and the listening message."
+      }
+    ],
+    "still": "e20-macos.png",
+    "title": "Read the latest peer log"
   },
   "e20-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -8253,6 +9160,39 @@
     "still": "e22-ubuntu.png",
     "title": "Show the Ubuntu tray at login"
   },
+  "e23-macos": {
+    "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",
+    "bytes": 172842,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e23-macos.gif",
+    "id": "E23",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "3092cd8aeec334f1dcf453863167c25af84d7e4eb01202249e828497f9e08895",
+    "prerequisite": "Keep a terminal attached to a background peer.",
+    "result": "The peer stayed up and Spring Tide finished with a matching SHA-256.",
+    "sha256": "8b9700e42537092163ed465891f74253fd0d8d4b454983d8c702cd178f340a0f",
+    "steps": [
+      {
+        "key": "Transfers",
+        "text": "Check the incomplete download in Activity."
+      },
+      {
+        "key": "Quit Tray · keep peer running",
+        "text": "Quit the tray without stopping the peer."
+      },
+      {
+        "key": "Terminal",
+        "text": "Check that the same download finished after the tray closed."
+      }
+    ],
+    "still": "e23-macos.png",
+    "title": "Quit the tray during a transfer"
+  },
   "e23-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 168281,
@@ -8353,6 +9293,43 @@
     "still": "e24-ubuntu.png",
     "title": "Remove the Ubuntu user service"
   },
+  "e25-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 153388,
+    "duration_ms": 13400,
+    "frames": 4,
+    "gif": "e25-macos.gif",
+    "id": "E25",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d034fa1e7b394d8171df9e07e7a7baec30c69139b3d2e7bbefc1e23a81324bf0",
+    "prerequisite": "Use an existing peer. The test tray cannot find the Terminal launcher.",
+    "result": "A manually opened terminal connected without restarting the background peer.",
+    "sha256": "58fd948fa2154906e3f6fc2fb683201dee697be3c33fd208e9adeb944d411c9a",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the GoSync menu bar item."
+      },
+      {
+        "key": "Search & Download",
+        "text": "Choose Search & Download to open a new terminal."
+      },
+      {
+        "key": "Error",
+        "text": "Read the Terminal launch error. The background peer is still running."
+      },
+      {
+        "key": "Terminal",
+        "text": "Run gosync --mode=terminal with the same profile in Terminal."
+      }
+    ],
+    "still": "e25-macos.png",
+    "title": "Recover from a Terminal launch error"
+  },
   "e25-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 246444,
@@ -8411,6 +9388,39 @@
     "still": "e25-ubuntu.png",
     "title": "Use an existing terminal on Ubuntu"
   },
+  "e26-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 145115,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e26-macos.gif",
+    "id": "E26",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "83fd7a46b748cd506ee1f371db1f54d75be21b2b327f4f0bab675028d6562999",
+    "prerequisite": "Start the profile in a separate foreground process.",
+    "result": "The tray attached and quit. The original process kept control of the same peer.",
+    "sha256": "357f56af50530cf90f0d238ab1b8d5be63586d6510fee009c5c663cd90a83a52",
+    "steps": [
+      {
+        "key": "Menu",
+        "text": "Open the menu and check that Stop GoSync is unavailable."
+      },
+      {
+        "key": "Settings",
+        "text": "Choose Settings to see which process owns this profile."
+      },
+      {
+        "key": "Owner",
+        "text": "Read foreground on the device line. The tray cannot stop this peer."
+      }
+    ],
+    "still": "e26-macos.png",
+    "title": "Recognize a supervised peer"
+  },
   "e26-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 165844,
@@ -8452,6 +9462,43 @@
     ],
     "still": "e26-ubuntu.png",
     "title": "Identify an externally supervised peer"
+  },
+  "e27-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 175658,
+    "duration_ms": 13200,
+    "frames": 4,
+    "gif": "e27-macos.gif",
+    "id": "E27",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "3f0dd0a502f12744fb4ec5153c8909c68d3b16123a69c68d9f75c3f1e89dc144",
+    "prerequisite": "Start two private peers with a shared folder.",
+    "result": "Permanent sync stopped on this peer. A new file stayed local.",
+    "sha256": "d7b1012fa38e3410f678050065b5537be2cb96049d260cd2bd3bb6c96ac6838c",
+    "steps": [
+      {
+        "key": "Folder Sync",
+        "text": "Open Folder Sync in the GoSync menu."
+      },
+      {
+        "key": "Pause",
+        "text": "Choose Pause or Resume Sync to stop folder updates."
+      },
+      {
+        "key": "Transfer Manager",
+        "text": "Open Transfer Manager to check the state of this peer."
+      },
+      {
+        "key": "Check",
+        "text": "The peer stays online. Permanent sync now shows stopped."
+      }
+    ],
+    "still": "e27-macos.png",
+    "title": "Pause folder sync"
   },
   "e27-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -8498,6 +9545,47 @@
     "still": "e27-ubuntu.png",
     "title": "Pause only the permanent sync folder"
   },
+  "e28-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 201639,
+    "duration_ms": 16400,
+    "frames": 5,
+    "gif": "e28-macos.gif",
+    "id": "E28",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "710c7d1cd26291875e164b7a1048ad7441ef13d8922db3f09263bcfa63062ce0",
+    "prerequisite": "Pause sync and save a small edit in the shared folder.",
+    "result": "The same peer resumed and Atlas received the pending edit.",
+    "sha256": "3694b6d89f5321f4716e2d0c1dd478704a21e5b0fc569254967987c3856d9291",
+    "steps": [
+      {
+        "key": "Folder Sync",
+        "text": "Open Folder Sync in the GoSync menu."
+      },
+      {
+        "key": "Resume",
+        "text": "Choose Pause or Resume Sync again."
+      },
+      {
+        "key": "Review",
+        "text": "Check the selected folder before you continue."
+      },
+      {
+        "key": "Transfer Manager",
+        "text": "Open Transfer Manager to confirm that sync resumed."
+      },
+      {
+        "key": "Check",
+        "text": "Look for Permanent sync: running and check the file on the other peer."
+      }
+    ],
+    "still": "e28-macos.png",
+    "title": "Resume folder sync"
+  },
   "e28-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 141250,
@@ -8539,6 +9627,51 @@
     "still": "e28-ubuntu.png",
     "title": "Resume permanent sync from the tray"
   },
+  "e29-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 239506,
+    "duration_ms": 20000,
+    "frames": 6,
+    "gif": "e29-macos.gif",
+    "id": "E29",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "fec6d35392ea19e91f5a3057cb45d0a486d845c0ae2c4e1e63912756fb18541b",
+    "prerequisite": "Send a folder to a trusted receiver and leave the peer running.",
+    "result": "Activity opened the matching session. Both peers verified its final manifest.",
+    "sha256": "a8f573205c6504233ce1a49bd027e4cd534c21520b41ce662cf0a189e6878158",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "Open Activity for the peer sending the folder."
+      },
+      {
+        "key": "Transfers",
+        "text": "Find Coastal Study in Transfers. Its size column says Folder."
+      },
+      {
+        "key": "Select",
+        "text": "Select the row to check the role of this Mac."
+      },
+      {
+        "key": "Double-click",
+        "text": "Open that session in Terminal. Press Esc to see it in the list."
+      },
+      {
+        "key": "Enter → f",
+        "text": "Reopen it and press f once the last source edit has arrived."
+      },
+      {
+        "key": "Enter",
+        "text": "Confirm verification. After it finishes, press Esc to check Complete."
+      }
+    ],
+    "still": "e29-macos.png",
+    "title": "Inspect a folder transfer"
+  },
   "e29-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 160563,
@@ -8579,6 +9712,43 @@
     ],
     "still": "e29-ubuntu.png",
     "title": "Inspect a folder session from Activity"
+  },
+  "e30-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 162859,
+    "duration_ms": 12800,
+    "frames": 4,
+    "gif": "e30-macos.gif",
+    "id": "E30",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "a489f0453b33e6f126c034e6dd5e590ef6d916c3f3f14e396d3f4b14b67674cf",
+    "prerequisite": "Create an empty folder on this Mac for new downloads.",
+    "result": "New downloads use Arrivals. The saved Short Films location stayed in place.",
+    "sha256": "398ccab5af1ecc292849ee235ea4ce160c4e20a0eb5dbee9466820aceeb0da61",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings and choose Download Destinations."
+      },
+      {
+        "key": "Default inbox",
+        "text": "Select Choose default inbox, then click OK."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Go to the folder that should receive new downloads."
+      },
+      {
+        "key": "Choose",
+        "text": "Choose this folder. Check the new default inbox in the confirmation."
+      }
+    ],
+    "still": "e30-macos.png",
+    "title": "Change the default inbox"
   },
   "e30-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -8625,6 +9795,43 @@
     "still": "e30-ubuntu.png",
     "title": "Set the receiver’s download inbox"
   },
+  "e31-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 221332,
+    "duration_ms": 12900,
+    "frames": 4,
+    "gif": "e31-macos.gif",
+    "id": "E31",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d6ba0aa2ef431deaebad7e72a53f796ed0b15ad63fcad74848453713abbf2d23",
+    "prerequisite": "Start the receiving peer in Automatic mode.",
+    "result": "New offers now require a decision on this Mac.",
+    "sha256": "97993fec2682457af8de00abb9e7910acc1971719ccc33f02016065ecbbb3cad",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings and choose Download Destinations."
+      },
+      {
+        "key": "Receiving",
+        "text": "Select Change receiving mode and choose OK."
+      },
+      {
+        "key": "Manual",
+        "text": "Choose Manual to review each incoming offer."
+      },
+      {
+        "key": "Confirm",
+        "text": "Close the confirmation and check for manual at the top of Settings."
+      }
+    ],
+    "still": "e31-macos.png",
+    "title": "Ask before receiving downloads"
+  },
   "e31-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 168443,
@@ -8669,6 +9876,43 @@
     ],
     "still": "e31-ubuntu.png",
     "title": "Ask before accepting downloads"
+  },
+  "e32-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 219774,
+    "duration_ms": 12900,
+    "frames": 4,
+    "gif": "e32-macos.gif",
+    "id": "E32",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "9aa986b5ccfff251458bbea1a41bd3775147d2b52fe98512c6b023df3e8c7d00",
+    "prerequisite": "Open Settings on the receiving peer.",
+    "result": "Incoming downloads are off. The peer is still running.",
+    "sha256": "3f56596e6de20d4147503343e37151c0751e43bfb3a97a9ccfa86620594fa323",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings and choose Download Destinations."
+      },
+      {
+        "key": "Receiving",
+        "text": "Select Change receiving mode and choose OK."
+      },
+      {
+        "key": "Off",
+        "text": "Choose Off to skip new copies from other devices."
+      },
+      {
+        "key": "Confirm",
+        "text": "Close the confirmation and check for off at the top of Settings."
+      }
+    ],
+    "still": "e32-macos.png",
+    "title": "Turn incoming downloads off"
   },
   "e32-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -8715,6 +9959,43 @@
     "still": "e32-ubuntu.png",
     "title": "Turn off incoming downloads"
   },
+  "e33-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 220634,
+    "duration_ms": 12900,
+    "frames": 4,
+    "gif": "e33-macos.gif",
+    "id": "E33",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d826eff2b5bdfa49b4c3d9bb6cc46d5f5b9c8e5df1590de82d72448479f04daa",
+    "prerequisite": "Start with incoming downloads turned off.",
+    "result": "Automatic receiving is on again for new downloads.",
+    "sha256": "b4565902945b902a02658834879f23543a9226015ad8ae8f15197923b6e7f971",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Settings and choose Download Destinations."
+      },
+      {
+        "key": "Receiving",
+        "text": "Select Change receiving mode and choose OK."
+      },
+      {
+        "key": "Automatic",
+        "text": "Choose Automatic to receive verified chunks."
+      },
+      {
+        "key": "Confirm",
+        "text": "Close the confirmation and check for automatic at the top of Settings."
+      }
+    ],
+    "still": "e33-macos.png",
+    "title": "Restore automatic receiving"
+  },
   "e33-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 113816,
@@ -8755,6 +10036,39 @@
     ],
     "still": "e33-ubuntu.png",
     "title": "Restore automatic receiving"
+  },
+  "e34-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 145003,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e34-macos.gif",
+    "id": "E34",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "ea9192f3ca81658829cdf31282619c1d94f21de3b0b0c6bf1e055a649f325087",
+    "prerequisite": "Connect a trusted peer and save a download destination.",
+    "result": "Studio could select this location by name.",
+    "sha256": "c3072d13437c663a156ad626df7f19b427db82528a813414f109704caf5f1ca3",
+    "steps": [
+      {
+        "key": "Edit",
+        "text": "In Download Destinations, select the saved location."
+      },
+      {
+        "key": "Senders",
+        "text": "Open Manage trusted senders. Match Studio’s full device ID."
+      },
+      {
+        "key": "Confirm",
+        "text": "Choose Allow Studio, confirm and check for one allowed sender."
+      }
+    ],
+    "still": "e34-macos.png",
+    "title": "Allow one trusted sender"
   },
   "e34-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -8797,6 +10111,39 @@
     "still": "e34-ubuntu.png",
     "title": "Share a destination with a sender"
   },
+  "e35-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 145632,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e35-macos.gif",
+    "id": "E35",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "6ef1cfb89bb7122bf5ba9f547aeb0f5f228cbd26f730f4b087838a9bfd40ab97",
+    "prerequisite": "Open Settings on the Mac that owns the destination.",
+    "result": "Studio could no longer select this location.",
+    "sha256": "f8fd03506a8c06b171b89c481887938f48904f0f529d20236e0bd89b49f0219e",
+    "steps": [
+      {
+        "key": "Edit",
+        "text": "In Download Destinations, select the saved location."
+      },
+      {
+        "key": "Senders",
+        "text": "Open Manage trusted senders. Match Studio’s full device ID."
+      },
+      {
+        "key": "Confirm",
+        "text": "Choose Revoke Studio, confirm and check for zero allowed senders."
+      }
+    ],
+    "still": "e35-macos.png",
+    "title": "Revoke a sender’s access"
+  },
   "e35-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 119123,
@@ -8837,6 +10184,43 @@
     ],
     "still": "e35-ubuntu.png",
     "title": "Revoke a sender’s access"
+  },
+  "e36-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 122924,
+    "duration_ms": 12900,
+    "frames": 4,
+    "gif": "e36-macos.gif",
+    "id": "E36",
+    "pixels": [
+      904,
+      716
+    ],
+    "platform": "macOS",
+    "poster_sha256": "9ae541bdf923ef2151ccacdad5b736429de78529872be3c900bb48e2843e7c33",
+    "prerequisite": "Open Download Destinations on the receiving Mac.",
+    "result": "Studio saw Screenings. The path and sender list stayed the same.",
+    "sha256": "49a835b3bb812e6adbe9a1b7519dfa44f2488b4c653d6d00a81c2ef509300be8",
+    "steps": [
+      {
+        "key": "Edit",
+        "text": "In Download Destinations, select the saved location."
+      },
+      {
+        "key": "Rename",
+        "text": "Choose Rename to edit the label without moving files."
+      },
+      {
+        "key": "Label",
+        "text": "Enter the new name and click OK."
+      },
+      {
+        "key": "Check",
+        "text": "Compare the new label with the unchanged folder path."
+      }
+    ],
+    "still": "e36-macos.png",
+    "title": "Rename a saved destination"
   },
   "e36-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -8879,6 +10263,39 @@
     "still": "e36-ubuntu.png",
     "title": "Rename a location in Settings"
   },
+  "e37-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 145385,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e37-macos.gif",
+    "id": "E37",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "67b29905ce5bd45446be3ae693ae11f98d0f62bee4712688b8a2346ff5e4d702",
+    "prerequisite": "Allow a trusted sender to use this location.",
+    "result": "Studio saw the folder name Library Samples. The parent path stayed private.",
+    "sha256": "b7d26057eac3db12f306b420bd62a5b7b258f00d166066a2470af2641db6d27f",
+    "steps": [
+      {
+        "key": "Edit",
+        "text": "In Download Destinations, select the saved location."
+      },
+      {
+        "key": "Share",
+        "text": "Share the last folder name with allowed senders."
+      },
+      {
+        "key": "Check",
+        "text": "Check for the folder hint confirmation under the local path."
+      }
+    ],
+    "still": "e37-macos.png",
+    "title": "Share a folder hint"
+  },
   "e37-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 110857,
@@ -8916,6 +10333,39 @@
     "still": "e37-ubuntu.png",
     "title": "Share a short folder hint"
   },
+  "e38-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 139834,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e38-macos.gif",
+    "id": "E38",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "04a2f043369aaaad9d31144529aa0ecc9dce1504aab5da61a7fb4e08e3d63cc9",
+    "prerequisite": "Open a location that already shares a folder hint.",
+    "result": "Studio could still select Screenings. The folder name disappeared.",
+    "sha256": "9d73d226210bad6ae94eb7655ac84200acf8ec3c1d8225a010f273ad39fe3d2f",
+    "steps": [
+      {
+        "key": "Edit",
+        "text": "In Download Destinations, select the saved location."
+      },
+      {
+        "key": "Hide",
+        "text": "Select Hide folder hint, then choose OK."
+      },
+      {
+        "key": "Check",
+        "text": "The sharing notice disappears. Studio keeps access to the label."
+      }
+    ],
+    "still": "e38-macos.png",
+    "title": "Hide a folder hint"
+  },
   "e38-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 107853,
@@ -8952,6 +10402,43 @@
     ],
     "still": "e38-ubuntu.png",
     "title": "Return to labels only"
+  },
+  "e39-macos": {
+    "build": "GoSync dev-26b019 (commit 26b019e15199f752994f484face70e06f371183c)",
+    "bytes": 164316,
+    "duration_ms": 13350,
+    "frames": 4,
+    "gif": "e39-macos.gif",
+    "id": "E39",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d54232bd51a015ae2966f4e4b4374ac892dc1f08e49cc29a1514daa1da8b5bc8",
+    "prerequisite": "Keep a test file inside the saved folder.",
+    "result": "The location disappeared from both menus. Project Notes.txt remained intact.",
+    "sha256": "56c112d28a6f97d65bd3f4e51e1bd09c9d96db6d2a90188a6727092a02067c2d",
+    "steps": [
+      {
+        "key": "Edit",
+        "text": "In Download Destinations, select the saved location."
+      },
+      {
+        "key": "Remove",
+        "text": "Select Remove destination, then click OK."
+      },
+      {
+        "key": "Review",
+        "text": "Check which destination will disappear. The files stay on disk."
+      },
+      {
+        "key": "Continue",
+        "text": "Confirm removal. Check the message about existing files."
+      }
+    ],
+    "still": "e39-macos.png",
+    "title": "Remove a destination"
   },
   "e39-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -9080,6 +10567,39 @@
     "still": "e41-ubuntu.png",
     "title": "Hide the Ubuntu tray at login"
   },
+  "e42-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 103140,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e42-macos.gif",
+    "id": "E42",
+    "pixels": [
+      930,
+      907
+    ],
+    "platform": "macOS",
+    "poster_sha256": "5c3e8ff8362b38d2c6d21b7c76313882c130a2d448614afde1163ae0063e4088",
+    "prerequisite": "Run gosync --tray --setup with a fresh test profile.",
+    "result": "The Solo profile saved with discovery and both types of receiving off.",
+    "sha256": "1b9456038b5a32cab0a6d70d3347e49d7d40a040092297572577842a3dc75606",
+    "steps": [
+      {
+        "key": "Setup",
+        "text": "Open the desktop setup dialog and review the available choices."
+      },
+      {
+        "key": "Select",
+        "text": "Select Use this computer only and confirm with OK."
+      },
+      {
+        "key": "⌘1",
+        "text": "Open Activity. Check for Local downloads only and zero peers."
+      }
+    ],
+    "still": "e42-macos.png",
+    "title": "Start in local-only mode"
+  },
   "e42-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 109202,
@@ -9120,6 +10640,55 @@
     ],
     "still": "e42-ubuntu.png",
     "title": "Keep the first desktop launch local"
+  },
+  "e43-macos": {
+    "build": "GoSync dev-c7f214 (commit c7f214ad5365416a6bede702accbb989bfcf9ba9)",
+    "bytes": 289617,
+    "duration_ms": 23650,
+    "frames": 7,
+    "gif": "e43-macos.gif",
+    "id": "E43",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "6fb99629268b05e019c366bdc4a51e87a1e5b5aa6ea93519762f5cea7b76f2be",
+    "prerequisite": "Keep the invitation private. Run gosync --tray --setup on the new computer.",
+    "result": "The two profiles kept distinct identities and verified the same file. The sender received the signed receipt.",
+    "sha256": "1ad82be11151656d1305373c365d06805f699f8d38b021cfafedeb8f4e9128fe",
+    "steps": [
+      {
+        "key": "Setup",
+        "text": "Open the desktop setup dialog and review the available choices."
+      },
+      {
+        "key": "Select",
+        "text": "Choose Join a group on this device. Confirm with OK."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Enter the invitation folder path. Keep the key files private."
+      },
+      {
+        "key": "Settings",
+        "text": "Select Settings to check the device you just paired."
+      },
+      {
+        "key": "Pairing",
+        "text": "Confirm Studio, automatic receiving and Mutual TLS."
+      },
+      {
+        "key": "Peers",
+        "text": "Check the sender in Activity. These peers reconnected over loopback."
+      },
+      {
+        "key": "Transfers",
+        "text": "Open Transfers to confirm the file arrived."
+      }
+    ],
+    "still": "e43-macos.png",
+    "title": "Join a private group"
   },
   "e43-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -9170,6 +10739,43 @@
     "still": "e43-ubuntu.png",
     "title": "Join a trusted group from Ubuntu"
   },
+  "e44-macos": {
+    "build": "GoSync dev-c7f214 (commit c7f214ad5365416a6bede702accbb989bfcf9ba9)",
+    "bytes": 153653,
+    "duration_ms": 14250,
+    "frames": 4,
+    "gif": "e44-macos.gif",
+    "id": "E44",
+    "pixels": [
+      930,
+      907
+    ],
+    "platform": "macOS",
+    "poster_sha256": "d1f23626bcfeb31487ce35c5847e92456c89c63c07dcc62193fa7a71a472d857",
+    "prerequisite": "Run gosync --tray --setup with no saved profile. Only invited devices can join this group.",
+    "result": "GoSync created a private group with automatic receiving and login startup off. Each additional device needs its own invitation.",
+    "sha256": "d273840bc6f8aa6f2c609a0cd3062d51730756f189c57008598daf33567ee59d",
+    "steps": [
+      {
+        "key": "Setup",
+        "text": "Open the desktop setup dialog and review the available choices."
+      },
+      {
+        "key": "Select",
+        "text": "Choose Create a group on the first device. Confirm with OK."
+      },
+      {
+        "key": "⌘1",
+        "text": "Open Activity with ⌘1. Discovery is blocked in this test."
+      },
+      {
+        "key": "Settings",
+        "text": "In Settings, verify Mutual TLS and check the receiving mode."
+      }
+    ],
+    "still": "e44-macos.png",
+    "title": "Create a private group"
+  },
   "e44-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 114953,
@@ -9211,6 +10817,47 @@
     "still": "e44-ubuntu.png",
     "title": "Create a group at desktop startup"
   },
+  "e45-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 216877,
+    "duration_ms": 16600,
+    "frames": 5,
+    "gif": "e45-macos.gif",
+    "id": "E45",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "fba4cf84e087ff188ca1220b521fcf094b7a7eab3080426914f405aee6bb2dbb",
+    "prerequisite": "Run gosync --tray --setup with a fresh test profile.",
+    "result": "Settings stayed open. Canceling created no workspace or login item.",
+    "sha256": "043e6fa3964ec8c10c91bbeda8b7b11543bd83e6c4ee6eab03dc90d84bad48ab",
+    "steps": [
+      {
+        "key": "Setup",
+        "text": "Open the desktop setup dialog and review the available choices."
+      },
+      {
+        "key": "Select",
+        "text": "Select Set up folder sync, then click OK."
+      },
+      {
+        "key": "Settings",
+        "text": "Locate Choose Folder. The peer stays stopped while you browse."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Browse to a test folder. Nothing starts while the picker is open."
+      },
+      {
+        "key": "Cancel",
+        "text": "Cancel to return to Settings. Use Existing can load a saved workspace."
+      }
+    ],
+    "still": "e45-macos.png",
+    "title": "Find Folder Sync on first launch"
+  },
   "e45-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 124321,
@@ -9251,6 +10898,43 @@
     ],
     "still": "e45-ubuntu.png",
     "title": "Open folder setup at first launch"
+  },
+  "e46-macos": {
+    "build": "GoSync dev-c7f214 (commit c7f214ad5365416a6bede702accbb989bfcf9ba9)",
+    "bytes": 150964,
+    "duration_ms": 14100,
+    "frames": 4,
+    "gif": "e46-macos.gif",
+    "id": "E46",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "998ce0c728a78b6f3b1bc8452dc228806db0525fc0b10c41c88bdd0d1c7741c7",
+    "prerequisite": "Run gosync --tray --setup with a fresh test profile.",
+    "result": "The original configuration, identity and history stayed intact. The peer stayed stopped.",
+    "sha256": "9c41383e72184a52b02ef9d16e985c6c37b79abda455f251c438be26645a32ae",
+    "steps": [
+      {
+        "key": "Setup",
+        "text": "Open the desktop setup dialog and review the available choices."
+      },
+      {
+        "key": "Select",
+        "text": "Select Use existing configuration. Click OK to choose a file."
+      },
+      {
+        "key": "⌘⇧G",
+        "text": "Enter the full path of your saved configuration and press Return."
+      },
+      {
+        "key": "Choose",
+        "text": "Click Choose. Verify the folder and mutual TLS in Settings before starting."
+      }
+    ],
+    "still": "e46-macos.png",
+    "title": "Import a workspace at first launch"
   },
   "e46-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
@@ -9297,6 +10981,47 @@
     "still": "e46-ubuntu.png",
     "title": "Import a workspace at first launch"
   },
+  "e47-macos": {
+    "build": "GoSync dev-c7f214 (commit c7f214ad5365416a6bede702accbb989bfcf9ba9)",
+    "bytes": 236437,
+    "duration_ms": 16850,
+    "frames": 5,
+    "gif": "e47-macos.gif",
+    "id": "E47",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "676c1b9b860ea07db64315847a44adb6aaa504041de5614339781462654cc342",
+    "prerequisite": "Open the desktop with two saved profiles and no previous selection.",
+    "result": "GoSync remembered the Solo profile. The folder workspace remained stopped and unchanged.",
+    "sha256": "e3c5ae3b63bbe59cb77c02684eaa309cb69daf8607131ff043315f9a0241e47c",
+    "steps": [
+      {
+        "key": "Choose",
+        "text": "Compare the two saved paths before selecting one."
+      },
+      {
+        "key": "Workspace",
+        "text": "The JSON file points to a permanent folder workspace."
+      },
+      {
+        "key": "Downloads",
+        "text": "Choose the downloads profile ending in cascade and click OK."
+      },
+      {
+        "key": "Settings",
+        "text": "Select Settings to inspect the remembered profile."
+      },
+      {
+        "key": "Verify",
+        "text": "Check the device name, profile and receiving mode."
+      }
+    ],
+    "still": "e47-macos.png",
+    "title": "Choose a saved profile"
+  },
   "e47-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",
     "bytes": 118723,
@@ -9337,6 +11062,175 @@
     ],
     "still": "e47-ubuntu.png",
     "title": "Choose among existing desktop profiles"
+  },
+  "e48-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 105022,
+    "duration_ms": 12650,
+    "frames": 4,
+    "gif": "e48-macos.gif",
+    "id": "E48",
+    "pixels": [
+      930,
+      907
+    ],
+    "platform": "macOS",
+    "poster_sha256": "2c800f8c8b82c9bd13f1d58b9e7b90c0e5b0a83c583a25eca4ac374ca3cc8a3b",
+    "prerequisite": "Open a blank local document and select a transfer in Activity.",
+    "result": "The text pasted into TextEdit matched the selected Activity detail exactly.",
+    "sha256": "d16d4bf2c945ed01e61b4575922dab445d537a0a94c7a9bd41cf26316193f4b5",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "Find the detail text below the selected job."
+      },
+      {
+        "key": "⌘A",
+        "text": "Focus the detail and select its text."
+      },
+      {
+        "key": "⌘C",
+        "text": "Choose Edit → Copy and switch to the blank document."
+      },
+      {
+        "key": "⌘V",
+        "text": "Paste the detail. Compare both lines with Activity."
+      }
+    ],
+    "still": "e48-macos.png",
+    "title": "Copy a transfer detail"
+  },
+  "e49-macos": {
+    "build": "GoSync dev-1f9a48 (commit 1f9a4865d64018d05ff19138ea1d3cfccd123384)",
+    "bytes": 194676,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "e49-macos.gif",
+    "id": "E49",
+    "pixels": [
+      904,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "b832c8a222f762295dac392a3d8f784d1616117fee5fedba32b5a678309e2bda",
+    "prerequisite": "Copy a test folder path and stop this peer in Settings.",
+    "result": "Settings resolved the pasted path to the intended Paper Edits folder.",
+    "sha256": "95f0407a18f19e81cbe047903474cd5ecd5cabb9102248402f2d6283d8831781",
+    "steps": [
+      {
+        "key": "Settings",
+        "text": "Open Choose Incoming Folder. Press ⌘⇧G in the picker."
+      },
+      {
+        "key": "⌘V",
+        "text": "Choose Edit → Paste. Check the path before pressing Return."
+      },
+      {
+        "key": "Choose",
+        "text": "Choose Folder, then confirm that Paper Edits appears in Settings."
+      }
+    ],
+    "still": "e49-macos.png",
+    "title": "Paste a path into the folder picker"
+  },
+  "e50-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 86141,
+    "duration_ms": 12020,
+    "frames": 3,
+    "gif": "e50-macos.gif",
+    "id": "E50",
+    "pixels": [
+      930,
+      907
+    ],
+    "platform": "macOS",
+    "poster_sha256": "ff1dd864dfb90132c297b6087c4c06f55ffddbd5ebe0b423e9fc9423908e33c4",
+    "prerequisite": "Open Activity and choose a transfer.",
+    "result": "Both lines stayed selected while Activity refreshed.",
+    "sha256": "0acd39311d82439157c358abe5b5d77edc2ca752b4fd298ac041217c4e483ad7",
+    "steps": [
+      {
+        "key": "Select",
+        "text": "Choose the row to read its detail below the table."
+      },
+      {
+        "key": "Detail",
+        "text": "Select a word in the detail text to focus it."
+      },
+      {
+        "key": "⌘A",
+        "text": "Choose Edit → Select All to select the whole detail."
+      }
+    ],
+    "still": "e50-macos.png",
+    "title": "Select the Activity detail"
+  },
+  "e51-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 205245,
+    "duration_ms": 12000,
+    "frames": 3,
+    "gif": "e51-macos.gif",
+    "id": "E51",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "ed2a0b9269117d13ea60327531a8be8205ff623c36c360eef010d8bb585a77c9",
+    "prerequisite": "Keep Settings open behind Activity.",
+    "result": "The tray and peer stayed running while Activity was closed.",
+    "sha256": "88daba7d597d31f74f2bdbcd136e30757c0d9ce2793068f67a5b92034fe93b74",
+    "steps": [
+      {
+        "key": "Activity",
+        "text": "Check the live transfer before closing this window."
+      },
+      {
+        "key": "⌘W",
+        "text": "Close Activity. The Stop button confirms the peer is still running."
+      },
+      {
+        "key": "⌘1",
+        "text": "Reopen Activity and check the same download."
+      }
+    ],
+    "still": "e51-macos.png",
+    "title": "Close and reopen Activity"
+  },
+  "e52-macos": {
+    "build": "GoSync dev-ecc3e7 (commit ecc3e764f05a2a7e6decb626265943f2cbae4f45)",
+    "bytes": 206102,
+    "duration_ms": 12020,
+    "frames": 3,
+    "gif": "e52-macos.gif",
+    "id": "E52",
+    "pixels": [
+      930,
+      978
+    ],
+    "platform": "macOS",
+    "poster_sha256": "37cb59905a0012321ddd46c230765dc87deb13b6ead6113d43e5966b6cba738d",
+    "prerequisite": "Open Settings, then select a download in Activity.",
+    "result": "Coastline.bin stayed selected after restoring the window.",
+    "sha256": "9e3abb117f5020b1c36218654cd0bc4e1ee05bab8585bcc8ae8c2fb6f7fa5317",
+    "steps": [
+      {
+        "key": "Transfers",
+        "text": "Note which transfer is selected in Activity."
+      },
+      {
+        "key": "⌘M",
+        "text": "Minimize Activity. The peer stays running in Settings."
+      },
+      {
+        "key": "⌘1",
+        "text": "Bring Activity back and check the highlighted row."
+      }
+    ],
+    "still": "e52-macos.png",
+    "title": "Minimize and restore Activity"
   },
   "e53-ubuntu": {
     "build": "GoSync dev-3b2aa3 (commit 3b2aa32faec776d2e2ccb03af20d0207a27c8240)",

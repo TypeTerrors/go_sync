@@ -10,7 +10,7 @@ Open **GoSync** from Applications or run `gosync --tray` with the matching deskt
 
 [![Ubuntu Activity showing downloaded bytes, target sizes and transfer states](media/walkthroughs/e05-ubuntu.png)](walkthroughs/desktop.md#e05-ubuntu)
 
-The desktop examples here use the installed Ubuntu app. macOS uses AppKit and a menu-bar panel. Its current native walkthroughs still need to be recorded on a Mac.
+On macOS, [open the menu bar panel](walkthroughs/desktop.md#e01-macos) and [read live progress in Activity](walkthroughs/desktop.md#e03-macos). On Ubuntu, use the dashboard shown above. Where both versions are available, the walkthrough includes a link to the other platform.
 
 ## Install
 
@@ -25,13 +25,22 @@ The installer on the default branch retrieves the published release. For these d
 
 ### macOS
 
-Unzip the package, move **GoSync.app** into Applications or your user’s Applications folder and open it there. The app appears in the menu bar. Keep it there so its per-user LaunchAgent can find the bundled command. The supported target is macOS 12 or newer.
+[Unzip the package and move GoSync.app](walkthroughs/startup.md#a02-macos) into Applications or your user’s Applications folder. Keep it there so its per-user LaunchAgent can find the bundled command. The supported target is macOS 12 or newer.
+
+**Choose how to share before opening the app for the first time.** Opening a fresh installation directly uses Open LAN. To choose Solo or an invitation group instead, run the bundled command with `--tray --setup` as shown in [installation](INSTALLING.md#macos). Once you have saved a profile, [open the app](walkthroughs/startup.md#a04-macos) and check the menu bar.
 
 The app is ad-hoc signed. It has no Developer ID signature or notarization. Verify its origin before using **System Settings → Privacy & Security → Open Anyway** if Gatekeeper blocks it. Managed Macs can disallow exceptions. Leave Gatekeeper enabled.
 
 Allow local-network access and permission to open Terminal when requested. The bundled app and a program launched from an SSH session can have different macOS privacy permissions. Check **Privacy & Security → Local Network**, **Automation** and **View Logs…** if the background peer cannot reach another device. [Earlier Mac measurements](results/automatic-receiving-macos.md) cover a previous build.
 
-With a GoSync window focused, **⌘1** opens Activity, **⌘,** opens Settings, **⌘W** closes that window, **⌘M** minimizes it and **⌘Q** quits the menu-bar app. Use the Edit menu to copy or select text in Activity and to paste into editable fields.
+With a GoSync window focused, **⌘1** opens Activity, **⌘,** opens [Settings](walkthroughs/desktop.md#e14-macos), **⌘W** [closes that window](walkthroughs/desktop.md#e51-macos), **⌘M** [minimizes it](walkthroughs/desktop.md#e52-macos) and **⌘Q** [quits the menu bar app](walkthroughs/desktop.md#e23-macos). The Edit menu can [copy a detail](walkthroughs/desktop.md#e48-macos), [select its full text](walkthroughs/desktop.md#e50-macos) or [paste a folder path](walkthroughs/desktop.md#e49-macos).
+
+| On a Mac | Native walkthroughs |
+| --- | --- |
+| Choose a profile | [Solo](walkthroughs/desktop.md#e42-macos) · [Create a group](walkthroughs/desktop.md#e44-macos) · [Join](walkthroughs/desktop.md#e43-macos) · [Select an existing profile](walkthroughs/desktop.md#e47-macos) |
+| Set up Folder Sync | [First launch](walkthroughs/desktop.md#e45-macos) · [Import a configuration](walkthroughs/desktop.md#e46-macos) · [Open the folder](walkthroughs/desktop.md#e10-macos) · [Rescan](walkthroughs/desktop.md#e11-macos) · [Pause](walkthroughs/desktop.md#e27-macos) · [Resume](walkthroughs/desktop.md#e28-macos) |
+| Follow a download | [Open Terminal](walkthroughs/desktop.md#e02-macos) · [Attach the tray](walkthroughs/startup.md#a16-macos) · [Check peers](walkthroughs/desktop.md#e04-macos) · [Open a live job](walkthroughs/desktop.md#e05-macos) · [Review an offer](walkthroughs/desktop.md#e06-macos) |
+| Send or receive | [Transfer Manager](walkthroughs/desktop.md#e07-macos) · [Send a folder](walkthroughs/desktop.md#e08-macos) · [Find a received folder](walkthroughs/desktop.md#e18-macos) · [Add a destination](walkthroughs/receiving.md#d09-macos) · [Allow a sender](walkthroughs/desktop.md#e34-macos) |
 
 ### Ubuntu
 

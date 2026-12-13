@@ -89,6 +89,14 @@ xvfb-run -a -s '-screen 0 1440x1080x24' /usr/bin/python3 scripts/test-offline-gu
 xvfb-run -a -s '-screen 0 1440x1080x24' /usr/bin/python3 scripts/test-offline-guide.py "$work/package/Walkthroughs.html"
 ```
 
+On macOS, run the native WebKit check from the repository root with Xcode command line tools. It compares both guides to the manifest, searches for Activity, verifies keyboard navigation at desktop and phone widths, and plays each Mac recording from the local archive. The app's text edition has no media.
+
+```sh
+work=$(mktemp -d)
+ditto -x -k dist/gosync-walkthroughs.zip "$work"
+swift scripts/test-macos-guide.swift "$work/GoSync/index.html" "$APP/Contents/Resources/Walkthroughs.html"
+```
+
 ## Original README demo
 
 [← Back to GoSync](../../readme.md)

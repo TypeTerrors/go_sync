@@ -14,6 +14,7 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Decline an incoming download](#d06)
 - [Turn off receiving and keep downloading](#d07)
 - [Add a destination with the folder picker](#d08)
+- [Save a download destination](#d09-macos) · macOS
 - [Add a private location in Ubuntu Settings](#d09-ubuntu) · Ubuntu
 - [Manage destinations from the shell](#d10)
 - [Rename a destination](#d11)
@@ -221,11 +222,29 @@ On the receiver, open **F2 → Settings**. Both devices are connected.
 
 Studio now has a private Media entry. Select it and press Enter to allow a sender.
 
+<a id="d09-macos"></a>
+
+## Save a download destination
+
+macOS · [Play 16 s GIF](../media/walkthroughs/d09-macos.gif) · [Full-size still](../media/walkthroughs/d09-macos.png) · [Watch on Ubuntu](#d09-ubuntu)
+
+Create an empty folder on the receiving Mac and start its peer.
+
+[![Save a download destination](../media/walkthroughs/d09-macos.png)](../media/walkthroughs/d09-macos.gif)
+
+1. **Settings** · Open Settings and choose Download Destinations.
+2. **Add** · Select Add a destination, then choose OK.
+3. **⌘⇧G** · Enter the local folder path, then press Return.
+4. **Name** · Choose that folder, enter a short label and click OK.
+5. **Check** · Check the path and zero allowed senders before granting access.
+
+Short Films was saved on this Mac with no sender access.
+
 <a id="d09-ubuntu"></a>
 
 ## Add a private location in Ubuntu Settings
 
-Ubuntu · [Play 16 s GIF](../media/walkthroughs/d09-ubuntu.gif) · [Full-size still](../media/walkthroughs/d09-ubuntu.png)
+Ubuntu · [Play 16 s GIF](../media/walkthroughs/d09-ubuntu.gif) · [Full-size still](../media/walkthroughs/d09-ubuntu.png) · [Watch on macOS](#d09-macos)
 
 Start with the peer running. Open Settings from the tray.
 

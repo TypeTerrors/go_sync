@@ -113,7 +113,11 @@ def startup(binary, topic, ready, screen):
     with Lab(binary, size=30*MIB, delay=.001) as lab:
         def status():
             return lab.command("Atlas", "peer", "status")
-        if topic in ("A22","A08","A09","A10","A11","A12","A13","A14","A07"):
+        if topic == "A13":
+            # The legacy file is inspected offline. Only the new TLS peer
+            # runs, with a synthetic name and both discovery systems off.
+            return profiles(lab, topic, title, ready, screen)
+        if topic in ("A22","A08","A09","A10","A11","A12","A14","A07"):
             return identity(lab, topic, title, ready, screen)
         if topic in ("A05", "A06"):
             if os.getenv("GOSYNC_PRIVATE_LAN") != "1":
@@ -200,7 +204,7 @@ def identity(lab, topic, title, ready, screen):
     # Limit discovery to the disposable LAN. The fixture hostname is Atlas.
     if os.environ.get("GOSYNC_PRIVATE_LAN") != "1" or os.uname().nodename != "Atlas":
         raise RuntimeError("Use docs/demo/isolated.sh for this recording")
-    if topic in ("A07","A12","A13","A14"):
+    if topic in ("A07","A12","A14"):
         return profiles(lab, topic, title, ready, screen)
     lab.setup(["Atlas"])
     if topic == "A22":
@@ -343,38 +347,43 @@ def profiles(lab, topic, title, ready, screen):
     if topic=="A13":
         (home/"Legacy").mkdir()
         (home/"Trusted").mkdir()
-        lab.run(name,"init","--sync-folder","Legacy")
-        old=lab.profile(name).parent/"default.yaml"
+        # Inspect an inert, non-default example. Never bring an old
+        # unauthenticated workspace online just to explain its policy.
+        old=home/"legacy.json"
+        history=home/"legacy.state"
+        old.write_text(json.dumps({"sync-folder":str(home/"Legacy"), "state-dir":str(history),
+                                   "insecure":True, "folder-id":"Legacy"}))
         raw=old.read_bytes()
-        with supervise("--config",old,config=old):
-            with lab.terminal(name,"--mode=terminal","--config",old) as term:
-                term.wait("Search or paste")
-                c=Clip(lab.binary,topic,title,term,prerequisite="Back up the old workspace. The example uses a new empty folder and new private state. Keep the authority private.")
-                c.show("Check","Open the legacy profile in a terminal.")
-                c.press("F2","Open the menu from Downloads.","Peers")
-                c.press("4","Check the warning and the Local downloads only setting.","Local downloads only")
-                assert lab.command(name,"peer","status","--config",old)["insecure"]
         with shell(lab) as term:
-            c.ui=term
-            line(c,"gosync trust init --out ./authority","After stopping the old host, create a private authority.","Created authority")
-            line(c,"gosync trust issue --authority ./authority --name Atlas --out ./Atlas-ID","Issue an identity to this device only.","Created peer")
-            line(c,"gosync init --config secure.json --sync-folder Trusted --identity Atlas-ID",
-                 "Create a separate config with an empty folder and this identity.","secure.json")
+            c=Clip(lab.binary,topic,title,term,prerequisite="Stop and back up the old workspace. Use jq to inspect a copy, a new empty Trusted folder and fresh state. Keep the authority private.")
+            execute(c,"gosync config --config legacy.json | jq '{folder, insecure}'",
+                    "Inspect the old file offline. An insecure workspace lacks authentication.",'"insecure": true',ms=2750)
+            assert not history.exists()
+            line(c,"gosync trust init --out ./authority","Create a private authority for the new workspace.","Created authority")
+            line(c,"gosync trust issue --authority ./authority --name Atlas --out ./ID","Issue an identity to this device only.","Created peer")
+            line(c,"gosync init --config secure.json --sync-folder Trusted --identity ID --folder-id Reef",
+                 "Create the new config with a separate folder and shared folder ID.","Mutual TLS enabled")
             execute(c,"gosync config --config secure.json --insecure",
                     "A dry run rejects mixing open LAN mode and TLS.","cannot be combined",success=False)
-            with supervise("--config","secure.json",config="secure.json"):
-                line(c,"gosync peer status --config secure.json","Inspect the new host after starting gosync --config secure.json.","Running  ·  PID")
+            with supervise("--config","secure.json","--no-mdns","--no-dht","--device-name","Atlas",config="secure.json") as child:
+                host=lab.command(name,"peer","status","--config","secure.json")
+                assert host["pid"]==child.pid and not host["insecure"] and not host["discovery"]
+                assert host["downloads"]["device"]["name"]==name
+                line(c,"gosync peer status --config secure.json","Start the new workspace in another shell and check its status.","Running  ·  PID")
                 with lab.terminal(name,"--mode=terminal","--config","secure.json") as check:
                     check.wait("Search or paste")
-                    check.send("\x1bOQ")
-                    check.wait("Peers")
                     c.ui=check
+                    c.press("F2","Open the menu in the terminal attached to secure.json.","Peers")
                     c.press("4","From the menu, open Settings on the new workspace.","› Receiving")
-                    c.press("↑ × 2","Highlight Connection details.","› Connection details",input="\x1b[A"*2)
+                    c.press("↑ × 2","Move past Setup wizard to Connection details.","› Connection details",input="\x1b[A"*2)
                     c.press("Enter","Verify mutual TLS on the replacement workspace.","Mutual TLS")
                 assert not lab.command(name,"peer","status","--config","secure.json")["insecure"]
-            assert old.read_bytes()==raw
-            c.finish("The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.")
+            assert old.read_bytes()==raw and not history.exists()
+            c.finish("The original configuration and history stayed untouched. For the local test, start "
+                     "the new workspace in another shell with "
+                     "`gosync --config secure.json --no-mdns --no-dht --device-name Atlas`. "
+                     "Attach with `gosync --mode=terminal --config secure.json` to check mutual TLS. "
+                     "Give each additional device its own identity and the same folder ID.")
     if topic=="A14":
         lab.start("Atlas")
         with shell(lab,"Studio") as term:

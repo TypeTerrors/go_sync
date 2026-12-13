@@ -7,10 +7,24 @@
 The download, destination and shared peer controls in these guides require a **matching development build**. Check `gosync --version` on each device. The public installer follows published releases, which may have older controls.
 
 - **Ubuntu Desktop 24.04+** · In the directory containing the native package, run `sudo apt install ./gosync-desktop-linux-$(dpkg --print-architecture).deb`. Open **GoSync** from Applications. [Watch the installation](walkthroughs/startup.md#a03-ubuntu).
-- **macOS 12+** · Open the matching desktop zip in Finder, move **GoSync.app** to Applications and open it there. The companion command is inside the app. If you installed in your own Applications folder, run `export PATH="$HOME/Applications/GoSync.app/Contents/MacOS:$PATH"` in the current shell. For system Applications, use `/Applications/GoSync.app/Contents/MacOS` instead. See [Mac permissions](DESKTOP.md#macos).
+- **macOS 12+** · [Open the matching desktop ZIP in Finder and move GoSync.app](walkthroughs/startup.md#a02-macos) to Applications. Follow the [Mac first-launch steps](#macos) to choose a profile before opening the app.
 - **CLI only** · From the checkout with Go 1.25.1 or newer, run `go build -o gosync ./cmd/server`. Use `./gosync` in place of `gosync` for the examples. A standalone CLI supports the terminal and background modes. Desktop mode needs the companion in the native package.
 
 You can build the native desktop package with `make desktop` on each supported system. See [build dependencies](DESKTOP.md#building-and-validation). An Apple Silicon CLI by itself contains no menu-bar app.
+
+### macOS
+
+Opening the app directly on a fresh profile uses Open LAN. To start with a private choice, open Terminal first. Set `APP` to the installed copy. Use `/Applications/GoSync.app` for a system-wide installation.
+
+```sh
+APP="$HOME/Applications/GoSync.app"
+export PATH="$APP/Contents/MacOS:$PATH"
+gosync --version
+gosync-desktop --version
+gosync --tray --setup
+```
+
+Both versions should show the same commit. Choose [Use this computer only](walkthroughs/desktop.md#e42-macos) for Solo, [create a group](walkthroughs/desktop.md#e44-macos), [join by invitation](walkthroughs/desktop.md#e43-macos) or [import an existing configuration](walkthroughs/desktop.md#e46-macos). Check [Mac permissions](DESKTOP.md#macos) if the app cannot open Terminal.
 
 ## Read the guide offline
 
