@@ -4,13 +4,14 @@ import argparse
 import os
 from pathlib import Path
 
-from peer_lab import Lab, MIB, until
+from peer_lab import MIB, until
+from storage_lab import StorageLab
 
 ESC, DOWN, RIGHT = "\x1b", "\x1b[B", "\x1b[C"
 
 
-def destinations(lab, peers):
-    aid = lab.start("Atlas")["device"]["id"]
+def destinations(lab, peers, **origin_options):
+    aid = lab.start("Atlas", **origin_options)["device"]["id"]
     for name, label in peers.items():
         lab.start(name, "Atlas")
         lab.command(name, "destinations", "add", label, lab.home(name)/label, "--sender", aid)
@@ -21,17 +22,18 @@ def destinations(lab, peers):
 
 def peer_defaults(binary):
     """Choose a service's folder from a fresh sender before starting any jobs."""
-    from peer_automatic import connected
-
-    with Lab(binary) as lab:
-        for name in ("Atlas", "Plex"):
-            lab.setup([name])
-        with lab.terminal("Atlas", cols=72, rows=20) as ui:
+    with StorageLab(binary, discovery=True) as lab:
+        lab.setup(("Atlas", "Plex"))
+        with lab.terminal("Atlas", "--mode=terminal", fresh=True, cols=72, rows=20) as ui:
             ui.wait("Send only")
             ui.send("\x10")  # Ctrl+P from Search
-            ui.wait("gosync --service")
-            lab.command("Plex", "--service", "--name", "Plex")
-            ids = connected(lab, "Atlas", "Plex")
+            ui.wait("Start GoSync on another computer in your group")
+            lab.start("Plex")
+            ids = {name: lab.status(name)["downloads"]["device"]["id"] for name in ("Atlas", "Plex")}
+            for name, other in (("Atlas", "Plex"), ("Plex", "Atlas")):
+                until("private discovery on " + name, lambda name=name, other=other: {
+                    p["id"] for p in lab.downloads(name, "list")["peers"] or [] if p["online"]
+                } == {ids[other]}, 35)
             media = lab.home("Plex") / "private-library"
             sender = ["--sender", ids["Atlas"]]
             lab.command("Plex", "destinations", "add", "Movies", media, *sender)
@@ -77,7 +79,7 @@ def peer_defaults(binary):
 
 
 def exercise(binary):
-    with Lab(binary) as lab:
+    with StorageLab(binary) as lab:
         peers = {"Mini": "Projects", "Studio": "Media"}
         lab.setup(["Atlas", *peers])
         destinations(lab, peers)
@@ -93,7 +95,7 @@ def exercise(binary):
             key(DOWN)
             key(" ")
             key("u", "All eligible devices")
-            for name, label in peers.items():
+            for label in peers.values():
                 key(DOWN)
                 key(RIGHT, label)
                 assert "Approved destinations" in ui.text() and "/tmp" not in ui.text()
@@ -111,7 +113,7 @@ def exercise(binary):
             assert len(jobs) == 2
             for j in jobs:
                 for n, label in peers.items():
-                    partial = until("assigned copy", lambda: lab.job(n, j["id"], minimum=2*MIB))
+                    partial = until("assigned copy", lambda n=n, job=j["id"]: lab.job(n, job, minimum=2*MIB))
                     assert Path(partial["folder"]).name == label
             key("3")
             key(DOWN, "Destination")
@@ -122,9 +124,12 @@ def exercise(binary):
             assert sum(lab.feed.hits.values()) == 2
             print("PASS · batch review, escaped submission, per-peer choices and publication at 80 × 24")
 
-    with Lab(binary) as lab:
+    with StorageLab(binary) as lab:
         lab.setup()
-        aid = destinations(lab, {"Studio": "Media"})
+        # Preserve the raw /tmp spelling on macOS. On Linux a redundant
+        # component also makes the launch option differ from the saved path.
+        inbox = lab.temp.name + "/Atlas/./Inbox"
+        aid = destinations(lab, {"Studio": "Media"}, folder=inbox)
         dest = lab.command("Studio", "destinations", "list")["entries"][0]
         with lab.terminal("Atlas", "--mode=terminal") as ui:
             ui.wait("Search or paste")
@@ -140,6 +145,15 @@ def exercise(binary):
             key("\r", "Check destination")
             key("3", "Correct destinations")
             assert not lab.feed.hits
+            blocked, = lab.downloads("Atlas", "list")["jobs"]
+            assert blocked["state"] == "needs destination"
+        lab.stop("Atlas")
+        assert lab.start("Atlas")["device"]["id"] == aid
+        until("receiver after restart", lambda: any(
+            p.get("destinations") and p["online"] for p in lab.downloads("Atlas", "list")["peers"] or []))
+        assert lab.job("Atlas", blocked["id"], "needs destination") and not lab.feed.hits
+        with lab.terminal("Atlas", "downloads", "--job", blocked["id"]) as ui:
+            ui.wait("Correct destinations")
             key("u", "Correct destinations")
             key(DOWN)
             key(RIGHT, "Previous choice changed")
@@ -149,9 +163,11 @@ def exercise(binary):
             new = until("newly confirmed job", lambda: next((j for j in lab.downloads("Atlas", "list")["jobs"]
                                                        if j["state"] == "complete"), None))
             lab.verify(new["id"], "Atlas", "Studio")
+            assert new["id"] != blocked["id"] and lab.job("Atlas", blocked["id"], "canceled")
+            assert Path(new["path"]).parent == Path(inbox).resolve(strict=True)
             assert Path(lab.job("Studio", new["id"])["path"]).parent.name == "GoSync"
             assert sum(lab.feed.hits.values()) == 1
-            print("PASS · stale choice blocked before GET, deliberate correction, exactly one upstream GET")
+            print("PASS · blocked choice survived restart, deliberate correction, exactly one upstream GET")
 
 
 if __name__ == "__main__":

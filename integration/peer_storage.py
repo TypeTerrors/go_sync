@@ -3,17 +3,18 @@
 import argparse
 from pathlib import Path
 
-from peer_lab import Lab, MIB, until
+from peer_lab import MIB, until
+from storage_lab import StorageLab
 
 
 def exercise(binary):
-    with Lab(binary) as lab:
+    with StorageLab(binary) as lab:
         lab.setup()
         aid = lab.start("Atlas")["device"]["id"]
         lab.start("Studio", "Atlas")
 
         def dest(*args):
-            return lab.command("Studio", "destinations", *args, "--profile", lab.profile("Studio"))
+            return lab.command("Studio", "destinations", *args)
 
         home = lab.home("Studio")
         inbox, media = home / "Inbox", home / "Media"
@@ -27,11 +28,10 @@ def exercise(binary):
         assert not dest("revoke", d, "--sender", aid)["entries"][0].get("senders")
         assert not dest("remove", d)["entries"] and media.is_dir()
         assert dest("mode", "manual")["device"]["mode"] == "manual"
-        lab.downloads("Studio", "stop")
-        until("peer shutdown", lambda: not lab.command("Studio", "peer", "status")["running"])
+        lab.stop("Studio")
         transfers = home / "Folder transfers"
-        lab.downloads("Studio", "start", "--incoming-folder", transfers)
-        status = lab.command("Studio", "peer", "status")
+        lab.start("Studio", "Atlas", incoming=transfers)
+        status = lab.status("Studio")
         assert status["transfer_folder"] == str(transfers)
         assert status["transfer_mode"] == "automatic"
         assert status["downloads"]["folder"] == str(inbox)

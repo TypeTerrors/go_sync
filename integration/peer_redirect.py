@@ -2,12 +2,14 @@
 """Move a running mirror and remember the receiver on the initiating PTY."""
 import argparse
 from pathlib import Path
-from peer_lab import Lab, MIB, until
-from peer_routes import destinations, DOWN, ESC, RIGHT
+
+from peer_lab import MIB, until
+from peer_routes import DOWN, ESC, RIGHT, destinations
+from storage_lab import StorageLab
 
 
 def exercise(binary):
-    with Lab(binary) as lab:
+    with StorageLab(binary) as lab:
         lab.setup()
         destinations(lab, {"Studio": "Media"})
         lab.feed.limit = 3*MIB
@@ -39,7 +41,7 @@ def exercise(binary):
         assert Path(lab.job("Studio", job)["path"]).parent == media
         assert not list(inbox.iterdir())
         print("PASS · source requests an approved move during receipt, receiver inbox first, no remote moves after completion")
-        lab.downloads("Atlas", "stop")
+        lab.stop("Atlas")
         lab.start("Atlas")
         until("receiver", lambda: any(p.get("destinations") for p in lab.downloads("Atlas", "list")["peers"]))
         saved = lab.command("Atlas", "destinations", "list")["preferences"][studio]

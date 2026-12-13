@@ -3,13 +3,14 @@
 import argparse
 from pathlib import Path
 
-from peer_lab import Lab, until
+from peer_lab import until
+from storage_lab import StorageLab
 
 F2, ESC, DOWN = "\x1bOQ", "\x1b", "\x1b[B"
 
 
 def exercise(binary):
-    with Lab(binary) as lab:
+    with StorageLab(binary) as lab:
         lab.setup()
         aid = lab.start("Atlas")["device"]["id"]
         lab.start("Studio", "Atlas")

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Interrupt an actual move. The only process killed is our own foreground child."""
 import argparse
-from hashlib import sha256
-from pathlib import Path
-import subprocess
 import tempfile
 import time
+from hashlib import sha256
+from pathlib import Path
 
-from peer_lab import Lab, MIB, until
+from peer_lab import MIB, until
+from storage_lab import StorageLab
 
 
 def digest(path):
@@ -19,18 +19,13 @@ def digest(path):
 
 
 def interrupted(binary, volume):
-    with Lab(binary, size=128*MIB) as lab, tempfile.TemporaryDirectory(dir=volume) as tmp:
+    with StorageLab(binary, size=128*MIB) as lab, tempfile.TemporaryDirectory(dir=volume) as tmp:
         target = Path(tmp).resolve()
         assert target.stat().st_dev != lab.root.stat().st_dev, "provide a second filesystem"
         lab.setup()
-        lab.reservations.pop("Atlas").close()
-        peer = subprocess.Popen(
-            [lab.binary, "downloads", "host", "--no-mdns", "--no-dht", "--port", str(lab.ports["Atlas"]),
-             "--name", "Atlas", "--profile", lab.profile("Atlas")],
-            env=lab.env("Atlas"), cwd=lab.home("Atlas"), stdout=subprocess.DEVNULL)
+        peer = lab.foreground("Atlas")
         try:
-            until("foreground host", lambda: lab.run("Atlas", "downloads", "list",
-                  "--profile", lab.profile("Atlas"), check=False).returncode == 0)
+            until("foreground host", lambda: lab.status("Atlas")["running"])
             job = lab.downloads("Atlas", "add", lab.feed.url("Coastline"))["id"]
             origin = until("verified original", lambda: lab.job("Atlas", job, "complete"), 45)
             path = Path(origin["path"])
@@ -67,7 +62,7 @@ def interrupted(binary, volume):
 def small_volume(binary, root):
     """Use storage_faults.sh to provide a fresh, private 12 MiB tmpfs."""
     assert root.is_mount() and root.name.startswith("gosync-disk-")
-    with Lab(binary) as lab, tempfile.TemporaryDirectory(dir=root) as tmp:
+    with StorageLab(binary) as lab, tempfile.TemporaryDirectory(dir=root) as tmp:
         target = Path(tmp)
         lab.setup()
         sender = lab.start("Atlas")["device"]["id"]
@@ -98,7 +93,7 @@ def small_volume(binary, root):
         until("recipient confirms final publication", lambda: receiver in
               lab.job("Atlas", job).get("delivery", {}).get("holders", []))
         assert digest(target/"Coastline.bin") == lab.feed.digest()
-        assert not lab.run("Atlas", "downloads", "move", job, "--destination", route, check=False).returncode == 0
+        assert lab.run("Atlas", "downloads", "move", job, "--destination", route, check=False).returncode != 0
         assert sum(lab.feed.hits.values()) == 1
         print("PASS · 12 MiB filesystem, 9 MiB occupied, 8 MiB file safe in inbox, local retry and hash")
 
