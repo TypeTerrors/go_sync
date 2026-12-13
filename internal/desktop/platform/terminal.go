@@ -62,6 +62,11 @@ func (n *Native) openTerminal(ctx context.Context, args []string) error {
 		// osascript returns once Terminal has opened the independent shell.
 		_, err = n.Run.Run(ctx, command.path, command.args...)
 		if err != nil {
+			// CommandContext reports the killed osascript process while
+			// macOS may still be waiting for Automation consent.
+			if ctx.Err() == context.DeadlineExceeded {
+				return fmt.Errorf("timed out opening Terminal. Check GoSync’s access to Terminal in System Settings → Privacy & Security → Automation, then try again (%w)", ctx.Err())
+			}
 			return fmt.Errorf("open GoSync in Terminal (allow GoSync to control Terminal if macOS asks): %w", err)
 		}
 		return nil

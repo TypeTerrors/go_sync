@@ -3,18 +3,34 @@ package platform
 import (
 	"context"
 	"errors"
-	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 )
 
 type recordingRunner struct {
 	calls  [][]string
 	output string
 	err    error
+}
+
+func TestTerminalTimeoutExplainsAutomationWithoutReportingKilled(t *testing.T) {
+	ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
+	defer cancel()
+	runner := &recordingRunner{err: errors.New("osascript: signal: killed")}
+	n := Native{Run: runner}
+	err := n.openTerminal(ctx, []string{"/test/gosync", "tui"})
+	if !errors.Is(err, context.DeadlineExceeded) || !strings.Contains(err.Error(), "Automation") || strings.Contains(err.Error(), "killed") {
+		t.Fatalf("unclear timeout: %v", err)
+	}
+	if err := n.openTerminal(t.Context(), []string{"/test/gosync", "tui"}); !errors.Is(err, runner.err) {
+		t.Fatalf("lost original error: %v", err)
+	}
 }
 
 type launchRunner struct {

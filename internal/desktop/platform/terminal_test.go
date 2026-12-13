@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 func TestTransferArgumentsKeepUnusualPathsAsArguments(t *testing.T) {
@@ -69,25 +71,38 @@ func TestTerminalSelectionAndSafeMacShellEscaping(t *testing.T) {
 
 func TestTerminalSurvivesTrayContextCancellation(t *testing.T) {
 	root := t.TempDir()
-	script := filepath.Join(root, "terminal")
+	gate := filepath.Join(root, "release")
 	marker := filepath.Join(root, "alive")
-	if err := os.WriteFile(script, []byte("#!/bin/sh\nsleep 0.1\nprintf alive > \"$1\"\n"), 0700); err != nil {
+	if err := unix.Mkfifo(gate, 0600); err != nil {
 		t.Fatal(err)
 	}
+	// Hold both ends so the signal can be queued even if the shell has
+	// not started reading yet. It must not write the marker before cancel.
+	release, err := os.OpenFile(gate, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release.Close()
+	cmd := terminalCommand{"/bin/sh", []string{
+		"-c", "read message < \"$1\" && printf %s \"$message\" > \"$2\"", "terminal", gate, marker,
+	}}
 	ctx, cancel := context.WithCancel(context.Background())
-	if err := startTransferTerminal(ctx, terminalCommand{script, []string{marker}}, time.Millisecond); err != nil {
-		cancel()
+	err = startTransferTerminal(ctx, cmd, time.Millisecond)
+	cancel()
+	if err != nil {
 		t.Fatal(err)
 	}
-	cancel()
-	deadline := time.Now().Add(2 * time.Second)
+	if _, err := release.WriteString("alive\n"); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
 		if data, err := os.ReadFile(marker); err == nil && string(data) == "alive" {
 			return
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	t.Fatal("terminal was killed with tray action")
+	t.Fatal("terminal did not acknowledge the post-cancellation signal")
 }
 
 func TestTerminalErrorsAndPreCanceledContext(t *testing.T) {
