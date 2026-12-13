@@ -113,6 +113,9 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 			opts.LAN = profile.lan
 			opts.Addresses = profile.lan.Addresses
 			opts.Dial = append(opts.Dial, grpc.WithNoProxy())
+			if profile.link != nil {
+				opts.Dial = append(opts.Dial, grpc.WithContextDialer(profile.link.DialContext))
+			}
 			return downloads.Open(ctx, opts)
 		}
 		opts.SessionPeer = host.ObservePeer

@@ -253,11 +253,17 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		defer job.engine.Close()
 		job.engine.BlockSize, job.engine.RepairInterval = int(cfg.ChunkSize), cfg.RepairInterval
 	}
-	hostAddr := ""
-	if cfg.LocalOnly {
-		hostAddr = "127.0.0.1"
+	var listener net.Listener
+	if automatic && profile.link != nil {
+		info.LANInterface, info.LANAddress = profile.link.Name(), profile.link.Address()
+		listener, err = profile.link.Listen(ctx, cfg.Port)
+	} else {
+		hostAddr := ""
+		if cfg.LocalOnly {
+			hostAddr = "127.0.0.1"
+		}
+		listener, err = net.Listen("tcp", net.JoinHostPort(hostAddr, cfg.Port))
 	}
-	listener, err := net.Listen("tcp", net.JoinHostPort(hostAddr, cfg.Port))
 	if err != nil {
 		return err
 	}
@@ -334,8 +340,18 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 		}
 	}
 	var stopDiscovery func()
+	var discoveryErr error
 	if automatic && !cfg.NoMDNS {
-		stopDiscovery = profile.lan.Start(ctx, port)
+		stopDiscovery, err = profile.lan.Start(ctx, port, func(cause error) {
+			discoveryErr = fmt.Errorf("stopped private discovery on %q: %w", info.LANInterface, cause)
+			cancel()
+		})
+		if err != nil {
+			cancel()
+			grpcServer.Stop()
+			<-serverDone
+			return err
+		}
 	} else if manager != nil && !cfg.NoMDNS {
 		stopDiscovery, err = manager.Discover(ctx)
 		if err != nil && mode == downloadHost {
@@ -383,5 +399,5 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	if job.engine != nil {
 		return job.set(context.Background(), false)
 	}
-	return nil
+	return discoveryErr
 }

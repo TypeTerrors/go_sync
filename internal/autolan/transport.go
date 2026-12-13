@@ -81,7 +81,19 @@ func (t transport) handshake(ctx context.Context, raw net.Conn, client bool) (ne
 	if err != nil {
 		return nil, nil, err
 	}
-	_, prefixes := interfaces()
+	var prefixes []netip.Prefix
+	if link := t.n.link; link != nil {
+		local, err := netip.ParseAddrPort(raw.LocalAddr().String())
+		if err != nil || local.Addr().Unmap() != link.prefix.Addr() {
+			return nil, nil, errors.New("connection outside the selected LAN interface")
+		}
+		if err := link.current(); err != nil {
+			return nil, nil, err
+		}
+		prefixes = []netip.Prefix{link.prefix}
+	} else {
+		_, prefixes = interfaces()
+	}
 	cfg, err := t.n.tlsConfig(addr, client, prefixes)
 	if err != nil {
 		return nil, nil, err

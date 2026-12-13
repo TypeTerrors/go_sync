@@ -30,6 +30,7 @@ type downloadOptions struct {
 	setup, inviteOnly                            bool
 	networkKey                                   []byte
 	lan                                          *autolan.Network
+	link                                         *autolan.Link
 	asJSON                                       bool
 	routes                                       map[string]dm.Choice
 	incoming                                     string
@@ -60,6 +61,7 @@ gosync destinations --help             Manage receiving and named folders
 gosync downloads start|stop            Manage the standalone background host
 gosync downloads host                  Run the standalone host in the foreground
 gosync --mode=terminal --network -     Set a shared LAN phrase privately
+    [--lan-interface NAME]             Limit Named LAN to one local interface
 gosync --mode=terminal --setup         Optional local or invitation-only setup
 gosync downloads invite --name NAME --out NEW_DIR
 gosync downloads join --identity DIR   Enroll a fresh profile with an invitation
@@ -94,6 +96,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	switch o.action {
 	case "", "host", "background", "start", "desktop":
 		flags.StringVar(&network, "network", "", "Shared LAN phrase for this profile (use - for hidden prompt or stdin)")
+		flags.Var(lanInterfaceFlag{&o}, "lan-interface", "Exact local interface name for Named LAN (gosync peer interfaces)")
 	}
 	if o.action == "" || o.action == "desktop" {
 		flags.BoolVar(&o.setup, "setup", false, "Choose local-only, invitation-only or existing setup on first launch")
@@ -192,8 +195,11 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 			givenNetwork = true
 		}
 	})
-	if o.setup && (o.explicit || o.config != "" || o.state != "" || givenNetwork) {
+	if o.setup && (o.explicit || o.config != "" || o.state != "" || givenNetwork || o.link != nil) {
 		return o, errors.New("--setup requires the default device, without --network or selectors")
+	}
+	if o.link != nil && (o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "" || o.config != "" || o.state != "") {
+		return o, errors.New("--lan-interface requires standalone Named LAN discovery without manual peers")
 	}
 	if givenNetwork {
 		if o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "" || o.config != "" || o.state != "" {
@@ -237,7 +243,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	}
 	if o.action == "start" || o.action == "background" {
 		flags.Visit(func(f *flag.Flag) {
-			if f.Name != "network" && f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" && f.Name != "json" {
+			if f.Name != "network" && f.Name != "lan-interface" && f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" && f.Name != "json" {
 				o.hostFlags = append(o.hostFlags, "--"+f.Name+"="+f.Value.String())
 			}
 		})

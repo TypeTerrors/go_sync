@@ -84,6 +84,9 @@ func peerSummary(s peerStatus) string {
 		}
 	}
 	fmt.Fprintf(&b, "Network      %s  ·  %d online\n", network, online)
+	if s.LANInterface != "" {
+		fmt.Fprintf(&b, "Interface    %s  ·  %s\n", catalog.Clean(s.LANInterface), catalog.Clean(s.LANAddress))
+	}
 	fmt.Fprintf(&b, "Receiving    %s  ·  %s\n", catalog.Clean(a.Device.Mode), catalog.Clean(a.Folder))
 	fmt.Fprintf(&b, "Downloads    %d active  ·  %d mirroring  ·  %d need attention\n", a.Active, a.Mirroring, a.Attention)
 	for _, j := range a.Jobs[:min(4, len(a.Jobs))] {

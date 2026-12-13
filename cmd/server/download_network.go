@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TypeTerrors/go_sync/internal/autolan"
+	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
 	"github.com/charmbracelet/x/term"
 	"golang.org/x/crypto/argon2"
@@ -23,6 +24,54 @@ import (
 type lanSettings struct {
 	Mode string `json:"mode"`
 	Key  []byte `json:"key,omitempty"`
+}
+
+type lanInterfaceFlag struct{ opts *downloadOptions }
+
+func listLANInterfaces() error {
+	links, err := autolan.Links()
+	if err != nil {
+		return err
+	}
+	if len(links) == 0 {
+		return errors.New("no running multicast interface with a private subnet")
+	}
+	for _, link := range links {
+		fmt.Printf("%s\t%s\n", catalog.Clean(link.Name()), link.Address())
+	}
+	return nil
+}
+
+func (f lanInterfaceFlag) String() string {
+	if f.opts == nil || f.opts.link == nil {
+		return ""
+	}
+	return f.opts.link.Name()
+}
+
+func (f lanInterfaceFlag) Set(name string) error {
+	if f.opts.link != nil {
+		return errors.New("choose only one --lan-interface")
+	}
+	link, err := autolan.SelectLink(name)
+	f.opts.link = link
+	return err
+}
+
+// A selector is never permission to create or join an open network. Check
+// before initializing a profile and again in a detached host after option load.
+func (o downloadOptions) checkLink() error {
+	if o.link == nil || len(o.networkKey) != 0 {
+		return nil
+	}
+	saved, err := o.profile.networkSettings()
+	if err != nil {
+		return err
+	}
+	if saved == nil || saved.Mode != "named" {
+		return errors.New("--lan-interface requires a Named LAN, use --network - with a shared phrase")
+	}
+	return nil
 }
 
 func readNetworkKey(s string) ([]byte, error) {
@@ -77,6 +126,12 @@ func (o downloadOptions) checkSavedNetwork() error {
 }
 
 func (o downloadOptions) checkRunningNetwork(s peerStatus) error {
+	if o.link != nil && (s.LAN != "named" || s.LANInterface != o.link.Name() || s.LANAddress != o.link.Address()) {
+		return errors.New("peer is running on a different LAN interface, stop it before changing --lan-interface")
+	}
+	if len(o.networkKey) == 0 {
+		return nil
+	}
 	if s.LAN != "named" {
 		return errors.New("peer is already running in another mode, stop it before selecting a named network")
 	}
@@ -95,6 +150,9 @@ func (o *downloadOptions) prepareNetwork() error {
 	if len(o.networkKey) > 0 && (o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "") {
 		return errors.New("enable LAN discovery and remove manual peers before choosing a network")
 	}
+	if err := o.checkLink(); err != nil {
+		return err
+	}
 	var initial *lanSettings
 	if !o.inviteOnly && o.addresses == "" {
 		initial = &lanSettings{Mode: "open"}
@@ -111,7 +169,7 @@ func (o *downloadOptions) prepareNetwork() error {
 		return err
 	}
 	if s == nil {
-		if len(o.networkKey) > 0 {
+		if len(o.networkKey) > 0 || o.link != nil {
 			return errors.New("this profile uses invitations, choose a fresh --profile for a named LAN")
 		}
 		return nil
@@ -133,7 +191,7 @@ func (o *downloadOptions) prepareNetwork() error {
 	if err != nil {
 		return err
 	}
-	o.lan, err = autolan.New(pair, s.Key)
+	o.lan, err = autolan.NewOnLink(pair, s.Key, o.link)
 	return err
 }
 

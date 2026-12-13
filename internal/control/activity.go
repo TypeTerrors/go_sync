@@ -27,6 +27,8 @@ type Activity struct {
 	Insecure         bool                      `json:"insecure"`
 	Discovery        bool                      `json:"discovery"`
 	LAN              string                    `json:"lan,omitempty"`
+	LANInterface     string                    `json:"lan_interface,omitempty"`
+	LANAddress       string                    `json:"lan_address,omitempty"`
 	Fanout           int                       `json:"fanout"`
 	Port             int                       `json:"port"`
 	Permanent        *sessions.PermanentStatus `json:"permanent,omitempty"`

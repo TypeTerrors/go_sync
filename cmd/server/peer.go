@@ -27,6 +27,8 @@ gosync --status [--json]     Inspect the selected peer without starting it
 
 gosync --mode=terminal       Open search and transfers on this peer
 gosync --mode=terminal --network -    Set the shared LAN phrase privately
+    [--lan-interface NAME]            Limit Named LAN discovery and peer traffic to one interface
+gosync peer interfaces               List eligible interfaces without starting a peer
 gosync --mode=terminal --setup        Optional local-only or invitation setup
 gosync --mode=desktop        Open the installed native tray
 gosync --mode=background     Start this peer or return its current status
@@ -47,6 +49,11 @@ func peerArgs(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "interfaces":
+		if len(args) != 1 {
+			return errors.New("usage: gosync peer interfaces")
+		}
+		return listLANInterfaces()
 	case "stop":
 		args[0] = "shutdown"
 	case "start":
@@ -92,7 +99,7 @@ func openDesktop(ctx context.Context, o downloadOptions) error {
 	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0111 == 0 {
 		return errors.New("install the native GoSync desktop package or run gosync --mode=terminal")
 	}
-	if len(o.networkKey) > 0 {
+	if len(o.networkKey) > 0 || o.link != nil {
 		o.action = "background"
 		if err := o.resolve(ctx); err != nil {
 			return err
@@ -129,28 +136,38 @@ func openDesktop(ctx context.Context, o downloadOptions) error {
 	return cmd.Process.Release()
 }
 
+func (p downloadProfile) savedOptions() (map[string]string, error) {
+	b, err := os.ReadFile(p.path("host-options.json"))
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var saved map[string]string
+	if err := json.Unmarshal(b, &saved); err != nil {
+		return nil, fmt.Errorf("read peer settings: %w", err)
+	}
+	return saved, nil
+}
+
 func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 	explicit := map[string]bool{}
 	flags.Visit(func(f *flag.Flag) { explicit[f.Name] = true })
 	o.resetMode, o.resetFolder = explicit["receive-mode"], explicit["folder"]
-	b, err := os.ReadFile(o.profile.path("host-options.json"))
-	if err == nil {
-		var saved map[string]string
-		if err = json.Unmarshal(b, &saved); err != nil {
-			return fmt.Errorf("read peer settings: %w", err)
-		}
-		for k, v := range saved {
-			if flags.Lookup(k) == nil || k == "profile" || k == "network" || k == "foreground" || k == "json" || k == "state-dir" || k == "config" {
-				return fmt.Errorf("unknown saved peer option %q", k)
-			}
-			if !explicit[k] {
-				if err := flags.Set(k, v); err != nil {
-					return fmt.Errorf("peer option %s: %w", k, err)
-				}
-			}
-		}
-	} else if !os.IsNotExist(err) {
+	saved, err := o.profile.savedOptions()
+	if err != nil {
 		return err
+	}
+	for k, v := range saved {
+		if flags.Lookup(k) == nil || k == "profile" || k == "network" || k == "foreground" || k == "json" || k == "state-dir" || k == "config" {
+			return fmt.Errorf("unknown saved peer option %q", k)
+		}
+		if !explicit[k] {
+			if err := flags.Set(k, v); err != nil {
+				return fmt.Errorf("peer option %s: %w", k, err)
+			}
+		}
 	}
 	o.prefs = map[string]string{}
 	flags.Visit(func(f *flag.Flag) {
@@ -245,7 +262,7 @@ func (o *downloadOptions) resolve(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		if len(o.hostFlags) > 0 || len(o.networkKey) > 0 {
+		if len(o.hostFlags) > 0 || len(o.networkKey) > 0 || o.link != nil {
 			return errors.New("edit the managed configuration to change its startup settings")
 		}
 	}
@@ -322,9 +339,7 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 	c := control.NewClient(control.SocketPath(o.stateDir()))
 	s, err := o.probe(ctx, c)
 	if err == nil && s.Running {
-		if len(o.networkKey) > 0 {
-			err = o.checkRunningNetwork(s)
-		}
+		err = o.checkRunningNetwork(s)
 		if err == nil && len(o.hostFlags) > 0 && !o.sameOptions() {
 			err = errors.New("host is running, stop it before changing startup options")
 		} else if err == nil && s.Downloads.Device.ID == "" {
@@ -362,9 +377,8 @@ func (o downloadOptions) sameOptions() bool {
 	if o.action != "background" || o.state != "" {
 		return false
 	}
-	var saved map[string]string
-	b, err := os.ReadFile(o.profile.path("host-options.json"))
-	if err != nil || json.Unmarshal(b, &saved) != nil {
+	saved, err := o.profile.savedOptions()
+	if err != nil {
 		return false
 	}
 	for _, arg := range o.hostFlags {
@@ -413,6 +427,25 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 			}
 		}
 	}
+	// Report a missing saved interface directly in the launching terminal.
+	// The child rechecks the link before binding its own sockets.
+	if o.link == nil {
+		saved, err := o.profile.savedOptions()
+		if err != nil {
+			return err
+		}
+		if name, ok := saved["lan-interface"]; ok {
+			if err := (lanInterfaceFlag{&o}).Set(name); err != nil {
+				return err
+			}
+		}
+	}
+	if err := o.checkLink(); err != nil {
+		return err
+	}
+	if o.link != nil {
+		o.hostFlags = append(o.hostFlags, "--lan-interface="+o.link.Name())
+	}
 	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, o.action == ""); err != nil {
 		return err
 	}
@@ -423,10 +456,7 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	if !status.Running {
 		return errors.New("peer stopped during startup")
 	}
-	if len(o.networkKey) > 0 {
-		return o.checkRunningNetwork(status)
-	}
-	return nil
+	return o.checkRunningNetwork(status)
 }
 
 func (o downloadOptions) peerCommand(ctx context.Context) error {

@@ -158,6 +158,8 @@ docker compose -f deploy/compose.downloads.yaml run --rm downloads \
 
 Enter the phrase at the hidden prompt. After the listening message, press Ctrl+C once to end this one-off process. Start normally with `up -d`. The derived key stays in the private profile. Different phrases cannot join. Avoid putting the phrase in command arguments, Compose files or logs.
 
+For a multi-network Linux receiver, list the interfaces visible inside the container with `docker compose -f deploy/compose.downloads.yaml run --rm --no-deps downloads peer interfaces`. Add `--lan-interface NAME` to the one-off Named LAN command above. Use the LAN interface shown in the container. With host networking this is usually the host's Ethernet or Wi-Fi interface. The profile remembers the choice. Check it after `up -d` with `docker compose -f deploy/compose.downloads.yaml exec downloads /gosync --status`. A missing interface prevents startup. See [private interface selection](DOWNLOADS.md#keep-a-private-group-on-one-interface) for recovery.
+
 ## When multicast is unavailable
 
 Use the [address override](../deploy/compose.addresses.yaml) with **fresh invitation profiles**. Addresses alone cannot authenticate a device. Do this only if you need to bypass discovery. An existing Open LAN or phrase profile refuses a manual address list.

@@ -42,7 +42,7 @@ func (o downloadOptions) startManaged(ctx context.Context, c *control.Client, ex
 			return true, err
 		}
 	}
-	if len(o.hostFlags) != 0 {
+	if len(o.hostFlags) != 0 || o.link != nil {
 		return true, errors.New("update the installed service settings before starting it")
 	}
 	state, err := service.Inspect(ctx)

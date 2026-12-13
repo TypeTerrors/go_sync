@@ -63,6 +63,25 @@ Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23
 
 Both modes use mDNS on directly connected private networks. Compatibility depends on the LAN protocol. Devices can run different compatible app versions and use Wi-Fi or Ethernet. Neither mode exposes your permanent sync directory or watched folders.
 
+### Keep a private group on one interface
+
+On a Mac or Linux computer with several networks, `gosync peer interfaces` lists the local interface names and addresses without starting a peer. Pick the interface that faces your other devices. Each computer can use a different name. For example, on a laptop using `en0` and a receiver using `eth0`, run the corresponding command on each.
+
+```sh
+# Laptop
+gosync --mode=terminal --network - --lan-interface en0
+
+# Receiver
+gosync --service --network - --lan-interface eth0
+gosync --status
+```
+
+Enter the same strong phrase privately. An existing Named LAN profile can omit `--network -`. The service saves the interface name. On restart it selects one address on that interface, preferring private IPv4, then a unique local IPv6 address, then link-local IPv4. Put both peers on the same subnet and address family. Verify **Interface** in `--status`, or `lan_interface` and `lan_address` in `--status --json`.
+
+The selection covers GoSync download discovery and both directions of peer traffic. Internet downloads, torrent traffic and separate folder-sync configurations keep their own network behavior. Without a selection, discovery keeps its normal automatic behavior.
+
+If the interface disappears or its address changes, the scoped host stops. Restore the link and restart, or start the stopped peer with a different `--lan-interface`. To resume automatic discovery on all eligible links, stop the host and remove only the `lan-interface` entry from that profile’s `host-options.json`. Keep `group/lan.json` private and intact. This option requires a Named LAN profile and cannot be combined with manual addresses, local-only or invitation-only operation.
+
 ### Which files arrive later?
 
 - A [returning laptop](walkthroughs/startup.md#a28) in **Send only** sees its local history. It neither imports other jobs nor automatically offers old completed jobs again. Saved incoming jobs stay dormant until the service runs. Local interruptions wait for you to resume.

@@ -44,11 +44,19 @@ type Network struct {
 	pair  tls.Certificate
 	id    string
 	key   []byte
+	link  *Link
 	mu    sync.RWMutex
 	peers map[netip.AddrPort]endpoint
 }
 
 func New(pair tls.Certificate, key []byte) (*Network, error) {
+	return NewOnLink(pair, key, nil)
+}
+
+func NewOnLink(pair tls.Certificate, key []byte, link *Link) (*Network, error) {
+	if link != nil && len(key) != 32 {
+		return nil, errors.New("--lan-interface requires a Named LAN")
+	}
 	if len(pair.Certificate) != 1 || (len(key) != 0 && len(key) != 32) {
 		return nil, errors.New("invalid LAN identity or network key")
 	}
@@ -61,7 +69,7 @@ func New(pair tls.Certificate, key []byte) (*Network, error) {
 		return nil, errors.New("LAN identity and private key do not match")
 	}
 	pair.Leaf = cert
-	return &Network{pair: pair, id: deviceID(cert.Raw), key: slices.Clone(key), peers: make(map[netip.AddrPort]endpoint)}, nil
+	return &Network{pair: pair, id: deviceID(cert.Raw), key: slices.Clone(key), link: link, peers: make(map[netip.AddrPort]endpoint)}, nil
 }
 
 func deviceID(raw []byte) string {
@@ -166,7 +174,7 @@ func interfaces() ([]net.Interface, []netip.Prefix) {
 	var prefixes []netip.Prefix
 	all, _ := net.Interfaces()
 	for _, iface := range all {
-		if iface.Flags&(net.FlagUp|net.FlagMulticast) != net.FlagUp|net.FlagMulticast || iface.Flags&(net.FlagLoopback|net.FlagPointToPoint) != 0 {
+		if !usable(iface) {
 			continue
 		}
 		addresses, _ := iface.Addrs()
@@ -202,7 +210,10 @@ func (n *Network) Addresses() []string {
 
 // Start also works offline. Rejoin multicast after interface changes, and
 // periodically renew the browse because zeroconf suppresses duplicate entries.
-func (n *Network) Start(parent context.Context, port int) func() {
+func (n *Network) Start(parent context.Context, port int, failed func(error)) (func(), error) {
+	if n.link != nil {
+		return n.startScoped(parent, port, failed)
+	}
 	ctx, cancel := context.WithCancel(parent)
 	done := make(chan struct{})
 	go func() {
@@ -227,7 +238,7 @@ func (n *Network) Start(parent context.Context, port int) func() {
 			}
 		}
 	}()
-	return func() { cancel(); <-done }
+	return func() { cancel(); <-done }, nil
 }
 
 func (n *Network) browse(ctx context.Context, ifaces []net.Interface, prefixes []netip.Prefix) {

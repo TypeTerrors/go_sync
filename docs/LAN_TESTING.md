@@ -35,6 +35,18 @@ throughput. Logs and the full report are saved in the printed private controller
 directory, together with the temporary test credentials. Archive only the report
 and logs when sharing evidence, not its private keys.
 
+## Private interface check on Linux
+
+Use a packaged Linux CLI, an unprivileged user with user namespaces, iproute2, util-linux and the [Python test dependencies](demo/session-requirements.txt). These checks create private network and PID namespaces. The origin sees 14 eligible interfaces. A peer with the same phrase on an excluded link and another with a different phrase on the selected link must both stay disconnected.
+
+```sh
+python3 integration/lan_interface.py "$CLI"
+python3 integration/lan_interface.py "$CLI" --ipv6
+python3 integration/lan_interface.py "$CLI" --previous "$OLDER_TRUSTED_CLI"
+```
+
+The last check pairs the new origin with a compatible earlier Named LAN receiver using IPv4. The checks exercise the real terminal and service, listen for a reply on the excluded link, verify a signed receipt and 8,388,925 bytes, remove carrier on the virtual pair and restart with saved settings. For the physical trial record [the selected interface](DOWNLOADS.md#keep-a-private-group-on-one-interface), build identities and restart results separately. Keep real identifiers and the shared phrase out of reports.
+
 ## Two-host Linux LAN result
 
 On 2026-11-21, an ARM64 DGX Spark and an x86-64 Linux host passed all 20
