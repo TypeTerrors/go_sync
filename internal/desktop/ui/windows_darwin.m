@@ -292,6 +292,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
 @property NSSegmentedControl *tabs;
 @property NSTableView *table;
 @property NSScrollView *tableScroll;
+@property BOOL refreshingRows;
 @property NSButton *rescan;
 - (void)update:(NSDictionary *)data;
 @end
@@ -408,7 +409,9 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     cell.accessibilityLabel = [NSString stringWithFormat:@"%@: %@",column.title,cell.stringValue];
     return cell;
 }
-- (void)tableViewSelectionDidChange:(NSNotification *)notification { [self updateRowDetail]; }
+- (void)tableViewSelectionDidChange:(NSNotification *)notification {
+    if (!_refreshingRows) [self updateRowDetail];
+}
 - (void)updateRowDetail {
     NSInteger row = _table.selectedRow;
     NSString *detail;
@@ -416,7 +419,10 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     else if (_tabs.selectedSegment == 1) detail = @"Downloads show locally verified bytes. Folder sync shows payload received this attempt and excludes reused blocks.";
     else if (_tabs.selectedSegment == 2) detail = self.rows.count ? @"Select an item to read its full explanation." : @"Pending offers, storage issues, conflicts, scan failures and peer errors appear here.";
     else detail = @"Online means the download peer is responding. Recently reachable records a successful folder sync. Select a peer for details.";
-    _rowDetail.string = detail ?: @"";
+    // Replacing NSTextView's string clears the user's selection even when
+    // only the heartbeat or another row changed.
+    detail = detail ?: @"";
+    if (![_rowDetail.string isEqualToString:detail]) _rowDetail.string = detail;
 }
 - (void)update:(NSDictionary *)data {
     self.data = data;
@@ -443,10 +449,14 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     NSArray *next = [data[key] isKindOfClass:NSArray.class] ? data[key] : @[];
     if (![self.rows isEqual:next]) {
         NSString *selected = _table.selectedRow >= 0 && _table.selectedRow < self.rows.count ? (self.rows[_table.selectedRow][@"id"] ?: self.rows[_table.selectedRow][@"name"]) : nil;
+        // Ignore the intermediate deselection. Refresh the detail once
+        // below, after the previous row has been found by identity.
+        _refreshingRows = YES;
         self.rows = next;
         [_table reloadData];
         [_table deselectAll:nil];
         for (NSUInteger i=0;i<next.count;i++) if ([(next[i][@"id"] ?: next[i][@"name"]) isEqual:selected]) { [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:i] byExtendingSelection:NO]; break; }
+        _refreshingRows = NO;
     }
     _empty.hidden = self.rows.count > 0;
     NSString *empty = _tabs.selectedSegment == 1 ? @"No transfers on this peer" : _tabs.selectedSegment == 2 ? @"No issues reported in this snapshot" : @"No peers discovered yet";

@@ -61,6 +61,10 @@ int main(void) {
         [activity.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
         [activity updateRowDetail];
         check([activity.rowDetail.string isEqualToString:@"Node: peer-1"],@"selected peer details readable");
+        [activity.rowDetail selectAll:nil];
+        [activity update:data];
+        check(NSEqualRanges(activity.rowDetail.selectedRange, NSMakeRange(0,activity.rowDetail.string.length)),
+              @"a live refresh leaves selected Activity text ready to copy");
         activity.tabs.selectedSegment = 1; [activity changeTab:nil];
         check(activity.table.numberOfRows == 1 && [activity.table.tableColumns[0].title isEqualToString:@"Transfer"],@"transfers tab has structured rows");
         check([activity.rowDetail.string containsString:@"verified bytes"],@"download progress explains verification");
@@ -69,7 +73,7 @@ int main(void) {
         check([activity.rowDetail.string containsString:@"not a completion percentage"],@"no misleading progress percentage");
         NSString *download = @"download:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         NSString *session = @"session:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-        NSDictionary *job = @{@"name":@"Studio", @"id":download, @"action":download};
+        NSDictionary *job = @{@"name":@"Studio", @"id":download, @"action":download, @"detail":@"Verified download"};
         NSDictionary *transfer = @{@"name":@"Studio", @"id":session, @"action":session};
         data[@"uploads"] = @2;
         data[@"transferRows"] = @[job, transfer];
@@ -78,9 +82,15 @@ int main(void) {
         [activity.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
         [activity openTransferAtRow:0];
         check([actions.lastObject isEqualToString:download],@"open exact download");
+        activity.rowDetail.selectedRange = NSMakeRange(0,8);
         data[@"transferRows"] = @[transfer, job];
         [activity update:data];
         check(activity.table.selectedRow == 1,@"selection follows ID across a reorder");
+        check(NSEqualRanges(activity.rowDetail.selectedRange, NSMakeRange(0,8)),
+              @"a reordered transfer keeps its selected substring");
+        data[@"transferRows"] = @[transfer, @{@"name":@"Studio", @"id":download, @"action":download, @"detail":@"Complete"}];
+        [activity update:data];
+        check([activity.rowDetail.string isEqualToString:@"Complete"],@"a new transfer status replaces stale detail");
         [activity openTransferAtRow:0];
         check([actions.lastObject isEqualToString:session],@"open exact folder session");
         data[@"fresh"] = @NO; data[@"canStop"] = @NO; data[@"canStart"] = @YES; data[@"canRescan"] = @NO; data[@"canChangeFolder"] = @YES;
