@@ -158,7 +158,9 @@ func (o *downloadOptions) prepareNetwork() error {
 		return err
 	}
 	var initial *lanSettings
-	if !o.inviteOnly && o.addresses == "" {
+	// Fresh local-only profiles must match the Solo wizard. A temporary
+	// local-only override on an existing profile keeps its saved membership.
+	if !o.localOnly && !o.inviteOnly && o.addresses == "" {
 		initial = &lanSettings{Mode: "open"}
 		if len(o.networkKey) > 0 {
 			initial = &lanSettings{Mode: "named", Key: o.networkKey}

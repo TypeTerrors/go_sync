@@ -14,6 +14,52 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 )
 
+func TestFreshLocalOnlyMatchesWizardWithoutLANMembership(t *testing.T) {
+	profile := filepath.Join(t.TempDir(), "cascade")
+	// The desktop's "Use this computer only" starts a host with --local-only.
+	// Inspect its persisted trust without opening a listener.
+	for _, args := range [][]string{{"--local-only"}, nil} {
+		o, err := parseDownloadOptions(append([]string{"host", "--profile", profile}, args...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := o.prepareNetwork(); err != nil {
+			t.Fatal(err)
+		}
+		if !o.localOnly || !o.noMDNS || o.mode != "off" {
+			t.Fatal("local-only policy was not retained")
+		}
+		if saved, err := o.profile.networkSettings(); err != nil || saved != nil || o.lan != nil {
+			t.Fatalf("local-only host acquired automatic LAN membership: %v", err)
+		}
+		if err := o.saveOptions(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestLocalOnlyRetainsExistingNamedMembership(t *testing.T) {
+	p := downloadProfile(filepath.Join(t.TempDir(), "existing"))
+	key := []byte("0123456789abcdef0123456789abcdef")
+	if err := p.initialize("", &lanSettings{Mode: "named", Key: key}); err != nil {
+		t.Fatal(err)
+	}
+	o, err := parseDownloadOptions([]string{"host", "--profile", string(p), "--local-only"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := o.prepareNetwork(); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := p.networkSettings()
+	if err != nil || saved == nil || saved.Mode != "named" || string(saved.Key) != string(key) {
+		t.Fatalf("existing membership changed: %v", err)
+	}
+	if !o.localOnly || !o.noMDNS || o.mode != "off" {
+		t.Fatal("existing network overrode the requested local-only policy")
+	}
+}
+
 func TestWizardFailClosed(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

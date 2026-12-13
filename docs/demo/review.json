@@ -6,7 +6,7 @@
   "cmd/server/detach_other.go": "a5c177eb43ed396588146f194d148efc197e255fdf9162c99b4c0eb25be38cb3",
   "cmd/server/detach_unix.go": "6f5dc97e0c8df026e905bc1a8c0f5c616d41658d2364b19518da3e87aa85bb0d",
   "cmd/server/download_host.go": "6b06abc05da5c9bf596b816d277e3f221aad6e5f585974b57f302edb73c2479b",
-  "cmd/server/download_network.go": "e551075cf0ac14a1606b9f1e357e5f8429c76a51d1800e1441db443c99e75e8f",
+  "cmd/server/download_network.go": "93c9b58bcf48011285e1883decb6ef148f7ae7afc46580cdfed59c755dfef30e",
   "cmd/server/download_profile.go": "945b3f7bd916e0f5bd2c539e52aefe81a91f5d160a6a41da4ed302559f9684b0",
   "cmd/server/downloads.go": "ddcdd304892c51d2d5c666389cf0e951f06f36a47dafeb4e079e777c024e17cd",
   "cmd/server/main.go": "f8820ef321aeaa0bfba6c2bc27d0de9d7cbefbe98dae686f608d792fa731ca16",
