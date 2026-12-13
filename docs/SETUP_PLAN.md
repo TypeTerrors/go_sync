@@ -29,7 +29,7 @@ One edit per review. Recheck the grant, revision and affected resource under the
 
 - [x] Lead with the three presets and a receiver → folder example. Include a screenshot or short walkthrough of the actual wizard using fictional data. Explain local deletion, group trust, the safe administration boundary and rollback.
 - [x] Exercise the native CLI and terminal on Linux ARM64 with private synthetic fixtures, run relevant Go, race, integration and guide checks, and perform bounded packaging and compatibility checks. Verify generated files and inspect outgoing changes.
-- [x] Record evidence, failures corrected, limitations and outstanding Mac or physical tests. Keep commits local. No deployment, production data, Open LAN tests, system service changes, push, merge, pull request or release.
+- [x] Record evidence, failures corrected, limitations and outstanding Mac or physical tests before publication. Keep the initial qualification local. Exclude production data, live Open LAN tests and changes to installed services.
 
 ## Evidence
 
@@ -61,7 +61,7 @@ One edit per review. Recheck the grant, revision and affected resource under the
 
 ### Linux ARM64 verification on 13 December 2026
 
-The tested source is `03ba11b6ceb80a53899dff99fc835295db763813` on the local `feature/cascade-setup-and-routing` branch. The subsequent evidence update changes only this checklist. See the [wizard](SETUP.md), [receiver settings](PEER_SETTINGS.md) and [isolated test instructions](demo/README.md#check-setup-and-delivery-on-linux).
+The initial package was built from `03ba11b6ceb80a53899dff99fc835295db763813` on `feature/cascade-setup-and-routing`. The evidence commit `830228d` changed only this checklist. See the [wizard](SETUP.md), [receiver settings](PEER_SETTINGS.md) and [isolated test instructions](demo/README.md#check-setup-and-delivery-on-linux).
 
 | Check | Result |
 | --- | --- |
@@ -89,10 +89,17 @@ Two clean local checkouts produced identical development artifacts with `make de
 | `b6b73e8` | `Makefile` and `integration/`, including the private multi-file magnet test |
 | `03ba11b` | `readme.md`, `docs/`, recordings and `scripts/test-offline-guide.py` |
 
+### Follow-up checks for [PR #6](https://github.com/TypeTerrors/go_sync/pull/6)
+
+- The first GitHub run exposed a race in the session handler. Cleanup could replace a successful RPC, a normal transfer yield or an actual checksum failure with a cancellation. The focused test reproduced all three outcomes. With `c75271a` it passed 100 runs. Eight additional runs covered yielding transfers and cancellation of stalled streams. The CLI session checks passed with three temporary peers.
+- Both Mac architectures exposed a test that expected the user-supplied spelling of the temporary inbox. `719c397` compares the stored folder with its physical path and checks that the entire directory pin survives a restart. The path protections are unchanged.
+- On Linux ARM64, vet and the private race suite passed at `719c397`. Two clean builds produced identical packages. The isolated upgrade from `50da724` retained the old invitation.
+- A repeated routing test queried the temporary sender during socket teardown. The fixture now waits for the observed socket to disappear and independently checks that the sender is stopped before deleting the test copy. Four consecutive runs passed with both receiver digests intact.
+
 ### Remaining physical checks
 
 - [ ] Run the native Mac CLI and packaged menu-bar app on this revision. Check small terminal layouts, private setup, service attachment and grant changes after restarting the receiver. Earlier hardware results cover older builds only.
 - [ ] On separate test hardware, verify private multicast discovery, reconnect and per-receiver folders with disposable storage. Use two synthetic libraries and check that each file is complete before it becomes visible. Physical Mac-to-receiver and Plex behavior remain unverified here.
 - [ ] `python3 docs/demo/controls.py --strict-native` reports 60 missing macOS variants. Five older clips (A13, A15 Ubuntu, E02 Ubuntu, E23 Ubuntu and E25 Ubuntu) show one Up press to reach Connection details. Current guides and recording recipes say to press Up twice. Refresh the native captures in an approved desktop lab.
 
-This work used synthetic data, private test identities and disposable networks. No public discovery test, live library, installed service, physical network change or publication was part of this run.
+The initial local qualification used synthetic data, private test identities and disposable networks. No public discovery test, live library, installed service or physical network change was part of that run.

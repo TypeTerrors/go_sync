@@ -2,6 +2,7 @@
 """One reviewed download, two independent recipients and a late excluded peer."""
 
 import argparse
+import os
 from hashlib import sha256
 from pathlib import Path
 
@@ -91,7 +92,10 @@ def selected(binary):
             "Atlas", "--mode=terminal", fresh=True, cols=96, rows=28
         ) as ui:
             ui.wait("Send only")
-            aid = lab.status("Atlas")["downloads"]["device"]["id"]
+            sender = lab.status("Atlas")
+            aid = sender["downloads"]["device"]["id"]
+            control = Path(sender["socket"])
+            assert control.is_socket()
             for name in chosen:
                 lab.start(name)
             online(lab, chosen)
@@ -152,7 +156,10 @@ def selected(binary):
             assert origin.is_relative_to(lab.home("Atlas"))
             key(ui, "\x03")
             assert ui.process.wait(timeout=8) == 0
-        until("sender closed", lambda: not lab.status("Atlas")["running"])
+        # The terminal exits before the temporary host has drained its socket.
+        # Match "downloads stop" before issuing the final status request.
+        until("sender closed", lambda: not os.path.lexists(control))
+        assert not lab.status("Atlas")["running"]
         origin.unlink()
         for name, label in chosen.items():
             lab.stop(name)
