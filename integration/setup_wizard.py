@@ -14,9 +14,9 @@ from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
 
-from peer_lab import Lab, until
+from peer_lab import Lab, MIB, until
 from peer_navigation import DOWN, ESC, F2, UP
-from peer_roles import status, stopped
+from peer_roles import quit_terminal, status, stopped
 
 RIGHT = "\x1b[C"
 LEFT = "\x1b[D"
@@ -59,7 +59,7 @@ def no_peer(lab, name, ui):
 
 
 def preview_and_solo(binary):
-    with Lab(binary) as lab:
+    with Lab(binary, size=8 * MIB + 317) as lab:
         name = "Studio"
         fresh(lab, name)
         with lab.terminal(name, "--setup", cols=72, rows=20) as ui:
@@ -127,16 +127,50 @@ def preview_and_solo(binary):
                 ]
             ),
         )
-        with lab.terminal(name) as ui:
-            ui.wait("Local downloads only")
-            assert (
-                status(lab, name)["downloads"]["device"]["id"]
-                == first["downloads"]["device"]["id"]
-            )
-        stopped(lab, name)
+        resume_solo(lab, name, first["downloads"]["device"]["id"], expected)
         print(
             "PASS · no writes, sockets or autostart in preview, cancel, Solo, extra profile and bare restart"
         )
+
+
+def resume_solo(lab, name, device, folder):
+    """Quit in the middle of a local HTTP download and resume from the UI."""
+    def check_host():
+        host = status(lab, name)
+        assert host["local_only"] and not host["discovery"] and not host.get("lan")
+        assert host["downloads"]["device"]["id"] == device
+        return host["pid"]
+
+    checkpoint = 3 * MIB
+    lab.feed.limit = checkpoint
+    with lab.terminal(name) as ui:
+        ui.wait("Local downloads only")
+        pid = check_host()
+        press(ui, lab.feed.url("Solo") + "\r", "Solo.bin")
+        (job,) = until("one local job", lambda: lab.downloads(name, "list")["jobs"])
+        jid = job["id"]
+        until("verified prefix", lambda: lab.job(name, jid, minimum=checkpoint))
+        assert not (folder / "Solo.bin").exists()
+        quit_terminal(ui, warn=True)
+    stopped(lab, name)
+    lab.feed.limit = lab.feed.size
+    with lab.terminal(name) as ui:
+        ui.wait("Paused")
+        assert check_host() != pid
+        (saved,) = lab.downloads(name, "list")["jobs"]
+        assert saved["id"] == jid and saved["state"] == "paused" and saved["history"]
+        assert lab.feed.offsets["/Solo.bin"] == [0]
+        ui.send(ESC)
+        press(ui, "3", "Resume")
+        ui.send("p")
+        lab.verify(jid, name)
+        (done,) = lab.downloads(name, "list")["jobs"]
+        assert Path(done["path"]) == folder / "Solo.bin" and done["id"] == jid
+        assert lab.feed.offsets["/Solo.bin"] == [0, checkpoint]
+        quit_terminal(ui)
+    stopped(lab, name)
+    assert sha256((folder / "Solo.bin").read_bytes()).hexdigest() == lab.feed.digest()
+    print("PASS · Solo resumed the same job at 3 MiB and retained the verified file after exit")
 
 
 def saved_command(screen, home):
