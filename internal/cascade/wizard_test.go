@@ -150,3 +150,20 @@ func TestSetupWizardKeepsRunningPeer(t *testing.T) {
 		t.Fatal("closing setup quit the live application")
 	}
 }
+
+func TestWizardSavedCommand(t *testing.T) {
+	t.Setenv("HOME", "/home/device name")
+	path := "/home/device name/Library/Application Support/GoSync/profile-123"
+	if got := setupArgument(path); got != `"$HOME"/'Library/Application Support/GoSync/profile-123'` {
+		t.Fatal(got)
+	}
+	if got := setupArgument("/other/Studio's Files"); got != `'/other/Studio'\''s Files'` {
+		t.Fatal(got)
+	}
+	w := newWizard(t.Context(), SetupOptions{Existing: true}, true)
+	w.width, w.height, w.done = 72, 20, true
+	w.result.Profile = path
+	if v := ansi.Strip(w.View()); !strings.Contains(v, `--profile \`) || !strings.Contains(v, setupArgument(path)) {
+		t.Fatal("saved command split within a shell argument", v)
+	}
+}

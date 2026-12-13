@@ -46,6 +46,16 @@ func (w *wizard) diagram() []string {
 	}
 }
 
+// Shorten the command on the saved screen without treating characters in
+// a configured directory as shell syntax, including spaces and quotes.
+func setupArgument(path string) string {
+	prefix := ""
+	if short := homeFolder(path); strings.HasPrefix(short, "~/") {
+		prefix, path = `"$HOME"/`, short[2:]
+	}
+	return prefix + "'" + strings.ReplaceAll(path, "'", "'\\''") + "'"
+}
+
 func (w *wizard) summary() []string {
 	p := w.plan()
 	var lines []string
@@ -63,11 +73,18 @@ func (w *wizard) summary() []string {
 			command = "gosync --service "
 		}
 		add("Command for this profile")
-		add(strong(sky, command+flags[0]+" '"+strings.ReplaceAll(w.result.Path(), "'", "'\\''")+"'"))
+		invoke, arg := command+flags[0], setupArgument(w.result.Path())
+		if ansi.StringWidth(invoke+" "+arg) > w.width-6 {
+			add(strong(sky, invoke+" \\"))
+			add(strong(sky, "  "+arg))
+		} else {
+			add(strong(sky, invoke+" "+arg))
+		}
 		if p.Preset == FolderSync && p.Trust == CreateGroup {
 			add("")
 			add("Issue each additional device its own identity with gosync trust issue.")
-			add("Private authority   " + w.result.Authority)
+			add("Private authority")
+			add(strong(sky, "AUTHORITY="+setupArgument(w.result.Authority)))
 			add("Keep the signing key private. Join using folder ID " + p.FolderID + ".")
 		}
 		if w.options.Existing || w.embedded {

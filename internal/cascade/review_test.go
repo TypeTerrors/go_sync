@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -33,7 +34,13 @@ func TestReviewDefaultAndFrozenReceiverChoices(t *testing.T) {
 	}
 	m.snap.Preferences["fb8200"] = dm.Choice{ID: "new", Revision: 2, Label: "New"}
 	m.snap.Preferences["ea1700"] = dm.Choice{ID: "late", Revision: 3, Label: "Late"}
-	m.snap.Peers = nil
+	m.refresh(dm.Snapshot{Peers: []dm.Peer{
+		{ID: "fb8200", Name: "Storage", Online: true, Mode: "manual", Destinations: true},
+		{ID: "different", Name: "Arrival", Online: true},
+	}})
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "fb8200 → Films · approval") || !strings.Contains(v, "ea1700 → Default inbox · offline") || strings.Contains(v, "Arrival") {
+		t.Fatal("review replaced targets or kept stale receiver status", v)
+	}
 	request.Peers[0] = "changed"
 	if len(c.requests) != 0 {
 		t.Fatal("preview started a job")
@@ -102,5 +109,40 @@ func TestOnlyAllRowCanRemoveTheLastTarget(t *testing.T) {
 	m.targetKey("down")
 	if len(m.targetDraft) != 0 || !strings.Contains(ansi.Strip(m.View()), "reconnect to request") {
 		t.Fatal("the All row should preserve offline guidance", m.View())
+	}
+}
+
+func TestRouteReviewSurvivesResizeAndDistinguishesSimilarRows(t *testing.T) {
+	m := reference(t)
+	m.client = &testClient{}
+	m.snap.Jobs = nil
+	m.input.Blur()
+	m.width, m.height = 72, 20
+	a, b := "abcdef"+strings.Repeat("1", 26), "abcdef"+strings.Repeat("2", 26)
+	var peers []dm.Peer
+	for _, id := range []string{a, b} {
+		peers = append(peers, dm.Peer{ID: id, Name: "Storage", Online: true, Mode: "automatic", Destinations: true})
+	}
+	m.snap.Peers = peers
+	long := strings.Repeat("音", 35)
+	m.targets = map[string]bool{a: true, b: true}
+	m.choices = map[string]dm.Choice{
+		a: {ID: "one", Label: long + "声集甲"},
+		b: {ID: "two", Label: long + "声集乙"},
+	}
+	m.submit([]dm.Request{m.request("https://example.test/archive")})
+	m.width = 71
+	if next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter}); cmd != nil || next.(model).review == nil {
+		t.Fatal("started the job from a hidden review")
+	}
+	m.width = 72
+	for i, p := range peers {
+		if i > 0 {
+			pressMenuKey(t, &m, tea.KeyDown)
+		}
+		s := ansi.Strip(m.View())
+		if !strings.Contains(s, p.ID) || !strings.Contains(s, []string{"声集甲", "声集乙"}[i]) {
+			t.Fatal("cannot tell which storage location is highlighted", s)
+		}
 	}
 }

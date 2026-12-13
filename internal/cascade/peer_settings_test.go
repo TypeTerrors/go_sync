@@ -108,3 +108,26 @@ func TestPeerSettingsRefuseOpenLANAndIgnoreForeignReplies(t *testing.T) {
 		t.Fatal("accepted wrong device")
 	}
 }
+
+func TestPeerSettingsReviewShowsWideLabelSuffix(t *testing.T) {
+	m := reference(t)
+	m.page = pagePeerSettings
+	m.width, m.height = 72, 20
+	before, after := strings.Repeat("備", 39)+"甲", strings.Repeat("備", 39)+"乙"
+	m.remote = peerSettingsPage{
+		peer: dm.Peer{ID: "receiver", Name: "Studio"},
+		settings: dm.PeerSettings{Mode: "automatic", Destinations: []dm.EditableDestination{{
+			ID: "folder", Label: before, Rename: true,
+			Senders: []dm.SenderPermission{{Device: "sender"}},
+		}}},
+		review: true, row: 1, draft: &dm.PeerEdit{Kind: "rename", Value: after},
+	}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "甲") || !strings.Contains(v, "乙") || !strings.Contains(v, "folder stays in place") {
+		t.Fatal("rename cannot be verified", v)
+	}
+	m.remote.row = 2
+	m.remote.draft = &dm.PeerEdit{Kind: "allow", Value: "sender"}
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "甲") || !strings.Contains(v, "sender") {
+		t.Fatal("destination or sender missing", v)
+	}
+}

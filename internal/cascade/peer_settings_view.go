@@ -3,6 +3,7 @@ package cascade
 import (
 	"strings"
 
+	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -35,8 +36,25 @@ func (m model) peerSettingsView(body []string) string {
 		}
 	}
 	if r.review {
-		body[3] = hot("  Review change   ·   " + clean(f.title, w-25))
-		body[5] = dim("  Current    ") + clean(f.value, w-15)
+		// A label is limited to 40 characters, but can occupy 80 columns.
+		// Show the entire value before authorizing a remote write.
+		for i, line := range strings.Split(ansi.Hardwrap("  Review change   ·   "+catalog.Clean(f.title), w-2, true), "\n") {
+			body[3+i] = hot(line)
+		}
+		write := func(row int, label, value string, highlight bool) int {
+			for i, line := range strings.Split(ansi.Hardwrap(catalog.Clean(value), w-15, true), "\n") {
+				if highlight {
+					line = strong(mint, line)
+				}
+				if i > 0 {
+					label = ""
+				}
+				body[row] = dim(pad(label, 13)) + line
+				row++
+			}
+			return row
+		}
+		row := write(5, "  Current", f.value, false)
 		next := r.draft.Value
 		switch r.draft.Kind {
 		case "mode":
@@ -55,7 +73,7 @@ func (m model) peerSettingsView(body []string) string {
 			body[8] = dim("  Sender     ") + clean(f.sender, w-15)
 			body[10] = dim("  Only this sender and destination are affected.")
 		}
-		body[6] = dim("  New        ") + strong(mint, clean(next, w-15))
+		write(row, "  New", next, true)
 		body[n-3] = dim("  Apply sends one change to this receiver.")
 		return hints("a", "Apply", "Esc", "Back")
 	}

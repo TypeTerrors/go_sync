@@ -175,6 +175,18 @@ func (m *model) refresh(snapshot dm.Snapshot) {
 		}
 	}
 	m.snap = snapshot
+	if m.review != nil {
+		// The recipients and folders are frozen. Availability can still
+		// change while the origin is checking the list.
+		peers := m.visiblePeers()
+		for i := range m.review.rows {
+			row := &m.review.rows[i]
+			row.peer.Online = false
+			if j := slices.IndexFunc(peers, func(p dm.Peer) bool { return p.ID == row.peer.ID }); j >= 0 {
+				row.peer = peers[j]
+			}
+		}
+	}
 	if m.interactive() && m.settingsRow < settingSources {
 		m.settingsRow = settingSources
 	}

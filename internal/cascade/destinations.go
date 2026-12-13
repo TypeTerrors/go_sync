@@ -11,6 +11,7 @@ import (
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 )
 
 type routing struct {
@@ -382,7 +383,7 @@ func (m model) reviewRoutes(req *dm.Request, peers []dm.Peer) {
 	}
 }
 
-func reviewRow(p dm.Peer, d dm.Choice, width int) string {
+func reviewRow(p dm.Peer, d dm.Choice, width int) (string, bool) {
 	folder := cmp.Or(d.Label, "Default inbox")
 	if d.ID != "" && d.Label == "" {
 		folder = "Check choice"
@@ -401,7 +402,8 @@ func reviewRow(p dm.Peer, d dm.Choice, width int) string {
 	// Include a short device ID to disambiguate identical names and labels.
 	id := p.ID[:min(6, len(p.ID))]
 	device := pad(clean(p.Name, 17), 18) + pad(id, 6)
-	return device + " → " + clean(folder, max(12, width-33-len(state))) + state
+	shown := clean(folder, max(12, width-33-ansi.StringWidth(state)))
+	return device + " → " + shown + state, shown != folder
 }
 
 func (m *model) submit(reqs []dm.Request) tea.Cmd {
@@ -438,6 +440,9 @@ func (m *model) reviewKey(key string) tea.Cmd {
 	v := m.review
 	switch key {
 	case "enter":
+		if m.width < 72 || m.height < 20 {
+			return nil
+		}
 		m.review = nil
 		return m.send(v.requests)
 	case "esc":
@@ -489,11 +494,27 @@ func (m model) reviewScreen(body []string) {
 	}
 	body[6] = hot("  " + scope)
 	body[7] = dim("  RECEIVER                 → DESTINATION")
+	body[n-3] = rule(w)
+	body[n-2] = dim("  GoSync confirms each named location before fetching the file.")
 	from := max(0, v.scroll-(n-12))
 	for i := from; i < min(from+n-11, len(v.rows)); i++ {
 		row := v.rows[i]
-		body[8+i-from] = selectLine("  "+reviewRow(row.peer, row.folder, w), i == v.scroll, w)
+		line, shortened := reviewRow(row.peer, row.folder, w)
+		body[8+i-from] = selectLine("  "+line, i == v.scroll, w)
+		if i != v.scroll {
+			continue
+		}
+		id := row.peer.ID
+		ambiguous := slices.ContainsFunc(v.rows, func(other reviewRoute) bool {
+			return other.peer.ID != id && strings.HasPrefix(other.peer.ID, id[:min(6, len(id))])
+		})
+		if ambiguous || shortened {
+			body[n-3] = dim("  Receiver ID   ") + clean(id, w-18)
+		}
+		if shortened {
+			// A 40-character wide-glyph label may take two lines at 72 columns.
+			full := ansi.Hardwrap("  Destination   "+catalog.Clean(row.folder.Label), w-2, true)
+			copy(body[n-2:], strings.Split(full, "\n"))
+		}
 	}
-	body[n-3] = rule(w)
-	body[n-2] = dim("  GoSync confirms each named location before fetching the file.")
 }

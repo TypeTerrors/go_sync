@@ -38,6 +38,7 @@ One edit per review. Recheck the grant, revision and affected resource under the
 - Linux ARM64, isolated private test networks. `integration/setup_wizard.py` drove the real binary in a PTY. Preview, cancel and Back left the profile absent with no sockets. Applied Solo survived a bare restart. In-app setup preserved the selected peer. Two Named LAN peers discovered each other and verified delivery. Two invited Folder Sync peers exchanged creates, edits, renames and deletion after rejecting a nonempty join.
 - The private synthetic torrent recovery test in `integration/peer_sources.py --solo-recovery` repaired an interrupted Solo download and matched all 30 files. Native service attachment, terminal hangup and 72 × 20 menu navigation passed.
 - Wizard and profile tests ran twice with the Go race detector. The tests cover concurrent Apply, a redirected profile slot, missing volumes, unsafe folders, invalid identities, masked input, reduced motion and a hidden review on a small screen. The wizard never installs a login item. A separate profile is created when an existing profile is present.
+- Saved commands use a quoted home-relative path when available. The PTY fixture reopened the second profile with the displayed arguments, confirmed a different identity, closed it and returned to the original with a bare launch.
 
 ### Routing
 
@@ -46,6 +47,7 @@ One edit per review. Recheck the grant, revision and affected resource under the
 - Duplicate choices, cross-peer IDs, an excluded peer, a remembered folder on an offline target and revoked access all failed before fetching. Revocation **after** admission initially allowed the final rename. The new policy check blocked it and the owner recovered locally after restart without another fetch. `integration/peer_routes.py` also passed default selection, batch review and correction after restart.
 - The server, download engine and terminal passed race tests in a private namespace with the live Open LAN test excluded. Deliberately targeting devices requires each one's proof. An automatic, untargeted job without named routes keeps its existing one-service handoff.
 - Recording the offline walkthrough exposed a missing reconnect hint. Review also found that toggling the last individual receiver could restore delivery to everyone. The receiver list now preserves that target until the user selects **All eligible devices** or adds another target. The terminal and race tests covered repeated Space, a replacement receiver and an explicit return to automatic delivery. The wizard now explains the lifetime of the selected role.
+- The resize regression first submitted a hidden review. The fix retained it at 68 × 18 with zero requests and restored it at 96 × 28. Status refreshes keep reviewed choices fixed. Unit tests distinguish identical short IDs and wide labels on the 72 × 20 review and show the complete values before changing settings.
 
 ### Delegated settings
 

@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import secrets
+import shlex
 import signal
 from pathlib import Path
 
@@ -87,10 +88,37 @@ def preview_and_solo(binary):
             press(ui, "\r", "Use this computer only")
             press(ui, "\r", "Save a separate profile")
             press(ui, "a", "previous profile")
+            invoke = next(
+                line.strip()
+                for line in ui.text().splitlines()
+                if line.strip().startswith("gosync ")
+            )
+            command = shlex.split(
+                invoke.replace('"$HOME"', shlex.quote(str(lab.home(name))))
+            )
+            (extra,) = lab.profile(name).parent.glob("profile-*")
+            assert command == ["gosync", "--mode=terminal", "--profile", str(extra)]
             press(ui, "\r", "Settings   /   This device")
             assert len(list(lab.profile(name).parent.glob("profile-*"))) == 1
             assert status(lab, name)["pid"] == first["pid"]
         stopped(lab, name)
+        with lab.terminal(name, *command[1:]) as second:
+            second.wait("Local downloads only")
+            current = lab.command(name, "--status", "--profile", extra, "--json")
+            assert (
+                current["local_only"]
+                and current["downloads"]["device"]["id"]
+                != first["downloads"]["device"]["id"]
+            )
+            assert not status(lab, name)["running"]
+        until(
+            "second profile stopped",
+            lambda: (
+                not lab.command(name, "--status", "--profile", extra, "--json")[
+                    "running"
+                ]
+            ),
+        )
         with lab.terminal(name) as ui:
             ui.wait("Local downloads only")
             assert (
