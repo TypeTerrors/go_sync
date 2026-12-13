@@ -4,7 +4,7 @@
 
 ## Try this branch
 
-The download, destination and shared peer controls in these guides require a **matching development build**. Check `gosync --version` on each device. The public installer follows published releases, which may have older controls.
+[Install the latest published package](#install-a-published-release) for everyday use. Check `gosync --version` on each device. If the controls in this checkout are newer than the published release, use a matching build from the same commit.
 
 - **Ubuntu Desktop 24.04+** · In the directory containing the native package, run `sudo apt install ./gosync-desktop-linux-$(dpkg --print-architecture).deb`. Open **GoSync** from Applications. [Watch the installation](walkthroughs/startup.md#a03-ubuntu).
 - **macOS 12+** · [Open the matching desktop ZIP in Finder and move GoSync.app](walkthroughs/startup.md#a02-macos) to Applications. Follow the [Mac first-launch steps](#macos) to choose a profile before opening the app.
@@ -28,7 +28,7 @@ Both versions should show the same commit. Choose [Use this computer only](walkt
 
 ## Read the guide offline
 
-The development desktop package includes searchable steps, commands and results. Open `/usr/share/doc/gosync-desktop/Walkthroughs.html` on Ubuntu. On macOS, choose **Show Package Contents** on GoSync.app and open `Contents/Resources/Walkthroughs.html`.
+The desktop package includes searchable steps, commands and results. Open `/usr/share/doc/gosync-desktop/Walkthroughs.html` on Ubuntu. On macOS, choose **Show Package Contents** on GoSync.app and open `Contents/Resources/Walkthroughs.html`.
 
 For the animations, extract the separate `gosync-walkthroughs.zip` with its media folder intact and open `GoSync/index.html`. Press **/** to find a key, command or task, **Enter** to open the first match and **Esc** to clear the search. Select **Play GIF** when you want motion. The [recording guide](demo/README.md#export-an-offline-guide) explains how to build this archive from the checkout.
 
@@ -87,6 +87,12 @@ curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh
 ```
 
 The installer selects a compatible published package, checks its SHA-256 digest and opens GoSync when a graphical session is available. Ubuntu asks for administrator access during package installation. macOS installs in `~/Applications/GoSync.app` by default. Review the options below before using this on a machine with an existing installation.
+
+For a fresh profile, opening GoSync starts **Open LAN**. To choose Solo or a private group first, install without opening the app, then run `gosync --setup`. On a Mac, [add the bundled CLI to your terminal path](#macos) first.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash -s -- --no-launch
+```
 
 **Trust matters.** On Open LAN, nearby GoSync installations can receive your shared downloads. An automatic service can also receive theirs. Use a strong shared phrase on every device before downloading on a shared network. The older **Open LAN** option for permanent folders lets other peers in the same LAN group read, edit and delete shared files without authentication or encryption. Only use it on an isolated, trusted network. Keep separate backups and use [mutual TLS](GUIDE.md#trusted-lan-setup) for authenticated folder sync.
 
@@ -162,12 +168,6 @@ the copy/paste command.
 | `--download-only DIR` | Save the verified native package and checksum; do not install. Existing output files are not overwritten. |
 | `--github-auth` | Use the authenticated GitHub CLI for private repository access. |
 | `--help` | Show supported options. |
-
-For example, install without opening the app:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash -s -- --no-launch
-```
 
 The installer targets the native architecture, including Apple Silicon when the
 Terminal is running under Rosetta. Unsupported distributions and architectures

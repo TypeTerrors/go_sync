@@ -6,9 +6,15 @@
 
 ## Start here
 
-Run **`gosync`** to open Search right away. A fresh quick launch uses **Open LAN**. Nearby services can receive your new downloads automatically. Use it only on a network you trust.
+**Install on macOS 12+ or Ubuntu Desktop 24.04+** from the newest compatible [GitHub release](https://github.com/TypeTerrors/go_sync/releases). The installer verifies the package checksum and opens the app. A fresh profile uses **Open LAN**, so nearby services can receive your downloads. On a shared network, [install without launching](docs/INSTALLING.md#install-a-published-release) first.
 
-For control over sharing, start with **`gosync --setup`**. Choose a preset, review it and press **a** to apply. You can explore all three without starting a peer. Existing profiles keep their settings.
+```sh
+curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash
+```
+
+[Mac terminal setup](docs/INSTALLING.md#macos) · [Updates](docs/INSTALLING.md#updating-an-existing-installation) · [CLI downloads](https://github.com/TypeTerrors/go_sync/releases)
+
+Run **`gosync`** to open Search right away on a trusted network. To choose who receives downloads first, run **`gosync --setup`**. Choose a preset, review it and press **a** to apply. You can explore all three without starting a peer. Existing profiles keep their settings.
 
 | [Choose a preset](docs/SETUP.md) | What happens |
 | --- | --- |
@@ -82,6 +88,6 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 | [Send a folder once](docs/TRANSFER_SESSIONS.md) | Follow files written by another app and finish with **Finish and Verify**. |
 | [Use a saved default workspace](docs/GUIDE.md) | Bare `gosync` starts that workspace. Use `gosync --mode=terminal` for Downloads. |
 
-This development branch needs a [matching build](docs/INSTALLING.md#try-this-branch). With Go 1.25.1 or newer, run `go build -o gosync ./cmd/server` and use `./gosync` locally. Only download and share files you have permission to use.
+To [build the current source](docs/INSTALLING.md#try-this-branch) with Go 1.25.1 or newer, run `go build -o gosync ./cmd/server` and use `./gosync` locally. Only download and share files you have permission to use.
 
 [Download guide](docs/DOWNLOADS.md) · [Offline walkthroughs](docs/INSTALLING.md#read-the-guide-offline) · [Test results](docs/results/OVERNIGHT.md) · [Performance](docs/PERFORMANCE.md) · [Release process](docs/RELEASING.md) · [Apache 2.0](LICENSE)
