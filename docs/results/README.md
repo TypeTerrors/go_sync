@@ -1,6 +1,6 @@
 # Local qualification reports
 
-Start with [the four workflows](FOUR_SCENARIOS.md) for standalone torrents, sending verified chunks to a Plex receiver, developing across two computers and recovering from an encrypted backup. The report separates current Linux checks from earlier trials and lists the remaining Mac tests.
+Start with [the latest release checks](OVERNIGHT.md) for standalone torrents, verified transfers to a Docker receiver, project handoff and encrypted recovery. The [four-workflow baseline](FOUR_SCENARIOS.md) includes the earlier interruption tests and longer measurements.
 
 See [temporary senders and persistent receivers](PEER_ROLES.md) for the earlier two-day test, role changes, clean and abrupt terminal exits, service catch-up, authenticated handoff, mixed versions, rollback and Linux Docker coverage.
 

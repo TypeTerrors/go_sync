@@ -1,6 +1,6 @@
 # Four GoSync workflows under test
 
-**12–13 December 2026** · [Current measurements](current-scenarios.json) · [Earlier measurements](four-scenarios.json) · [Repeat the tests](../LAN_TESTING.md) · [Peer roles and rollback](PEER_ROLES.md)
+**12–13 December 2026** · [Latest candidate and hardware status](OVERNIGHT.md) · [Baseline measurements](current-scenarios.json) · [Earlier measurements](four-scenarios.json) · [Repeat the tests](../LAN_TESTING.md) · [Peer roles and rollback](PEER_ROLES.md)
 
 All four workflows passed on Linux using disposable machines, generated files and isolated networks. Native macOS qualification remains open. The two longer reconnect trials ended early. Neither established an eight-hour or next-day result.
 
@@ -11,9 +11,9 @@ All four workflows passed on Linux using disposable machines, generated files an
 | [Develop on both computers](../PROJECTS.md) | Changes and intentional deletions moved both ways. A conflicting edit could be recovered. | Repeat on APFS and Ubuntu. |
 | [Recover independently](../RECOVERY.md) | A protected encrypted copy restored a tested project without the original peers or database. A fresh second replica passed the same checks. | Validate production capacity, offsite storage, retention and notification delivery against an approved policy. |
 
-## Current build · `22c1306`
+## Linux baseline · `22c1306`
 
-The [current measurements](current-scenarios.json) identify the application as `22c13065807f3eae959a5bd94eb5647fa58db0c1`. All four Linux workflows passed again after the inbox and discovery fixes. The tests used fresh invitation groups or Named LANs with random phrases. The development binaries remain unpublished.
+The [baseline measurements](current-scenarios.json) identify the application as `22c13065807f3eae959a5bd94eb5647fa58db0c1`. All four Linux workflows passed again after the inbox and discovery fixes. The tests used fresh invitation groups or Named LANs with random phrases. The development binaries remain unpublished.
 
 1. **Download locally.** Search, the optional tour, an interrupted magnet, reopening and a real three-minute metadata timeout followed by retry all passed. The original job resumed and 30 files matched the generated source.
 2. **Send a copy.** An ARM64 terminal and an emulated x86-64 Ubuntu receiver discovered each other in either startup order on separate Linux kernels. The receiver used the shipped Compose file and four directory binds. With 3 MiB verified on each side, Plex saw no partial movie. After the receiver was killed and restarted, Plex indexed one finished movie. An episode went to the other library. Both SHA-256 digests still matched and neither deleted local copy returned on the next reconnect. The internal Docker network test also passed. These were immediate reconnects.
@@ -23,12 +23,12 @@ The [current measurements](current-scenarios.json) identify the application as `
 ### Regressions checked in this build
 
 - An origin blocked on a revoked folder could save `/tmp` and `/private/tmp` as different destinations and fail to restart. `e4cace7` records the validated inbox path and keeps the directory identity. It accepts the older spelling only for an unpublished, unpinned default on the originating device. The [storage checks](../LAN_TESTING.md#storage-and-blocked-downloads) confirmed zero requests before correction and one request for two correct copies afterwards. Replacement directories, arbitrary symlinks, traversal and changed records were rejected.
-- A Linux filesystem with real `/tmp` and `/var` aliases and a test-only Go overlay selecting Darwin path handling reproduced both failures on `bf4fbda`. Six runs passed on the corrected code. Darwin test binaries also compiled for both CPU architectures. Native APFS remains unverified.
+- A Linux filesystem with real `/tmp` and `/var` aliases and a test-only Go overlay selecting Darwin path handling reproduced both failures on `bf4fbda`. Six runs passed on the corrected code. Darwin test binaries also compiled for both CPU architectures. A subsequent native Mac run checked the alias fix. Project handoff on APFS remains open.
 - `1d4f132` requires explicit storage test profiles, checks the invitation identities and refuses unexpected services. The five storage guard tests also passed with Python assertions disabled. `896ff47` prepares the Plex receiver on loopback and sends the disposable phrase through standard input. The 16 storage and source checks passed. An early test sometimes moved the cursor while the peer tree was still changing. `96265ad` waits for both connections and checks each selected peer against its folder. Four consecutive runs passed. The [storage script](../../integration/check-storage.sh) at `473efca` repeated the checks on Linux with the packaged CLI.
 - Discovery listed an endpoint at the exact instant TLS allowed its pin to be renewed. `22c1306` aligns both checks. Twenty race-detector runs covered the two-minute address expiry, 24-hour reservation, 30-day service retention and archive age limits with controlled clocks. The archive checks passed exactly at the limit and failed one nanosecond later.
 - All six CLI ZIPs, both Ubuntu desktop packages and the offline guide matched repeat builds byte for byte. Both Linux architectures passed 15 GTK dashboard tests each. The x86-64 package upgraded from `e386395`. Its installed CLI and tray both reported the full build ID. The earlier test package with missing revision information was discarded.
 
-**Mac evidence.** A separate report for `99e33ac` confirmed a live menu-bar tray and private transfers between a Mac and Spark. The revised [AppKit check](../../scripts/test-macos-windows.m) verifies four actions and that closing the windows sends no additional action. The current Mac build still needs native verification of AppKit, the inbox restart, standalone torrent downloads, physical mDNS, Plex delivery and APFS project synchronization. The Linux lab could not connect to the configured Mac over SSH.
+**Mac evidence.** A separate report for `99e33ac` confirmed the live menu-bar tray and private transfers between a Mac and Linux. Packaged `bb551c2` later passed the [four AppKit actions and window-close check](../../scripts/test-macos-windows.m), tray and blocked restart across the two inbox spellings. Private hardware discovery and transfer used a test-only interface overlay. See the [latest release checks](OVERNIGHT.md#packaging-and-coverage-limits) for the scope and remaining native work.
 
 ## Earlier qualification · `e386395`
 
