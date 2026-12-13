@@ -4,6 +4,19 @@ Use a logged-in test account on macOS 12+ and an isolated [Ubuntu desktop](UBUNT
 
 Use a separate test account without a running service on the laptop for [the solo torrent check](../LAN_TESTING.md#solo-torrent-on-a-native-terminal), [a native origin with Ubuntu and Plex](../LAN_TESTING.md#native-origin-and-ubuntu-receiver) and the [two-day handoff check](ROLE_LAB.md). Keep the desktop checks below separate from the remote terminal run.
 
+## Check setup on one Mac
+
+Set `CLI` to the absolute path of the CLI inside the test app. Use the [terminal test dependencies](session-requirements.txt).
+
+```sh
+python3 -m unittest discover -s integration -p test_setup_wizard.py
+python3 integration/setup_wizard.py "$CLI" --loopback
+```
+
+This drives the wizard in pseudo-terminals with temporary homes. Check preview and cancel, Solo, reopening a separate saved profile, a Cascade invitation and a private Folder Sync pair. The Cascade peers must verify two files from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
+
+The harness supplies explicit loopback peers with mDNS and DHT disabled. It leaves the networks and login items alone. Run the multicast checks separately on an isolated LAN.
+
 ## Check a terminal attached to a private service
 
 Run this separately from the menu-bar and AppKit checks. Use a disposable account on an isolated LAN with the [terminal test dependencies](session-requirements.txt). The packaged CLI is enough. Leave login items and installed services alone. Run from the source checkout with `CLI` set to the absolute path of the matching executable. Replace `en0` with the interface listed for the test LAN.

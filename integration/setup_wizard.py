@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Use actual setup screens, synthetic homes and an isolated test LAN."""
+"""Exercise real setup screens with synthetic homes on loopback or an isolated LAN."""
 
 import argparse
 import json
@@ -7,6 +7,11 @@ import os
 import secrets
 import shlex
 import signal
+import socket
+import subprocess
+import sys
+from contextlib import ExitStack
+from hashlib import sha256
 from pathlib import Path
 
 from peer_lab import Lab, until
@@ -41,6 +46,15 @@ def no_peer(lab, name, ui):
                 )
             except FileNotFoundError:
                 pass
+    elif sys.platform == "darwin":
+        check = subprocess.run(
+            ["/usr/sbin/lsof", "-nP", "-a", "-p", str(ui.process.pid), "-i"],
+            capture_output=True, text=True, timeout=5,
+        )
+        assert ui.process.poll() is None
+        assert check.returncode == 1 and not check.stdout and not check.stderr, (
+            "setup opened a network socket or the socket check failed"
+        )
     assert not status(lab, name)["running"]
 
 
@@ -77,9 +91,10 @@ def preview_and_solo(binary):
             ui.wait("Local downloads only")
             first = status(lab, name)
             assert first["local_only"] and not first["discovery"]
-            assert lab.downloads(name, "list")["folder"] == str(
-                lab.home(name) / "Local"
-            )
+            # The inbox itself is created lazily. Its parent may be reached
+            # through /tmp on macOS, while the daemon stores /private/tmp.
+            expected = lab.home(name).resolve(strict=True) / "Local"
+            assert Path(lab.downloads(name, "list")["folder"]) == expected
             press(ui, F2 + "4", "Setup wizard")
             press(ui, UP + "\r", "Use this computer only")
             press(ui, "2", "NAS → Movies")
@@ -88,14 +103,7 @@ def preview_and_solo(binary):
             press(ui, "\r", "Use this computer only")
             press(ui, "\r", "Save a separate profile")
             press(ui, "a", "previous profile")
-            invoke = next(
-                line.strip()
-                for line in ui.text().splitlines()
-                if line.strip().startswith("gosync ")
-            )
-            command = shlex.split(
-                invoke.replace('"$HOME"', shlex.quote(str(lab.home(name))))
-            )
+            command = saved_command(ui.text(), lab.home(name))
             (extra,) = lab.profile(name).parent.glob("profile-*")
             assert command == ["gosync", "--mode=terminal", "--profile", str(extra)]
             press(ui, "\r", "Settings   /   This device")
@@ -129,6 +137,18 @@ def preview_and_solo(binary):
         print(
             "PASS · no writes, sockets or autostart in preview, cancel, Solo, extra profile and bare restart"
         )
+
+
+def saved_command(screen, home):
+    """Read the one- or two-line shell command shown on the Saved page."""
+    lines = iter(line.strip() for line in screen.splitlines())
+    invoke = next((line for line in lines if line.startswith("gosync ")), "")
+    assert invoke, "missing Saved command"
+    if invoke.endswith(" \\"):
+        continuation = next(lines, "")
+        assert continuation, "missing Saved command continuation"
+        invoke = invoke[:-1] + continuation
+    return shlex.split(invoke.replace('"$HOME"', shlex.quote(str(home))))
 
 
 def cascade(binary):
@@ -212,7 +232,79 @@ def cascade(binary):
         )
 
 
-def sync(binary):
+def loopback_cascade(binary):
+    """Save two additional private profiles before starting either peer."""
+    with Lab(binary) as lab, ExitStack() as cleanup:
+        lab.setup(["Origin", "Vault"])
+        profiles = {}
+        for name in ("Origin", "Vault"):
+            # Existing profiles keep Apply on the Saved page. Leave without
+            # launching, then supply explicit invitation and network flags.
+            with lab.terminal(name, "--setup") as ui:
+                ui.wait("Setup wizard")
+                press(ui, "2", "NAS → Movies")
+                if name == "Vault":
+                    press(ui, " ", "Receive automatically")
+                press(ui, DOWN + " ", "Create a group")
+                if name == "Vault":
+                    press(ui, " ", "Join a group")
+                    press(ui, DOWN + " ~/Invitation\r", "~/Invitation")
+                press(ui, "\r", "Create a separate profile")
+                press(ui, "a", "previous profile")
+                (profile,) = lab.profile(name).parent.glob("profile-*")
+                mode = "--service" if name == "Vault" else "--mode=terminal"
+                assert saved_command(ui.text(), lab.home(name)) == [
+                    "gosync", mode, "--profile", str(profile)
+                ]
+                ui.send(ESC, 0)
+                assert ui.process.wait(timeout=5) == 0
+            profiles[name] = profile
+            assert not status(lab, name)["running"]
+            assert not (profile / "state").exists()
+            if name == "Origin":
+                lab.run(name, "downloads", "invite", "--profile", profile,
+                        "--name", "Vault", "--out", lab.home("Vault") / "Invitation")
+
+        services = {}
+        for name, profile in profiles.items():
+            flags = ["--profile", profile, "--invite-only", "--no-mdns", "--no-dht",
+                     "--name", name, "--port", str(lab.ports[name])]
+            if name == "Vault":
+                flags += ["--peers", f"127.0.0.1:{lab.ports['Origin']}"]
+            lab.reservations.pop(name).close()
+            cleanup.callback(
+                lab.run, name, "downloads", "stop", "--profile", profile, check=False
+            )
+            peer = lab.command(name, "--service", *flags, "--json")
+            assert peer["running"] and not peer["discovery"] and not peer.get("lan")
+            assert peer["group"] and not peer["insecure"]
+            assert peer["role"] == "service" and peer["downloads"]["device"]["name"] == name
+            services[name] = peer
+        assert services["Origin"]["group"] == services["Vault"]["group"]
+        receiver = services["Vault"]["downloads"]["device"]["id"]
+        assert receiver and receiver != services["Origin"]["downloads"]["device"]["id"]
+        with lab.terminal("Origin", "--mode=terminal", "--profile", profiles["Origin"]) as ui:
+            ui.wait("1 peer online")
+            press(ui, lab.feed.url("Study") + "\r", "Study.bin")
+
+            def completed(name):
+                view = lab.command(name, "downloads", "list", "--profile", profiles[name])
+                return next((job for job in view["jobs"] or [] if job["state"] == "complete"), None)
+
+            origin = until("origin complete", lambda: completed("Origin"))
+            vault = until("receiver complete", lambda: completed("Vault"))
+            assert origin["id"] == vault["id"]
+            assert origin["sha256"] == vault["sha256"] == lab.feed.digest()
+            for name, job in (("Origin", origin), ("Vault", vault)):
+                path = Path(job["path"]).resolve(strict=True)
+                assert path.is_relative_to(lab.home(name).resolve(strict=True))
+                assert sha256(path.read_bytes()).hexdigest() == lab.feed.digest()
+            until("signed receipt", lambda: completed("Origin")["delivery"].get("holders") == [receiver])
+            assert sum(lab.feed.hits.values()) == 1
+        print("PASS · Cascade create and join, saved commands, two verified copies, signed receipt and one GET")
+
+
+def sync(binary, *, loopback=False):
     with Lab(binary) as lab:
         fresh(lab, "Seed", "Join")
         root = lab.home("Seed") / "Work"
@@ -220,7 +312,7 @@ def sync(binary):
         root.mkdir()
         other.mkdir()
         (root / "note.txt").write_text("first")
-        with lab.terminal("Seed", "--setup") as ui:
+        with lab.terminal("Seed", "--setup") as ui, ExitStack() as processes:
             ui.wait("Setup wizard")
             press(ui, "3" + DOWN + " ", "Keep edit")
             press(ui, "~/Work\r\r", "Review setup")
@@ -242,7 +334,26 @@ def sync(binary):
                 "--out",
                 lab.home("Join") / "Invitation",
             )
-            press(ui, "\r", "GoSync listening")
+            join_flags = ["--port", "50052"]
+            if loopback:
+                ui.send(ESC, 0)
+                assert ui.process.wait(timeout=5) == 0
+                with socket.socket() as seed_socket, socket.socket() as join_socket:
+                    seed_socket.bind(("127.0.0.1", 0))
+                    join_socket.bind(("127.0.0.1", 0))
+                    port = seed_socket.getsockname()[1]
+                    other_port = join_socket.getsockname()[1]
+                ui = processes.enter_context(lab.terminal(
+                    "Seed", "--config", profile, "--no-mdns", "--no-dht",
+                    "--port", str(port), "--peers", f"127.0.0.1:{other_port}"
+                ))
+                ui.wait("GoSync listening")
+                join_flags = [
+                    "--no-mdns", "--no-dht", "--port", str(other_port),
+                    "--peers", f"127.0.0.1:{port}",
+                ]
+            else:
+                press(ui, "\r", "GoSync listening")
             with lab.terminal("Join", "--setup") as join:
                 join.wait("Setup wizard")
                 press(join, "3 ", "Join a group")
@@ -270,7 +381,7 @@ def sync(binary):
                 Path(config["tls-ca"]).read_bytes()
                 == Path(saved["tls-ca"]).read_bytes()
             )
-            with lab.terminal("Join", "--config", target, "--port", "50052") as second:
+            with lab.terminal("Join", "--config", target, *join_flags) as second:
                 second.wait("GoSync listening")
                 note = other / "note.txt"
                 until(
@@ -304,10 +415,13 @@ def sync(binary):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--loopback", action="store_true",
+                        help="test invitation profiles with explicit local peers and multicast disabled")
     args = parser.parse_args()
-    if (
-        not __debug__
-        or os.getenv("GOSYNC_PRIVATE_LAN") != "1"
+    if not __debug__:
+        parser.error("enable Python assertions")
+    if not args.loopback and (
+        os.getenv("GOSYNC_PRIVATE_LAN") != "1"
         or os.uname().nodename != "Atlas"
     ):
         raise SystemExit(
@@ -316,5 +430,8 @@ if __name__ == "__main__":
     for key in list(os.environ):
         if key.startswith("GOSYNC_"):
             del os.environ[key]
-    for check in (preview_and_solo, cascade, sync):
-        check(args.binary.resolve(strict=True))
+    os.umask(0o077)
+    binary = args.binary.resolve(strict=True)
+    preview_and_solo(binary)
+    (loopback_cascade if args.loopback else cascade)(binary)
+    sync(binary, loopback=args.loopback)
