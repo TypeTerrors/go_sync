@@ -40,6 +40,10 @@ desktop:
 	./scripts/build-tray.sh
 
 GUIDE_PYTHON ?= python3
+.PHONY: check-setup
+check-setup:
+	PYTHON="$(GUIDE_PYTHON)" bash integration/check-setup.sh
+
 .PHONY: check-peer
 check-peer:
 	PYTHON="$(GUIDE_PYTHON)" bash integration/check-peer.sh

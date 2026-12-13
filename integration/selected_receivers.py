@@ -31,7 +31,7 @@ def target(entry):
     return entry["id"] + "@" + str(entry["revision"])
 
 
-def make_book(lab, receiver, sender, labels):
+def make_book(lab, receiver, sender, labels, *, origin="Atlas"):
     paths = {}
     for i, label in enumerate(labels):
         path = lab.home(receiver) / f"private-folder-{i}"
@@ -42,12 +42,45 @@ def make_book(lab, receiver, sender, labels):
     lab.command(
         receiver, "destinations", "add", "Unshared", lab.home(receiver) / "hidden"
     )
-    rid = lab.status(receiver)["downloads"]["device"]["id"]
-    menu = lab.command("Atlas", "destinations", "list", "--peer", rid)
+    rid = lab.downloads(receiver, "list")["device"]["id"]
+    menu = lab.command(origin, "destinations", "list", "--peer", rid)
     entries = menu["entries"]
     assert sorted(x["label"] for x in entries) == sorted(labels)
     assert "private-folder" not in str(menu) and "Unshared" not in str(menu)
     return rid, paths, {e["label"]: e for e in entries}
+
+
+def review_pair(lab, ui, aid, chosen, source, *, origin="Atlas"):
+    """Drive identical private routing paths for a link and a multi-file magnet."""
+    ids, folders, books = {}, {}, {}
+    for name in chosen:
+        ids[name], folders[name], books[name] = make_book(
+            lab, name, aid, ["Movies", "Series"], origin=origin
+        )
+    assert books["Mini"]["Movies"]["id"] != books["Studio"]["Movies"]["id"]
+    key(ui, PEERS, "Studio")
+    key(ui, "u", "All eligible devices")
+    for name, label in chosen.items():
+        key(ui, DOWN, ids[name])
+        key(ui, " ")
+        if name == "Mini":
+            # A repeated Space must not re-enable every current and future peer.
+            key(ui, " ", "select All eligible devices above")
+            assert "[ ]  Studio" in ui.text()
+        key(ui, RIGHT, "Series")
+        assert "Unshared" not in ui.text() and "private-folder" not in ui.text()
+        for _ in range(list(books[name]).index(label) + 1):
+            key(ui, DOWN)
+        key(ui, "\r", "All eligible devices")
+    key(ui, "\r", "Search or paste")
+    key(ui, source + "\r", "Review download")
+    for name, label in chosen.items():
+        assert any(
+            name in row and ids[name][:6] in row and "→ " + label in row
+            for row in ui.text().splitlines()
+        ), ui.text()
+    assert "Selected devices only" in ui.text()
+    return ids, folders
 
 
 def selected(binary):
@@ -62,35 +95,14 @@ def selected(binary):
             for name in chosen:
                 lab.start(name)
             online(lab, chosen)
-            ids, folders, books = {}, {}, {}
-            for name in chosen:
-                ids[name], folders[name], books[name] = make_book(
-                    lab, name, aid, ["Movies", "Series"]
-                )
-            assert books["Mini"]["Movies"]["id"] != books["Studio"]["Movies"]["id"]
             lab.feed.limit = 3 * MIB
-            key(ui, PEERS, "Studio")
-            key(ui, "u", "All eligible devices")
-            for name, label in chosen.items():
-                key(ui, DOWN, ids[name])
-                key(ui, " ")
-                if name == "Mini":
-                    # A repeated Space must not re-enable every current and future peer.
-                    key(ui, " ", "select All eligible devices above")
-                    assert "[ ]  Studio" in ui.text()
-                key(ui, RIGHT, "Series")
-                assert "Unshared" not in ui.text() and "private-folder" not in ui.text()
-                for _ in range(list(books[name]).index(label) + 1):
-                    key(ui, DOWN)
-                key(ui, "\r", "All eligible devices")
-            key(ui, "\r", "Search or paste")
-            key(ui, lab.feed.url("Route") + "\r", "Review download")
-            for name, label in chosen.items():
-                assert any(
-                    name in row and ids[name][:6] in row and "→ " + label in row
-                    for row in ui.text().splitlines()
-                ), ui.text()
-            assert "Selected devices only" in ui.text() and not lab.feed.hits
+            ids, folders = review_pair(lab, ui, aid, chosen, lab.feed.url("Route"))
+            ui.resize(68, 18)
+            ui.wait("enlarge terminal")
+            key(ui, "\r")
+            ui.resize(96, 28)
+            ui.wait("Selected devices only")
+            assert not lab.feed.hits and not lab.downloads("Atlas", "list")["jobs"]
             key(ui, ESC, "Route.bin")
             assert not lab.feed.hits
             key(ui, "\r", "Review download")
