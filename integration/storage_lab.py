@@ -120,6 +120,12 @@ class StorageLab(Lab):
             raise RuntimeError("storage fixture failed to start")
         return json.loads(result.stdout)
 
+    def start_receiver(self, name, *, origin):
+        # Keep the multicast trial independent of any known address.
+        if self.discovery:
+            return self.start(name)
+        return self.start(name, origin)
+
     def foreground(self, name):
         flags = self._host(name, ())
         return subprocess.Popen([self.binary, "downloads", "host", *flags], env=self.env(name),
@@ -134,12 +140,17 @@ class StorageLab(Lab):
             raise ValueError("choose the terminal or a download explicitly")
         if fresh:
             selector = self._selector(name, args)
-            if not self.discovery or self.status(name)["running"]:
-                raise RuntimeError("only the isolated discovery test starts a new terminal host")
+            if self.status(name)["running"]:
+                raise RuntimeError("the terminal must start a fresh test host")
             # This TUI launches the host itself. Keep the launch invitation-only
             # even if the profile loses its group between the checks and exec.
+            settings = {"invite-only": "true", "no-dht": "true"}
+            if not self.discovery:
+                settings.update({"no-mdns": "true", "port": str(self.ports[name]), "name": name})
             with (self.profile(name) / "host-options.json").open("x") as out:
-                json.dump({"invite-only": "true", "no-dht": "true"}, out)
+                json.dump(settings, out)
+            if not self.discovery and name in self.reservations:
+                self.reservations.pop(name).close()
         else:
             selector = self._attached(name, args)
         return super().terminal(name, *args, *selector, **options)

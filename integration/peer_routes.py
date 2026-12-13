@@ -20,18 +20,18 @@ def destinations(lab, peers, **origin_options):
     return aid
 
 
-def peer_defaults(binary):
+def peer_defaults(binary, *, loopback=False):
     """Choose a service's folder from a fresh sender before starting any jobs."""
-    with StorageLab(binary, discovery=True) as lab:
+    with StorageLab(binary, discovery=not loopback) as lab:
         lab.setup(("Atlas", "Plex"))
         with lab.terminal("Atlas", "--mode=terminal", fresh=True, cols=72, rows=20) as ui:
             ui.wait("Send only")
             ui.send("\x10")  # Ctrl+P from Search
             ui.wait("Start GoSync on another computer in your group")
-            lab.start("Plex")
+            lab.start_receiver("Plex", origin="Atlas")
             ids = {name: lab.status(name)["downloads"]["device"]["id"] for name in ("Atlas", "Plex")}
             for name, other in (("Atlas", "Plex"), ("Plex", "Atlas")):
-                until("private discovery on " + name, lambda name=name, other=other: {
+                until("authenticated peer on " + name, lambda name=name, other=other: {
                     p["id"] for p in lab.downloads(name, "list")["peers"] or [] if p["online"]
                 } == {ids[other]}, 35)
             media = lab.home("Plex") / "private-library"
@@ -75,7 +75,7 @@ def peer_defaults(binary):
             ui.wait(lambda s: "Saved" in s and "Default inbox" in s)
             assert not lab.command("Atlas", "destinations", "list").get("preferences")
             assert path.exists()
-        print("PASS · discover service in Peers, revoke, save before first download, verify and reset")
+        print("PASS · service in Peers, revoke, save before first download, verify and reset")
 
 
 def exercise(binary):
@@ -187,7 +187,11 @@ def exercise(binary):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("binary")
-    binary = parser.parse_args().binary
-    if os.getenv("GOSYNC_PRIVATE_LAN") == "1":
-        peer_defaults(binary)
-    exercise(binary)
+    parser.add_argument("--loopback", action="store_true",
+                        help="include the fresh sender test with multicast disabled")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("enable Python assertions")
+    if args.loopback or os.getenv("GOSYNC_PRIVATE_LAN") == "1":
+        peer_defaults(args.binary, loopback=args.loopback)
+    exercise(args.binary)

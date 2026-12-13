@@ -61,6 +61,37 @@ class StorageProfiles(unittest.TestCase):
             self.lab.setup([self.name])
         self.run.assert_not_called()
 
+    def test_fresh_terminal_is_invitation_only_and_uses_reserved_loopback_port(self):
+        self.run.return_value.stdout = json.dumps(dict(self.reply, running=False))
+        with patch.object(Lab, "terminal") as terminal:
+            self.lab.terminal(self.name, "--mode=terminal", fresh=True)
+        self.assertEqual(terminal.call_args.args,
+                         (self.name, "--mode=terminal", "--profile", self.profile))
+        options = json.loads((self.profile / "host-options.json").read_text())
+        self.assertEqual(options, {"invite-only": "true", "no-dht": "true",
+                                   "no-mdns": "true", "port": "12001", "name": self.name})
+
+    def test_fresh_terminal_will_not_replace_existing_options_or_host(self):
+        path = self.profile / "host-options.json"
+        with patch.object(Lab, "terminal") as terminal:
+            with self.assertRaises(RuntimeError):
+                self.lab.terminal(self.name, "--mode=terminal", fresh=True)
+            self.assertFalse(path.exists())
+            self.run.return_value.stdout = json.dumps(dict(self.reply, running=False))
+            path.write_text("{}")
+            with self.assertRaises(FileExistsError):
+                self.lab.terminal(self.name, "--mode=terminal", fresh=True)
+            self.assertEqual(path.read_text(), "{}")
+            terminal.assert_not_called()
+
+    def test_receiver_uses_only_loopback_or_isolated_discovery(self):
+        with patch.object(self.lab, "start") as start:
+            self.lab.start_receiver("Studio", origin=self.name)
+            start.assert_called_once_with("Studio", self.name)
+            with patch.object(self.lab, "discovery", True):
+                self.lab.start_receiver("Studio", origin=self.name)
+            start.assert_called_with("Studio")
+
     def test_missing_changed_and_redirected_credentials(self):
         key = self.identity / "peer-key.pem"
         key.unlink()

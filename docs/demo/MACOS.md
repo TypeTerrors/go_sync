@@ -11,9 +11,13 @@ Set `CLI` to the absolute path of the CLI inside the test app. Use the [terminal
 ```sh
 python3 -m unittest discover -s integration -p test_setup_wizard.py
 python3 integration/setup_wizard.py "$CLI" --loopback
+python3 integration/selected_receivers.py "$CLI" --loopback
+python3 integration/peer_routes.py "$CLI" --loopback
 ```
 
 This drives the wizard in pseudo-terminals with temporary homes. Check preview and cancel, Solo, reopening a separate saved profile, a Cascade invitation and a private Folder Sync pair. The Cascade peers must verify two files from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
+
+The two routing checks start a temporary sender from the terminal. Select **Mini → Movies** and **Studio → Series** for the same job, interrupt Studio, and require both receipts after it returns. The late peer must receive nothing. The second check also covers saving a default before the first download, cancellation, batch routing and blocked choices. The peer called Plex is an ordinary test process with an empty directory.
 
 The harness supplies explicit loopback peers with mDNS and DHT disabled. It leaves the networks and login items alone. Run the multicast checks separately on an isolated LAN.
 

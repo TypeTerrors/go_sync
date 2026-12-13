@@ -84,8 +84,8 @@ def review_pair(lab, ui, aid, chosen, source, *, origin="Atlas"):
     return ids, folders
 
 
-def selected(binary):
-    with StorageLab(binary, discovery=True, size=8 * MIB + 319) as lab:
+def selected(binary, *, loopback=False):
+    with StorageLab(binary, discovery=not loopback, size=8 * MIB + 319) as lab:
         chosen = {"Mini": "Movies", "Studio": "Series"}
         lab.setup(["Atlas", *chosen, "Spare"])
         with lab.terminal(
@@ -97,7 +97,7 @@ def selected(binary):
             control = Path(sender["socket"])
             assert control.is_socket()
             for name in chosen:
-                lab.start(name)
+                lab.start_receiver(name, origin="Atlas")
             online(lab, chosen)
             lab.feed.limit = 3 * MIB
             ids, folders = review_pair(lab, ui, aid, chosen, lab.feed.url("Route"))
@@ -128,7 +128,7 @@ def selected(binary):
                 "PASS · review, cancel, distinct peer-specific folders, two mirrored prefixes before completion, no early files"
             )
             lab.stop("Studio")
-            lab.start("Spare")
+            lab.start_receiver("Spare", origin="Atlas")
             online(lab, ["Mini", "Spare"])
             lab.feed.limit = lab.feed.size
             lab.verify(jid, "Atlas", "Mini")
@@ -141,7 +141,7 @@ def selected(binary):
             assert "Safe to disconnect" not in ui.text()
             key(ui, "\x03", "Close this temporary peer?")
             key(ui, ESC)
-            lab.start("Studio")
+            lab.start_receiver("Studio", origin="Atlas")
             online(lab, [*chosen, "Spare"])
             lab.verify(jid, *chosen)
             until(
@@ -343,8 +343,13 @@ def late_default(binary):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("binary")
-    binary = parser.parse_args().binary
-    selected(binary)
+    parser.add_argument("--loopback", action="store_true",
+                        help="connect invitation peers locally with multicast disabled")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("enable Python assertions")
+    binary = args.binary
+    selected(binary, loopback=args.loopback)
     invalid(binary)
     revoked_before_publish(binary)
     late_default(binary)
