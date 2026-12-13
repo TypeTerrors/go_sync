@@ -286,7 +286,7 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 	}
 	downloadStatus := "Choose what syncs and when GoSync runs."
 	if p := m.Peer; p != nil {
-		downloadStatus = fmt.Sprintf("%s   ·   Downloads %s   ·   %s", p.Downloads.Device.Name, p.Downloads.Device.Mode, p.Owner)
+		downloadStatus = fmt.Sprintf("%s   ·   Incoming downloads %s   ·   %s", p.Downloads.Device.Name, p.Downloads.Device.Mode, p.Owner)
 		for _, device := range p.Downloads.Peers {
 			state, policy := "Offline", "Last known"
 			if device.Online {

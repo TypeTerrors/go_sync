@@ -223,9 +223,17 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     _openIncoming.enabled = selected && !busy && GSString(data,@"receiveFolder").length > 0;
     GSSetText(_folderHint, !canChange && selected ? @"Stop this peer before choosing a sync folder." : @"Previous folders, configurations, and sync history stay intact.");
     GSSetText(_health,GSString(data,@"title"));
-    GSSetText(_security, !selected ? @"Connection mode appears after selecting a folder." : [GSString(data,@"security") isEqualToString:@"Mutual TLS"] ? @"Mutual TLS · authenticated and encrypted" : [GSString(data,@"security") isEqualToString:@"Open LAN"] ? @"Open LAN · unauthenticated and unencrypted" : @"Configuration needs attention before starting.");
+    NSString *security = GSString(data,@"security");
+    NSString *connection = @"Configuration needs attention before starting.";
+    if (!selected) connection = @"Connection mode appears after selecting a folder.";
+    else if ([security isEqualToString:@"Mutual TLS"]) connection = @"Mutual TLS · authenticated and encrypted";
+    else if ([security isEqualToString:@"Open LAN"]) connection = @"Open LAN · unauthenticated and unencrypted";
+    else if ([security isEqualToString:@"Local downloads"]) connection = @"Local downloads only · pair securely for mirroring";
+    else if ([security isEqualToString:@"Named LAN · TLS"] || [security isEqualToString:@"Open LAN · TLS"]) connection = security;
+    else if ([data[@"standalone"] boolValue] && [GSString(data,@"health") isEqualToString:@"stopped"])
+        connection = @"Connection mode appears when the peer runs.";
+    GSSetText(_security, connection);
     _chooseFolder.enabled = _chooseConfig.enabled = canChange;
-    if ([GSString(data,@"security") isEqualToString:@"Local downloads"]) GSSetText(_security,@"Local downloads only · pair securely for mirroring");
     _chooseFolder.title = GSString(data,@"fullPath").length ? @"Choose New Folder…" : @"Choose Folder…";
     BOOL stop = [data[@"canStop"] boolValue];
     _startStop.title = stop ? @"Stop" : @"Start";

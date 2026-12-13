@@ -42,8 +42,13 @@ func TestActivityKeepsDuplicateNamesAndStableLinks(t *testing.T) {
 func TestIncomingSettingsRemainIndependentOfDownloads(t *testing.T) {
 	profile := t.TempDir()
 	cfg := configfile.Description{Profile: profile}
-	applyTransferSettings(&cfg, control.Activity{TransferMode: "manual", TransferFolder: "/sessions",
-		Downloads: dm.Activity{Folder: "/downloads", Device: dm.Peer{Mode: "off"}}})
+	host := control.Activity{TransferMode: "manual", TransferFolder: "/sessions",
+		Downloads: dm.Activity{Folder: "/downloads", Device: dm.Peer{Mode: "off"}}}
+	applyTransferSettings(&cfg, host)
+	data := windowData(profile, cfg, status.Model{Peer: &host}, status.Service{}, time.Now())
+	if !strings.Contains(data["downloadStatus"].(string), "Incoming downloads off") {
+		t.Fatal("receiving off should not imply local downloads are disabled", data["downloadStatus"])
+	}
 	if cfg.ReceiveMode != "manual" || cfg.ReceiveFolder != "/sessions" {
 		t.Fatal(cfg)
 	}

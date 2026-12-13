@@ -43,6 +43,14 @@ int main(void) {
         check([settings.receiveMode.stringValue containsString:@"unavailable"],@"empty configuration invents no receiving policy");
         check(![settings.security.stringValue containsString:@"Mutual TLS"],@"no invented security mode");
         check(!activity.empty.hidden && activity.table.numberOfRows == 0,@"empty activity explains setup");
+        for (NSString *mode in @[@"Named LAN · TLS", @"Open LAN · TLS"]) {
+            [settings update:@{@"configPath":@"/private/profile", @"security":mode, @"standalone":@YES}];
+            check([settings.security.stringValue isEqualToString:mode],@"display the active LAN mode without reporting an invalid configuration");
+        }
+        [settings update:@{@"configPath":@"/private/profile", @"security":@"Unverified", @"standalone":@YES, @"health":@"stopped"}];
+        check([settings.security.stringValue containsString:@"when the peer runs"],@"stopping a standalone peer does not invalidate the profile");
+        [settings update:@{@"configPath":@"/private/config.json", @"security":@"Unverified", @"health":@"error"}];
+        check([settings.security.stringValue containsString:@"needs attention"],@"an invalid configuration still warns the user");
         [data addEntriesFromDictionary:@{@"configPath":@"/private/profile.json",@"fullPath":@"/private/Workspace",@"folder":@"Workspace",@"security":@"Mutual TLS",@"title":@"Syncing",@"health":@"syncing",@"canChangeFolder":@NO,@"canStop":@YES,@"installed":@YES,@"fresh":@YES,@"login":@YES,@"canRescan":@YES,@"heartbeat":@"Nov 22, 14:00:00",@"peers":@"1 / 1",@"receive":@"1.2 MB/s",@"send":@"800 kB/s",@"peerRows":@[@{@"name":@"127.0.0.1:1234",@"state":@"Recently reachable",@"time":@"Just now",@"detail":@"Node: peer-1"}],@"transferRows":@[@{@"name":@"a<b>.bin",@"received":@"1.0 MiB",@"target":@"8.0 MiB",@"time":@"Just now",@"detail":@"Payload received this attempt, not a completion percentage."}]}];
         [settings update:data]; [activity update:data];
         data[@"receiveFolder"] = @"/private/Incoming <&>"; data[@"receiveMode"] = @"automatic";
