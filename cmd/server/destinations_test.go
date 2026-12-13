@@ -161,7 +161,7 @@ func TestMutualTLSApprovedFoldersAndConcurrentRelay(t *testing.T) {
 		late.wait(t, x.id, func(j dm.Job) bool { return j.Device(late.id).Bytes >= dm.ChunkSize })
 		x.upstream.release()
 		x.origin.check(t, x.id, x.upstream.data)
-		for n, dir := range map[*downloadNode]string{b: media.Path, x.leaf: x.dest.Path, late: late.cfg.ReceiveFolder} {
+		for n, dir := range map[*downloadNode]string{b: media.Path, x.leaf: x.dest.Path, late: late.wantInbox} {
 			j := n.check(t, x.id, x.upstream.data)
 			if filepath.Dir(j.Path) != dir {
 				t.Fatal("wrong publication directory", j.Path)

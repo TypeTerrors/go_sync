@@ -13,6 +13,7 @@ import (
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
+	"github.com/TypeTerrors/go_sync/internal/testfs"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/peer"
@@ -130,7 +131,7 @@ func TestReservationOwnershipRetryAndExpiry(t *testing.T) {
 			}
 			view := j.snapshot()
 			if scenario == "success" {
-				if view.Folder != folder || view.State == dm.NeedsFolder {
+				if view.Folder != testfs.RealDir(t, folder) || view.State == dm.NeedsFolder {
 					t.Fatal(view)
 				}
 			} else {

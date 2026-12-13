@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/testfs"
 )
 
 func TestRequestMoveThroughSource(t *testing.T) {
@@ -31,7 +32,7 @@ func TestRequestMoveThroughSource(t *testing.T) {
 	if _, err := a.Action(t.Context(), move); err != nil {
 		t.Fatal(err)
 	}
-	if j := b.job(id); j.Folder != media.Path || j.StagingFolder != b.cfg.ReceiveFolder || j.ReceiverChoice {
+	if j := b.job(id); j.Folder != media.Path || j.StagingFolder != b.wantInbox || j.ReceiverChoice {
 		t.Fatalf("not staging in the inbox: %+v", j)
 	}
 	if entries, err := os.ReadDir(media.Path); err != nil || len(entries) != 0 {
@@ -46,7 +47,7 @@ func TestRequestMoveThroughSource(t *testing.T) {
 	if _, err := a.Action(t.Context(), move); err != nil {
 		t.Fatal(err)
 	}
-	if j := b.job(id); j.Folder != b.cfg.ReceiveFolder || j.StagingFolder != "" {
+	if j := b.job(id); j.Folder != b.wantInbox || j.StagingFolder != "" {
 		t.Fatal("failed to clear selection")
 	}
 	move.Destinations[b.id] = choice(media)
@@ -66,7 +67,7 @@ func TestRequestMoveThroughSource(t *testing.T) {
 	}
 	g.release()
 	a.check(t, id, g.data)
-	for node, folder := range map[*downloadNode]string{b: media.Path, c: owner} {
+	for node, folder := range map[*downloadNode]string{b: media.Path, c: testfs.RealDir(t, owner)} {
 		if j := node.check(t, id, g.data); filepath.Dir(j.Path) != folder {
 			t.Fatal("wrong folder", j.Path)
 		}
@@ -110,7 +111,7 @@ func TestReceiverRecoversWhenFinalFolderDisappears(t *testing.T) {
 			g.release()
 			a.check(t, id, g.data)
 			failed := b.wait(t, id, func(j dm.Job) bool { return j.State == dm.NeedsFolder })
-			if failed.Device(b.id).Bytes != int64(len(g.data)) || failed.StagingFolder != b.cfg.ReceiveFolder || failed.Path != "" || failed.Error == "" {
+			if failed.Device(b.id).Bytes != int64(len(g.data)) || failed.StagingFolder != b.wantInbox || failed.Path != "" || failed.Error == "" {
 				t.Fatalf("unsafe state: %+v", failed)
 			}
 			a.wait(t, id, func(j dm.Job) bool { return j.Device(b.id).State == dm.NeedsFolder })
@@ -149,7 +150,7 @@ func TestReceiverRecoversWhenFinalFolderDisappears(t *testing.T) {
 			if _, err = b.Action(t.Context(), retry); err != nil {
 				t.Fatal(err)
 			}
-			if j := b.check(t, id, g.data); filepath.Dir(j.Path) != final {
+			if j := b.check(t, id, g.data); filepath.Dir(j.Path) != testfs.RealDir(t, final) {
 				t.Fatal("unexpected fallback", j.Path)
 			}
 			if g.requests.Load() != 1 {
@@ -199,14 +200,14 @@ func TestRememberedChoiceIsLocalAndRechecked(t *testing.T) {
 		want := media.Path
 		if override {
 			req.Destinations = map[string]dm.Choice{b.id: {}}
-			want = b.cfg.ReceiveFolder
+			want = b.wantInbox
 		}
 		id, err := a.Action(t.Context(), req)
 		if err != nil {
 			t.Fatal(err)
 		}
 		start := b.wait(t, id, func(j dm.Job) bool { return j.Device(b.id).Bytes >= dm.ChunkSize })
-		if start.Folder != want || !override && start.StagingFolder != b.cfg.ReceiveFolder {
+		if start.Folder != want || !override && start.StagingFolder != b.wantInbox {
 			t.Fatalf("wrong routing: %+v", start)
 		}
 		g.release()
@@ -231,7 +232,7 @@ func TestRememberedChoiceIsLocalAndRechecked(t *testing.T) {
 	}
 	g.release()
 	a.check(t, second, g.data)
-	if filepath.Dir(b.check(t, second, g.data).Path) != b.cfg.ReceiveFolder {
+	if filepath.Dir(b.check(t, second, g.data).Path) != b.wantInbox {
 		t.Fatal("correction ignored")
 	}
 	b.close()
@@ -248,7 +249,7 @@ func TestRememberedChoiceIsLocalAndRechecked(t *testing.T) {
 		t.Fatal("failed to clear offline")
 	}
 	b.serve(t, "Studio")
-	if filepath.Dir(b.check(t, last, g.data).Path) != b.cfg.ReceiveFolder {
+	if filepath.Dir(b.check(t, last, g.data).Path) != b.wantInbox {
 		t.Fatal("late join wrong folder")
 	}
 }

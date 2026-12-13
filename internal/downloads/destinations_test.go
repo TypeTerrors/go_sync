@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/testfs"
 )
 
 func editBook(t *testing.T, m *Manager, req dm.DestinationRequest) dm.DestinationBook {
@@ -32,7 +33,7 @@ func TestDestinationSettingsSurviveRestart(t *testing.T) {
 	newInbox(first)
 	b := editBook(t, m, dm.DestinationRequest{Action: "add", Label: "Media", Path: media})
 	d := b.Entries[0]
-	if d.Path != media || !validID(d.ID) || !d.Available || d.Revision == 0 || d.ShowPath || len(d.Senders) != 0 {
+	if d.Path != testfs.RealDir(t, media) || !validID(d.ID) || !d.Available || d.Revision == 0 || d.ShowPath || len(d.Senders) != 0 {
 		t.Fatal(d)
 	}
 	b = editBook(t, m, dm.DestinationRequest{Action: "allow", ID: d.ID, Senders: []string{origin, origin}})
@@ -56,20 +57,20 @@ func TestDestinationSettingsSurviveRestart(t *testing.T) {
 	}
 	id := addTest(t, m, src)
 	newInbox(second)
-	if j := waitJob(t, m, id, finished); j.Path != filepath.Join(first, "sample") {
+	if j := waitJob(t, m, id, finished); j.Path != filepath.Join(testfs.RealDir(t, first), "sample") {
 		t.Fatal(j)
 	}
 	m.Close()
 	m = openTest(t, cfg)
 	b = editBook(t, m, dm.DestinationRequest{Action: "list"})
-	if b.Default.Path != second || m.Activity().Device.Mode != "manual" || b.Device.Mode != "manual" || m.hello().ReceiveMode != "manual" || len(b.Entries) != 1 || b.Entries[0].ID != d.ID || b.Entries[0].Label != "Films" || !b.Entries[0].ShowPath || !slices.Equal(b.Entries[0].Senders, []string{origin}) {
+	if b.Default.Path != testfs.RealDir(t, second) || m.Activity().Device.Mode != "manual" || b.Device.Mode != "manual" || m.hello().ReceiveMode != "manual" || len(b.Entries) != 1 || b.Entries[0].ID != d.ID || b.Entries[0].Label != "Films" || !b.Entries[0].ShowPath || !slices.Equal(b.Entries[0].Senders, []string{origin}) {
 		t.Fatal(b)
 	}
 	st, err := os.Stat(m.policyPath())
 	if err != nil || st.Mode().Perm() != 0600 {
 		t.Fatal("policy permissions", err)
 	}
-	if j := waitJob(t, m, addTest(t, m, src), finished); j.Path != filepath.Join(second, "sample") {
+	if j := waitJob(t, m, addTest(t, m, src), finished); j.Path != filepath.Join(testfs.RealDir(t, second), "sample") {
 		t.Fatal(j)
 	}
 	b = editBook(t, m, dm.DestinationRequest{Action: "revoke", ID: d.ID, Senders: []string{origin}})

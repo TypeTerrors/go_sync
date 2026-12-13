@@ -25,6 +25,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/downloads"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/sessions"
+	"github.com/TypeTerrors/go_sync/internal/testfs"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
@@ -32,10 +33,11 @@ import (
 
 type downloadNode struct {
 	*downloads.Manager
-	folders  *sessions.Manager
-	addr, id string
-	cfg      conf.Config
-	close    func()
+	folders   *sessions.Manager
+	addr, id  string
+	wantInbox string
+	cfg       conf.Config
+	close     func()
 }
 
 func TestDownloadProfileSetup(t *testing.T) {
@@ -99,6 +101,8 @@ func startWithFanout(t *testing.T, ca, name, mode string, fanout int, peers ...*
 		TLSCA: filepath.Join(dir, "ca.pem"), TLSCert: filepath.Join(dir, "peer.pem"), TLSKey: filepath.Join(dir, "peer-key.pem"),
 		StateDir: filepath.Join(root, "profile", "state"), ReceiveFolder: filepath.Join(root, "inbox"), ReceiveMode: mode, Fanout: fanout,
 	}}
+	// The inbox itself must not exist until the first transfer.
+	n.wantInbox = filepath.Join(testfs.RealDir(t, root), "inbox")
 	var addresses []string
 	for _, peer := range peers {
 		addresses = append(addresses, peer.addr)
@@ -284,7 +288,7 @@ func TestDownloadPolicyAndPrivateGroup(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := manual.check(t, id, data)
-	if got.Path != filepath.Join(chosen, "project.zip") {
+	if got.Path != filepath.Join(testfs.RealDir(t, chosen), "project.zip") {
 		t.Fatal("manual choice ignored", got.Path)
 	}
 	client := func(n *downloadNode, creds credentials.TransportCredentials) pb.DownloadServiceClient {

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/testfs"
 )
 
 func finishedFixture(t *testing.T, m *Manager) (dm.Job, []byte) {
@@ -43,7 +44,11 @@ func anotherVolume(t *testing.T, m *Manager, original location) location {
 
 func expectMoved(t *testing.T, m *Manager, before dm.Job, folder string, data []byte) dm.Job {
 	t.Helper()
-	after := waitJob(t, m, before.ID, func(j dm.Job) bool { return j.State == dm.Complete && filepath.Dir(j.Path) == folder })
+	want := testfs.RealDir(t, folder)
+	after := waitJob(t, m, before.ID, func(j dm.Job) bool { return j.State == dm.Complete && j.Path != before.Path })
+	if got := filepath.Dir(after.Path); got != want {
+		t.Fatalf("published in %q, want %q", got, want)
+	}
 	checkFile(t, after.Path, data)
 	if before.Digest != after.Digest {
 		t.Fatal("changed digest")
@@ -64,7 +69,8 @@ func TestFinishedMovesConfirmPreserveAndServe(t *testing.T) {
 	cfg := testConfig(t)
 	m := openTest(t, cfg)
 	job, data := finishedFixture(t, m)
-	same := t.TempDir()
+	// Keep the supplied spelling distinct from the stored path on Linux too.
+	same := t.TempDir() + string(filepath.Separator) + "."
 	old, err := os.Stat(job.Path)
 	if err != nil {
 		t.Fatal(err)
@@ -88,29 +94,36 @@ func TestFinishedMovesConfirmPreserveAndServe(t *testing.T) {
 		t.Fatal("same-volume move copied the whole file", err)
 	}
 	checkFile(t, collision, []byte("keep"))
-	j := m.lookup(job.ID)
-	j.mu.Lock()
-	from := j.rec.Assigned
-	j.mu.Unlock()
-	target := anotherVolume(t, m, from)
-	move.Folder = target.Folder
-	if _, err := m.Action(t.Context(), move); err != nil {
-		t.Fatal(err)
+	if filepath.Base(job.Path) != "Sonata (1).bin" {
+		t.Fatal("unexpected collision name", job.Path)
 	}
-	job = expectMoved(t, m, job, target.Folder, data)
-	m.Close()
-	m = openTest(t, cfg)
-	j = m.lookup(job.ID)
-	if j.snapshot().Path != job.Path {
-		t.Fatal("lost serving path")
-	}
-	j.mu.Lock()
-	p, h := j.payload, j.rec.Header
-	j.mu.Unlock()
-	buf := make([]byte, dm.ChunkSize)
-	if _, err := p.checked(h, 0, buf); err != nil || !bytes.Equal(buf, data[:len(buf)]) {
-		t.Fatal("cannot relay from new volume", err)
-	}
+
+	// A missing second filesystem skips only this part of the test.
+	t.Run("another-volume", func(t *testing.T) {
+		j := m.lookup(job.ID)
+		j.mu.Lock()
+		from := j.rec.Assigned
+		j.mu.Unlock()
+		target := anotherVolume(t, m, from)
+		move.Folder = target.Folder
+		if _, err := m.Action(t.Context(), move); err != nil {
+			t.Fatal(err)
+		}
+		moved := expectMoved(t, m, job, target.Folder, data)
+		m.Close()
+		restored := openTest(t, cfg)
+		j = restored.lookup(moved.ID)
+		if j.snapshot().Path != moved.Path {
+			t.Fatal("lost serving path")
+		}
+		j.mu.Lock()
+		p, h := j.payload, j.rec.Header
+		j.mu.Unlock()
+		buf := make([]byte, dm.ChunkSize)
+		if _, err := p.checked(h, 0, buf); err != nil || !bytes.Equal(buf, data[:len(buf)]) {
+			t.Fatal("cannot relay from new volume", err)
+		}
+	})
 }
 
 // Recreate the exact durable state of each interruption. No mocks of rename,

@@ -9,6 +9,7 @@ import (
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
+	"github.com/TypeTerrors/go_sync/internal/testfs"
 )
 
 func TestServiceLibraries(t *testing.T) {
@@ -23,10 +24,11 @@ func TestServiceLibraries(t *testing.T) {
 		t.Fatal(book)
 	}
 	d := book.Entries[0]
-	if !d.Managed || d.AllOrigins || !slices.Equal(d.Senders, []string{a}) || !d.Available || d.ShowPath || d.Path != movies {
+	wantMovies := testfs.RealDir(t, movies)
+	if !d.Managed || d.AllOrigins || !slices.Equal(d.Senders, []string{a}) || !d.Available || d.ShowPath || d.Path != wantMovies {
 		t.Fatal(d)
 	}
-	if loc, err := m.allowed(a, d.ID, d.Revision); err != nil || loc.Folder != movies {
+	if loc, err := m.allowed(a, d.ID, d.Revision); err != nil || loc.Folder != wantMovies {
 		t.Fatal(loc, err)
 	}
 	if _, err := m.allowed(b, d.ID, d.Revision); err == nil {
@@ -77,7 +79,7 @@ func TestServiceLibraries(t *testing.T) {
 	m.Close()
 	m = openTest(t, cfg)
 	book = editBook(t, m, dm.DestinationRequest{Action: "list"})
-	if len(book.Entries) != 1 || book.Entries[0].Path != private {
+	if len(book.Entries) != 1 || book.Entries[0].Path != testfs.RealDir(t, private) {
 		t.Fatal(book)
 	}
 }
