@@ -76,6 +76,8 @@ On Linux, the wrapper sets up a throwaway network and filesystem view.
 docs/demo/swarm.sh python3 -u integration/peer_sources.py /path/to/gosync --solo
 ```
 
+For the short first-launch and recovery check alone use `--solo-recovery`. It cancels setup in an empty home, chooses local-only, rejects a malformed magnet and interrupts a real private torrent. After the test damages one staged piece and the metadata cache, a plain relaunch and repeat paste must select the existing paused transfer. The test resumes explicitly, checks fresh fixture queries and compares all 30 files after the terminal closes.
+
 For **macOS or the separate-machine test below**, use a test LAN with no internet route or access to everyday devices. On the origin, the bootstrap names on the `127.0.0.1 localhost Atlas` line of [swarm.sh](demo/swarm.sh) must resolve only to `127.0.0.1`. Use isolated lab DNS. Leave the regular network and the computer’s hosts file alone. The temporary seeder checks these answers before use and exits if any address is external. Set the variables below only in this test shell. They do not isolate the network.
 
 ```sh

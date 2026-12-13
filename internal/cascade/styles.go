@@ -163,7 +163,12 @@ func (m model) header(numbered bool) string {
 	}
 	tabs := hints("F2", "Menu") + "  " + strings.Join(items, "")
 	left := hot(logo) + tabs
-	if role := m.roleLabel(); role != "" {
+	if m.host.LocalOnly {
+		online = "Local only"
+		if !m.interactive() && m.roleLabel() != "" {
+			online = "Service · " + online
+		}
+	} else if role := m.roleLabel(); role != "" {
 		space := m.width - lip.Width(left) - 4
 		if lip.Width(role+" · "+online) > space {
 			left = hot("▞▞  ") + tabs

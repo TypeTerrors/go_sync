@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """End-to-end send-only downloads on the private LAN and private DHT fixture."""
 import argparse
-from contextlib import contextmanager
 import json
 import os
-from pathlib import Path
 import secrets
 import subprocess
 import sys
+from contextlib import contextmanager
+from pathlib import Path
 
 from peer_automatic import connected
-from peer_lab import Lab, MIB, named_terminal, until
+from peer_lab import MIB, Lab, named_terminal, until
 from peer_roles import confirmed, quit_terminal, status, stopped
 
 
@@ -155,6 +155,77 @@ def swarm(binary, magnet):
           "· private metadata, 30 verified files, no receiver DHT, confirmed service")
 
 
+def solo_recovery(binary):
+    """Start from an empty home. Only the generated fixture may be changed."""
+    with seeder() as (data, command), SourceLab(binary) as lab:
+        lab.home(MAC).mkdir()
+        lab.ports[MAC] = 0  # Register for cleanup without creating a profile or test catalog.
+        profile = lab.profile(MAC)
+        assert not profile.exists()
+        with Lab.terminal(lab, MAC, "--mode=terminal", "--setup") as ui:
+            ui.wait("Use this computer only")
+            ui.send("q")
+            assert ui.process.wait(timeout=6) == 0
+        assert not (profile / "group").exists() and not (profile.parent / "selected-peer.json").exists()
+        stopped(lab, MAC)
+        with Lab.terminal(lab, MAC, "--mode=terminal", "--setup") as ui:
+            ui.wait("Use this computer only")
+            ui.send("\r")
+            ui.wait("Local downloads only")
+            initial = status(lab, MAC)
+            assert initial["local_only"] and not initial["discovery"] and initial["role"] == "interactive"
+            ui.send("magnet:?xt=urn:btih:bad&dn=Invalid\r")
+            ui.wait("invalid magnet")
+            assert not lab.downloads(MAC, "list")["jobs"]
+            ui.send("/")
+            ui.send("magnet:?xt=urn:btih:" + data["hash"] + "\r", .1)
+            ui.wait("Finding metadata")
+            command("serve")
+            jid = current_job(lab)
+            partial = until("partial solo job", lambda: lab.job(MAC, jid, minimum=MIB), 60)
+            assert partial["state"] != "complete"
+            ui.process.kill()
+            ui.process.wait(timeout=6)
+        stopped(lab, MAC)
+        print("PASS · clean setup canceled, local-only setup persisted, malformed magnet rejected, valid one interrupted")
+
+        # Corrupt one real staged piece and the cached info dictionary. The
+        # interrupted job must recover by asking the loopback fixture again.
+        inbox = lab.home(MAC) / "Downloads/GoSync"
+        stage, = inbox.glob(".gosync-local-*")
+        cache, = profile.rglob(jid + ".info")
+        track = stage / "Day 01/Track 01.raw"
+        assert stage.is_dir() and not (inbox / "Field Recordings").exists()
+        for file, root in ((track, inbox), (cache, profile)):
+            assert file.resolve(strict=True) == file and root in file.parents and file.stat().st_nlink == 1
+        cache.write_bytes(b"damaged cache")
+        with track.open("r+b") as f:
+            assert f.read(1) == b"\x01"
+            f.seek(0)
+            f.write(b"\x00")
+        assert json.loads((profile / "host-options.json").read_text())["local-only"] == "true"
+        # Use the default entry point only after verifying the saved local policy.
+        with Lab.terminal(lab, MAC) as ui:
+            ui.wait("Paused")
+            state = status(lab, MAC)
+            assert state["local_only"] and not state["discovery"]
+            assert state["downloads"]["device"]["id"] == initial["downloads"]["device"]["id"]
+            assert lab.job(MAC, jid, "paused", minimum=MIB)
+            ui.send(data["hash"] + "\r")
+            ui.wait("Already in Transfers")
+            assert "p Resume" in ui.text() and "Queued 1" not in ui.text()
+            assert len(lab.downloads(MAC, "list")["jobs"]) == 1 and lab.job(MAC, jid, "paused")
+            before = command("queries")
+            ui.send("p")
+            row = until("reverified solo album", lambda: lab.job(MAC, jid, "complete"), 90)
+            assert command("queries") > before and not row.get("delivery", {}).get("shared")
+            assert not stage.exists() and not cache.exists()
+            quit_terminal(ui)
+        stopped(lab, MAC)
+        check_album(lab, row, data)
+        print("PASS · bare launch, same paused job on repeat paste, damaged piece and metadata repaired, 30 exact files")
+
+
 def interrupted_solo(binary):
     """Exercise startup, a partial magnet, a lost terminal and explicit resume."""
     with seeder() as (data, command), SourceLab(binary) as lab:
@@ -254,13 +325,18 @@ def solo_catalog(binary):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
-    parser.add_argument("--solo", action="store_true", help="one native origin only, including a three-minute metadata timeout")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--solo", action="store_true", help="one native origin only, including a three-minute metadata timeout")
+    modes.add_argument("--solo-recovery", action="store_true", help="fresh local-only setup and interrupted download repair")
     args = parser.parse_args()
     if not __debug__ or os.getenv("GOSYNC_PRIVATE_LAN") != "1" or not os.getenv("GOSYNC_DEMO_SEED"):
         raise SystemExit("Use the isolated swarm fixture with assertions enabled")
     binary = args.binary.resolve(strict=True)
-    if args.solo:
+    if args.solo or args.solo_recovery:
         print(sys.platform, subprocess.check_output([binary, "--version"], text=True).strip(), flush=True)
+        solo_recovery(binary)
+        if args.solo_recovery:
+            sys.exit(0)
         interrupted_solo(binary)
         solo_catalog(binary)
         solo_retry(binary)

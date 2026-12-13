@@ -46,6 +46,8 @@ On a receiver, open **Search & Download…** from the tray or run `gosync` to st
 
 The seven built-in search sources start enabled. [Change sources](#search-sources) with **s**. Pasting a recognized direct input bypasses search. Only use files you have permission to download and share.
 
+If you already started a download, pasting its magnet or hash again selects the existing transfer. A paused download stays paused until you press **p**. Press **r** to retry a failed download. A different destination requires an explicit change on the original transfer.
+
 ## Connect your computers
 
 Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23). Skip the peer list unless you want to restrict a job. **Ctrl+P** or **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects. A second send-only terminal on another computer will not receive files. Start a service on each computer that should keep copies.

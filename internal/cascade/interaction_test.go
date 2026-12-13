@@ -135,6 +135,52 @@ func TestPasteAndHandleLateSnapshot(t *testing.T) {
 	}
 }
 
+func TestAddingExistingTransfer(t *testing.T) {
+	for _, tt := range []struct{ state, hint string }{
+		{dm.Paused, "p Resume"}, {dm.Failed, "r Retry"}, {dm.Waiting, "Already in Transfers"},
+	} {
+		t.Run(tt.state, func(t *testing.T) {
+			m := reference(t)
+			c := &testClient{}
+			m.client = c
+			m.snap.Jobs = append(m.snap.Jobs, dm.Job{ID: "new-job", Kind: "Magnet", Name: "Existing album", State: tt.state})
+			m.key("/")
+			cmd := m.send([]dm.Request{{Action: "add", Source: "repeat"}})
+			next, _ := m.Update(cmd())
+			m = next.(model)
+			if len(c.requests) != 1 || m.jobID != "new-job" || m.layout != transferView || !m.transfer || m.input.Focused() {
+				t.Fatal("duplicate did not select the original job")
+			}
+			if !strings.Contains(m.notice, tt.hint) || strings.Contains(m.notice, "Queued") || !strings.Contains(m.View(), tt.hint) {
+				t.Fatal("misleading duplicate status", m.notice)
+			}
+			if tt.state == dm.Paused {
+				cmd = m.key("p")
+				if cmd == nil {
+					t.Fatal("missing resume action")
+				}
+				cmd()
+				if len(c.requests) != 2 || c.requests[1].ID != "new-job" || c.requests[1].Action != "resume" {
+					t.Fatal("resume did not target the paused job")
+				}
+			}
+		})
+	}
+}
+
+func TestQueuedTransferSeenInEarlySnapshot(t *testing.T) {
+	m := reference(t)
+	m.client = &testClient{}
+	cmd := m.send([]dm.Request{{Action: "add", Source: "first"}, {Action: "add", Source: "same hash"}})
+	// Polling can deliver the new job before the add responses arrive.
+	m.snap.Jobs = append(m.snap.Jobs, dm.Job{ID: "new-job", State: dm.Waiting})
+	next, _ := m.Update(cmd())
+	m = next.(model)
+	if m.jobID != "new-job" || !strings.Contains(m.notice, "Queued 1") || !strings.Contains(m.notice, "1 already in Transfers") {
+		t.Fatal(m.notice)
+	}
+}
+
 func TestBatchMarkingAndReceiverChoice(t *testing.T) {
 	m := reference(t)
 	c := &testClient{}

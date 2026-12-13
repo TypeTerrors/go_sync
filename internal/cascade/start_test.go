@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TypeTerrors/go_sync/internal/catalog"
+	"github.com/TypeTerrors/go_sync/internal/control"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	tea "github.com/charmbracelet/bubbletea"
@@ -21,6 +22,40 @@ func startModel(t *testing.T) model {
 	m := newModel(context.Background(), nil, settings, nil)
 	m.refresh(dm.Snapshot{Device: dm.Peer{ID: "local", Name: "Laptop", Mode: "off"}, Role: peerprofile.Interactive, LAN: "open", Folder: "/home/test/Downloads"})
 	return m
+}
+
+type localHostClient struct{ testClient }
+
+func (*localHostClient) Activity(context.Context) (control.Activity, error) {
+	return control.Activity{PID: 42, LocalOnly: true}, nil
+}
+
+func TestFirstScreenUsesLocalPolicyBeforeOpeningSettings(t *testing.T) {
+	m := startModel(t)
+	m.client = &localHostClient{}
+	m.snap.LAN = ""
+	for _, cmd := range m.Init()().(tea.BatchMsg) {
+		if msg, ok := cmd().(hostMessage); ok {
+			next, _ := m.Update(msg)
+			m = next.(model)
+		}
+	}
+	for _, width := range []int{72, 96} {
+		m.width, m.height = width, 24
+		view := ansi.Strip(m.View())
+		if !strings.Contains(view, "Local downloads only") || strings.Contains(view, "Send only") || strings.Contains(view, "No receivers") {
+			t.Fatal(view)
+		}
+	}
+	next, _ := m.Update(hostMessage{err: control.ErrUnavailable})
+	if !next.(model).host.LocalOnly {
+		t.Fatal("transient refresh failure lost the local policy")
+	}
+	m.host = control.Activity{PID: 42, LAN: "named", LANInterface: "mirror0", LANAddress: "10.71.0.1", Discovery: true}
+	m.snap.LAN, m.page = "named", pageConnection
+	if view := ansi.Strip(m.View()); !strings.Contains(view, "mirror0 · 10.71.0.1") {
+		t.Fatal(view)
+	}
 }
 
 func TestOptionalTourPreservesSearch(t *testing.T) {

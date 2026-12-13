@@ -170,7 +170,9 @@ func (m model) connectionView(body []string) string {
 	} {
 		body[2+i] = dim(pad("  "+row[0], 18)) + clean(row[1], w-20)
 	}
-	if !p.LocalOnly && p.LAN == "" && p.Group != "" {
+	if p.LAN == "named" && p.LANInterface != "" {
+		body[8] = dim(pad("  Interface", 18)) + clean(p.LANInterface+" · "+p.LANAddress, w-20)
+	} else if !p.LocalOnly && p.LAN == "" && p.Group != "" {
 		body[8] = dim(pad("  Trust group", 18)) + clean(p.Group, w-20)
 	}
 	if m.snap.Role != "" {

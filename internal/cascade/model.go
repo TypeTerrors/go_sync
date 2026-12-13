@@ -112,9 +112,9 @@ type snapshotMsg struct {
 	err      error
 }
 type actionMsg struct {
-	id, action string
-	count      int
-	err        error
+	id, action      string
+	count, existing int
+	err             error
 }
 type batchMsg struct {
 	generation int
@@ -130,10 +130,12 @@ func (m model) poll() tea.Msg {
 }
 
 func (m model) Init() tea.Cmd {
+	// The compact transfer snapshot doesn't include the host's local-only
+	// policy. Read it on launch, even if the user never opens Settings.
 	if m.folders != nil {
-		return tea.Batch(textinput.Blink, m.poll, folderCommand(m.folders.Init()))
+		return tea.Batch(textinput.Blink, m.poll, m.readHost, folderCommand(m.folders.Init()))
 	}
-	return tea.Batch(textinput.Blink, m.poll)
+	return tea.Batch(textinput.Blink, m.poll, m.readHost)
 }
 
 func (m model) job() dm.Job {
@@ -257,6 +259,15 @@ func (m *model) send(reqs []dm.Request) tea.Cmd {
 	}
 	m.busy = true
 	ctx, client := m.ctx, m.client
+	// Add is idempotent for an unfinished source. Compare IDs from before
+	// dispatch, since a poll may see a newly created job before Add returns.
+	var known map[string]bool
+	if reqs[0].Action == "add" {
+		known = make(map[string]bool, len(m.snap.Jobs))
+		for _, j := range m.snap.Jobs {
+			known[j.ID] = true
+		}
+	}
 	return func() tea.Msg {
 		result := actionMsg{action: reqs[0].Action}
 		for _, r := range reqs {
@@ -266,6 +277,16 @@ func (m *model) send(reqs []dm.Request) tea.Cmd {
 			if err != nil {
 				result.err = err
 				break
+			}
+			if known != nil {
+				if known[id] {
+					result.existing++
+					if result.id == "" {
+						result.id = id
+					}
+					continue
+				}
+				known[id] = true
 			}
 			result.count++
 			result.id = id
@@ -388,7 +409,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd := m.updateFolder(v.message)
 		return m, cmd
 	case hostMessage:
-		m.host, m.hostError = v.host, v.err
+		m.hostError = v.err
+		if v.err == nil {
+			m.host = v.host
+		}
 		return m, nil
 	case tea.WindowSizeMsg:
 		m.width, m.height = v.Width, v.Height
@@ -404,7 +428,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case snapshotMsg:
 		if !m.queuedUntil.IsZero() && time.Now().After(m.queuedUntil) {
 			m.queuedUntil = time.Time{}
-			if strings.HasPrefix(m.notice, "Queued ") {
+			if strings.HasPrefix(m.notice, "Queued ") || strings.HasPrefix(m.notice, "Already in Transfers") {
 				m.notice = ""
 			}
 		}
@@ -473,7 +497,24 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.choices = nil
 			m.detail = false
 			m.queuedUntil = time.Now().Add(4 * time.Second)
-			m.notice = fmt.Sprintf("Queued %d   ·   f Files   ·   3 Transfers", v.count)
+			switch {
+			case v.existing == 0:
+				m.notice = fmt.Sprintf("Queued %d   ·   f Files   ·   3 Transfers", v.count)
+			case v.count > 0:
+				m.notice = fmt.Sprintf("Queued %d · %d already in Transfers", v.count, v.existing)
+			default:
+				m.input.Blur()
+				m.transfer, m.layout = true, transferView
+				m.notice = "Already in Transfers"
+				if j := m.job(); j.ID == v.id {
+					switch j.State {
+					case dm.Paused:
+						m.notice += " · p Resume"
+					case dm.Failed:
+						m.notice += " · r Retry"
+					}
+				}
+			}
 		} else {
 			m.notice = ""
 		}
