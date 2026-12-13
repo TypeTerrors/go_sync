@@ -16,9 +16,13 @@ const (
 	Solo        = "Solo"
 	Cascade     = "Cascade"
 	FolderSync  = "Folder Sync"
+	OpenLAN     = "Open LAN"
 	NamedLAN    = "Named LAN"
 	CreateGroup = "Create a group"
 	JoinGroup   = "Join a group"
+
+	participants = "Who can participate?"
+	behavior     = "How should this computer behave?"
 )
 
 var presetNames = [...]string{Solo, Cascade, FolderSync}
@@ -46,6 +50,20 @@ type field struct {
 	name, value, hint string
 }
 
+func (f field) choice() bool { return f.name == participants || f.name == behavior }
+
+// Each answer is a focusable row. Moving the cursor never changes who can
+// receive a download. Create and Join share the invitation answer.
+func (f field) selected(p *SetupPlan) bool {
+	switch f.name {
+	case participants:
+		return p.Trust == f.value || f.value == CreateGroup && p.Trust == JoinGroup
+	case behavior:
+		return p.Receive == f.value
+	}
+	return true
+}
+
 type wizard struct {
 	ctx                                                       context.Context
 	options                                                   SetupOptions
@@ -70,7 +88,7 @@ func newWizard(ctx context.Context, opts SetupOptions, embedded bool) *wizard {
 		width: 92, height: 27, static: os.Getenv("GOSYNC_REDUCED_MOTION") == "1" || os.Getenv("TERM") == "dumb",
 		plans: [3]SetupPlan{
 			{Preset: Solo, Folder: "~/Downloads/GoSync"},
-			{Preset: Cascade, Folder: "~/Downloads/GoSync", Trust: NamedLAN},
+			{Preset: Cascade, Folder: "~/Downloads/GoSync", Trust: OpenLAN, Receive: "automatic"},
 			{Preset: FolderSync, Trust: CreateGroup, FolderID: "workspace"},
 		},
 	}
@@ -84,24 +102,29 @@ func (w *wizard) fields() []field {
 	case Solo:
 		return []field{{"Save to", p.Folder, "Use a dedicated local folder. No GoSync peers."}}
 	case Cascade:
-		start := map[string]string{"": "Send only", "automatic": "Receive automatically", "manual": "Ask before receiving"}[p.Receive]
-		hint := "Send new downloads while this terminal is open. Skip incoming copies."
-		if p.Receive != "" {
-			hint = "A receiving service stays on after the terminal closes."
+		rows := []field{
+			{participants, OpenLAN, "Open LAN needs no invitation. Trust every connected LAN."},
+			{participants, NamedLAN, "Named LAN uses the same strong password on each computer."},
+			{participants, CreateGroup, "Create a private group or join with your own invitation."},
 		}
-		rows := []field{{"This device", start, hint},
-			{"Trust", p.Trust, "Use a strong shared phrase or a private invitation."}}
 		switch p.Trust {
 		case NamedLAN:
-			secret := "Set a phrase"
+			secret := "Set a password"
 			if p.Phrase != "" {
 				secret = "••••••••  ·  set"
 			}
-			rows = append(rows, field{"Phrase", secret, "Use the same private phrase on each device."})
-		case JoinGroup:
-			rows = append(rows, field{"Invitation", p.Identity, "Use the identity directory issued to this device."})
+			rows = append(rows, field{"Password", secret, "Use the same secret as the --network - prompt."})
+		case CreateGroup, JoinGroup:
+			rows = append(rows, field{"Group", p.Trust, "Create on one computer. Join on each additional computer."})
+			if p.Trust == JoinGroup {
+				rows = append(rows, field{"Invitation", p.Identity, "Use the identity directory issued to this computer."})
+			}
 		}
-		return append(rows, field{"Save to", p.Folder, "Your local downloads and default inbox."})
+		return append(rows,
+			field{behavior, "automatic", "A service accepts copies even after the terminal closes."},
+			field{behavior, "", "Send while this terminal is open. Skip incoming copies."},
+			field{behavior, "manual", "A service waits for your approval before receiving each job."},
+			field{"Save to", p.Folder, "Your local downloads and default inbox."})
 	default:
 		rows := []field{{"Group", p.Trust, "Create a private group or join with your own identity."},
 			{"Sync folder", p.Folder, "Choose a dedicated folder outside private state."},
@@ -116,17 +139,22 @@ func (w *wizard) fields() []field {
 
 func (w *wizard) validate() string {
 	p := w.plan()
-	if strings.TrimSpace(p.Folder) == "" {
-		return "Choose a folder with Space before continuing."
-	}
-	if p.Trust == NamedLAN && strings.TrimSpace(p.Phrase) == "" {
-		return "Set a private phrase or choose an invitation group."
-	}
-	if p.Trust == JoinGroup && strings.TrimSpace(p.Identity) == "" {
-		return "Choose the private identity issued to this device."
-	}
-	if p.Preset == FolderSync && strings.TrimSpace(p.FolderID) == "" {
-		return "Enter the shared folder ID."
+	// Put the cursor on the missing field so Space immediately edits it.
+	for i, f := range w.fields() {
+		switch {
+		case f.name == "Password" && strings.TrimSpace(p.Phrase) == "":
+			w.row = i
+			return "Set a shared password with Space before continuing."
+		case (f.name == "Invitation" || f.name == "Identity") && p.Identity == "":
+			w.row = i
+			return "Choose the private identity issued to this device."
+		case (f.name == "Save to" || f.name == "Sync folder") && p.Folder == "":
+			w.row = i
+			return "Choose a folder with Space before continuing."
+		case f.name == "Folder ID" && p.FolderID == "":
+			w.row = i
+			return "Enter the shared folder ID."
+		}
 	}
 	return ""
 }
@@ -135,28 +163,27 @@ func (w *wizard) change() tea.Cmd {
 	p := w.plan()
 	f := w.fields()[w.row]
 	switch f.name {
-	case "This device":
-		p.Receive = map[string]string{"": "automatic", "automatic": "manual", "manual": ""}[p.Receive]
-	case "Trust", "Group":
-		switch p.Trust {
-		case NamedLAN:
-			p.Trust = CreateGroup
-		case CreateGroup:
-			p.Trust = JoinGroup
-		case JoinGroup:
-			p.Trust = NamedLAN
-			if p.Preset == FolderSync {
-				p.Trust = CreateGroup
-			}
+	case participants:
+		if !f.selected(p) {
+			p.Trust = f.value
+			p.Phrase, p.Identity = "", ""
 		}
-		p.Phrase, p.Identity = "", ""
+	case behavior:
+		p.Receive = f.value
+	case "Group":
+		if p.Trust == CreateGroup {
+			p.Trust = JoinGroup
+		} else {
+			p.Trust = CreateGroup
+		}
+		p.Identity = ""
 	default:
 		t := textinput.New()
 		t.Width = max(8, w.width-10)
 		t.Prompt = "› "
 		t.Placeholder = "Absolute path or ~/…"
-		if f.name == "Phrase" {
-			t.Placeholder = "Private phrase"
+		if f.name == "Password" {
+			t.Placeholder = "Shared password"
 			t.EchoMode = textinput.EchoPassword
 			t.EchoCharacter = '•'
 			t.SetValue(p.Phrase)
@@ -178,7 +205,7 @@ func (w *wizard) saveField() {
 	v := w.edit.Value()
 	p := w.plan()
 	switch w.fields()[w.row].name {
-	case "Phrase":
+	case "Password":
 		p.Phrase = v
 	case "Invitation", "Identity":
 		p.Identity = strings.TrimSpace(v)
@@ -302,6 +329,14 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				w.tab = int(key[0] - '1')
 			}
 			w.row, w.frame = 0, 0
+			// Return to the selected answer. Enter after comparing presets
+			// must not replace a private group with the first (open) option.
+			for i, f := range w.fields() {
+				if f.selected(w.plan()) {
+					w.row = i
+					break
+				}
+			}
 		case "up", "down", "j", "k":
 			delta := 1
 			if key == "up" || key == "k" {
@@ -315,6 +350,10 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			w.static = !w.static
 			return w, w.Init()
 		case "enter":
+			// Never take an unselected answer to review with the old policy.
+			if !w.fields()[w.row].selected(w.plan()) {
+				return w, w.change()
+			}
 			if w.problem = w.validate(); w.problem == "" {
 				w.review = true
 				w.scroll = 0
