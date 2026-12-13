@@ -1,8 +1,35 @@
 # GoSync
 
-**Download a torrent from your terminal.** Paste a magnet link or info hash, or search by title. GoSync finds the files, shows their progress and saves them on your computer. The torrent client is built in.
+**[Watch one download reach seven computers.](#cascade)** GoSync can share pieces of a torrent as they arrive.
 
-[Install](docs/INSTALLING.md) · [Download here](#1-download-a-torrent-here) · [Send copies](#2-send-a-copy-while-the-torrent-downloads) · [Work across computers](#3-continue-a-project-on-another-computer) · [Back up and recover](#4-back-up-and-recover) · [Walkthroughs](docs/walkthroughs/README.md)
+[Install](#start-here) · [Solo](#solo) · [Cascade](#cascade) · [Folder Sync](#folder-sync) · [Setup](#choose-a-preset)
+
+## Solo
+
+![A photo downloads piece by piece onto one laptop. The finished photo stays there.](docs/media/modes/solo.gif)
+
+Search by title or paste a magnet link. GoSync’s built-in torrent client saves the file here. LAN sharing stays off.
+
+[Still image](docs/media/modes/solo.png) · [Set up Solo](#1-download-a-torrent-here) · [Terminal demo](docs/media/walkthroughs/a32.gif)
+
+## Cascade
+
+![A Mac joins six computers. As the photo downloads, the Mac sends pieces to two computers and each passes them to two more. All seven finish with a copy.](docs/media/modes/cascade.gif)
+
+In this group, your Mac sends verified pieces to two computers. Each passes them to two more **while the Mac is still downloading**. Delete a finished copy and the others stay put.
+
+[Still image](docs/media/modes/cascade.png) · [Set up Cascade](#2-send-a-copy-while-the-torrent-downloads) · [Terminal demo](docs/media/walkthroughs/a33.gif)
+
+## Folder Sync
+
+![Adding a photo updates three folders. A developer saves app.js on a laptop, continues on a desktop, and both laptops receive the new line of code.](docs/media/modes/folder-sync.gif)
+
+- **Keep copies current.** Drop a photo into a shared folder. The other trusted computers get it as they connect.
+- **Switch computers.** Save `app.js` on your laptop. Once it syncs, keep coding on your desktop. Save there and the edit travels back to both laptops.
+
+Renames and deletions travel too. Keep an [independent backup](#4-back-up-and-recover) for recovery.
+
+[Still image](docs/media/modes/folder-sync.png) · [Set up Folder Sync](#3-continue-a-project-on-another-computer) · [Terminal demo](docs/media/walkthroughs/f94.gif)
 
 ## Start here
 
@@ -25,7 +52,9 @@ curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh
 
 The computer starting this download is its **origin**. A fresh terminal alone runs **Send only**. If a service is already running, `gosync` attaches to it and you can send and receive on the same computer. Existing profiles keep their settings.
 
-**Want to choose first?** In **`gosync --setup`**, compare the presets, press **Enter** to review and **a** to apply. Previewing starts no peer.
+## Choose a preset
+
+Run **`gosync --setup`** to compare the presets in the terminal. Press **Enter** to review and **a** to apply. Previewing starts no peer.
 
 | [Choose a preset](docs/SETUP.md) | What happens |
 | --- | --- |
@@ -35,7 +64,7 @@ The computer starting this download is its **origin**. A fresh terminal alone ru
 
 ![The setup wizard compares Solo, Cascade and Folder Sync. In Cascade, a laptop and desktop PC receive Guide.pdf as this computer downloads it.](docs/media/walkthroughs/a36.gif)
 
-[Watch the 25-second walkthrough](docs/media/walkthroughs/a36.gif) · [View the Cascade still](docs/media/walkthroughs/a36.png) · [Read the steps](docs/walkthroughs/startup.md#a36)
+[Watch the 25-second walkthrough](docs/media/walkthroughs/a36.gif) · [View the wizard still](docs/media/walkthroughs/a36.png) · [Read the steps](docs/walkthroughs/startup.md#a36) · [All walkthroughs](docs/walkthroughs/README.md)
 
 ### 1. Download a torrent here
 
@@ -47,9 +76,7 @@ gosync --setup
 
 Leave **Solo** selected, press **Enter** to review and **a** to apply. On a fresh install, Search opens and future `gosync` launches use Solo. Paste a magnet or hash and press **Enter**. To search by title, type a name, press **Enter**, highlight a result and press **d**. Press **f** to inspect the files. The default folder is `~/Downloads/GoSync`.
 
-[![GoSync finishes a 30-file torrent on a laptop with no receivers. Select to play.](docs/media/walkthroughs/a32.png)](docs/media/walkthroughs/a32.gif)
-
-[Watch the 19-second magnet download](docs/media/walkthroughs/a32.gif) · [Search by title](docs/walkthroughs/startup.md#a25) · [Take the optional F1 tour](docs/walkthroughs/startup.md#a30)
+[Watch the 19-second magnet download](docs/media/walkthroughs/a32.gif) · [View the still](docs/media/walkthroughs/a32.png) · [Search by title](docs/walkthroughs/startup.md#a25) · [Take the optional F1 tour](docs/walkthroughs/startup.md#a30)
 
 ### 2. Send a copy while the torrent downloads
 
@@ -60,14 +87,14 @@ The [**Cascade wizard**](docs/SETUP.md#cascade) separates two choices.
 - **Who can participate?** Keep **Everyone on my LAN** for automatic discovery on trusted networks. To limit the group, choose [**Computers with a shared password**](docs/walkthroughs/startup.md#a40) and use the same strong password on each computer. Only the advanced [**Individually invited computers**](docs/DOWNLOADS.md#invitation-only-groups) option needs an invitation per device.
 - **How should this computer behave?** Keep **Send and receive automatically** to start a service, choose **Send only** for a temporary sender, or **Ask before receiving** to approve incoming files. All three can start downloads.
 
-[![A torrent downloading on Atlas while Studio receives chunks. Select to play.](docs/media/walkthroughs/a33.png)](docs/media/walkthroughs/a33.gif)
+Once the computers are connected, you can choose where each copy goes.
 
 - **Skip folder selection** to use each computer’s default download folder, called **Default inbox** in GoSync. To remember a folder for future jobs, press **Ctrl+P**, highlight the computer, press **→** and choose an approved label with **Enter**.
 - **Route one download** with **u**. Use **Space** to select computers and **→** to pick a folder on each. [Check the computers and folders](docs/walkthroughs/receiving.md#d44) before pressing **Enter** to start.
 - **Check before leaving.** Press **Esc**, then **3** to see each copy. Use **Ctrl+C** for a fresh check. **Safe to disconnect** requires a signed confirmation from each explicit receiver. An unrestricted automatic job needs one confirmed service copy. Check the intended receiver before removing your local file.
 - **Come back tomorrow.** Deleting a standalone download here leaves completed copies on the other computers in place. A new **Send only** session skips other devices’ downloads. On the receiver, `gosync` attaches to the service and closing the terminal leaves it running.
 
-[Watch a receiver join mid-download](docs/walkthroughs/startup.md#a31) · [Linux Docker service](docs/DOCKER.md) · [Use Plex’s existing bind mounts](docs/DOCKER.md#use-your-plex-libraries) · [Pick a destination](docs/walkthroughs/receiving.md#d41)
+[Watch two computers](docs/media/walkthroughs/a33.gif) · [View the still](docs/media/walkthroughs/a33.png) · [Watch a receiver join mid-download](docs/walkthroughs/startup.md#a31) · [Linux Docker service](docs/DOCKER.md) · [Use Plex’s existing bind mounts](docs/DOCKER.md#use-your-plex-libraries) · [Pick a destination](docs/walkthroughs/receiving.md#d41)
 
 ### 3. Continue a project on another computer
 
