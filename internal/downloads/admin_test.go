@@ -13,6 +13,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/autolan"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
+	"github.com/TypeTerrors/go_sync/internal/testfs"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -97,6 +98,9 @@ func TestDelegatedSettingsInboxPinAndScope(t *testing.T) {
 	dst := t.TempDir()
 	entry := editBook(t, m, dm.DestinationRequest{Action: "add", Path: dst, Label: "Series", ShowPath: true}).Entries[0]
 	choice := t.TempDir()
+	// Exercise the supplied spelling (including /var on macOS), but check
+	// persistence against the physical path the receiver pins.
+	wantFolder := testfs.RealDir(t, choice)
 	inbox := localAdmin(t, m, dm.AdminRequest{Action: "inbox-add", Label: "Incoming", Path: choice}).Inboxes[0]
 	for _, q := range []dm.AdminRequest{
 		{Action: "grant", Grant: dm.AdminGrant{Device: id, Inboxes: []string{entry.ID}}},
@@ -149,7 +153,7 @@ func TestDelegatedSettingsInboxPinAndScope(t *testing.T) {
 		t.Fatal(err)
 	}
 	remoteEdit(t, m, ctx, state.Revision, choose, codes.FailedPrecondition)
-	if m.current().Inbox.Folder == choice || remoteEdit(t, m, ctx, "", nil, codes.OK).Inboxes[0].Available {
+	if m.current().Inbox.Folder == wantFolder || remoteEdit(t, m, ctx, "", nil, codes.OK).Inboxes[0].Available {
 		t.Fatal("adopted replacement directory")
 	}
 	if err := os.Remove(choice); err != nil {
@@ -159,18 +163,23 @@ func TestDelegatedSettingsInboxPinAndScope(t *testing.T) {
 		t.Fatal(err)
 	}
 	state = remoteEdit(t, m, ctx, state.Revision, choose, codes.OK)
+	applied := m.current().Inbox
+	if applied.Folder != wantFolder || applied.Volume == (diskID{}) {
+		t.Fatalf("applied inbox %q, want a pinned %q", applied.Folder, wantFolder)
+	}
 	cfg := m.cfg
 	m.Close()
 	m = openTest(t, cfg)
 	remoteEdit(t, m, ctx, state.Revision, choose, codes.Aborted)
 	state = remoteEdit(t, m, ctx, "", nil, codes.OK)
-	if state.Destinations[0].Choice.Label != "Archive" || !state.Inboxes[0].Selected || m.current().Inbox.Folder != choice {
-		t.Fatal("lost persisted settings")
+	if state.Destinations[0].Choice.Label != "Archive" || !state.Inboxes[0].Selected || m.current().Inbox != applied {
+		t.Fatalf("after restart got label %q, inbox selected %t, pin unchanged %t",
+			state.Destinations[0].Choice.Label, state.Inboxes[0].Selected, m.current().Inbox == applied)
 	}
 	localAdmin(t, m, dm.AdminRequest{Action: "inbox-remove", ID: inbox.ID})
 	editBook(t, m, dm.DestinationRequest{Action: "remove", ID: entry.ID})
 	state = remoteEdit(t, m, ctx, "", nil, codes.OK)
-	if len(state.Inboxes)+len(state.Destinations) != 0 || m.current().Inbox.Folder != choice {
+	if len(state.Inboxes)+len(state.Destinations) != 0 || m.current().Inbox != applied {
 		t.Fatal("removal did not prune grants or changed applied settings")
 	}
 }
