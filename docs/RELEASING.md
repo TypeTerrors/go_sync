@@ -198,6 +198,20 @@ GitHub references: [merged PR events](https://docs.github.com/en/actions/referen
 [token-trigger behavior](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow),
 and the [release API](https://docs.github.com/en/rest/releases/releases).
 
+### Rehearse an Ubuntu upgrade
+
+On each target architecture use two trusted, locally built desktop packages in increasing version order. Use an unprivileged account with Python 3.10 or later and the desktop runtime dependencies already available.
+
+```sh
+python3 scripts/test-deb-upgrade.py /path/to/previous.deb /path/to/candidate.deb
+```
+
+The check installs both packages into one temporary directory with a separate dpkg database. It rejects maintainer scripts, checks the CLI and tray versions and packaged help after each install, and uses an invitation made by the earlier CLI with its replacement. It skips dependency resolution and triggers. No service starts. To check actual transfer state on an isolated Linux test machine, use the two extracted CLIs with the new build first. This second test uses Python dependencies from `docs/demo/session-requirements.txt`.
+
+```sh
+docs/demo/isolated.sh python3 integration/peer_upgrade.py /path/to/new/gosync /path/to/old/gosync
+```
+
 ## Desktop installer
 
 The root [install.sh](../install.sh) is served from `main` for the README's
