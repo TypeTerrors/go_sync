@@ -14,9 +14,9 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Start a send-only terminal](#a05)
 - [Run in the background and attach to it](#a06)
 - [Run under a foreground supervisor](#a07)
-- [Create a trusted group](#a08)
-- [Invite a device to your group](#a09)
-- [Join a group and discover its peers](#a10)
+- [Create an invitation-only group](#a08)
+- [Issue a private invitation](#a09)
+- [Join an invitation-only group](#a10)
 - [Download on this computer only](#a11)
 - [Choose an existing peer and keep its history](#a12)
 - [Upgrade a legacy workspace deliberately](#a13)
@@ -266,36 +266,37 @@ GoSync respected the external owner. The first shell controlled this host.
 
 <a id="a08"></a>
 
-## Create a trusted group
+## Create an invitation-only group
 
-[Play 22 s GIF](../media/walkthroughs/a08.gif) · [Full-size still](../media/walkthroughs/a08.png)
+[Play 25 s GIF](../media/walkthroughs/a08.gif) · [Full-size still](../media/walkthroughs/a08.png)
 
-Run `gosync --setup` on a new profile.
+Run `gosync --setup` on a new profile. Use invitations only for individual device identities. Automatic LAN sharing and shared passwords skip this step.
 
-[![Create a trusted group](../media/walkthroughs/a08.png)](../media/walkthroughs/a08.gif)
+[![Create an invitation-only group](../media/walkthroughs/a08.png)](../media/walkthroughs/a08.gif)
 
 1. **Start** · Review the three choices for this device.
 2. **2** · Choose Cascade for independent copies on other computers.
-3. **↓** · Highlight the trust method.
-4. **Space** · Choose an invitation group instead of a shared phrase.
-5. **Enter** · Review the new private group and the local folder.
-6. **a** · Apply and open this computer as a sender.
-7. **F2** · Open the menu to find Settings.
-8. **4** · Open Settings on the send-only terminal.
-9. **↓** · Highlight Connection details.
-10. **Enter** · Check the security method and trust group.
+3. **↓ × 2** · Highlight individually invited computers.
+4. **Space** · Choose invitations. Keep Create a group on the first computer.
+5. **↓ × 3** · Highlight Send only for this temporary sender.
+6. **Space** · Select Send only. Other computers can still receive files.
+7. **Enter** · Review the new private group and the local folder.
+8. **a** · Apply and open this computer as a sender.
+9. **F2 4** · Open the menu and choose Settings on the sender.
+10. **↓** · Highlight Connection details.
+11. **Enter** · Check the security method and trust group.
 
 Atlas now owns this group. Issue a separate invitation for each additional device.
 
 <a id="a09"></a>
 
-## Invite a device to your group
+## Issue a private invitation
 
 [Play 12 s GIF](../media/walkthroughs/a09.gif) · [Full-size still](../media/walkthroughs/a09.png)
 
-Use the computer that created the group. Each new device needs its own invitation.
+Only invitation groups need this step. Skip it for Open LAN or a shared password. Run on the computer that created the invitation group.
 
-[![Invite a device to your group](../media/walkthroughs/a09.png)](../media/walkthroughs/a09.gif)
+[![Issue a private invitation](../media/walkthroughs/a09.png)](../media/walkthroughs/a09.gif)
 
 1. **Run** · Check the issuing device and profile.
 
@@ -321,24 +322,24 @@ The invitation contains a private device key. Never share it with another device
 
 <a id="a10"></a>
 
-## Join a group and discover its peers
+## Join an invitation-only group
 
-[Play 24 s GIF](../media/walkthroughs/a10.gif) · [Full-size still](../media/walkthroughs/a10.png)
+[Play 25 s GIF](../media/walkthroughs/a10.gif) · [Full-size still](../media/walkthroughs/a10.png)
 
-Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.
+Only for invitation groups. Transfer this computer’s invitation privately and confirm the issuer. Open LAN and shared passwords skip this step.
 
-[![Join a group and discover its peers](../media/walkthroughs/a10.png)](../media/walkthroughs/a10.gif)
+[![Join an invitation-only group](../media/walkthroughs/a10.png)](../media/walkthroughs/a10.gif)
 
 1. **Start** · Run gosync --setup on the device receiving the invitation.
-2. **2** · Choose Cascade. This computer will start downloads.
-3. **↓** · Highlight Trust.
-4. **Space** · Move past Named LAN.
-5. **Space** · Choose Join a group.
-6. **↓** · Choose Invitation.
-7. **Space** · Edit the directory path.
+2. **2** · Choose Cascade. Keep automatic sending and receiving.
+3. **↓ × 2** · Highlight individually invited computers.
+4. **Space** · Select the advanced invitation option.
+5. **↓** · Highlight Group.
+6. **Space** · Choose Join a group.
+7. **↓ Space** · Move to Invitation and edit the directory path.
 8. **Paste** · Paste the path to the invitation directory.
 9. **Enter × 2** · Keep the path and review the setup.
-10. **a** · Apply the settings and start the sender.
+10. **a** · Start this computer’s receiving service.
 11. **Ctrl+P** · Studio discovered Atlas automatically using mDNS.
 
 Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.
@@ -710,7 +711,7 @@ The service ended after the last logout and started again with the same device i
 
 ## Leave first launch without enrolling
 
-[Play 20 s GIF](../media/walkthroughs/a22.gif) · [Full-size still](../media/walkthroughs/a22.png)
+[Play 21 s GIF](../media/walkthroughs/a22.gif) · [Full-size still](../media/walkthroughs/a22.png)
 
 Use a new profile before choosing how to connect.
 
@@ -723,10 +724,10 @@ Use a new profile before choosing how to connect.
    ```
 
 2. **Enter** · Start with Solo. This is a preview.
-3. **→** · Switch to Cascade.
-4. **↓** · Highlight Trust.
-5. **Space** · Try a private invitation group.
-6. **Enter** · Review the proposal. No settings have changed.
+3. **→** · Switch to Cascade. Open LAN needs no password or invite.
+4. **↓ × 5** · Highlight Ask before receiving.
+5. **Space** · Require approval for incoming files. Sending stays automatic.
+6. **Enter** · Review who can receive your downloads. Nothing has started.
 7. **Esc** · Go back to the draft.
 8. **q** · Cancel the whole wizard without applying.
 9. **Run** · The profile remains stopped.
@@ -1120,9 +1121,9 @@ The original transfer finished with all 30 files. If the paused job is already s
 
 ## Choose how this computer shares files
 
-[Play 20 s GIF](../media/walkthroughs/a36.gif) · [Full-size still](../media/walkthroughs/a36.png)
+[Play 25 s GIF](../media/walkthroughs/a36.gif) · [Full-size still](../media/walkthroughs/a36.png)
 
-The wizard is optional. Bare `gosync` keeps the existing quick launch.
+On fresh profiles, `gosync --service` receives new downloads from `gosync` on a trusted LAN. No invitation is required. Use the optional wizard to compare sharing options before starting.
 
 [![Choose how this computer shares files](../media/walkthroughs/a36.png)](../media/walkthroughs/a36.gif)
 
@@ -1133,13 +1134,14 @@ The wizard is optional. Bare `gosync` keeps the existing quick launch.
    ```
 
 2. **Enter** · Solo keeps each download on this computer.
-3. **→** · Cascade relays verified chunks. Each finished copy is independent.
+3. **→** · Cascade shares verified chunks as they arrive. No invite is required.
 4. **→** · Folder Sync keeps applying changes, including deletions.
 5. **m** · Pause the diagrams. Press m again to animate.
-6. **←** · Return to Cascade. The device starting a download is its origin.
-7. **Esc** · Leave without creating a profile.
+6. **←** · Choose who can join. Then choose how this computer receives files.
+7. **Enter** · Review Open LAN. Use it only if you trust every connected network.
+8. **q** · Leave without creating a profile.
 
-Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose. **↑↓** or **j/k** move between fields. **Space** or **e** edits. **Enter** opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.
+Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose a preset. **↑↓** or **j/k** move the cursor. **Space** or **e** selects an answer or edits a field. **Enter** on a selected answer opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.
 
 <a id="a37"></a>
 
@@ -1213,20 +1215,20 @@ The existing peer and its default stayed unchanged. The saved screen gives the e
 
 ## Set up a private Cascade receiver
 
-[Play 20 s GIF](../media/walkthroughs/a40.gif) · [Full-size still](../media/walkthroughs/a40.png)
+[Play 21 s GIF](../media/walkthroughs/a40.gif) · [Full-size still](../media/walkthroughs/a40.png)
 
-Run `gosync --setup` on the receiving computer. Use a strong private phrase shared only with your devices.
+Use `gosync --setup` on a fresh profile. For a private Named LAN, share one strong password with your computers. You can skip invitations.
 
 [![Set up a private Cascade receiver](../media/walkthroughs/a40.png)](../media/walkthroughs/a40.gif)
 
-1. **2** · Choose Cascade. Any device can start a download.
-2. **Space** · Enable a receiving service that can stay on after you leave.
-3. **↓** · Keep Named LAN as the trust method.
-4. **↓** · Highlight Phrase.
+1. **2** · Choose Cascade. Keep automatic sending and receiving.
+2. **↓** · Highlight the shared password option for a private group.
+3. **Space** · Select it. Only computers with the same password can join.
+4. **↓ × 2** · Highlight Password.
 5. **Space** · Open the masked input.
-6. **Paste** · Use the same strong phrase on your own devices.
-7. **Enter** · Keep the phrase in the draft.
-8. **Enter** · Review the inbox, trust and service lifetime.
+6. **Paste** · Use the same strong password on each computer.
+7. **Enter** · Keep the password in the draft.
+8. **Enter** · Check Named LAN, the inbox and the receiving service.
 9. **a** · Apply and connect to the receiving service.
 
-GoSync connected to a running private service. Closing the terminal leaves it running. This choice does not install a login item. On a temporary origin choose **Send only** with the same phrase.
+The private service stays running when the terminal closes. Setup leaves login items unchanged. Choose **Send only** on a temporary sender and enter the same password. The shell prompt for `--network -` calls it a shared network phrase.

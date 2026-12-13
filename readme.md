@@ -6,17 +6,26 @@
 
 ## Start here
 
-Run **`gosync`** to open Search right away. A fresh quick launch uses **Open LAN**. Nearby services can receive your new downloads automatically. Use it only on a network you trust.
+**Want several computers to keep a copy as you download?** On fresh profiles, GoSync finds the other computers automatically. No wizard, password or invitation is required.
 
-For control over sharing, start with **`gosync --setup`**. Choose a preset, review it and press **a** to apply. You can explore all three without starting a peer. Existing profiles keep their settings.
+**Use this shortcut only if you trust every connected LAN.** With **Open LAN**, any reachable GoSync service on those networks can receive your new downloads. Other participants can send files to your services.
+
+| Where | Run | What happens |
+| --- | --- | --- |
+| Each computer that should keep a copy | [`gosync --service`](docs/walkthroughs/startup.md#a06) | It stays in the background and receives automatically. |
+| The computer starting the download | [`gosync`](docs/walkthroughs/startup.md#a05) | Search opens. Start a download and GoSync sends verified chunks as they arrive. |
+
+The computer starting this download is its **origin**. A fresh terminal alone runs **Send only**. If a service is already running, `gosync` attaches to it and you can send and receive on the same computer. Existing profiles keep their settings.
+
+**Want to choose first?** Run **`gosync --setup`** before the first ordinary launch. Compare the presets, press **Enter** to review and **a** to apply. Previewing starts no peer.
 
 | [Choose a preset](docs/SETUP.md) | What happens |
 | --- | --- |
 | [Solo](docs/walkthroughs/startup.md#a11) | Save downloads on this computer only. GoSync discovery and sharing stay off. |
-| [Cascade](docs/walkthroughs/startup.md#a40) | Send verified chunks to one or more private receivers while you download. Each keeps its finished copy. |
+| [Cascade](docs/SETUP.md#cascade) | Share downloads automatically on your LAN, with a shared password or by invitation. Each computer keeps its finished copy. |
 | [Folder Sync](docs/walkthroughs/startup.md#a37) | Keep a shared folder up to date across trusted devices. Later edits, renames and deletions travel too. |
 
-[![Actual GoSync setup wizard showing the Cascade choices and how each receiver saves a copy. Play the 20-second walkthrough.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
+[![The Cascade wizard shows who can join and how this computer receives files. Select to play.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
 
 ### 1. Download a torrent here
 
@@ -34,9 +43,12 @@ Leave **Solo** selected, press **Enter** to review and **a** to apply. On a fres
 
 ### 2. Send a copy while the torrent downloads
 
-Choose [**Cascade**](docs/SETUP.md#cascade) on each computer. For a private group, use the same strong **Named LAN** phrase. Choose **Send only** on your laptop and **Receive automatically** on an always-on machine. On a headless receiver, use `gosync --service --network -`. Start either end first.
+For example, run `gosync --service` on Mini and Studio, then `gosync` on your laptop. Start a torrent. The laptop fetches it once. Mini and Studio can receive verified chunks before the download finishes and relay them to each other. Each gets an independent copy. Start the next download on any of the three.
 
-The **origin** is whichever device starts this download. It fetches the torrent. GoSync finds matching receivers and sends verified chunks as they arrive. Receivers can forward chunks to others. The next download can start on another device.
+The [**Cascade wizard**](docs/SETUP.md#cascade) separates two choices.
+
+- **Who can participate?** Keep **Everyone on my LAN** for automatic discovery on trusted networks. To limit the group, choose [**Computers with a shared password**](docs/walkthroughs/startup.md#a40) and use the same strong password on each computer. Only the advanced [**Individually invited computers**](docs/DOWNLOADS.md#invitation-only-groups) option needs an invitation per device.
+- **How should this computer behave?** Keep **Send and receive automatically** to start a service, choose **Send only** for a temporary sender, or **Ask before receiving** to approve incoming files. All three can start downloads.
 
 [![A torrent downloading on Atlas while Studio receives chunks. Select to play.](docs/media/walkthroughs/a33.png)](docs/media/walkthroughs/a33.gif)
 

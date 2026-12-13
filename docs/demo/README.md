@@ -47,12 +47,12 @@ docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 A30 A31 C27 C28 C29 C30 C31 C32 C33 D39 D40 D41 D42
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" F94 F95 F96 F97
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A34
-docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A36 A37 A38 A39 A40
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A08 A09 A10 A11 A22 A36 A37 A38 A39 A40
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" D43 D44 D45 D46 D47 D48 D49 D50 D51
 docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" A32 A33 A35 B15 B16 B21 C07
 ```
 
-The setup clips use temporary homes and generated group identities or a masked phrase. D43 and D44 verify the files and two independent receipts before publishing the clips. D45–D51 exercise receiver grants and verify effects on the receiver, including recovery from a concurrent local edit. The CLI examples use full synthetic IDs.
+The setup clips use temporary homes. A22 and A36 review Open LAN and cancel without applying. A40 uses a masked shared password. A08–A10 exercise the separate, optional invitation workflow with generated identities. D43 and D44 verify the files and two independent receipts before publishing the clips. D45–D51 exercise receiver grants and verify effects on the receiver, including recovery from a concurrent local edit. The CLI examples use full synthetic IDs.
 
 To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The seven seeder topics always use `swarm.sh`.
 

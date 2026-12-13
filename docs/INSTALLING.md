@@ -14,17 +14,19 @@ You can build the native desktop package with `make desktop` on each supported s
 
 ### macOS
 
-Opening the app directly on a fresh profile uses Open LAN. To start with a private choice, open Terminal first. Set `APP` to the installed copy. Use `/Applications/GoSync.app` for a system-wide installation.
+Opening the app directly on a fresh profile starts an Open LAN receiver. It can exchange downloads automatically without invitations. Use this only if you trust every connected LAN. To choose first, open Terminal. Set `APP` to the installed copy. Use `/Applications/GoSync.app` for a system-wide installation.
 
 ```sh
 APP="$HOME/Applications/GoSync.app"
 export PATH="$APP/Contents/MacOS:$PATH"
 gosync --version
 gosync-desktop --version
-gosync --tray --setup
+gosync --setup
 ```
 
-Both versions should show the same commit. Choose [Use this computer only](walkthroughs/desktop.md#e42-macos) for Solo, [create a group](walkthroughs/desktop.md#e44-macos), [join by invitation](walkthroughs/desktop.md#e43-macos) or [import an existing configuration](walkthroughs/desktop.md#e46-macos). Check [Mac permissions](DESKTOP.md#macos) if the app cannot open Terminal.
+Both versions should show the same commit. The [terminal wizard](SETUP.md) opens on Solo. Choose [Cascade](SETUP.md#cascade) for automatic copies, a shared password or individual invitations. For a temporary sender, use the terminal alone. Opening the tray starts or attaches to a service.
+
+The separate `gosync --tray --setup` dialog on a fresh profile offers [Use this computer only](walkthroughs/desktop.md#e42-macos), [create a group](walkthroughs/desktop.md#e44-macos), [join by invitation](walkthroughs/desktop.md#e43-macos) or [import an existing configuration](walkthroughs/desktop.md#e46-macos). Check [Mac permissions](DESKTOP.md#macos) if the app cannot open Terminal.
 
 ## Read the guide offline
 

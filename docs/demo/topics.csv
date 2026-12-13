@@ -6,9 +6,9 @@ A04,Start from desktop,macOS + Ubuntu
 A05,Start from terminal,shared
 A06,Start in background,shared
 A07,Foreground service,shared
-A08,Create a group,shared
-A09,Invite a device,shared
-A10,Join a group,shared
+A08,Create an invitation-only group,shared
+A09,Issue a private invitation,shared
+A10,Join an invitation-only group,shared
 A11,Local only,shared
 A12,Choose an existing profile,shared
 A13,Secure an older workspace,shared

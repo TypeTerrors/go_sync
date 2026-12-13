@@ -7,7 +7,7 @@ Work from `feature/cascade-downloads` at `50da724` in a separate local branch. K
 - [x] Connect `gosync --setup` and the terminal setup entry to a real Bubble Tea wizard. Keep bare launch, automatic service attachment and legacy profile selection working. Treat existing profiles as distinct from new ones. Never rewrite one while trying a preset.
 - [x] Offer **Solo**, **Cascade** and **Folder Sync**. Place choices and plain language on the left, an animated example on the right. Include visible Previous, Next, keyboard controls, a static option and a readable fallback for smaller terminals.
 - [x] Show a summary and require explicit Apply. Moving, editing, going back and cancelling must leave files, listeners and autostart unchanged. Reject bad inputs without starting a different mode. Test fresh and existing homes through a real terminal.
-- [x] Solo keeps downloads on this device. Cascade uses a private group, an origin chosen by starting each download, one or more receiving services, verified relays and independent copies. Show at least two labeled destinations. Folder Sync uses trusted identities and a seed or empty join folder. Explain that creates, edits, renames and deletions continue to propagate. A project is one example. Use the existing engines and never silently enable Open LAN from the wizard.
+- [x] Solo keeps downloads on this device. Cascade offers automatic LAN participation, a shared password or individual invitations. Choose the receiving role independently. Each download has one origin, verified relays and independent copies. Show at least two labeled destinations. Folder Sync uses trusted identities and a seed or empty join folder. Explain that creates, edits, renames and deletions continue to propagate. A project is one example. Use the existing engines and never silently enable Open LAN from the wizard.
 
 ## 2. Route a single job to multiple receivers
 
@@ -106,6 +106,15 @@ See [builds, failures, per-device results, digests and reproduction steps](resul
 - [x] Start with E03 Activity, record 52 of 60 native Mac variants and refresh shared A13. `make check-guides` and native WebKit checks passed in both offline editions.
 - [x] Check stock hardware archives and routes read-only. Require both hardware interfaces in the native Plex test before preflight.
 - [x] Compare two clean builds after restoring the local Git bundle. Verify identical desktop and walkthrough ZIPs at `d332436`, Archive Utility extraction and the upgraded receiver’s authorization after an observed disconnect.
+
+### Cascade setup follow-up on 13 December 2026
+
+The [revised terminal wizard](SETUP.md#cascade) and ten shared walkthroughs use application commit `4c397bd237bad5e125a447efc2d513c9fc49b91c`, based on the PR #6 merge `ac17808`. Launch shortcuts, saved defaults and the separate native tray dialog keep their existing behavior.
+
+- [x] On Apple Silicon, macOS 26.6.2, preview both automatic choices at 72 × 20 and 96 × 28. Check the Open LAN warning and cancel. Run `go test -race ./internal/cascade ./cmd/server -run Wizard` to check Apply with an inert callback and inspect disposable policy files without starting a host. No live Open LAN trial was run.
+- [x] Follow the [Mac loopback steps](demo/MACOS.md#check-setup-on-one-mac). Solo resumed from 3 MiB. Two stopped Named LAN profiles saved matching derived keys and different roles. An invited receiver verified zero bytes before approval, then returned a signed receipt. Both digests matched with one upstream request. Folder Sync propagated edits, rename and deletion. The two-receiver routing and restart checks passed.
+- [x] In an ARM64 Linux guest with no external network adapter, run `docs/demo/isolated.sh python3 integration/setup_wizard.py "$CLI"`. A status request initially raced the temporary sender closing its socket. The fixture now waits for that socket to disappear and checks stopped status independently (`3020952`). Three consecutive runs passed, including password-based discovery, service attachment and handoff. The private `integration/routed_magnet.py` fixture also delivered 30 verified files per receiver with independent receipts. Use [the isolated setup procedure](demo/README.md#check-setup-and-delivery-on-linux) to repeat.
+- [x] Record A08–A11, A22 and A36–A40 using the stock terminal in isolated Linux test homes. [A36](walkthroughs/startup.md#a36) shows both questions. [A22](walkthroughs/startup.md#a22) previews manual approval without applying. [A40](walkthroughs/startup.md#a40) starts a password-protected receiver. `make check-guides` passed for 344 GIFs, 299 topics and 523 controls. The eight outstanding native login recordings remain separate.
 
 ### Remaining physical checks
 

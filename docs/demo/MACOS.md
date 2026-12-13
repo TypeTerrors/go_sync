@@ -17,7 +17,9 @@ python3 integration/selected_receivers.py "$CLI" --loopback
 python3 integration/peer_routes.py "$CLI" --loopback
 ```
 
-This drives the wizard in pseudo-terminals with temporary homes. Check preview and cancel, Solo, reopening a separate saved profile, a Cascade invitation and a private Folder Sync pair. The Cascade peers must verify two files from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
+These checks drive the wizard in pseudo-terminals with temporary homes. Review the automatic Open LAN choices and cancel without applying. Check Solo and reopen a separate saved profile. Save two private Cascade profiles with the same masked password and different roles. Verify that neither service starts during this step.
+
+The invited loopback pair tests **Ask before receiving**. The receiver must wait with zero verified bytes until approval. The peers must then verify both copies from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
 
 The Solo check interrupts a local HTTP download at 3 MiB with **Ctrl+C → Quit and resume later**. On reopening GoSync, it checks the paused job, resumes in Transfers and checks the requested offset and final SHA-256 after exit.
 
