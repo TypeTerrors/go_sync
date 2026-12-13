@@ -109,8 +109,15 @@ func TestBackupCheckVerifiesAgeAndStoredData(t *testing.T) {
 	}
 	now := time.Date(2026, 12, 13, 2, 15, 0, 0, time.UTC)
 	args := []string{"--archive", file, "--sha256", fmt.Sprintf("%x", sha256.Sum256(data)), "--captured-at", "2026-12-12T20:00:00-05:00", "--max-age", "75m"}
-	if err := backupCheck(args, now); err != nil {
-		t.Fatal(err)
+	point := now.Add(-75 * time.Minute)
+	for _, limit := range []time.Duration{75 * time.Minute, 2 * time.Hour, 4 * time.Hour} {
+		check := append(args[:len(args)-1:len(args)-1], limit.String())
+		if err := backupCheck(check, point.Add(limit)); err != nil {
+			t.Fatalf("at %s: %v", limit, err)
+		}
+		if err := backupCheck(check, point.Add(limit+time.Nanosecond)); err == nil || !strings.Contains(err.Error(), "overdue") {
+			t.Fatalf("past %s: %v", limit, err)
+		}
 	}
 	for _, c := range []struct {
 		delta time.Duration

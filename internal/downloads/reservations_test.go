@@ -8,6 +8,7 @@ import (
 	"crypto/x509"
 	"os"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
@@ -26,6 +27,37 @@ func testSender(t *testing.T, raw string) (context.Context, string) {
 	chain := []*x509.Certificate{cert}
 	auth := credentials.TLSInfo{State: tls.ConnectionState{PeerCertificates: chain, VerifiedChains: [][]*x509.Certificate{chain}}}
 	return peer.NewContext(t.Context(), &peer.Peer{AuthInfo: auth}), fingerprint(cert.Raw)
+}
+
+func TestReservationExpiryBoundary(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const limit = 24 * time.Hour
+		if reservationTTL != limit {
+			t.Fatalf("unexpected lifetime %v", reservationTTL)
+		}
+		cfg := testConfig(t)
+		m := openTest(t, cfg)
+		origin := fingerprint([]byte("origin"))
+		d := editBook(t, m, dm.DestinationRequest{Action: "add", Path: t.TempDir(), Label: "Media", Senders: []string{origin}}).Entries[0]
+		h := manifest{Origin: origin, Key: []byte("job")}
+		for _, age := range []time.Duration{limit - 1, limit, limit + 1} {
+			m.reservations[fingerprint(h.Key)] = reservation{
+				Origin: origin, Receiver: cfg.Device.ID,
+				receipt: receipt{ID: d.ID, Revision: d.Revision, Expires: time.Now().Add(limit - age)},
+			}
+			r := record{Header: h, Folder: cfg.Folder, State: dm.Queued}
+			if err := m.resolveReservation(&r); err != nil {
+				t.Fatal(err)
+			}
+			if age < limit {
+				if r.Unresolved || r.Move == nil || r.Folder != cfg.Folder {
+					t.Fatal("valid destination did not schedule a move")
+				}
+			} else if !r.Unresolved || r.State != dm.NeedsFolder || r.Folder != "" || r.Move != nil {
+				t.Fatal("expired destination fell back to the inbox")
+			}
+		}
+	})
 }
 
 func TestReservationOwnershipRetryAndExpiry(t *testing.T) {

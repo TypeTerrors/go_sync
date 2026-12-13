@@ -12,6 +12,17 @@ import (
 	pb "github.com/TypeTerrors/go_sync/proto"
 )
 
+func TestServiceRetentionBoundary(t *testing.T) {
+	now := time.Date(2026, time.December, 12, 1, 0, 0, 0, time.UTC)
+	entry := member{Token: "known", Seen: now}
+	limit := 30 * 24 * time.Hour
+	for _, age := range []time.Duration{-1, 0, limit - 1, limit, limit + 1} {
+		if got := entry.current(now.Add(age)); got != (age >= 0 && age < limit) {
+			t.Errorf("age %s: eligibility %v", age, got)
+		}
+	}
+}
+
 func TestOfflineServiceEligibility(t *testing.T) {
 	const service = peerprofile.Service
 	known := fingerprint([]byte("known"))

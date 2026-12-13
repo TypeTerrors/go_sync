@@ -35,8 +35,9 @@ func (n *Network) tlsConfig(addr netip.AddrPort, client bool, prefixes []netip.P
 	roots := x509.NewCertPool()
 	var pinned []*x509.Certificate
 	n.mu.RLock()
+	now := time.Now()
 	for ap, p := range n.peers {
-		if ap.Addr() == ip && (!client || ap.Port() == addr.Port()) && time.Since(p.seen) <= lifetime {
+		if ap.Addr() == ip && (!client || ap.Port() == addr.Port()) && p.current(now) {
 			roots.AddCert(p.cert)
 			pinned = append(pinned, p.cert)
 		}

@@ -33,6 +33,13 @@ type endpoint struct {
 	seen time.Time
 }
 
+// Discovery and TLS must agree on when the old certificate stops pinning
+// the address. A fresh advertisement can take its place at that instant.
+func (p endpoint) current(now time.Time) bool {
+	age := now.Sub(p.seen)
+	return age >= 0 && age < lifetime
+}
+
 type Network struct {
 	pair  tls.Certificate
 	id    string
@@ -124,6 +131,7 @@ func (n *Network) observe(e *zeroconf.ServiceEntry, prefixes []netip.Prefix) {
 	}
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	now := time.Now()
 	for _, ips := range [][]net.IP{e.AddrIPv4, e.AddrIPv6} {
 		for _, ip := range ips {
 			addr, ok := netip.AddrFromSlice(ip)
@@ -135,13 +143,13 @@ func (n *Network) observe(e *zeroconf.ServiceEntry, prefixes []netip.Prefix) {
 			if old, found := n.peers[ap]; found {
 				// Don't replace an active endpoint just because someone
 				// announced a new key for the same IP and port.
-				if !old.cert.Equal(cert) && time.Since(old.seen) < lifetime {
+				if !old.cert.Equal(cert) && old.current(now) {
 					continue
 				}
 			} else if len(n.peers) >= 128 {
 				continue
 			}
-			n.peers[ap] = endpoint{cert: cert, seen: time.Now()}
+			n.peers[ap] = endpoint{cert: cert, seen: now}
 		}
 	}
 }
@@ -180,8 +188,9 @@ func (n *Network) Addresses() []string {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	var out []string
+	now := time.Now()
 	for ap, p := range n.peers {
-		if time.Since(p.seen) > lifetime {
+		if !p.current(now) {
 			delete(n.peers, ap)
 			continue
 		}

@@ -18,6 +18,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/grandcat/zeroconf"
@@ -54,6 +55,41 @@ func advert(n *Network, ap netip.AddrPort) *zeroconf.ServiceEntry {
 	e.AddrIPv4 = []net.IP{ap.Addr().AsSlice()}
 	e.Text = n.advertisement()
 	return e
+}
+
+// Keep the clock still so enumeration, transport and key replacement all
+// see exactly the same instant. No browser, multicast or socket is started.
+func TestNamedEndpointExpiry(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		key := bytes.Repeat([]byte{5}, 32)
+		a, b, other := node(t, key), node(t, key), node(t, key)
+		for _, age := range []time.Duration{-1, 0, lifetime - time.Nanosecond, lifetime, lifetime + time.Nanosecond} {
+			original := endpoint{cert: b.pair.Leaf, seen: time.Now().Add(-age)}
+			a.peers[endpointB] = original
+			active := age >= 0 && age < lifetime
+			for _, client := range []bool{true, false} {
+				_, err := a.tlsConfig(endpointB, client, subnet)
+				if (err == nil) != active {
+					t.Errorf("age %s, client %v: inconsistent transport pin, err %v", age, client, err)
+				}
+			}
+			if (len(a.Addresses()) == 1) != active {
+				t.Errorf("age %s: inconsistent discovery expiry", age)
+			}
+			// Repeat without relying on Addresses having pruned stale entries.
+			a.peers[endpointB] = original
+			a.observe(advert(other, endpointB), subnet)
+			if a.peers[endpointB].cert.Equal(b.pair.Leaf) != active {
+				t.Errorf("age %s: inconsistent key replacement", age)
+			}
+			if !active && !a.peers[endpointB].cert.Equal(other.pair.Leaf) {
+				t.Fatal("fresh announcement did not restore discovery")
+			}
+			if _, err := a.tlsConfig(endpointB, true, subnet); err != nil {
+				t.Fatal("no pin after rediscovery", err)
+			}
+		}
+	})
 }
 
 func TestDiscoveryRejectsUnverifiedClaims(t *testing.T) {
