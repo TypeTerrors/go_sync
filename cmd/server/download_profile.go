@@ -34,14 +34,33 @@ func (p downloadProfile) client() *control.Client {
 func (p downloadProfile) init(identity string) error {
 	return p.initialize(identity, nil)
 }
-func (p downloadProfile) initialize(identity string, lan *lanSettings) error {
+
+// A saved policy without its group can result from interrupted setup or an
+// incomplete restore. Treating it as a fresh launch could silently replace a
+// private identity with a new Open LAN peer. Check both before spawning a
+// host (to explain the failure) and in the process that creates the identity.
+func (p downloadProfile) hasGroup() (bool, error) {
 	if _, err := os.Stat(p.path("group")); err == nil {
+		return true, nil
+	} else if !os.IsNotExist(err) {
+		return false, err
+	}
+	if _, err := os.Lstat(p.path("host-options.json")); err == nil {
+		return false, errors.New("saved profile is missing its group, restore the original identity or use a new --profile")
+	} else if !os.IsNotExist(err) {
+		return false, err
+	}
+	return false, nil
+}
+
+func (p downloadProfile) initialize(identity string, lan *lanSettings) error {
+	if exists, err := p.hasGroup(); err != nil {
+		return err
+	} else if exists {
 		if identity != "" {
 			return errors.New("this profile already has an identity, use --profile with a new directory")
 		}
 		return nil
-	} else if !os.IsNotExist(err) {
-		return err
 	}
 	if err := os.MkdirAll(string(p), 0700); err != nil {
 		return err

@@ -417,6 +417,10 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	if o.state != "" {
 		return fmt.Errorf("selected daemon is stopped, start its owning service first (%s)", o.state)
 	}
+	hasGroup, err := o.profile.hasGroup()
+	if err != nil {
+		return err
+	}
 	if len(o.networkKey) > 0 {
 		if saved, err := o.profile.networkSettings(); err != nil {
 			return err
@@ -424,10 +428,8 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 			if err = o.checkSavedNetwork(); err != nil {
 				return err
 			}
-		} else if saved == nil {
-			if _, err = os.Stat(o.profile.path("group")); err == nil {
-				return errors.New("this peer uses invitations, use a new --profile for a named network")
-			}
+		} else if saved == nil && hasGroup {
+			return errors.New("this peer uses invitations, use a new --profile for a named network")
 		}
 	}
 	// Report a missing saved interface directly in the launching terminal.

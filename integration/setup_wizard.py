@@ -189,6 +189,27 @@ def cascade(binary):
         print(
             "PASS · hidden Named LAN phrase, persistent receiving service, discovery, transfer and signed handoff"
         )
+        profile = lab.profile("Origin")
+        saved = lab.home("Origin") / "saved-group"
+        policy = (profile / "host-options.json").read_bytes()
+        (profile / "group").rename(saved)
+        for args in (("--service",), ("--service", "--foreground")):
+            # Keep even a broken candidate isolated from public discovery.
+            failed = lab.run("Origin", *args, "--local-only", check=False)
+            assert failed.returncode and "missing its group" in failed.stderr
+            assert not (profile / "group").exists()
+            assert (profile / "host-options.json").read_bytes() == policy
+            assert not status(lab, "Origin")["running"]
+        saved.rename(profile / "group")
+        with lab.terminal("Origin") as ui:
+            ui.wait("Search or paste")
+            restored = status(lab, "Origin")
+            assert restored["lan"] == "named"
+            assert restored["downloads"]["device"]["id"] == owner
+        stopped(lab, "Origin")
+        print(
+            "PASS · incomplete profile refused by launcher and host, restored private ID retained"
+        )
 
 
 def sync(binary):

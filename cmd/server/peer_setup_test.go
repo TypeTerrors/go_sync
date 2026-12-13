@@ -56,6 +56,45 @@ func TestWizardFailClosed(t *testing.T) {
 	}
 }
 
+func TestWizardIncompleteProfileCannotBecomePublic(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	r, err := applySetup(t.Context(), filepath.Join(home, "config"), cascade.SetupPlan{
+		Preset: cascade.Cascade, Trust: cascade.NamedLAN, Phrase: "synthetic private group", Folder: "~/Incoming",
+	}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := downloadProfile(r.Profile)
+	saved := filepath.Join(home, "saved-group")
+	if err = os.Rename(p.path("group"), saved); err != nil {
+		t.Fatal(err)
+	}
+	// Exercise the ordinary network preparation path, without starting a
+	// host or any sockets. Also reject reissuing an unrelated invitation.
+	host, err := parseDownloadOptions([]string{"host", "--profile", r.Profile})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, run := range []func() error{host.prepareNetwork, func() error { return p.init("") }} {
+		if err = run(); err == nil || !strings.Contains(err.Error(), "missing its group") {
+			t.Fatalf("incomplete profile accepted: %v", err)
+		}
+		if _, err = os.Stat(p.path("group")); !os.IsNotExist(err) || host.lan != nil {
+			t.Fatal("unexpected replacement identity")
+		}
+	}
+	if err = os.Rename(saved, p.path("group")); err != nil {
+		t.Fatal(err)
+	}
+	if err = host.prepareNetwork(); err != nil || host.lan == nil {
+		t.Fatalf("restoring the original group failed: %v", err)
+	}
+	if lan, err := p.networkSettings(); err != nil || lan == nil || lan.Mode != "named" {
+		t.Fatal("private group lost", err)
+	}
+}
+
 func TestWizardConcurrentSetupAndExistingDefault(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
