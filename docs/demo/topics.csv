@@ -39,6 +39,9 @@ A37,Start a private Folder Sync group,shared
 A38,Join Folder Sync with an empty folder,shared
 A39,Save another profile without switching devices,shared
 A40,Set up a private Cascade receiver,shared
+A41,Switch from Solo to a saved Cascade profile,shared
+A42,Make a new Cascade setup the default,shared
+A43,Open another profile once,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared

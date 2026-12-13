@@ -2031,8 +2031,8 @@
     "title": "Join a trusted Folder Sync group"
   },
   "a39": {
-    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
-    "bytes": 164304,
+    "build": "GoSync dev-4354a7 (commit 4354a783626e1c2bf7a8a317dcbce1eacd35e7c5)",
+    "bytes": 172588,
     "duration_ms": 22300,
     "frames": 10,
     "gif": "a39.gif",
@@ -2042,10 +2042,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "7520cda59f662d0cad55cb5da29e8f936713c7bf4e5515097d9a2c60c009bd7b",
+    "poster_sha256": "ba61e43ee8631f10b975aca0ee2080edb0cb79d363b04bb6236f928e49d55694",
     "prerequisite": "Open the terminal on an existing profile. Use a separate local folder for the new one.",
-    "result": "The existing peer and its default stayed unchanged. The saved screen gives the exact command to open the new profile.",
-    "sha256": "3e6e96bccf48c01528ae2170645b19562268dc6cb74d7199b2eaff198975529a",
+    "result": "The existing peer and its default stayed unchanged. Press **p** in Settings to review and switch to this saved profile later.",
+    "sha256": "1784ee750e5b6fed7b5ee0c4d74913620b3021bdc1315196f76535fb9fd56665",
     "steps": [
       {
         "key": "F2",
@@ -2081,11 +2081,11 @@
       },
       {
         "key": "a",
-        "text": "Save and note the command for opening this profile."
+        "text": "Save the profile. Enter would open it now and make it the default."
       },
       {
-        "key": "Enter",
-        "text": "Return to Settings on the original peer."
+        "key": "Esc",
+        "text": "Keep the original default and return to Settings."
       }
     ],
     "still": "a39.png",
@@ -2147,6 +2147,137 @@
     ],
     "still": "a40.png",
     "title": "Set up a private Cascade receiver"
+  },
+  "a41": {
+    "build": "GoSync dev-4354a7 (commit 4354a783626e1c2bf7a8a317dcbce1eacd35e7c5)",
+    "bytes": 194789,
+    "duration_ms": 20200,
+    "frames": 9,
+    "gif": "a41.gif",
+    "id": "A41",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "23e43aeb9c5f429f4a832f6189b0de852a676d348a33e26d47b84b35db0f70e5",
+    "prerequisite": "Cascade was saved earlier. GoSync still opens on Solo. Studio is receiving on the same private network as the saved profile.",
+    "result": "Studio appeared without re-entering a password or creating another profile. The wizard also opens this list with **p**. Use **↑↓** or **j/k** to select, **Esc**, **←** or **Backspace** to go back, and **q** or **Ctrl+C** to cancel. A manually stopped peer requires **Restart & make default**.",
+    "sha256": "11292fbffa2c2aea8ffdd139c0e2f7b5012552aa85a847e3410de396a6959553",
+    "steps": [
+      {
+        "key": "Solo",
+        "text": "Local downloads only means discovery is off."
+      },
+      {
+        "key": "F2",
+        "text": "Open the menu."
+      },
+      {
+        "key": "4",
+        "text": "Open Settings."
+      },
+      {
+        "key": "↑ × 2",
+        "text": "Highlight Connection details."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the active network. Discovery is off on Solo."
+      },
+      {
+        "key": "p",
+        "text": "Open saved profiles here or directly from Settings."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Cascade. Check its network and folder."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the device and who can connect."
+      },
+      {
+        "key": "a",
+        "text": "Make Cascade the default and find Studio."
+      }
+    ],
+    "still": "a41.png",
+    "title": "Switch from Solo to a saved Cascade profile"
+  },
+  "a42": {
+    "build": "GoSync dev-4354a7 (commit 4354a783626e1c2bf7a8a317dcbce1eacd35e7c5)",
+    "bytes": 84109,
+    "duration_ms": 12010,
+    "frames": 3,
+    "gif": "a42.gif",
+    "id": "A42",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "32990a86697738c69aff4ee96f7e6060801141fadc4f0538737a8a53b53e3ef6",
+    "prerequisite": "In `gosync --setup`, choose Cascade, the same private password as Studio and **Send only**. Review with Enter.",
+    "result": "Studio appeared automatically. Plain `gosync` will open this Cascade profile. To keep Solo as the default, press **Esc** on the saved screen instead.",
+    "sha256": "aaf62e31c1c38d542527d75cb9b6d2879e90b5da97ebd6b57ae190d43c6b61e9",
+    "steps": [
+      {
+        "key": "Review",
+        "text": "Check Named LAN, the role and the folder."
+      },
+      {
+        "key": "a",
+        "text": "Save Cascade alongside Solo."
+      },
+      {
+        "key": "Enter",
+        "text": "Open Cascade now and use it on future launches."
+      }
+    ],
+    "still": "a42.png",
+    "title": "Make a new Cascade setup the default"
+  },
+  "a43": {
+    "build": "GoSync dev-4354a7 (commit 4354a783626e1c2bf7a8a317dcbce1eacd35e7c5)",
+    "bytes": 85090,
+    "duration_ms": 12000,
+    "frames": 5,
+    "gif": "a43.gif",
+    "id": "A43",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "a21e0e9305f2ad5ff48c8440c6581e3be9d1e6be1410593cd197e75bd7c53836",
+    "prerequisite": "Open `gosync --setup` with an existing default. This example uses another Solo profile.",
+    "result": "The new profile opens for this session. **Esc** on the saved screen would have left it closed. The next ordinary launch uses the original default.",
+    "sha256": "7010d5f01886ac5ecb5606610e6c8c170d3f195022e8255a6af0f5cd923f1d2c",
+    "steps": [
+      {
+        "key": "Enter",
+        "text": "Review the separate setup."
+      },
+      {
+        "key": "a",
+        "text": "Save it. The previous default is still selected."
+      },
+      {
+        "key": "c",
+        "text": "Show the optional command for scripts."
+      },
+      {
+        "key": "c",
+        "text": "Hide the command. You can open the profile from here."
+      },
+      {
+        "key": "o",
+        "text": "Open once and leave the default alone."
+      }
+    ],
+    "still": "a43.png",
+    "title": "Open a second profile once"
   },
   "b01": {
     "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",

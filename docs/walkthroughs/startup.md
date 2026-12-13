@@ -48,6 +48,9 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Join a trusted Folder Sync group](#a38)
 - [Save a second profile from Settings](#a39)
 - [Set up a private Cascade receiver](#a40)
+- [Switch from Solo to a saved Cascade profile](#a41)
+- [Make a new Cascade setup the default](#a42)
+- [Open a second profile once](#a43)
 
 <a id="a01"></a>
 
@@ -1206,10 +1209,10 @@ Open the terminal on an existing profile. Use a separate local folder for the ne
 6. **Ctrl+U** · Clear the proposed folder.
 7. **Paste** · Use a separate download folder.
 8. **Enter × 2** · Finish editing and review the new profile.
-9. **a** · Save and note the command for opening this profile.
-10. **Enter** · Return to Settings on the original peer.
+9. **a** · Save the profile. Enter would open it now and make it the default.
+10. **Esc** · Keep the original default and return to Settings.
 
-The existing peer and its default stayed unchanged. The saved screen gives the exact command to open the new profile.
+The existing peer and its default stayed unchanged. Press **p** in Settings to review and switch to this saved profile later.
 
 <a id="a40"></a>
 
@@ -1232,3 +1235,59 @@ Use `gosync --setup` on a fresh profile. For a private Named LAN, share one stro
 9. **a** · Apply and connect to the receiving service.
 
 The private service stays running when the terminal closes. Setup leaves login items unchanged. Choose **Send only** on a temporary sender and enter the same password. The shell prompt for `--network -` calls it a shared network phrase.
+
+<a id="a41"></a>
+
+## Switch from Solo to a saved Cascade profile
+
+[Play 20 s GIF](../media/walkthroughs/a41.gif) · [Full-size still](../media/walkthroughs/a41.png)
+
+Cascade was saved earlier. GoSync still opens on Solo. Studio is receiving on the same private network as the saved profile.
+
+[![Switch from Solo to a saved Cascade profile](../media/walkthroughs/a41.png)](../media/walkthroughs/a41.gif)
+
+1. **Solo** · Local downloads only means discovery is off.
+2. **F2** · Open the menu.
+3. **4** · Open Settings.
+4. **↑ × 2** · Highlight Connection details.
+5. **Enter** · Check the active network. Discovery is off on Solo.
+6. **p** · Open saved profiles here or directly from Settings.
+7. **↓** · Highlight Cascade. Check its network and folder.
+8. **Enter** · Review the device and who can connect.
+9. **a** · Make Cascade the default and find Studio.
+
+Studio appeared without re-entering a password or creating another profile. The wizard also opens this list with **p**. Use **↑↓** or **j/k** to select, **Esc**, **←** or **Backspace** to go back, and **q** or **Ctrl+C** to cancel. A manually stopped peer requires **Restart & make default**.
+
+<a id="a42"></a>
+
+## Make a new Cascade setup the default
+
+[Play 12 s GIF](../media/walkthroughs/a42.gif) · [Full-size still](../media/walkthroughs/a42.png)
+
+In `gosync --setup`, choose Cascade, the same private password as Studio and **Send only**. Review with Enter.
+
+[![Make a new Cascade setup the default](../media/walkthroughs/a42.png)](../media/walkthroughs/a42.gif)
+
+1. **Review** · Check Named LAN, the role and the folder.
+2. **a** · Save Cascade alongside Solo.
+3. **Enter** · Open Cascade now and use it on future launches.
+
+Studio appeared automatically. Plain `gosync` will open this Cascade profile. To keep Solo as the default, press **Esc** on the saved screen instead.
+
+<a id="a43"></a>
+
+## Open a second profile once
+
+[Play 12 s GIF](../media/walkthroughs/a43.gif) · [Full-size still](../media/walkthroughs/a43.png)
+
+Open `gosync --setup` with an existing default. This example uses another Solo profile.
+
+[![Open a second profile once](../media/walkthroughs/a43.png)](../media/walkthroughs/a43.gif)
+
+1. **Enter** · Review the separate setup.
+2. **a** · Save it. The previous default is still selected.
+3. **c** · Show the optional command for scripts.
+4. **c** · Hide the command. You can open the profile from here.
+5. **o** · Open once and leave the default alone.
+
+The new profile opens for this session. **Esc** on the saved screen would have left it closed. The next ordinary launch uses the original default.

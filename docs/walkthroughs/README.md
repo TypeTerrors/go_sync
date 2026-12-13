@@ -18,6 +18,7 @@ On fresh profiles, run `gosync --service` on the receivers and `gosync` on the s
 | I want to… | Start here |
 | --- | --- |
 | Set up this device | [Solo](startup.md#a11) · [Cascade](startup.md#a36) · [Folder Sync](startup.md#a37) · [Join Folder Sync](startup.md#a38) · [Add a profile](startup.md#a39) |
+| Switch profiles | [Use a saved Cascade profile](startup.md#a41) · [Make a new setup the default](startup.md#a42) · [Open once](startup.md#a43) |
 | Deliver one job to two folders | [Choose receivers](receiving.md#d43) · [Review destination rows](receiving.md#d44) |
 | Manage another device | [Grant access](receiving.md#d45) · [Change receiving](receiving.md#d47) · [Choose an inbox](receiving.md#d48) · [Recover locally](../PEER_SETTINGS.md#recover-locally) |
 | Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |

@@ -16,6 +16,7 @@ Run `gosync --setup` in a terminal. It starts on **Solo**. You can compare the t
 2. Use **↑↓** or **j/k** to move the cursor. **●** marks the selected answer. Press **Space** or **e** to select an answer, switch **Group** between create and join, or edit a field. **Ctrl+U** clears an editor. **Enter** keeps the edit and **Esc** discards it.
 3. Press **Enter** to review. If the cursor is on an unselected answer, the first **Enter** selects it. Use **↑↓** to scroll through a long review. **Esc** or **Backspace** returns to the choices. **q** or **Ctrl+C** cancels from review.
 4. Check the participants, role and folder. Only **a** on the summary applies the draft. For open sharing the action reads **Apply Open LAN**. Setup never installs a system service or login item.
+5. If you already have a profile, saving Solo or Cascade offers **Enter → Use now & make default**. Choose **Esc** to keep using your previous profile. [Watch the choice](walkthroughs/startup.md#a42).
 
 A 96 × 28 terminal shows the full layout. The minimum is 72 × 20. Press **m** to switch between still and animated examples. For a static preview from the beginning, run `GOSYNC_REDUCED_MOTION=1 gosync --setup`. **F1** in the main app still opens the read-only tour.
 
@@ -94,9 +95,26 @@ Edits can propagate while devices are online. Wait for convergence before switch
 
 ## Existing profiles and recovery
 
-**F2 → 4 Settings → Setup wizard** [saves a separate profile](walkthroughs/startup.md#a39). It leaves the active terminal and service running as before. `gosync --setup` also saves separately if a profile exists. Use a dedicated folder and the command shown after saving. Use `gosync --status` to check the active host. Starting a second service can require a separate port.
+### Switch from Solo to a saved Cascade profile
 
-To change your default deliberately, run `gosync peer select --profile DIR` for a downloads profile or `gosync peer select --config FILE` for a Folder Sync workspace. Select your previous path again to switch back. Already-running processes keep their own jobs. Stop unwanted hosts using their original supervisor or [peer controls](INSTALLING.md#start-a-peer). Never copy a live identity between devices.
+**Local downloads only** with **Discovery Off** means the active profile is local, even if you saved Cascade earlier. **Send only** is a separate choice. A Cascade sender discovers receiving services and skips incoming downloads.
+
+1. Open **F2 → 4 Settings**. On a Mac, use **Fn + F2** if F2 changes the screen brightness.
+2. Press **p** for **Saved profiles** in Settings or **Connection details**. Select **Cascade** with **↑↓**. Check the network, role, folder and device ID. Match the receiver’s network. Only use **Open LAN** if you trust everyone on every connected network.
+3. Press **Enter** to review. Press **a** for **Use now & make default**. If an unfinished transfer triggers a warning, **Keep running** cancels the switch. You can try again after the transfer finishes.
+4. Check **Settings → Connection details** for your network and **Automatic · mDNS** on a LAN profile. Open **Ctrl+P** from Search to see peers. The next `gosync` opens the selected profile. Repeat the steps to return to Solo.
+
+[![Select a saved Cascade profile from Settings](media/walkthroughs/a41.png)](media/walkthroughs/a41.gif)
+
+**No Cascade entry yet?** Open **Settings → Setup wizard → 2 Cascade**. Pick your network and role, then **Enter** to review, **a** to save and **Enter** to switch. Use **Send only** on a laptop that should send its own downloads. Keep **Send and receive automatically** on a computer that should receive them after its terminal closes.
+
+### Keep or reopen a separate profile
+
+**Esc** on the saved screen [keeps the current default](walkthroughs/startup.md#a39). From `gosync --setup`, **o** [opens the new profile once](walkthroughs/startup.md#a43) and **c** reveals the optional shell command. A receiving service you open can keep running after the terminal closes. **p** in the setup wizard also opens saved profiles. A deliberately stopped peer asks you to **Restart & make default** before it starts again.
+
+Switching changes the default for future launches. It leaves existing services, other windows, login items, files and download histories alone. Use a separate folder for each profile. A terminal opened from an already running tray follows that tray’s peer. Reopen the tray to pick up a new default.
+
+The picker lists Solo and Cascade profiles saved by GoSync. Folder Sync keeps its separate setup and start controls. An explicit terminal default takes precedence over a saved workspace when you type `gosync` interactively. Use `gosync --config FILE` to start that workspace. Scripts can still use `gosync peer select --profile DIR` or `gosync peer select --config FILE` for other initialized paths. Stop unwanted hosts using their original supervisor or [peer controls](INSTALLING.md#start-a-peer). Never copy a live identity between devices.
 
 If GoSync reports a saved profile is missing its group, leave the settings and data intact. Restore this device’s original `group` directory from a trusted backup while stopped, or run `gosync --setup` to save a separate profile. GoSync refuses to replace a missing group with a fresh identity.
 

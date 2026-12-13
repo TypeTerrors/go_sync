@@ -125,7 +125,7 @@ def sources(binary, topic):
 
 
 def record(binary, topic):
-    if topic in ("A36", "A37", "A38", "A39", "A40"):
+    if topic in ("A36", "A37", "A38", "A39", "A40", "A41", "A42", "A43"):
         from setup_clips import wizard
         wizard(binary,topic)
     elif topic in ("D43", "D44", "D45", "D46", "D47", "D48", "D49", "D50", "D51"):
