@@ -27,7 +27,7 @@ gosync --status [--json]     Inspect the selected peer without starting it
 
 gosync --mode=terminal       Open search and transfers on this peer
 gosync --mode=terminal --network -    Set the shared LAN phrase privately
-    [--lan-interface NAME]            Limit Named LAN discovery and peer traffic to one interface
+    [--lan-interface NAME]            Use one interface for Named LAN discovery and transfers
 gosync peer interfaces               List eligible interfaces without starting a peer
 gosync --mode=terminal --setup        Optional local-only or invitation setup
 gosync --mode=desktop        Open the installed native tray
