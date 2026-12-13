@@ -83,19 +83,16 @@ The solo test uses a temporary home, an explicit profile and a fresh Named LAN p
 
 Use a disposable, unprivileged account, the [terminal dependencies](demo/session-requirements.txt) and a matching CLI. The following checks work without a second machine. Each run creates a new invitation group, private homes and a local HTTP fixture. Commands select the test profiles explicitly. A missing identity, an unexpected network or a stopped peer aborts the operation. These tests use loopback addresses, disable multicast and disable the torrent DHT. The optional Linux discovery case runs only on the isolated test interface.
 
+From a checkout with the Go dependencies cached, run the storage checks with the extracted CLI. The script prints the binary revision and runs the profile guards with Python assertions both enabled and disabled before starting any peers.
+
 ```sh
 cli=/path/to/GoSync/gosync
-python3 -m unittest discover -s integration -p test_storage_lab.py
-go test -race -run 'Test(BlockedInbox|SystemInbox)' ./internal/downloads
-python3 integration/peer_storage.py "$cli"
-python3 integration/peer_picker.py "$cli"
-python3 integration/peer_routes.py "$cli"
-python3 integration/peer_redirect.py "$cli"
+bash integration/check-storage.sh "$cli"
 ```
 
 On macOS the restart test uses a real folder under `/tmp`. GoSync records its `/private/tmp` spelling, keeps the original directory identity and rejects a replacement. The terminal test revokes a folder before confirmation, restarts the origin, and checks that the same job is still blocked. A deliberate correction must make exactly one request and leave a verified copy on each machine.
 
-On Linux, run `docs/demo/isolated.sh python3 integration/peer_routes.py "$cli"` to include private discovery. Use `bash integration/storage_faults.sh "$cli"` for the separate full-disk test in a temporary mount namespace.
+On macOS, run `sh scripts/test-macos-windows.sh` separately from a graphical login to verify the four controller actions and window closure. This AppKit fixture does not start a daemon. On Linux, the storage script uses [isolated.sh](demo/isolated.sh) and includes private discovery. Use `bash integration/storage_faults.sh "$cli"` for the separate full-disk test in a temporary mount namespace.
 
 ## Plex delivery
 
