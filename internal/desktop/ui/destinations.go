@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"os"
 	"slices"
-	"time"
 
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/TypeTerrors/go_sync/internal/control"
@@ -39,7 +38,7 @@ func (a *App) destinations(ctx context.Context) error {
 	c := control.NewClient(control.SocketPath(cfg.StateDir))
 	defer c.Close()
 	request := func(req dm.DestinationRequest) (dm.DestinationBook, error) {
-		call, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		call, cancel := commandContext(ctx)
 		defer cancel()
 		return c.Destinations(call, req)
 	}

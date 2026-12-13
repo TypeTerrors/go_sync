@@ -3,18 +3,89 @@
 package ui
 
 import (
+	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/desktop/controller"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	sm "github.com/TypeTerrors/go_sync/internal/sessionmodel"
 )
+
+type setupProbe struct {
+	command string
+	budget  time.Duration
+}
+
+func (r *setupProbe) Run(ctx context.Context, _ string, args ...string) (string, error) {
+	r.command = args[0]
+	if deadline, ok := ctx.Deadline(); ok {
+		r.budget = time.Until(deadline)
+	}
+	path := args[len(args)-1]
+	state := filepath.Join(path, "state")
+	var response any = control.Activity{PID: 42, StateDir: state}
+	if r.command == "config" {
+		response = configfile.Description{ConfigPath: path, StateDir: state, Folder: filepath.Join(path, "docs")}
+	}
+	out, err := json.Marshal(response)
+	return string(out), err
+}
+
+func TestSetupCommandsGetTheirOwnDeadlineAfterSelection(t *testing.T) {
+	for _, tc := range []struct{ kind, command string }{
+		{"--config", "config"}, {"--profile", "peer"},
+	} {
+		t.Run(tc.kind, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				path := t.TempDir()
+				a := &App{session: controller.NewSession(), initial: []string{tc.kind, path}}
+				defer a.session.Close()
+				r := new(setupProbe)
+				a.client.Run = r
+				finished := make(chan error, 1)
+				a.dialogAction(func(ctx context.Context) error {
+					time.Sleep(3 * time.Minute) // user reviews the choice
+					finished <- a.selectInitialPeer(ctx)
+					return nil
+				})
+				if err := <-finished; err != nil {
+					t.Fatal(err)
+				}
+				if selected, _ := a.selection(); selected != path {
+					t.Fatalf("selected %q, want %q", selected, path)
+				}
+				if r.command != tc.command || r.budget != 2*time.Minute {
+					t.Fatalf("after selection got command %q with %v left", r.command, r.budget)
+				}
+			})
+		})
+	}
+}
+
+func TestCanceledExplicitSetupDoesNotStartDefaultPeerOnRetry(t *testing.T) {
+	a := &App{session: controller.NewSession(), initial: []string{"--setup"}}
+	a.store.Dir = t.TempDir()
+	r := new(setupProbe)
+	a.client.Run = r
+	// Abort the actual native picker before it can open, even on a headless
+	// builder. Neither attempt should reach a host command.
+	a.session.Close()
+	if err := a.selectInitialPeer(a.session.Context); err == nil {
+		t.Fatal("canceled setup selected a peer")
+	}
+	if err := a.startSync(a.session.Context); err == nil || r.command != "" {
+		t.Fatalf("Start bypassed explicit setup after cancellation: %q, %v", r.command, err)
+	}
+}
 
 func TestActivityKeepsDuplicateNamesAndStableLinks(t *testing.T) {
 	a, b := strings.Repeat("a", 32), strings.Repeat("c", 32)

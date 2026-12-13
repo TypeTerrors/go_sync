@@ -96,6 +96,8 @@ func (a *App) handleWindowAction(action string) bool {
 // First launch and Settings share the same ownership checks. Importing a
 // workspace only selects it. Starting it and enabling login are separate.
 func (a *App) selectExisting(ctx context.Context, path string) error {
+	ctx, cancel := commandContext(ctx)
+	defer cancel()
 	if err := a.canChangeFolder(ctx); err != nil {
 		return err
 	}

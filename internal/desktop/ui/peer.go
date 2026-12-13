@@ -24,9 +24,11 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 	// click on Start can still run setup if no profile has been selected.
 	login := len(a.initial) == 1 && a.initial[0] == "--login"
 	setup := len(a.initial) == 1 && a.initial[0] == "--setup"
-	if login || setup {
+	// Keep --setup for a manual retry. Canceling the wizard must never
+	// turn Start into an implicit first launch on Open LAN.
+	if login {
 		a.initial = nil
-	} else if len(a.initial) > 0 {
+	} else if !setup && len(a.initial) > 0 {
 		flag, path := a.initial[0], a.initial[1]
 		switch flag {
 		case "--profile":
@@ -35,11 +37,7 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 			a.selectHost(path, configfile.Description{StateDir: path, ExplicitState: true})
 			return nil
 		case "--config":
-			cfg, err := a.client.Resolve(ctx, path)
-			if err == nil {
-				a.selectHost(path, cfg)
-			}
-			return err
+			return a.selectConfig(ctx, path)
 		}
 	}
 	choices, err := peerprofile.Choices(a.store.Dir)
@@ -61,18 +59,11 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 		for _, item := range choices {
 			labels = append(labels, item.Path())
 		}
-		value, err := zenity.List("Choose the profile for this device. Work on other profiles stays active.", labels, a.options("Choose profile")...)
+		i, err := a.choose("Choose profile", "Choose the profile for this device. Work on other profiles stays active.", labels)
 		if err != nil {
 			return err
 		}
-		if value == "" {
-			return zenity.ErrCanceled
-		}
-		for _, item := range choices {
-			if item.Path() == value {
-				selected = item
-			}
-		}
+		selected = choices[i]
 		if err = peerprofile.Save(a.store.Dir, selected); err != nil {
 			return err
 		}
@@ -83,10 +74,16 @@ func (a *App) selectInitialPeer(ctx context.Context) error {
 		}
 		return a.attachPeer(ctx, selected.Profile, false)
 	}
-	// Never install or wake a permanent folder just because the tray opened.
-	cfg, err := a.client.Resolve(ctx, selected.Config)
+	return a.selectConfig(ctx, selected.Config)
+}
+
+// Never install or wake a permanent folder just because the tray opened.
+func (a *App) selectConfig(ctx context.Context, path string) error {
+	ctx, cancel := commandContext(ctx)
+	defer cancel()
+	cfg, err := a.client.Resolve(ctx, path)
 	if err == nil {
-		a.selectHost(selected.Config, cfg)
+		a.selectHost(path, cfg)
 	}
 	return err
 }
@@ -109,7 +106,10 @@ func (a *App) newPeer(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		if _, err = a.client.Run.Run(ctx, a.client.Binary, "downloads", "join", "--profile", profile, "--identity", dir); err != nil {
+		join, cancel := commandContext(ctx)
+		_, err = a.client.Run.Run(join, a.client.Binary, "downloads", "join", "--profile", profile, "--identity", dir)
+		cancel()
+		if err != nil {
 			return err
 		}
 	case options[3]:
@@ -145,6 +145,8 @@ func profileDescription(path string) configfile.Description {
 // Delegate the startup lock and profile checks to exactly the same CLI as a
 // terminal launch. A deliberate stop is a normal idle state for the tray.
 func (a *App) attachPeer(ctx context.Context, path string, explicit bool, extra ...string) error {
+	ctx, cancel := commandContext(ctx)
+	defer cancel()
 	cfg := profileDescription(path)
 	args := []string{"peer", "attach"}
 	if explicit {

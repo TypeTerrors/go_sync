@@ -78,9 +78,13 @@ func (a *App) question(title, text string) error {
 	}
 	return zenity.Question(text, append(a.options(title), zenity.DefaultCancel())...)
 }
+func commandContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(ctx, 2*time.Minute)
+}
+
 func (a *App) action(fn func(context.Context) error) {
 	a.dialogAction(func(ctx context.Context) error {
-		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		ctx, cancel := commandContext(ctx)
 		defer cancel()
 		return fn(ctx)
 	})
@@ -181,7 +185,7 @@ func (a *App) ready() {
 			}
 		}
 	}()
-	a.action(func(ctx context.Context) error {
+	a.dialogAction(func(ctx context.Context) error {
 		err := a.selectInitialPeer(ctx)
 		if err != nil && !errors.Is(err, zenity.ErrCanceled) {
 			a.setProblem(err)
@@ -196,6 +200,8 @@ func (a *App) selection() (string, configfile.Description) {
 }
 func (a *App) setProblem(err error) { a.mu.Lock(); defer a.mu.Unlock(); a.problem = err.Error() }
 func (a *App) load(ctx context.Context, path string) error {
+	ctx, cancel := commandContext(ctx)
+	defer cancel()
 	cfg, err := a.client.Resolve(ctx, path)
 	if err != nil {
 		return err
@@ -410,7 +416,7 @@ func (a *App) dispatch(action string) {
 			return a.showMessage("Rescan", "Local rescan completed. Peer reconciliation continues in the background.", false)
 		})
 	case "start":
-		a.action(a.startSync)
+		a.dialogAction(a.startSync)
 	case "stop":
 		a.action(a.stopPeer)
 	case "details", "settings":
