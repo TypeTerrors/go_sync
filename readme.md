@@ -33,7 +33,9 @@ The computer starting this download is its **origin**. A fresh terminal alone ru
 | [Cascade](docs/SETUP.md#cascade) | Share downloads automatically on your LAN, with a shared password or by invitation. Each computer keeps its finished copy. |
 | [Folder Sync](docs/walkthroughs/startup.md#a37) | Keep a shared folder up to date across trusted devices. Later edits, renames and deletions travel too. |
 
-[![Cascade sends Guide.pdf to a laptop and a desktop PC while this computer downloads it. Select to compare all three presets.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
+![The setup wizard compares Solo, Cascade and Folder Sync. In Cascade, a laptop and desktop PC receive Guide.pdf as this computer downloads it.](docs/media/walkthroughs/a36.gif)
+
+[Watch the 25-second walkthrough](docs/media/walkthroughs/a36.gif) · [View the Cascade still](docs/media/walkthroughs/a36.png) · [Read the steps](docs/walkthroughs/startup.md#a36)
 
 ### 1. Download a torrent here
 
