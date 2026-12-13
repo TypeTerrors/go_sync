@@ -16,7 +16,9 @@ The remote `feature/cascade-setup-and-routing` head was `22618d0fb18e8b85af3ff78
 | Bundled `gosync` | `03ca7fd1d13bcb8f9a177e0a93726c39d3e660e6e1887df101ea5d6e8761cd3c` |
 | Bundled `gosync-desktop` | `a56f62adbbf66e124d6541b55b87690e12ab5ec9293f3efc681772f23d043eb1` |
 
-The corrected package at `35562cfa16e723a5c8ee700371555432ac59f6a6` built normally in a clean clone. Both binaries reported `dev-35562c`, that full revision and `vcs.modified=false`. The intervening packages below identify where each change was tested. These are local development packages. Signature verification does not establish notarization or a first download through Gatekeeper.
+The corrected package at `35562cfa16e723a5c8ee700371555432ac59f6a6` built normally in a clean clone. Both binaries reported `dev-35562c`, that full revision and `vcs.modified=false`. At `4510aea` the extracted app passed the repeated wizard, transfer, menu and window checks, including Activity and Settings when opened through LaunchServices. The intervening packages below identify where each change was tested. These are local development packages. Signature verification does not establish notarization or a first download through Gatekeeper.
+
+Two clean builds of `4510aea`, one restored from a local Git bundle, produced identical executables and offline guide ZIPs. The desktop ZIP differed even though all 394 entries matched. `ditto` timestamped its generated `__MACOSX` directories independently. The packaging fix normalizes ZIP headers after collecting the native metadata, using the commit time or `SOURCE_DATE_EPOCH`. Applying it to both archives produced identical ZIPs with unchanged entries and modes. Both extracted apps passed strict signature verification. To repeat, build twice from clean copies of the same commit with the same toolchain and umask, compare the two ZIPs with `cmp` and verify the extracted bundle below.
 
 ## Reproduced and corrected
 
@@ -80,7 +82,7 @@ For compatibility add `--previous /path/to/previous/gosync` to `peer_settings.py
 
 For a manual trial, use a fresh test home and `"$CLI" --tray --setup`. Cancel the first sheet, choose **Start GoSync → Use this computer only**, then open Activity and Settings. Paste the URL from `python3 integration/peer_demo.py` into **Search & Download**. Check the two holds, reattachment and digest as described in the [Mac procedure](../demo/MACOS.md). Use only Solo or explicitly provisioned invitation profiles for local checks. Keep the [login matrix](../demo/MACOS.md#test-login-logout-and-windows) separate.
 
-The local Go checks covered module verification, vet, 18 packages under the race detector and three desktop race runs on six packages. The exclusions below keep the live LAN and DHT tests out of this run. Eight build tests and 15 installer tests passed, including native JXA. The Python integration suite passed 19 checks and skipped Linux inotify. The eight storage guard tests also passed under `python3 -O`.
+The local Go checks covered module verification, vet, 18 packages under the race detector and three desktop race runs on six packages. The exclusions below keep the live LAN and DHT tests out of this run. Nine build tests and 15 installer tests passed, including native JXA. The Python integration suite passed 19 checks and skipped Linux inotify. The eight storage guard tests also passed under `python3 -O`.
 
 ```sh
 go mod verify

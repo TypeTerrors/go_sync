@@ -10,7 +10,36 @@ import zipfile
 from pathlib import Path
 
 from build_version import PACKAGE, ROOT, git, ldflags, metadata, verify_binary
+from package_macos import normalize_archive
 from package_notices import go_license
+
+
+class DesktopArchiveTests(unittest.TestCase):
+    def test_ditto_times_and_order_vary_but_modes_and_forks_survive(self):
+        files = [
+            ("GoSync.app/", 0o40755, b""),
+            ("GoSync.app/Contents/MacOS/gosync", 0o100755, b"executable"),
+            ("GoSync.app/Contents/_CodeSignature/CodeResources", 0o100644, b"signature"),
+            ("__MACOSX/GoSync.app/Contents/MacOS/._gosync", 0o100644, b"fork"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            source, result = Path(tmp) / "native.zip", Path(tmp) / "app.zip"
+            archives = []
+            for day, sequence in enumerate((files, reversed(files)), 1):
+                with zipfile.ZipFile(source, "w") as native:
+                    for name, mode, data in sequence:
+                        info = zipfile.ZipInfo(name, (2026, 12, day, 15, 0, 0))
+                        info.extra = b"UX\x08\x00" + bytes([day]) * 8
+                        info.external_attr = mode << 16
+                        native.writestr(info, data)
+                normalize_archive(source, result, "1735689600")
+                archives.append(result.read_bytes())
+            self.assertEqual(*archives)
+            with zipfile.ZipFile(result) as output:
+                for name, mode, data in files:
+                    self.assertEqual(output.read(name), data)
+                    self.assertEqual(output.getinfo(name).external_attr >> 16, mode)
+                    self.assertEqual(output.getinfo(name).date_time, (2025, 1, 1, 0, 0, 0))
 
 
 class PackageNoticeTests(unittest.TestCase):

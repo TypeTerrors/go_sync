@@ -68,6 +68,8 @@ Description: GoSync desktop tray and synchronization daemon
     subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(package),
                     f"dist/gosync-desktop-linux-{arch}.deb"], check=True, env=env)
 elif system == "darwin":
+    from package_macos import package_app
+
     app = stage / "GoSync.app"
     if app.exists():
         shutil.rmtree(app)
@@ -106,7 +108,7 @@ elif system == "darwin":
         subprocess.run(["codesign", "--force", "--sign", "-", "--timestamp=none", str(target)], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
     subprocess.run(["plutil", "-lint", str(app / "Contents/Info.plist")], check=True)
-    subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(app),
-                    f"dist/gosync-desktop-darwin-{arch}.zip"], check=True)
+    package_app(app, pathlib.Path(f"dist/gosync-desktop-darwin-{arch}.zip"),
+                os.getenv("SOURCE_DATE_EPOCH", epoch))
 else:
     raise SystemExit("Unsupported platform: " + system)
