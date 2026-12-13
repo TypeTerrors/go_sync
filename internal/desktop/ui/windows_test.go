@@ -3,13 +3,65 @@
 package ui
 
 import (
+	"context"
+	"errors"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/TypeTerrors/go_sync/internal/configfile"
+	"github.com/TypeTerrors/go_sync/internal/desktop/controller"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	"github.com/TypeTerrors/go_sync/internal/telemetry"
 )
+
+func TestDestinationDialogWaitsForUserAndStopsWithTray(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a := &App{session: controller.NewSession()}
+		defer a.session.Close()
+		finished := make(chan error, 1)
+		a.dialogAction(func(ctx context.Context) error {
+			// Leave the folder picker open well past the usual RPC budget.
+			time.Sleep(3 * time.Minute)
+			if err := ctx.Err(); err != nil {
+				finished <- err
+				return nil
+			}
+			<-ctx.Done()
+			finished <- ctx.Err()
+			return nil
+		})
+		time.Sleep(4 * time.Minute)
+		if !a.busy.Load() {
+			t.Fatalf("selection expired before the user returned: %v", <-finished)
+		}
+		a.session.Close()
+		synctest.Wait()
+		if err := <-finished; !errors.Is(err, context.Canceled) || a.busy.Load() {
+			t.Fatalf("closing the tray left the dialog running: %v", err)
+		}
+	})
+}
+
+func TestBackgroundActionStillHasDeadline(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a := &App{session: controller.NewSession()}
+		defer a.session.Close()
+		finished := make(chan error, 1)
+		a.action(func(ctx context.Context) error {
+			<-ctx.Done()
+			finished <- ctx.Err()
+			return nil
+		})
+		time.Sleep(3 * time.Minute)
+		if a.busy.Load() {
+			t.Fatal("background action ran past its deadline")
+		}
+		if err := <-finished; !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatal(err)
+		}
+	})
+}
 
 func TestWindowRowsDistinguishLiveHistoricalAndPayload(t *testing.T) {
 	now := time.Now()

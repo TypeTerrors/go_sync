@@ -47,7 +47,7 @@ func (a *App) handleWindowAction(action string) bool {
 	}
 	switch action {
 	case "destinations":
-		a.action(a.destinations)
+		a.dialogAction(a.destinations)
 		return true
 	case "incoming-folder":
 		a.action(a.openReceiveFolder)

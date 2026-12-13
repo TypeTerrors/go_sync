@@ -79,14 +79,22 @@ func (a *App) question(title, text string) error {
 	return zenity.Question(text, append(a.options(title), zenity.DefaultCancel())...)
 }
 func (a *App) action(fn func(context.Context) error) {
+	a.dialogAction(func(ctx context.Context) error {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		return fn(ctx)
+	})
+}
+
+// A user may spend minutes in a folder picker. Keep the busy guard and tray
+// cancellation active throughout, and bound each peer call separately.
+func (a *App) dialogAction(fn func(context.Context) error) {
 	if !a.busy.CompareAndSwap(false, true) {
 		return
 	}
 	go func() {
 		defer a.busy.Store(false)
-		ctx, cancel := context.WithTimeout(a.session.Context, 2*time.Minute)
-		defer cancel()
-		if err := fn(ctx); err != nil && !errors.Is(err, zenity.ErrCanceled) && a.session.Context.Err() == nil {
+		if err := fn(a.session.Context); err != nil && !errors.Is(err, zenity.ErrCanceled) && a.session.Context.Err() == nil {
 			_ = a.showMessage("Could not complete action", err.Error(), true)
 		}
 	}()

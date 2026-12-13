@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"time"
 
 	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/TypeTerrors/go_sync/internal/control"
@@ -37,7 +38,12 @@ func (a *App) destinations(ctx context.Context) error {
 	}
 	c := control.NewClient(control.SocketPath(cfg.StateDir))
 	defer c.Close()
-	book, err := c.Destinations(ctx, dm.DestinationRequest{Action: "list"})
+	request := func(req dm.DestinationRequest) (dm.DestinationBook, error) {
+		call, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		return c.Destinations(call, req)
+	}
+	book, err := request(dm.DestinationRequest{Action: "list"})
 	if err != nil {
 		return err
 	}
@@ -97,10 +103,13 @@ func (a *App) destinations(ctx context.Context) error {
 		return err
 	}
 	current, err := a.readPeer(ctx, cfg)
-	if err != nil || current.Downloads.Device.ID != book.Device.ID {
+	if err != nil {
+		return fmt.Errorf("could not verify the peer before saving: %w", err)
+	}
+	if current.Downloads.Device.ID != book.Device.ID {
 		return errors.New("peer changed while editing, open Settings again")
 	}
-	saved, err := c.Destinations(ctx, req)
+	saved, err := request(req)
 	if err != nil {
 		return err
 	}
