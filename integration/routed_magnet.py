@@ -11,7 +11,8 @@ from peer_automatic import connected
 from peer_lab import Lab, until
 from peer_roles import quit_terminal, status, stopped
 from peer_sources import MAC, SourceLab, check_album, current_job, seeder
-from selected_receivers import DOWN, ESC, key, review_pair
+from selected_receivers import ESC, key, review_pair
+from setup_wizard import named_draft
 
 
 def digests(folder):
@@ -32,10 +33,7 @@ def routed_magnet(binary):
             assert host["lan"] == "named" and host["role"] == "service"
         with Lab.terminal(lab, MAC, "--setup") as ui:
             ui.wait("Setup wizard")
-            key(ui, "2", "Send only")
-            key(ui, DOWN * 2 + " ", "Private phrase")
-            key(ui, lab.phrase + "\r\r", "Review setup")
-            assert lab.phrase.encode() not in ui.raw
+            named_draft(ui, lab.phrase, sender=True)
             key(ui, "a", "Search or paste")
             origin = status(lab, MAC)
             assert origin["role"] == "interactive" and origin["lan"] == "named"

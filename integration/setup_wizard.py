@@ -65,13 +65,22 @@ def preview_and_solo(binary):
         with lab.terminal(name, "--setup", cols=72, rows=20) as ui:
             ui.wait("Use this computer only")
             no_peer(lab, name, ui)
-            press(ui, RIGHT, "NAS → Movies")
-            assert "Mini → TV" in ui.text() and "Named LAN" in ui.text()
+            press(ui, RIGHT, "Desktop PC")
+            assert "Laptop" in ui.text() and "● Everyone on my LAN" in ui.text()
+            assert "Each computer keeps a copy." in ui.text()
+            assert "● Send and receive automatically" in ui.text()
             before = ui.text()
             ui.wait(lambda screen: screen != before)
             press(ui, RIGHT, "Deletions sync too")
-            press(ui, LEFT, "Origin for this download")
-            press(ui, "\r", "Set a private phrase")
+            press(ui, LEFT, "Each computer keeps a copy.")
+            press(ui, "\r", "Apply Open LAN")
+            assert "automatically accept files" in ui.text()
+            no_peer(lab, name, ui)
+            press(ui, ESC, "Who can participate?")
+            press(ui, DOWN * 5 + " \r", "You approve each job")
+            no_peer(lab, name, ui)
+            press(ui, ESC, "Ask before receiving")
+            press(ui, "2" + DOWN + " \r", "Set a shared password")
             no_peer(lab, name, ui)
             press(ui, "1\r", "Review setup")
             press(ui, "\r", "Apply")
@@ -97,7 +106,7 @@ def preview_and_solo(binary):
             assert Path(lab.downloads(name, "list")["folder"]) == expected
             press(ui, F2 + "4", "Setup wizard")
             press(ui, UP + "\r", "Use this computer only")
-            press(ui, "2", "NAS → Movies")
+            press(ui, "2", "Desktop PC")
             press(ui, ESC, "Settings   /   This device")
             assert not list(lab.profile(name).parent.glob("profile-*"))
             press(ui, "\r", "Use this computer only")
@@ -185,6 +194,30 @@ def saved_command(screen, home):
     return shlex.split(invoke.replace('"$HOME"', shlex.quote(str(home))))
 
 
+def named_draft(ui, phrase, *, sender):
+    press(ui, "2", "Who can participate?")
+    press(ui, DOWN + " ", "● Computers with a shared password")
+    press(ui, DOWN * 2 + " ", "Shared password")
+    ui.send(phrase, 0.1)
+    assert phrase.encode() not in ui.raw
+    press(ui, "\r", "› Password")
+    if sender:
+        press(ui, DOWN * 2 + " ", "● Send only")
+    press(ui, "\r", "Review setup")
+    assert "Named LAN" in ui.text() and "Apply Open LAN" not in ui.text()
+    assert ("Send only" if sender else "Send and receive automatically") in ui.text()
+    assert phrase.encode() not in ui.raw
+
+
+def exit_sender(ui, peer):
+    # The short-lived host can still be draining its control socket after
+    # the terminal exits. Wait for that exact socket before probing status.
+    control = Path(peer["socket"])
+    assert control.is_socket()
+    quit_terminal(ui)
+    until("sender closed", lambda: not os.path.lexists(control), 7)
+
+
 def cascade(binary):
     with Lab(binary) as lab:
         phrase = secrets.token_hex(28)
@@ -192,14 +225,7 @@ def cascade(binary):
         for name in ("Vault", "Origin"):
             with lab.terminal(name, "--setup") as ui:
                 ui.wait("Setup wizard")
-                press(ui, "2", "NAS → Movies")
-                if name == "Vault":
-                    press(ui, " ", "Receive automatically")
-                press(ui, DOWN * 2 + " ", "Private phrase")
-                ui.send(phrase, 0.1)
-                assert phrase.encode() not in ui.raw
-                press(ui, "\r\r", "Review setup")
-                assert phrase.encode() not in ui.raw
+                named_draft(ui, phrase, sender=name == "Origin")
                 no_peer(lab, name, ui)
                 press(ui, "a", "Search or paste")
                 current = status(lab, name)
@@ -237,6 +263,7 @@ def cascade(binary):
                     job = lab.downloads(name, "list")["jobs"][0]["id"]
                     lab.verify(job, "Origin", "Vault")
                     ui.wait("Safe to disconnect", 18)
+                    exit_sender(ui, current)
                 assert phrase.encode() not in ui.raw
         stopped(lab, "Origin")
         assert status(lab, "Vault")["running"]
@@ -260,6 +287,7 @@ def cascade(binary):
             restored = status(lab, "Origin")
             assert restored["lan"] == "named"
             assert restored["downloads"]["device"]["id"] == owner
+            exit_sender(ui, restored)
         stopped(lab, "Origin")
         print(
             "PASS · incomplete profile refused by launcher and host, restored private ID retained"
@@ -267,7 +295,30 @@ def cascade(binary):
 
 
 def loopback_cascade(binary):
-    """Save two additional private profiles before starting either peer."""
+    """Save private profiles without discovery, then exercise invited peers."""
+    with Lab(binary) as lab:
+        lab.setup(["Origin", "Vault"])
+        phrase = secrets.token_hex(28)
+        keys = []
+        for name in ("Origin", "Vault"):
+            with lab.terminal(name, "--setup") as ui:
+                ui.wait("Setup wizard")
+                named_draft(ui, phrase, sender=name == "Origin")
+                press(ui, "a", "previous profile")
+                ui.send(ESC, 0)
+                assert ui.process.wait(timeout=5) == 0
+                assert phrase.encode() not in ui.raw
+            (profile,) = lab.profile(name).parent.glob("profile-*")
+            lan = json.loads((profile / "group/lan.json").read_text())
+            opts = json.loads((profile / "host-options.json").read_text())
+            assert lan["mode"] == "named" and lan["key"]
+            keys.append(lan["key"])
+            assert opts.get("receive-mode") == ("automatic" if name == "Vault" else None)
+            assert not (profile / "state").exists()
+            assert not status(lab, name)["running"]
+        assert keys[0] == keys[1]
+        print("PASS · matching masked passwords, separate saved roles, no service started")
+
     with Lab(binary) as lab, ExitStack() as cleanup:
         lab.setup(["Origin", "Vault"])
         profiles = {}
@@ -276,14 +327,16 @@ def loopback_cascade(binary):
             # launching, then supply explicit invitation and network flags.
             with lab.terminal(name, "--setup") as ui:
                 ui.wait("Setup wizard")
-                press(ui, "2", "NAS → Movies")
+                press(ui, "2", "Desktop PC")
+                press(ui, DOWN * 2 + " ", "Create a group")
                 if name == "Vault":
-                    press(ui, " ", "Receive automatically")
-                press(ui, DOWN + " ", "Create a group")
-                if name == "Vault":
-                    press(ui, " ", "Join a group")
+                    press(ui, DOWN + " ", "Join a group")
                     press(ui, DOWN + " ~/Invitation\r", "~/Invitation")
+                    press(ui, DOWN * 3 + " ", "● Ask before receiving")
+                else:
+                    press(ui, DOWN * 3 + " ", "● Send only")
                 press(ui, "\r", "Create a separate profile")
+                assert "Only devices with an identity" in ui.text()
                 press(ui, "a", "previous profile")
                 (profile,) = lab.profile(name).parent.glob("profile-*")
                 mode = "--service" if name == "Vault" else "--mode=terminal"
@@ -313,6 +366,8 @@ def loopback_cascade(binary):
             assert peer["running"] and not peer["discovery"] and not peer.get("lan")
             assert peer["group"] and not peer["insecure"]
             assert peer["role"] == "service" and peer["downloads"]["device"]["name"] == name
+            if name == "Vault":
+                assert peer["downloads"]["device"]["mode"] == "manual"
             services[name] = peer
         assert services["Origin"]["group"] == services["Vault"]["group"]
         receiver = services["Vault"]["downloads"]["device"]["id"]
@@ -321,21 +376,24 @@ def loopback_cascade(binary):
             ui.wait("1 peer online")
             press(ui, lab.feed.url("Study") + "\r", "Study.bin")
 
-            def completed(name):
+            def job_in(name, state):
                 view = lab.command(name, "downloads", "list", "--profile", profiles[name])
-                return next((job for job in view["jobs"] or [] if job["state"] == "complete"), None)
+                return next((job for job in view["jobs"] or [] if job["state"] == state), None)
 
-            origin = until("origin complete", lambda: completed("Origin"))
-            vault = until("receiver complete", lambda: completed("Vault"))
+            offer = until("manual offer", lambda: job_in("Vault", "offered"))
+            assert not any(p["verified_bytes"] for p in offer["progress"] if p["id"] != offer["origin"])
+            lab.command("Vault", "downloads", "accept", offer["id"], "--profile", profiles["Vault"])
+            origin = until("origin complete", lambda: job_in("Origin", "complete"))
+            vault = until("receiver complete", lambda: job_in("Vault", "complete"))
             assert origin["id"] == vault["id"]
             assert origin["sha256"] == vault["sha256"] == lab.feed.digest()
             for name, job in (("Origin", origin), ("Vault", vault)):
                 path = Path(job["path"]).resolve(strict=True)
                 assert path.is_relative_to(lab.home(name).resolve(strict=True))
                 assert sha256(path.read_bytes()).hexdigest() == lab.feed.digest()
-            until("signed receipt", lambda: completed("Origin")["delivery"].get("holders") == [receiver])
+            until("signed receipt", lambda: job_in("Origin", "complete")["delivery"].get("holders") == [receiver])
             assert sum(lab.feed.hits.values()) == 1
-        print("PASS · Cascade create and join, saved commands, two verified copies, signed receipt and one GET")
+        print("PASS · Cascade create and join, manual approval, two verified copies, signed receipt and one GET")
 
 
 def sync(binary, *, loopback=False):

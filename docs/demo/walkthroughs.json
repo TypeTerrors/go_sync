@@ -365,10 +365,10 @@
     "title": "Run under a foreground supervisor"
   },
   "a08": {
-    "build": "GoSync dev-e0b1ec (commit e0b1ec1157be6f0dc0ef2060416d4c97efae118d)",
-    "bytes": 213037,
-    "duration_ms": 22300,
-    "frames": 10,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 257452,
+    "duration_ms": 24700,
+    "frames": 11,
     "gif": "a08.gif",
     "id": "A08",
     "pixels": [
@@ -376,10 +376,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f70af87d49e4d70fcdd9f6aa5aef4e44446844676ef8b728e927c256fa8af34b",
-    "prerequisite": "Run `gosync --setup` on a new profile.",
+    "poster_sha256": "80de4743c8a98d5dec9f98876610a20c790a91a781b7e43ce8c58b8937aaebdc",
+    "prerequisite": "Run `gosync --setup` on a new profile. Use invitations only for individual device identities. Automatic LAN sharing and shared passwords skip this step.",
     "result": "Atlas now owns this group. Issue a separate invitation for each additional device.",
-    "sha256": "0e4727327b6bbf68a7f201602aacfe01efe40525500936e5b1f5571c7cbbc50b",
+    "sha256": "c854c353173b6d59d8e1e7c465d435f24183860edadbfd8f266a68a91b0bc9e0",
     "steps": [
       {
         "key": "Start",
@@ -390,12 +390,20 @@
         "text": "Choose Cascade for independent copies on other computers."
       },
       {
-        "key": "↓",
-        "text": "Highlight the trust method."
+        "key": "↓ × 2",
+        "text": "Highlight individually invited computers."
       },
       {
         "key": "Space",
-        "text": "Choose an invitation group instead of a shared phrase."
+        "text": "Choose invitations. Keep Create a group on the first computer."
+      },
+      {
+        "key": "↓ × 3",
+        "text": "Highlight Send only for this temporary sender."
+      },
+      {
+        "key": "Space",
+        "text": "Select Send only. Other computers can still receive files."
       },
       {
         "key": "Enter",
@@ -406,12 +414,8 @@
         "text": "Apply and open this computer as a sender."
       },
       {
-        "key": "F2",
-        "text": "Open the menu to find Settings."
-      },
-      {
-        "key": "4",
-        "text": "Open Settings on the send-only terminal."
+        "key": "F2 4",
+        "text": "Open the menu and choose Settings on the sender."
       },
       {
         "key": "↓",
@@ -423,11 +427,11 @@
       }
     ],
     "still": "a08.png",
-    "title": "Create a trusted group"
+    "title": "Create an invitation-only group"
   },
   "a09": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 47512,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 47363,
     "duration_ms": 12020,
     "frames": 4,
     "gif": "a09.gif",
@@ -437,10 +441,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "d4f41683bff5189ce0ed9fd302af96cd76d7c57543b87f96351c9566bff171ec",
-    "prerequisite": "Use the computer that created the group. Each new device needs its own invitation.",
+    "poster_sha256": "ad18d06cfb3529d3db181824ed0253f7da1116dcffd9126ca81365c688e02156",
+    "prerequisite": "Only invitation groups need this step. Skip it for Open LAN or a shared password. Run on the computer that created the invitation group.",
     "result": "The invitation contains a private device key. Never share it with another device or send the group authority. Remove transport copies after enrolling Studio.",
-    "sha256": "e7627bbbcfb3b27b5f75e54c069eac7282cf334fdd4d8be8fad7366b5e05b598",
+    "sha256": "98c46b07bf569488dc5ac1d0732cb8fda3f62d0e340e8d1358affda0b0bab2bd",
     "steps": [
       {
         "command": "gosync peer status",
@@ -463,12 +467,12 @@
       }
     ],
     "still": "a09.png",
-    "title": "Invite a device to your group"
+    "title": "Issue a private invitation"
   },
   "a10": {
-    "build": "GoSync dev-e0b1ec (commit e0b1ec1157be6f0dc0ef2060416d4c97efae118d)",
-    "bytes": 195821,
-    "duration_ms": 24400,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 256998,
+    "duration_ms": 24700,
     "frames": 11,
     "gif": "a10.gif",
     "id": "A10",
@@ -477,10 +481,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "93c48ac9638e898335ec924e669a3cb1a6b23076c9c40e7a4ca108b58e6c2d68",
-    "prerequisite": "Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.",
+    "poster_sha256": "f45947f5fc51a04507eb85d983493d6fae047294fe84aecc4a693cd41d76ade5",
+    "prerequisite": "Only for invitation groups. Transfer this computer’s invitation privately and confirm the issuer. Open LAN and shared passwords skip this step.",
     "result": "Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.",
-    "sha256": "2498ff16cb6e84317231ff54a6f6151b23a250b304d024f16616d40e51a76184",
+    "sha256": "136ddb08ab169de46781e8c5b83577773c795ceb55030709d65ad22138b5b136",
     "steps": [
       {
         "key": "Start",
@@ -488,27 +492,27 @@
       },
       {
         "key": "2",
-        "text": "Choose Cascade. This computer will start downloads."
+        "text": "Choose Cascade. Keep automatic sending and receiving."
       },
       {
-        "key": "↓",
-        "text": "Highlight Trust."
+        "key": "↓ × 2",
+        "text": "Highlight individually invited computers."
       },
       {
         "key": "Space",
-        "text": "Move past Named LAN."
+        "text": "Select the advanced invitation option."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Group."
       },
       {
         "key": "Space",
         "text": "Choose Join a group."
       },
       {
-        "key": "↓",
-        "text": "Choose Invitation."
-      },
-      {
-        "key": "Space",
-        "text": "Edit the directory path."
+        "key": "↓ Space",
+        "text": "Move to Invitation and edit the directory path."
       },
       {
         "key": "Paste",
@@ -520,7 +524,7 @@
       },
       {
         "key": "a",
-        "text": "Apply the settings and start the sender."
+        "text": "Start this computer’s receiving service."
       },
       {
         "key": "Ctrl+P",
@@ -528,11 +532,11 @@
       }
     ],
     "still": "a10.png",
-    "title": "Join a group and discover its peers"
+    "title": "Join an invitation-only group"
   },
   "a11": {
-    "build": "GoSync dev-3f30fc (commit 3f30fc673dac6e90f4ea50b121deb4d148372915)",
-    "bytes": 154958,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 156726,
     "duration_ms": 16300,
     "frames": 11,
     "gif": "a11.gif",
@@ -542,10 +546,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a27e7964aa299b0be00ed324714b41294b5d93313626b0cacb6ca9b503e8fa2d",
+    "poster_sha256": "c9d5ddba416c17968c7a5f6fdadcac1f15d3680b8dd6223ba378e555676a3836",
     "prerequisite": "Run `gosync --setup` on a new profile.",
-    "result": "The verified file is in the local inbox. This profile does not advertise or mirror downloads.",
-    "sha256": "d7f986902a1e3b2ca3f03ea641bd9415c384238bbced8359d5bc676905f06728",
+    "result": "The verified file is in your download folder. This profile does not advertise or mirror downloads.",
+    "sha256": "d39c0b7de3e52c0488cccc3b6999cbc0988a1a0081d3f36618f414137ac76b5b",
     "steps": [
       {
         "key": "Start",
@@ -1116,9 +1120,9 @@
     "title": "Check the Linux service across logout"
   },
   "a22": {
-    "build": "GoSync dev-e0b1ec (commit e0b1ec1157be6f0dc0ef2060416d4c97efae118d)",
-    "bytes": 173256,
-    "duration_ms": 20200,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 225008,
+    "duration_ms": 21300,
     "frames": 9,
     "gif": "a22.gif",
     "id": "A22",
@@ -1127,10 +1131,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "48a6e015403d2a0efdb245503a918bc33f787a9a07cd49bf46e6caba69fad0ab",
+    "poster_sha256": "83b30531813576cd207eb04c86086f0d0e52b92f165fc7703bdc816282a13cab",
     "prerequisite": "Use a new profile before choosing how to connect.",
     "result": "The wizard created no identity or profile. GoSync stayed stopped.",
-    "sha256": "c3f97b897e27c0cd04a411e3c3f89b1c5434eee0edbf00ddec5e7a89f69ad487",
+    "sha256": "6724c4502f9cecc0cb42e50ceed4933643d157ed47ca0dd3703b512fbc4bcfa4",
     "steps": [
       {
         "command": "gosync --setup",
@@ -1143,19 +1147,19 @@
       },
       {
         "key": "→",
-        "text": "Switch to Cascade."
+        "text": "Switch to Cascade. Open LAN needs no password or invite."
       },
       {
-        "key": "↓",
-        "text": "Highlight Trust."
+        "key": "↓ × 5",
+        "text": "Highlight Ask before receiving."
       },
       {
         "key": "Space",
-        "text": "Try a private invitation group."
+        "text": "Require approval for incoming files. Sending stays automatic."
       },
       {
         "key": "Enter",
-        "text": "Review the proposal. No settings have changed."
+        "text": "Review who can receive your downloads. Nothing has started."
       },
       {
         "key": "Esc",
@@ -1855,10 +1859,10 @@
     "title": "Resume a paused torrent from the same link"
   },
   "a36": {
-    "build": "GoSync dev-e0b1ec (commit e0b1ec1157be6f0dc0ef2060416d4c97efae118d)",
-    "bytes": 174326,
-    "duration_ms": 20300,
-    "frames": 29,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 256659,
+    "duration_ms": 24900,
+    "frames": 28,
     "gif": "a36.gif",
     "id": "A36",
     "pixels": [
@@ -1866,10 +1870,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "312ffb50a016679c54a98a884697eb83a2dbbf1fb6350a3693dccd4bfc6df113",
-    "prerequisite": "The wizard is optional. Bare `gosync` keeps the existing quick launch.",
-    "result": "Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose. **↑↓** or **j/k** move between fields. **Space** or **e** edits. **Enter** opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.",
-    "sha256": "8888f7f4c63aeb5d98e108cd92b293179a6799a0b5cafadc8b4449730070942b",
+    "poster_sha256": "8b37d3526aa3befeb1d89ad94ba50e43f7f08256908106bc5fcd452b00885497",
+    "prerequisite": "On fresh profiles, `gosync --service` receives new downloads from `gosync` on a trusted LAN. No invitation is required. Use the optional wizard to compare sharing options before starting.",
+    "result": "Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose a preset. **↑↓** or **j/k** move the cursor. **Space** or **e** selects an answer or edits a field. **Enter** on a selected answer opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.",
+    "sha256": "110a6516ff47835ab42f1d6e741a5b4f26c1e0dd321a5115849f82c0d4d70045",
     "steps": [
       {
         "command": "gosync --setup",
@@ -1878,26 +1882,30 @@
       },
       {
         "key": "Enter",
-        "text": "Solo keeps each download on this computer."
+        "text": "Solo saves Guide.pdf on this computer only."
       },
       {
         "key": "→",
-        "text": "Cascade relays verified chunks. Each finished copy is independent."
+        "text": "The laptop and desktop get copies as this computer downloads."
       },
       {
         "key": "→",
-        "text": "Folder Sync keeps applying changes, including deletions."
+        "text": "Add a file here. An edit on the other computer comes back."
       },
       {
         "key": "m",
-        "text": "Pause the diagrams. Press m again to animate."
+        "text": "Use a still example. Press m again to animate."
       },
       {
         "key": "←",
-        "text": "Return to Cascade. The device starting a download is its origin."
+        "text": "Choose who can join. Then choose how this computer receives files."
       },
       {
-        "key": "Esc",
+        "key": "Enter",
+        "text": "Review Open LAN. Use it only if you trust every connected network."
+      },
+      {
+        "key": "q",
         "text": "Leave without creating a profile."
       }
     ],
@@ -1905,8 +1913,8 @@
     "title": "Choose how this computer shares files"
   },
   "a37": {
-    "build": "GoSync dev-453338 (commit 453338df901559f0a0ccf45d83f48f39b99c2e5c)",
-    "bytes": 133054,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 136371,
     "duration_ms": 18100,
     "frames": 8,
     "gif": "a37.gif",
@@ -1919,7 +1927,7 @@
     "poster_sha256": "9f02df8769b11e7cf076bd01550059037a89fc6d94b38282bf1e2a6bc8c0823b",
     "prerequisite": "Back up and review `~/Work` first. Run `gosync --setup` on the computer with the initial files.",
     "result": "GoSync saved the private configuration. **Enter** runs Folder Sync in the foreground. **Esc** closes the wizard with the profile saved. Subsequent bare launches use the saved default. Scroll long summaries with **↑↓**.",
-    "sha256": "d8bc542edce7f32c761acdbda6e65de3da4f07ef1f268675d021813da404ab41",
+    "sha256": "bbdaaf753b3e78946bbe3e2883d6505b00639fe5f361027709e8d45f97a4ebb1",
     "steps": [
       {
         "key": "3",
@@ -1958,8 +1966,8 @@
     "title": "Create a private Folder Sync group"
   },
   "a38": {
-    "build": "GoSync dev-453338 (commit 453338df901559f0a0ccf45d83f48f39b99c2e5c)",
-    "bytes": 150044,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 154634,
     "duration_ms": 24400,
     "frames": 11,
     "gif": "a38.gif",
@@ -1972,7 +1980,7 @@
     "poster_sha256": "b166e1dc6bbabfe2bfa58cf2c4935a05b19266fdafdaf0f98cdcde92ebab2645",
     "prerequisite": "Start `gosync --setup` with an empty `~/Work` folder. Obtain a distinct identity and the same folder ID from the group owner. Here the ID is `workspace`.",
     "result": "GoSync saved the private configuration. **Enter** runs Folder Sync in the foreground. **Esc** closes the wizard with the profile saved. Subsequent bare launches use the saved default. Scroll long summaries with **↑↓**.",
-    "sha256": "1124d9e33dee737d92ba4de2ef9d3bf7d7f3c42a096f4192499a331d8283d517",
+    "sha256": "d764866213b0383f9aa7ad297c9f93ae301ec6d4a5164f1e4c3f410a7bbc8f24",
     "steps": [
       {
         "key": "3",
@@ -2023,8 +2031,8 @@
     "title": "Join a trusted Folder Sync group"
   },
   "a39": {
-    "build": "GoSync dev-453338 (commit 453338df901559f0a0ccf45d83f48f39b99c2e5c)",
-    "bytes": 162984,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 164304,
     "duration_ms": 22300,
     "frames": 10,
     "gif": "a39.gif",
@@ -2034,10 +2042,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a8a5dd9210e0bac4ae3749efe96985d01dca6b20b781dee9b75a44a84b86d1ee",
+    "poster_sha256": "7520cda59f662d0cad55cb5da29e8f936713c7bf4e5515097d9a2c60c009bd7b",
     "prerequisite": "Open the terminal on an existing profile. Use a separate local folder for the new one.",
     "result": "The existing peer and its default stayed unchanged. The saved screen gives the exact command to open the new profile.",
-    "sha256": "6900b8734ef50ed41b746d4521edd12a995c8fc5e35daf21390ce260a8d34be2",
+    "sha256": "3e6e96bccf48c01528ae2170645b19562268dc6cb74d7199b2eaff198975529a",
     "steps": [
       {
         "key": "F2",
@@ -2084,9 +2092,9 @@
     "title": "Save a second profile from Settings"
   },
   "a40": {
-    "build": "GoSync dev-e0b1ec (commit e0b1ec1157be6f0dc0ef2060416d4c97efae118d)",
-    "bytes": 158023,
-    "duration_ms": 20200,
+    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
+    "bytes": 194032,
+    "duration_ms": 21100,
     "frames": 9,
     "gif": "a40.gif",
     "id": "A40",
@@ -2095,26 +2103,26 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "448b3fc36ca5c8ce4a53053d49e4baa7ed1480ffc7528f518f6224e0e5243c46",
-    "prerequisite": "Run `gosync --setup` on the receiving computer. Use a strong private phrase shared only with your devices.",
-    "result": "GoSync connected to a running private service. Closing the terminal leaves it running. This choice does not install a login item. On a temporary origin choose **Send only** with the same phrase.",
-    "sha256": "237ea6c1798ba0cb954c84d0dd3f5cb955a584f6ed2cf04319fdff3dd631e38f",
+    "poster_sha256": "3df2e84eba34159b426dc6113c007b9f998513a15a8c27837de5c1ab160d69ce",
+    "prerequisite": "Use `gosync --setup` on a fresh profile. For a private Named LAN, share one strong password with your computers. You can skip invitations.",
+    "result": "The private service stays running when the terminal closes. Setup leaves login items unchanged. Choose **Send only** on a temporary sender and enter the same password. The shell prompt for `--network -` calls it a shared network phrase.",
+    "sha256": "6f71d1146c941b500dfe53b0f7728996b77899bff02f49969f15c6672eac30a8",
     "steps": [
       {
         "key": "2",
-        "text": "Choose Cascade. Any device can start a download."
+        "text": "Choose Cascade. Keep automatic sending and receiving."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the shared password option for a private group."
       },
       {
         "key": "Space",
-        "text": "Enable a receiving service that can stay on after you leave."
+        "text": "Select it. Only computers with the same password can join."
       },
       {
-        "key": "↓",
-        "text": "Keep Named LAN as the trust method."
-      },
-      {
-        "key": "↓",
-        "text": "Highlight Phrase."
+        "key": "↓ × 2",
+        "text": "Highlight Password."
       },
       {
         "key": "Space",
@@ -2122,15 +2130,15 @@
       },
       {
         "key": "Paste",
-        "text": "Use the same strong phrase on your own devices."
+        "text": "Use the same strong password on each computer."
       },
       {
         "key": "Enter",
-        "text": "Keep the phrase in the draft."
+        "text": "Keep the password in the draft."
       },
       {
         "key": "Enter",
-        "text": "Review the inbox, trust and service lifetime."
+        "text": "Check Named LAN, the download folder and the receiving service."
       },
       {
         "key": "a",

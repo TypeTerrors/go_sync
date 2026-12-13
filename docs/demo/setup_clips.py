@@ -32,7 +32,7 @@ def compare(lab):
             "A36",
             "Choose how this computer shares files",
             ui,
-            prerequisite="The wizard is optional. Bare `gosync` keeps the existing quick launch.",
+            prerequisite="On fresh profiles, `gosync --service` receives new downloads from `gosync` on a trusted LAN. No invitation is required. Use the optional wizard to compare sharing options before starting.",
         )
         prompt(
             c,
@@ -41,32 +41,39 @@ def compare(lab):
         )
         ui.send("\r", 0.1)
         ui.wait("Setup wizard")
-        c.motion("Enter", "Solo keeps each download on this computer.", 2.4)
+        c.motion("Enter", "Solo saves Guide.pdf on this computer only.", 2.8)
         ui.send("\x1b[C", 0.1)
-        ui.wait("NAS → Movies")
+        ui.wait("Desktop PC")
         c.motion(
             "→",
-            "Cascade relays verified chunks. Each finished copy is independent.",
-            4.6,
+            "The laptop and desktop get copies as this computer downloads.",
+            5.0,
         )
         ui.send("\x1b[C", 0.1)
         ui.wait("Deletions sync too")
-        c.motion("→", "Folder Sync keeps applying changes, including deletions.", 3.6)
-        c.press("m", "Pause the diagrams. Press m again to animate.", "Static")
+        c.motion("→", "Add a file here. An edit on the other computer comes back.", 4.4)
+        c.press("m", "Use a still example. Press m again to animate.", "Static")
         c.press(
             "←",
-            "Return to Cascade. The device starting a download is its origin.",
-            "NAS → Movies",
+            "Choose who can join. Then choose how this computer receives files.",
+            "Desktop PC",
         )
         c.press(
-            "Esc",
+            "Enter",
+            "Review Open LAN. Use it only if you trust every connected network.",
+            "Apply Open LAN",
+            ms=3000,
+        )
+        assert "automatically accept files" in ui.text()
+        c.press(
+            "q",
             "Leave without creating a profile.",
             lambda x: x.count("Atlas $") >= 2,
         )
         assert not lab.profile("Atlas").parent.exists()
         c.finish(
-            "Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose. **↑↓** or **j/k** move between fields. **Space** or **e** edits. **Enter** opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.",
-            poster=29,
+            "Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose a preset. **↑↓** or **j/k** move the cursor. **Space** or **e** selects an answer or edits a field. **Enter** on a selected answer opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.",
+            poster=31,
         )
 
 
@@ -214,33 +221,34 @@ def receiver(lab):
             "A40",
             "Set up a private Cascade receiver",
             ui,
-            prerequisite="Run `gosync --setup` on the receiving computer. Use a strong private phrase shared only with your devices.",
+            prerequisite="Use `gosync --setup` on a fresh profile. For a private Named LAN, share one strong password with your computers. You can skip invitations.",
         )
-        c.press("2", "Choose Cascade. Any device can start a download.", "Send only")
+        c.press("2", "Choose Cascade. Keep automatic sending and receiving.", "Who can participate?")
+        c.press("↓", "Highlight the shared password option for a private group.", "› ○ Computers")
         c.press(
             "Space",
-            "Enable a receiving service that can stay on after you leave.",
-            "Receive automatically",
+            "Select it. Only computers with the same password can join.",
+            "● Computers with a shared password",
         )
-        c.press("↓", "Keep Named LAN as the trust method.", "› Trust")
-        c.press("↓", "Highlight Phrase.", "› Phrase")
-        c.press("Space", "Open the masked input.", "Private phrase")
+        c.press("↓ × 2", "Highlight Password.", "› Password", input="\x1b[B" * 2)
+        c.press("Space", "Open the masked input.", "Shared password")
         c.press(
             "Paste",
-            "Use the same strong phrase on your own devices.",
+            "Use the same strong password on each computer.",
             input="\x1b[200~" + phrase + "\x1b[201~",
         )
-        c.press("Enter", "Keep the phrase in the draft.", "· set")
+        c.press("Enter", "Keep the password in the draft.", "· set")
         c.press(
-            "Enter", "Review the inbox, trust and service lifetime.", "Review setup"
+            "Enter", "Check Named LAN, the download folder and the receiving service.", "Review setup", ms=3000,
         )
+        assert "Named LAN" in ui.text() and "Apply Open LAN" not in ui.text()
         c.press(
             "a", "Apply and connect to the receiving service.", "Connected to service"
         )
         assert phrase.encode() not in ui.raw
         c.finish(
-            "GoSync connected to a running private service. Closing the terminal leaves it running. This choice does not install a login item. On a temporary origin choose **Send only** with the same phrase.",
-            poster=7,
+            "The private service stays running when the terminal closes. Setup leaves login items unchanged. Choose **Send only** on a temporary sender and enter the same password. The shell prompt for `--network -` calls it a shared network phrase.",
+            poster=6,
         )
     state = lab.command("Atlas", "--status", "--json")
     assert state["running"] and state["role"] == "service" and state["lan"] == "named"

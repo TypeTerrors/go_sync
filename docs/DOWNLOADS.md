@@ -8,7 +8,7 @@
 
 Run [`gosync`](walkthroughs/startup.md#a32) in a terminal. Use `./gosync` for a local build. Search opens immediately. Paste a magnet link or info hash and press **Enter**, or type a title, press **Enter** and press **d** on a result. Press **f** to see the files. A fresh profile saves them in `~/Downloads/GoSync`.
 
-**Open LAN** can share new downloads automatically. Only use it on a trusted network. For private setup, run [`gosync --setup`](SETUP.md) before the first normal launch. Leave **Solo** selected for local downloads, choose **Cascade** for independent copies, or **Folder Sync** for ongoing changes. Review with **Enter** and apply with **a**. A saved default permanent workspace keeps its startup behavior. Use `gosync --mode=terminal` for Downloads.
+**Open LAN** can share new downloads automatically. Use it only if you trust every connected LAN. To choose first, run [`gosync --setup`](SETUP.md) before the first normal launch. Leave **Solo** selected for local downloads, choose **Cascade** for independent copies, or **Folder Sync** for ongoing changes. Cascade offers Open LAN first. Select a shared password or individual invitations for a private group. Review with **Enter** and apply with **a**. A saved default permanent workspace keeps its startup behavior. Use `gosync --mode=terminal` for Downloads.
 
 Press [**F1**](walkthroughs/startup.md#a30) for an optional diagram of each workflow. Use **1–4** inside the tour to jump between downloads, copies, [project sync](PROJECTS.md) and [backup](RECOVERY.md). **Esc** returns to what you were doing.
 
@@ -16,7 +16,7 @@ Press [**F1**](walkthroughs/startup.md#a30) for an optional diagram of each work
 
 On the second computer, run [`gosync --service`](walkthroughs/startup.md#a06) or start the [Linux container](DOCKER.md). Start either computer first. A receiver can [join during a download](walkthroughs/startup.md#a31). Your **origin** is the computer that started this download. It uses the original link. The service can receive and relay verified chunks right away. [See both copies of one torrent](walkthroughs/startup.md#a33).
 
-**Ctrl+P** opens Peers from Search. The inbox works automatically. For a different final folder, select a receiver, press **→**, choose an [approved folder](walkthroughs/receiving.md#d41) and press **Enter**. Press **u** in Peers to restrict the next download to specific devices. In Downloads press **Esc**, then **3** for the transfer tree and [check delivery](#when-can-i-close-the-laptop).
+**Ctrl+P** opens Peers from Search. Each receiving computer uses its own download folder automatically. GoSync calls this folder **Default inbox**. For a different final folder, select a receiver, press **→**, choose an [approved folder](walkthroughs/receiving.md#d41) and press **Enter**. Press **u** in Peers to restrict the next download to specific devices. In Downloads press **Esc**, then **3** for the transfer tree and [check delivery](#when-can-i-close-the-laptop).
 
 **Send only** means your laptop skips downloads from other devices. **Connected to service** means a persistent service is already running and the terminal uses its receiving policy. Closing the terminal leaves that service running. [Check the roles](walkthroughs/startup.md#a29).
 
@@ -53,12 +53,14 @@ For an unfinished download, [pasting its magnet or hash again](walkthroughs/star
 
 ## Connect your computers
 
-Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23). Skip the peer list unless you want to restrict a job. **Ctrl+P** or **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects. A second send-only terminal on another computer will not receive files. Start a service on each computer that should keep copies.
+Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23). Run `gosync --service` on every computer that should receive copies and `gosync` where you start the download. On a trusted LAN that is the entire setup. Two send-only terminals cannot receive from each other.
+
+The [Cascade wizard](SETUP.md#cascade) asks who can participate and how this computer should behave. Keep **Send and receive automatically** for a service, choose **Send only** for a temporary sender or choose **Ask before receiving** for a service that waits for approval. Leave the peer list alone for automatic delivery. **Ctrl+P** or **F2 → 3** shows devices and **F2 → Settings → Connection details** shows how this computer connects.
 
 | Who can participate? | How to start |
 | --- | --- |
 | Compatible devices on a trusted private LAN | `gosync` on the laptop. `gosync --service` or `gosync --tray` on the receivers. |
-| Devices with a shared phrase | [`gosync --mode=terminal --network -`](walkthroughs/startup.md#a24) on the laptop. `gosync --service --network -` on the receivers. Use the same strong secret once per device. |
+| Computers with a shared password | [`gosync --mode=terminal --network -`](walkthroughs/startup.md#a24) on the laptop. `gosync --service --network -` on the receivers. Enter the same strong password at each shared network phrase prompt. |
 | Only this computer | [`gosync --setup`](walkthroughs/startup.md#a11) and choose **Solo**, or `gosync --service --local-only`. |
 | Individually provisioned devices | [Create or join a group](#invitation-only-groups) before the first regular launch. |
 
@@ -108,7 +110,9 @@ gosync --mode=terminal
 
 ### Invitation-only groups
 
-1. On the first computer, run `gosync --setup`. Select **Cascade** and set **Trust** to **[Create a group](walkthroughs/startup.md#a08)** with **Space**. Review and apply. For a headless issuer use [`gosync --service --invite-only`](walkthroughs/peers-cli.md#f67). To keep the issuer running when you close a temporary terminal, [start a service from another shell](walkthroughs/startup.md#a26).
+**Skip this section for automatic Open LAN or a shared password.** Invitations let one computer issue a separate identity to each participant. After joining, these devices still discover each other automatically.
+
+1. On a fresh profile on the first computer, run `gosync --setup`. Choose **Cascade**, highlight **Individually invited computers (advanced)** and press **Space**. Leave **Group** on **[Create a group](walkthroughs/startup.md#a08)**. Choose how this computer should behave, review and apply. For a headless issuer use [`gosync --service --invite-only`](walkthroughs/peers-cli.md#f67). To keep a temporary sender running after closing its terminal, [start a service from another shell](walkthroughs/startup.md#a26).
 2. On that computer, [make one invitation](walkthroughs/startup.md#a09) for the next device. Use a new output directory.
 
    ```sh
@@ -116,7 +120,7 @@ gosync --mode=terminal
    ```
 
 3. Transfer **only** this directory to Studio through a private channel. It contains Studio’s private key, its certificate and the public CA certificate. Keep the authority on the issuing machine. Make a separate invitation for every device.
-4. On a fresh profile on Studio, run `gosync --setup`. Choose **Cascade**, set **This device** to **Receive automatically**, choose **[Join a group](walkthroughs/startup.md#a10)** under Trust and paste the invitation directory. Review and apply. Remove the temporary transport copies after enrollment. For a receiver with no display, use the shell instead.
+4. On a fresh profile on Studio, run `gosync --setup`. Choose **Cascade** and select **Individually invited computers (advanced)**. Move to **Group** and press **Space** to choose **[Join a group](walkthroughs/startup.md#a10)**. Open **Invitation** with **Space** and enter the directory path. Keep **Send and receive automatically** for a receiver. Review and apply. Remove the temporary transport copies after enrollment. For a receiver with no display, use the shell instead.
 
    ```sh
    gosync downloads join --identity "$HOME/Studio-invite"

@@ -11,19 +11,19 @@ Choose any still to play its GIF. Each task also has text instructions and a res
 3. **[Continue a project on another computer](folders.md#f94)** · [Set up private sync](../PROJECTS.md) for edits in either direction. Deletions travel too.
 4. **[Back up and recover](maintenance-cli.md#f96)** · [Protect a backup](maintenance-cli.md#f98), [check and recover it](maintenance-cli.md#f99) or [restore one deleted file](folders.md#f95).
 
-Bare `gosync` on a fresh profile uses Open LAN. To choose what to share first, run [`gosync --setup`](startup.md#a36). See [Solo, Cascade and Folder Sync](../SETUP.md). For a visual overview, press **F1** in Downloads or [play the quick tour](startup.md#a30).
+On fresh profiles, run `gosync --service` on the receivers and `gosync` on the sender. Open LAN needs no invitations. Use it only if you trust every connected LAN. To choose first, run [`gosync --setup`](startup.md#a36). See [Solo, Cascade and Folder Sync](../SETUP.md) or [play the F1 tour](startup.md#a30).
 
 ## Common tasks
 
 | I want to… | Start here |
 | --- | --- |
-| Set up this device | [Solo](startup.md#a11) · [Cascade receiver](startup.md#a40) · [Folder Sync](startup.md#a37) · [Join Folder Sync](startup.md#a38) · [Add a profile](startup.md#a39) |
+| Set up this device | [Solo](startup.md#a11) · [Cascade](startup.md#a36) · [Folder Sync](startup.md#a37) · [Join Folder Sync](startup.md#a38) · [Add a profile](startup.md#a39) |
 | Deliver one job to two folders | [Choose receivers](receiving.md#d43) · [Review destination rows](receiving.md#d44) |
 | Manage another device | [Grant access](receiving.md#d45) · [Change receiving](receiving.md#d47) · [Choose an inbox](receiving.md#d48) · [Recover locally](../PEER_SETTINGS.md#recover-locally) |
 | Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |
 | Send from a laptop | [First download](startup.md#a01) · [No receiver online](startup.md#a25) · [Return tomorrow](startup.md#a28) |
 | Start a receiver | [Start in the background](startup.md#a06) · [Add a receiver mid-download](startup.md#a31) · [Automatic discovery](startup.md#a23) · [Use a shared phrase](startup.md#a24) |
-| Choose a network | [Choose a private LAN interface](startup.md#a34) |
+| Choose a network | [Automatic LAN](startup.md#a23) · [Shared password](startup.md#a40) · [Choose a private LAN interface](startup.md#a34) · [Individual invitations](startup.md#a08) |
 | Check what stays running | [Read the roles](startup.md#a29) · [Two terminals](startup.md#a27) · [Switch to a service](startup.md#a26) |
 | Close the laptop | [Check delivery](transfers.md#c31) · [Keep running](transfers.md#c27) · [Move a local file](transfers.md#c30) |
 | Continue later | [Resume](transfers.md#c28) · [Retry delivery](transfers.md#c29) · [Lost service copy](transfers.md#c32) |
