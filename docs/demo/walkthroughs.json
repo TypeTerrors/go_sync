@@ -1588,6 +1588,52 @@
     "still": "a33.png",
     "title": "Send a torrent to another computer as it downloads"
   },
+  "a34": {
+    "build": "GoSync dev-b8f5e5 (commit b8f5e5b5fad8f741ef09d7d02a78f165af22338c)",
+    "bytes": 68536,
+    "duration_ms": 17500,
+    "frames": 5,
+    "gif": "a34.gif",
+    "id": "A34",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "613d1f0d35e5c395a5704be915cf4b17b5b8afc29da4135c942ef6481f3d25d0",
+    "prerequisite": "Use a fresh profile on Linux or macOS. Replace `mirror0` with the name on this computer. Choose a strong shared phrase.",
+    "result": "The profile remembers the interface. If the link goes down, restore it and restart the service.",
+    "sha256": "ee3ca8e15a4f4f5de13b9157f99b4dacebc6e70a74f687b30d6db7c1e5f472fb",
+    "steps": [
+      {
+        "command": "gosync peer interfaces",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Find the local interface facing the other devices."
+      },
+      {
+        "command": "gosync --service --network - --lan-interface mirror0",
+        "key": "Type",
+        "text": "Start a private receiver on that interface."
+      },
+      {
+        "key": "Enter",
+        "text": "Enter the same phrase on each device. Input stays hidden."
+      },
+      {
+        "key": "Enter",
+        "text": "Check Named LAN and the selected address."
+      },
+      {
+        "command": "gosync --status",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Check the interface again without restarting the service."
+      }
+    ],
+    "still": "a34.png",
+    "title": "Choose one interface for a private LAN"
+  },
   "b01": {
     "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
     "bytes": 81286,
@@ -11682,8 +11728,8 @@
     "title": "Create a group in the background"
   },
   "f68": {
-    "build": "GoSync dev-119f60 (commit 119f609f91b8de64e4a4e6a4caf6df6877d03a85)",
-    "bytes": 56856,
+    "build": "GoSync dev-53f95e (commit 53f95e819c1e85da1964f024f44a545b55dcc5fe)",
+    "bytes": 62204,
     "duration_ms": 12000,
     "frames": 2,
     "gif": "f68.gif",
@@ -11693,10 +11739,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "39b042ccac83ad544ef3994547d550caa9ec731d4e5a3cb352bf2fcca5ded56d",
+    "poster_sha256": "d0edf0948419647a07f34da1972689250a61e8bf1ae3b3bc5edb14aa62c894ac",
     "prerequisite": "Run the installed CLI. The revision varies with the build.",
     "result": "Both commands returned without starting a peer.",
-    "sha256": "6a980344cf1635dbdc8e400d47ae957481c375eba6189f8c36e5c48fe39cba53",
+    "sha256": "487e20ff2bc61ed7a8bd796767543b27d98f3c337b9e6deaa908e385b941d0c6",
     "steps": [
       {
         "command": "gosync --version",

@@ -64,7 +64,36 @@ def automatic(binary, topic, ready):
                 c.finish("Atlas automatically received a download started on Studio. Both copies match and only Studio fetched the original.", poster=-2)
 
 
+def private_interface(binary):
+    if os.getenv("GOSYNC_PRIVATE_LAN") != "1":
+        raise RuntimeError("Use docs/demo/isolated.sh for this recording")
+    from peer_sources import SourceLab
+
+    with SourceLab(binary) as lab:
+        lab.setup(["Atlas"])
+        with shell(lab) as term:
+            c = Clip(binary, "A34", "Choose one interface for a private LAN", term,
+                     prerequisite="Use a fresh profile on Linux or macOS. Replace `mirror0` with the name on this computer. Choose a strong shared phrase.")
+            execute(c, "gosync peer interfaces", "Find the local interface facing the other devices.",
+                    "10.71.0.1", ms=3500)
+            prompt(c, "gosync --service --network - --lan-interface mirror0",
+                   "Start a private receiver on that interface.")
+            c.press("Enter", "Enter the same phrase on each device. Input stays hidden.", "Shared network phrase", ms=3200)
+            previous = os.stat(term.status_file).st_size
+            term.send(lab.phrase + "\r", .1)
+            until("the shell prompt", lambda: os.stat(term.status_file).st_size > previous)
+            c.show("Enter", "Check Named LAN and the selected address.", "Running  ·  PID", ms=4200)
+            execute(c, "gosync --status", "Check the interface again without restarting the service.",
+                    "Interface", ms=4500)
+            s = lab.command("Atlas", "peer", "status", "--json")
+            assert s["lan"] == "named" and s["lan_interface"] == "mirror0" and s["lan_address"] == "10.71.0.1"
+            assert lab.phrase.encode() not in term.raw
+            c.finish("The profile remembers the interface. If the link goes down, restore it and restart the service.", poster=-2)
+
+
 def startup(binary, topic, ready, screen):
+    if topic == "A34":
+        return private_interface(binary)
     if topic in ("A23", "A24"):
         return automatic(binary, topic, ready)
     title = {"A05": "Start a send-only terminal",

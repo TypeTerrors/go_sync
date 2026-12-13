@@ -65,6 +65,8 @@ Both modes use mDNS on directly connected private networks. Compatibility depend
 
 ### Keep a private group on one interface
 
+[Watch how to choose and check the interface](walkthroughs/startup.md#a34)
+
 On a Mac or Linux computer with several networks, `gosync peer interfaces` lists the local interface names and addresses without starting a peer. Pick the interface that faces your other devices. Each computer can use a different name. For example, on a laptop using `en0` and a receiver using `eth0`, run the corresponding command on each.
 
 ```sh

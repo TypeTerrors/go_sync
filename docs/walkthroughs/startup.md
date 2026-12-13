@@ -37,6 +37,7 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Add a receiver during a download](#a31)
 - [Download a torrent on this computer](#a32)
 - [Send a torrent to another computer as it downloads](#a33)
+- [Choose one interface for a private LAN](#a34)
 
 <a id="a01"></a>
 
@@ -968,3 +969,36 @@ Use two computers on one trusted LAN. This recording uses a private torrent swar
 7. **Ctrl+C** · Close the laptop session. Studio keeps its copy.
 
 Studio saved a separate copy of all 30 files. Start another download on Atlas whenever you like.
+
+<a id="a34"></a>
+
+## Choose one interface for a private LAN
+
+[Play 18 s GIF](../media/walkthroughs/a34.gif) · [Full-size still](../media/walkthroughs/a34.png)
+
+Use a fresh profile on Linux or macOS. Replace `mirror0` with the name on this computer. Choose a strong shared phrase.
+
+[![Choose one interface for a private LAN](../media/walkthroughs/a34.png)](../media/walkthroughs/a34.gif)
+
+1. **Run** · Find the local interface facing the other devices.
+
+   ```sh
+   gosync peer interfaces
+   ```
+
+2. **Type** · Start a private receiver on that interface.
+
+   ```sh
+   gosync --service --network - --lan-interface mirror0
+   ```
+
+3. **Enter** · Enter the same phrase on each device. Input stays hidden.
+4. **Enter** · Check Named LAN and the selected address.
+5. **Run** · Check the interface again without restarting the service.
+
+   ```sh
+   gosync --status
+   ```
+
+
+The profile remembers the interface. If the link goes down, restore it and restart the service.

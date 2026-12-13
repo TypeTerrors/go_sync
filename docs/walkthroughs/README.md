@@ -20,6 +20,7 @@ For a visual overview, press **F1** in Downloads or [play the quick tour](startu
 | Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |
 | Send from a laptop | [First download](startup.md#a01) · [No receiver online](startup.md#a25) · [Return tomorrow](startup.md#a28) |
 | Start a receiver | [Start in the background](startup.md#a06) · [Add a receiver mid-download](startup.md#a31) · [Automatic discovery](startup.md#a23) · [Use a shared phrase](startup.md#a24) |
+| Choose a network | [Choose a private LAN interface](startup.md#a34) |
 | Check what stays running | [Read the roles](startup.md#a29) · [Two terminals](startup.md#a27) · [Switch to a service](startup.md#a26) |
 | Close the laptop | [Check delivery](transfers.md#c31) · [Keep running](transfers.md#c27) · [Move a local file](transfers.md#c30) |
 | Continue later | [Resume](transfers.md#c28) · [Retry delivery](transfers.md#c29) · [Lost service copy](transfers.md#c32) |
