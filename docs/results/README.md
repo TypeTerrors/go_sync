@@ -1,6 +1,8 @@
 # Local qualification reports
 
-Start with [temporary senders and persistent receivers](PEER_ROLES.md) for the two-day test, role changes, clean and abrupt terminal exits, service catch-up, authenticated handoff, mixed versions, rollback and Linux Docker coverage.
+Start with [the four workflows](FOUR_SCENARIOS.md) for standalone torrents, sending verified chunks to a Plex receiver, developing across two computers and recovering from an encrypted backup. The report separates current Linux checks from earlier trials and lists the remaining Mac tests.
+
+See [temporary senders and persistent receivers](PEER_ROLES.md) for the earlier two-day test, role changes, clean and abrupt terminal exits, service catch-up, authenticated handoff, mixed versions, rollback and Linux Docker coverage.
 
 The [menu walkthrough](../walkthroughs/transfers.md#c26) shows a real download started with the arrow keys and Enter. The terminal checks at `95dfb6d` cover receiving, destinations, sources, connection details, keeping a draft, starting a download, pause and resume at 72 × 20. They also cover 80 × 24 and 96 × 28 with a second device. Repeat on Linux with [the test environment](../demo/README.md#recording-environment) and `make check-peer`. The [Settings tests](../../internal/cascade/menu_test.go) check that a changed selection cannot trigger the wrong action.
 

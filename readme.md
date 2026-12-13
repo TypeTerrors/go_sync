@@ -76,4 +76,4 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 
 This development branch needs a [matching build](docs/INSTALLING.md#try-this-branch). With Go 1.25.1 or newer, run `go build -o gosync ./cmd/server` and use `./gosync` locally. Only download and share files you have permission to use.
 
-[Download guide](docs/DOWNLOADS.md) · [Offline walkthroughs](docs/INSTALLING.md#read-the-guide-offline) · [Test results](docs/results/PEER_ROLES.md) · [Performance](docs/PERFORMANCE.md) · [Release process](docs/RELEASING.md) · [Apache 2.0](LICENSE)
+[Download guide](docs/DOWNLOADS.md) · [Offline walkthroughs](docs/INSTALLING.md#read-the-guide-offline) · [Test results](docs/results/FOUR_SCENARIOS.md) · [Performance](docs/PERFORMANCE.md) · [Release process](docs/RELEASING.md) · [Apache 2.0](LICENSE)

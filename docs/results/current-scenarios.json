@@ -1,0 +1,186 @@
+{
+  "application_commit": "22c13065807f3eae959a5bd94eb5647fa58db0c1",
+  "storage_test_commit": "96265ad57a51eed64637ca145a9cd61d155ed40e",
+  "storage_runner_commit": "473efcac111502f82e48ea607f428e8c4433d3fb",
+  "date_utc": "2026-12-13",
+  "environment": {
+    "host": "Ubuntu 24.04.4 LTS ARM64, 6.17.0-1029-nvidia",
+    "guests": "Ubuntu 24.04.5 LTS, 6.8.0-147-generic",
+    "virtualization": "QEMU 8.2.2, ARM64 KVM and emulated x86-64",
+    "docker": "29.2.1",
+    "compose": "5.0.2",
+    "plex": "1.43.6.11212-fa660d0cd",
+    "go": "1.25.5",
+    "typescript": "5.9.3",
+    "node": "22.20.0"
+  },
+  "scope": "Disposable Linux guests, isolated networks, generated data, private test accounts and groups. Separate earlier results in four-scenarios.json.",
+  "artifact_sha256": {
+    "GoSync-linux-amd64.zip": "1b7627837d251f8fc2c4c8f269e1ff439fb3964d774ff28d6c78f0506fc7fb45",
+    "GoSync-linux-arm64.zip": "04bfd735781b7c8b751dce3a5eb9c519735dcbcbf5727a232adc41cf07d2c69e",
+    "GoSync-macos-amd64.zip": "1082a30ea220e1800155d57be29aac5bc51249963d3d73f9c0f86c357059b8bd",
+    "GoSync-macos-arm64.zip": "8a469fa51f08e2f6224da3859f418c5e5d0208bd9c0e20184182a34e37f333b5",
+    "GoSync-windows-amd64.zip": "6b31daa9951dadc59077be2f48476da2813c7c1a7798f64031a101dd636bedb1",
+    "GoSync-windows-arm64.zip": "e9d643250229fe33a6ff95f78ba0cc627ea6c965585b1c48cf8ff847619c94c3",
+    "gosync-desktop-linux-amd64.deb": "253eb213e7aef19852eeb65231cfe2af83ef3b6e3bd1455b3658519595ca43ab",
+    "gosync-desktop-linux-arm64.deb": "7a6ebce2e3b22dd01849c220321ad08bdada380978967037644670bf6c56b905",
+    "gosync-downloads-linux-amd64.tar.gz": "89bf3e2d390fe1e8d267b01ee21aebfad6716e47c0ddbbf13d82085bf4317b4f",
+    "gosync-downloads-linux-arm64.tar.gz": "bce4f2a55d14f47acc853c7184bb3ff9a8d009c7631811f4186f8ab67a17c604",
+    "gosync-walkthroughs.zip": "7a998cb4c8ea4b177eb0db9ca0db6b5b55eb017bf830e54785437434f45958cc"
+  },
+  "solo": [
+    "search focus and F1, interrupted solo magnet, one paused job, resume, 30 exact files after exit",
+    "solo title search, one local catalog download, file retained after exit",
+    "solo bare hash, metadata timeout, retry on the same job and 30 exact files"
+  ],
+  "delivery": {
+    "network": "Named LAN with a fresh phrase passed over stdin. Private torrent. Unclaimed Plex on loopback with read-only binds.",
+    "linux_docker_internal": {
+      "Movies": {
+        "bytes": 11470407,
+        "origin_verified_at_pause": 1048576,
+        "receiver_verified_at_pause": 1048576,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+      },
+      "TV Shows": {
+        "bytes": 11939403,
+        "origin_verified_at_pause": 3145728,
+        "receiver_verified_at_pause": 3145728,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+      }
+    },
+    "arm64_origin_to_emulated_x86_64_server": {
+      "Movies": {
+        "bytes": 11470407,
+        "origin_verified_at_pause": 3145728,
+        "receiver_verified_at_pause": 3145728,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+      },
+      "TV Shows": {
+        "bytes": 11939403,
+        "origin_verified_at_pause": 3145728,
+        "receiver_verified_at_pause": 2097152,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+      }
+    },
+    "startup_orders": [
+      "origin first",
+      "receiver first"
+    ],
+    "receiver_restart_mid_transfer": true,
+    "retained_after_reconnect": 2,
+    "restored_to_origin_after_deletion": 0,
+    "failure_paths": [
+      "two approved labels, required origin policy, no missing bind creation or remote paths",
+      "separate read-only media reader verified both host paths with the service UID",
+      "confirmed automatic placement, saved choice after restart, reset to the inbox",
+      "missing and replaced drive refused, original reconnected, name collision preserved both files",
+      "restricted origin saw no library, stale choice rejected, explicit inbox still worked"
+    ],
+    "storage_and_source_checks": [
+      "policy persisted, no early writes, manual override, Off, local origin and catch-up",
+      "Bubbles folder picker, rename, grant, hint, policy, focus and acceptance",
+      "discover service in Peers, revoke, save before first download, verify and reset",
+      "batch review, escaped submission, per-peer choices and publication at 80 × 24",
+      "blocked choice survived restart, deliberate correction, exactly one upstream GET",
+      "killed cross-volume writer, restarted, verified both copies and served a late join",
+      "source requests an approved move during receipt, receiver inbox first, no remote moves after completion",
+      "remembered across restart, one-off inbox, clear in Cascade and round trip via CLI",
+      "receiver-only confirmation, escape preserves file and y moves it",
+      "receiver override rejected a later source change without revealing a local path",
+      "12 MiB filesystem, 9 MiB occupied, 8 MiB file safe in inbox, local retry and hash",
+      "catalog result and one GET · service proof and clean exit",
+      "missing path rejected and local file picker · service proof and clean exit",
+      "magnet and missing track · private metadata, 30 verified files, no receiver DHT, confirmed service",
+      "bare hash · private metadata, 30 verified files, no receiver DHT, confirmed service",
+      "search focus and F1, interrupted solo magnet, one paused job, resume, 30 exact files after exit"
+    ]
+  },
+  "project": {
+    "runs": [
+      "mDNS",
+      "explicit addresses"
+    ],
+    "filesystems": [
+      "ext4",
+      "ext4 with casefold"
+    ],
+    "checks_per_run": [
+      "seed and empty join, executable bit, Go tests and TypeScript tests on both hosts",
+      "atomic Go save on A catches up on B after restart",
+      "TypeScript change and deletion from B converge on A",
+      ".env, .env.local, .git, node_modules and root build outputs stay local",
+      "recover the retained version and synchronize the fresh edit",
+      "offline edits preserved, losing bytes restored and built on both machines",
+      "conflicting filename case reported, neither local file overwritten",
+      "distinct filenames restored both variants"
+    ]
+  },
+  "recovery": {
+    "alert_exit_codes": {
+      "damaged": 1,
+      "missed": 1,
+      "unavailable": 1
+    },
+    "backup_seconds": 2.478,
+    "both_ready_seconds": 40.427,
+    "bytes": 268524667,
+    "file_count": 10,
+    "first_ready_seconds": 10.431,
+    "payload_bytes": 268435456,
+    "payload_sha256": "486cc817b95d853d3c357ff283b204c0144bd255e73fe2deb1389493b257e3c0",
+    "point": "2026-12-13T03:39:56Z",
+    "point_age_seconds": 9.197,
+    "sha256": "2f0275ebdd9c06d5b29d56eea4bc89d9a462c0a8a050883da7d0aee6d352ac6c"
+  },
+  "regression": {
+    "inbox_alias": {
+      "scope": "Linux chroot, real /tmp and /var symlinks, Go overlay selecting Darwin path handling. Old code reproduced the error. No APFS or native Darwin runtime.",
+      "passing_runs": 6,
+      "temporary_roots": [
+        "/tmp",
+        "/var/folders/test"
+      ]
+    },
+    "controlled_time": [
+      "2 minute address and TLS pin",
+      "24 hour destination reservation",
+      "30 day service retention",
+      "75 minute, 2 hour and 4 hour archive limits"
+    ],
+    "controlled_time_race_repetitions": 20,
+    "private_fixture_unit_tests": 11,
+    "storage_guards_with_python_assertions_disabled": 5,
+    "two_receiver_route_repeats": 4,
+    "gtk_dashboard_tests_per_architecture": 15,
+    "gtk_architectures": [
+      "linux/arm64",
+      "linux/amd64 (emulated)"
+    ],
+    "emulated_ubuntu_amd64_package_upgrade_from": "e38639543fc1729063a37f3933f414b93632cef5",
+    "version_tests": 7,
+    "guide_unit_tests": 8,
+    "verified_third_party_files_per_cli_and_desktop": 169,
+    "byte_identical_rebuild": [
+      "six CLI ZIPs",
+      "two Ubuntu desktop packages",
+      "offline guide"
+    ]
+  },
+  "unverified": [
+    "native macOS and APFS on this revision",
+    "physical Mac mDNS and Mac to Plex",
+    "native Windows",
+    "eight-hour or next-day reconnect",
+    "production offsite retention or alert delivery",
+    "public indexes or external swarms"
+  ]
+}

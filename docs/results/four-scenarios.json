@@ -1,0 +1,400 @@
+{
+  "application_commit": "e38639543fc1729063a37f3933f414b93632cef5",
+  "environment": {
+    "host": "Ubuntu 24.04.4 LTS ARM64, 6.17.0-1029-nvidia",
+    "guests": "Ubuntu 24.04.5 LTS, 6.8.0-147-generic",
+    "virtualization": "QEMU 8.2.2, ARM64 KVM and emulated x86-64",
+    "docker": "29.2.1",
+    "compose": "5.0.2",
+    "plex": "1.43.6.11212-fa660d0cd",
+    "go": "1.25.5",
+    "typescript": "5.9.3",
+    "node": "22.20.0"
+  },
+  "scope": "Disposable accounts, isolated Linux networks, generated content. No commercial library, public swarm, production data or notification service.",
+  "artifact_sha256": {
+    "GoSync-linux-amd64.zip": "5bc86b4449ea2308b50c71e0d67d3cc6b53be0cf3ff6fbb64c8f8b869f6c051b",
+    "GoSync-linux-arm64.zip": "293cb50970eab76ecaee9516144a0bf49893e842b8d4c8dada6960971abab729",
+    "GoSync-macos-amd64.zip": "809543819a93c97240d74529e5ff6b36b7834a54a5bb12f2cc9b859fb6d43f5b",
+    "GoSync-macos-arm64.zip": "7f0636e22d3a0752a68d9019de66a84bca15c6377599e56dc54bcf4bb9a4498b",
+    "GoSync-windows-amd64.zip": "d627ec04755926c33b986edf027bc2045631334cb4d96598b98a8476ad92b5f8",
+    "GoSync-windows-arm64.zip": "8b6165f6b619accdf5651f28a0a772ce36015816ae26d5c6fa2088b59fdc4328",
+    "gosync-desktop-linux-amd64.deb": "1e260289a7bc898ce974768aa097a20ed24cead6e45cb3fde056b508ddc88523",
+    "gosync-desktop-linux-arm64.deb": "2fe4260ca460232869ce359632fd103baf7fa819ceadf4a1c6035f9448928bff",
+    "gosync-downloads-linux-amd64.tar.gz": "d432255a77fce87324bd90303b0fefa500ce8b48ae33ea4b16f62df1006b05e5",
+    "gosync-downloads-linux-arm64.tar.gz": "d0b33a5d7b71eac80691074392964c1081735ab9d26920a9bd55f1614f7145a9",
+    "gosync-walkthroughs.zip": "7a998cb4c8ea4b177eb0db9ca0db6b5b55eb017bf830e54785437434f45958cc"
+  },
+  "solo": {
+    "case_sensitive": [
+      "search focus and F1, interrupted solo magnet, one paused job, resume, 30 exact files after exit",
+      "solo title search, one local catalog download, file retained after exit",
+      "solo bare hash, metadata timeout, retry on the same job and 30 exact files"
+    ],
+    "case_insensitive_ext4": [
+      "verified case-insensitive volume",
+      "search focus and F1, interrupted solo magnet, one paused job, resume, 30 exact files after exit",
+      "solo title search, one local catalog download, file retained after exit",
+      "solo bare hash, metadata timeout, retry on the same job and 30 exact files",
+      "temporary homes and private seed removed"
+    ]
+  },
+  "delivery": {
+    "linux_docker_internal": {
+      "Movies": {
+        "bytes": 11470407,
+        "origin_verified_at_pause": 3145728,
+        "receiver_verified_at_pause": 1048576,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+      },
+      "TV Shows": {
+        "bytes": 11939403,
+        "origin_verified_at_pause": 2097152,
+        "receiver_verified_at_pause": 1048576,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+      }
+    },
+    "arm64_origin_to_emulated_x86_64_server": {
+      "Movies": {
+        "bytes": 11470407,
+        "origin_verified_at_pause": 1048576,
+        "receiver_verified_at_pause": 1048576,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+      },
+      "TV Shows": {
+        "bytes": 11939403,
+        "origin_verified_at_pause": 1048576,
+        "receiver_verified_at_pause": 1048576,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+      }
+    },
+    "arm64_native_origin_to_arm64_server": {
+      "Movies": {
+        "bytes": 11470407,
+        "origin_verified_at_pause": 3145728,
+        "receiver_verified_at_pause": 1048576,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+      },
+      "TV Shows": {
+        "bytes": 11939403,
+        "origin_verified_at_pause": 3145728,
+        "receiver_verified_at_pause": 1048576,
+        "indexed_while_paused": 0,
+        "indexed_after_publication": 1,
+        "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+      }
+    },
+    "original_upstream_requests_per_desktop_trial": 1,
+    "desktop_bytes": 25165824,
+    "desktop_sha256": "206320acc7e9ae70b2e614a2a98ef92a9aa6b3b21cb0aa378c5c16c1a4b0e993",
+    "failed_paths": [
+      "two approved labels, required origin policy, no missing bind creation or remote paths",
+      "separate read-only media reader verified both host paths with the service UID",
+      "confirmed automatic placement, saved choice after restart, reset to the inbox",
+      "missing and replaced drive refused, original reconnected, name collision preserved both files",
+      "restricted origin saw no library, stale choice rejected, explicit inbox still worked"
+    ],
+    "automatic_group_trials": [
+      {
+        "access": "invited",
+        "peers": 10,
+        "requests": 2,
+        "verified_copies": 20,
+        "rejoined": true
+      },
+      {
+        "access": "open",
+        "peers": 10,
+        "requests": 2,
+        "verified_copies": 20,
+        "rejoined": true
+      },
+      {
+        "access": "named",
+        "peers": 10,
+        "requests": 2,
+        "verified_copies": 20,
+        "rejoined": true
+      }
+    ],
+    "reconnect": [
+      {
+        "network": "named",
+        "origin_closed": "2026-12-12T16:16:48-05:00",
+        "pre_return_check": "2026-12-12T22:09:22.861433-05:00",
+        "elapsed_seconds": 21154.861,
+        "receiver_restarts_during_wait": 0,
+        "controlled_restarts_before_reopening": 1,
+        "plex_restarts": 0,
+        "second_reconnect": true,
+        "deleted_movie_returned": false,
+        "deleted_episode_returned": false,
+        "application_commit": "f9f2b7f86cb1cb10dc3995942e5f5445fa2fc900",
+        "layout": "internal Docker network",
+        "exceeded_eight_hours": false,
+        "crossed_local_midnight": false,
+        "transfers": {
+          "Movies": {
+            "bytes": 11470407,
+            "origin_verified_at_pause": 1048576,
+            "receiver_verified_at_pause": 1048576,
+            "indexed_while_paused": 0,
+            "indexed_after_publication": 1,
+            "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+          },
+          "TV Shows": {
+            "bytes": 11939403,
+            "origin_verified_at_pause": 1048576,
+            "receiver_verified_at_pause": 1048576,
+            "indexed_while_paused": 0,
+            "indexed_after_publication": 1,
+            "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+          }
+        }
+      },
+      {
+        "network": "named",
+        "origin_closed": "2026-12-12T17:08:36.848013-05:00",
+        "pre_return_check": "2026-12-12T22:09:30.419827-05:00",
+        "elapsed_seconds": 18053.572,
+        "receiver_restarts_during_wait": 0,
+        "controlled_restarts_before_reopening": 1,
+        "plex_restarts": 0,
+        "second_reconnect": true,
+        "deleted_movie_returned": false,
+        "deleted_episode_returned": false,
+        "application_commit": "e38639543fc1729063a37f3933f414b93632cef5",
+        "layout": "two ARM64 guests on separate kernels, Docker host networking",
+        "exceeded_eight_hours": false,
+        "crossed_local_midnight": false,
+        "transfers": {
+          "Movies": {
+            "bytes": 11470407,
+            "origin_verified_at_pause": 1048576,
+            "receiver_verified_at_pause": 1048576,
+            "indexed_while_paused": 0,
+            "indexed_after_publication": 1,
+            "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+          },
+          "TV Shows": {
+            "bytes": 11939403,
+            "origin_verified_at_pause": 3145728,
+            "receiver_verified_at_pause": 2097152,
+            "indexed_while_paused": 0,
+            "indexed_after_publication": 1,
+            "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+          }
+        }
+      }
+    ],
+    "reconnect_scope": "Both receivers stayed up during the wait and were individually restarted after switching to Named LAN before the return. The first immediate status assertion raced host shutdown. A bounded recheck passed on both networks. No overnight result."
+  },
+  "project": {
+    "runs": [
+      "mDNS",
+      "explicit addresses"
+    ],
+    "filesystems": [
+      "ext4",
+      "ext4 with casefold"
+    ],
+    "checks_per_run": [
+      "seed and empty join, executable bit, Go tests and TypeScript tests on both hosts",
+      "atomic Go save on A catches up on B after restart",
+      "TypeScript change and deletion from B converge on A",
+      ".env, .env.local, .git, node_modules and root build outputs stay local",
+      "recover the retained version and synchronize the fresh edit",
+      "offline edits preserved, losing bytes restored and built on both machines",
+      "conflicting filename case reported, neither local file overwritten",
+      "distinct filenames restored both variants"
+    ]
+  },
+  "recovery": {
+    "prebooted_guests": {
+      "alert_exit_codes": {
+        "damaged": 1,
+        "missed": 1,
+        "unavailable": 1
+      },
+      "backup_seconds": 2.727,
+      "both_ready_seconds": 39.656,
+      "bytes": 268524667,
+      "file_count": 10,
+      "first_ready_seconds": 10.207,
+      "payload_bytes": 268435456,
+      "payload_sha256": "486cc817b95d853d3c357ff283b204c0144bd255e73fe2deb1389493b257e3c0",
+      "point": "2026-12-12T22:06:34Z",
+      "point_age_seconds": 10.371,
+      "sha256": "0475a2adf235c47369d654be1d7e6d9c7266b07aa0b6468686d27ca2a6903b3c"
+    },
+    "arm64_to_emulated_x86_64": true,
+    "cold_start": {
+      "alert_exit": 1,
+      "backup_seconds": 2.535,
+      "boot_seconds": 48.669,
+      "both_ready_seconds": 90.404,
+      "bytes": 268524667,
+      "file_count": 10,
+      "first_ready_seconds": 61.757,
+      "payload_bytes": 268435456,
+      "payload_sha256": "486cc817b95d853d3c357ff283b204c0144bd255e73fe2deb1389493b257e3c0",
+      "point": "2026-12-12T22:21:18Z",
+      "point_age_seconds": 4521.429,
+      "provisioned_seconds": 54.029,
+      "sha256": "54547919807b382ed5323db80351c7b65cee28328418abeead384ebc6a117e0d",
+      "start": "2026-12-12T23:36:39.429227+00:00",
+      "stopped_verify_seconds": 92.067
+    },
+    "new_work_after_recovery": {
+      "first_file_count": 10,
+      "next_file_count": 9,
+      "edits": 3,
+      "deletions": 1,
+      "wrong_key_exit_codes": [
+        1,
+        1
+      ],
+      "next_sha256": "b28aa66c91dbfa56ce89e3d366050d154eb4531f2bcfa95a8ca137d1120756b9",
+      "next_point": "2026-12-12T23:39:58Z",
+      "both_restored": true
+    },
+    "freshness_checks": {
+      "ready": {
+        "checks": [
+          {
+            "age_seconds": 4467.438,
+            "checked_at": "2026-12-12T23:35:45.438+00:00",
+            "exit_code": 0,
+            "max_age_seconds": 4500
+          },
+          {
+            "age_seconds": 4467.761,
+            "checked_at": "2026-12-12T23:35:45.760+00:00",
+            "exit_code": 0,
+            "max_age_seconds": 7200
+          },
+          {
+            "age_seconds": 4468.054,
+            "checked_at": "2026-12-12T23:35:46.053+00:00",
+            "exit_code": 0,
+            "max_age_seconds": 14400
+          }
+        ],
+        "read_only": true,
+        "sha256_verified": true
+      },
+      "escalation": {
+        "checks": [
+          {
+            "age_seconds": 7216.484,
+            "checked_at": "2026-12-13T00:21:34.484+00:00",
+            "exit_code": 1,
+            "max_age_seconds": 4500
+          },
+          {
+            "age_seconds": 7216.639,
+            "checked_at": "2026-12-13T00:21:34.639+00:00",
+            "exit_code": 1,
+            "max_age_seconds": 7200
+          },
+          {
+            "age_seconds": 7216.821,
+            "checked_at": "2026-12-13T00:21:34.821+00:00",
+            "exit_code": 0,
+            "max_age_seconds": 14400
+          }
+        ],
+        "read_only": true,
+        "sha256_verified": true
+      },
+      "limit": {
+        "checks": [
+          {
+            "age_seconds": 14422.017,
+            "checked_at": "2026-12-13T02:21:40.017+00:00",
+            "exit_code": 1,
+            "max_age_seconds": 4500
+          },
+          {
+            "age_seconds": 14422.206,
+            "checked_at": "2026-12-13T02:21:40.205+00:00",
+            "exit_code": 1,
+            "max_age_seconds": 7200
+          },
+          {
+            "age_seconds": 14422.377,
+            "checked_at": "2026-12-13T02:21:40.377+00:00",
+            "exit_code": 1,
+            "max_age_seconds": 14400
+          }
+        ],
+        "read_only": true,
+        "sha256_verified": true
+      }
+    }
+  },
+  "regression": {
+    "qualification_pass_lines": 183,
+    "peer_pass_lines": 64,
+    "service_shutdown_trials": 20,
+    "gtk_tests": 15,
+    "guide_unit_tests": 8,
+    "build_and_install": {
+      "notices_script_commit": "cd0016adac42a8240d8876a0d5d5c96c70a8783e",
+      "same_169_notices": true,
+      "cache_regression": true,
+      "amd64_emulated": {
+        "clean_install": true,
+        "matched_second_build": true,
+        "both_executables_installed": true,
+        "cli_docs_notices_match": true,
+        "gtk_tests": 15,
+        "fresh_session": true
+      },
+      "arm64_empty_go_caches": {
+        "exact_artifacts": 8
+      }
+    },
+    "walkthroughs": {
+      "replayed": {
+        "shared": 221,
+        "ubuntu": 55
+      },
+      "native_mac_remaining": 60,
+      "tracked_topics": 283,
+      "mapped_actions": 475,
+      "recording_variants": 276,
+      "checks_with_changes": {}
+    }
+  },
+  "unverified": [
+    "native macOS",
+    "physical Mac to Ubuntu LAN",
+    "native Windows",
+    "public catalogs and swarms",
+    "production offsite retention and notification delivery"
+  ],
+  "external_mac_report": {
+    "application_commit": "99e33ac",
+    "reported_success": [
+      "live tray",
+      "private Mac to Spark transfers"
+    ],
+    "unconfirmed": [
+      "physical Mac mDNS",
+      "Mac to Plex",
+      "updated AppKit assertion",
+      "blocked job restart on APFS"
+    ]
+  }
+}
