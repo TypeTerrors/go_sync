@@ -46,7 +46,7 @@ On a receiver, open **Search & Download…** from the tray or run `gosync` to st
 
 The seven built-in search sources start enabled. [Change sources](#search-sources) with **s**. Pasting a recognized direct input bypasses search. Only use files you have permission to download and share.
 
-If you already started a download, pasting its magnet or hash again selects the existing transfer. A paused download stays paused until you press **p**. Press **r** to retry a failed download. A different destination requires an explicit change on the original transfer.
+For an unfinished download, [pasting its magnet or hash again](walkthroughs/startup.md#a35) selects the existing transfer. A paused download stays paused until you press **p**. Press **r** to retry a failed download. A different destination requires an explicit change on the original transfer.
 
 ## Connect your computers
 

@@ -33,6 +33,7 @@ A31,Add a receiver during a download,shared
 A32,Download a torrent on this computer,shared
 A33,Send a torrent to another computer as it downloads,shared
 A34,Choose one interface for a private LAN,shared
+A35,Resume a paused torrent from the same link,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared

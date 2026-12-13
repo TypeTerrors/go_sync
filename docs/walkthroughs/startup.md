@@ -38,6 +38,7 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Download a torrent on this computer](#a32)
 - [Send a torrent to another computer as it downloads](#a33)
 - [Choose one interface for a private LAN](#a34)
+- [Resume a paused torrent from the same link](#a35)
 
 <a id="a01"></a>
 
@@ -305,7 +306,7 @@ Run `gosync --mode=terminal --setup` on a new profile.
 [![Download on this computer only](../media/walkthroughs/a11.png)](../media/walkthroughs/a11.gif)
 
 1. **Start** · Review the three choices for this device.
-2. **Enter** · Leave Use this computer only selected.
+2. **Enter** · Check Local downloads only before starting a download.
 3. **Type** · Type a short search on this computer.
 4. **Enter** · Browse the matching results.
 5. **d** · Start a local download. No receiver is required.
@@ -1002,3 +1003,26 @@ Use a fresh profile on Linux or macOS. Replace `mirror0` with the name on this c
 
 
 The profile remembers the interface. If the link goes down, restore it and restart the service.
+
+<a id="a35"></a>
+
+## Resume a paused torrent from the same link
+
+[Play 15 s GIF](../media/walkthroughs/a35.gif) · [Full-size still](../media/walkthroughs/a35.png)
+
+A torrent is paused in the same profile. The recording uses local-only setup and a private test swarm.
+
+[![Resume a paused torrent from the same link](../media/walkthroughs/a35.png)](../media/walkthroughs/a35.gif)
+
+1. **Run** · Reopen GoSync. Your unfinished download stays paused.
+
+   ```sh
+   gosync
+   ```
+
+2. **Paste** · Paste the original magnet or its info hash into Search.
+3. **Enter** · GoSync selects the existing transfer. Check the verified bytes.
+4. **p** · Resume this transfer when you are ready.
+5. **Verified** · On this device means the local copy is complete.
+
+The original transfer finished with all 30 files. If the paused job is already selected, press **p** directly.

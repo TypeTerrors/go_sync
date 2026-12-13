@@ -269,7 +269,7 @@ def identity(lab, topic, title, ready, screen):
             assert status["group"] and status["discovery"] and not status["local_only"]
             c.finish("Atlas now owns this group. Issue a separate invitation for each additional device.")
         elif topic=="A11":
-            c.press("Enter","Leave Use this computer only selected.","Search or paste")
+            c.press("Enter","Check Local downloads only before starting a download.","Local downloads only")
             c.type("coast","Type a short search on this computer.")
             c.press("Enter","Browse the matching results.","Coastline After Dark")
             c.press("d","Start a local download. No receiver is required.", "Coastline.bin")

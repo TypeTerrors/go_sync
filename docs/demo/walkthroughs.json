@@ -437,8 +437,8 @@
     "title": "Join a group and discover its peers"
   },
   "a11": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 114340,
+    "build": "GoSync dev-ed058d (commit ed058d0a527b5f3acb835d7164a1df0a6193ca4f)",
+    "bytes": 116112,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "a11.gif",
@@ -448,10 +448,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "4550939b06e0d4ccc72d95a5b2441a248641d392850481f39ee6c54dc11173d1",
+    "poster_sha256": "e6f8fcc6a4018b8399855946299a1c70366970624dcfbbb668a61779fa78eb7f",
     "prerequisite": "Run `gosync --mode=terminal --setup` on a new profile.",
     "result": "The verified file is in the local inbox. This profile does not advertise or mirror downloads.",
-    "sha256": "52a5b74e41cae5debcedab096d1696d50aabe207aebe22662b824c7032eee634",
+    "sha256": "525f3ed4fb0f9ff2e2c81921df813ddaf075be621c73d49440f5052bd7c233b4",
     "steps": [
       {
         "key": "Start",
@@ -459,7 +459,7 @@
       },
       {
         "key": "Enter",
-        "text": "Leave Use this computer only selected."
+        "text": "Check Local downloads only before starting a download."
       },
       {
         "key": "Type",
@@ -1633,6 +1633,48 @@
     ],
     "still": "a34.png",
     "title": "Choose one interface for a private LAN"
+  },
+  "a35": {
+    "build": "GoSync dev-ed058d (commit ed058d0a527b5f3acb835d7164a1df0a6193ca4f)",
+    "bytes": 92898,
+    "duration_ms": 15200,
+    "frames": 5,
+    "gif": "a35.gif",
+    "id": "A35",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "9a2a9b0d3bdafe7d698bf9560bb522648ed1676da259cc71297b3ece285f7ee2",
+    "prerequisite": "A torrent is paused in the same profile. The recording uses local-only setup and a private test swarm.",
+    "result": "The original transfer finished with all 30 files. If the paused job is already selected, press **p** directly.",
+    "sha256": "e42807da1d224c20226dc7f552c2122e6af2e4940064713394d3c566e498175d",
+    "steps": [
+      {
+        "command": "gosync",
+        "key": "Run",
+        "text": "Reopen GoSync. Your unfinished download stays paused."
+      },
+      {
+        "key": "Paste",
+        "text": "Paste the original magnet or its info hash into Search."
+      },
+      {
+        "key": "Enter",
+        "text": "GoSync selects the existing transfer. Check the verified bytes."
+      },
+      {
+        "key": "p",
+        "text": "Resume this transfer when you are ready."
+      },
+      {
+        "key": "Verified",
+        "text": "On this device means the local copy is complete."
+      }
+    ],
+    "still": "a35.png",
+    "title": "Resume a paused torrent from the same link"
   },
   "b01": {
     "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",

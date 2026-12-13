@@ -11,6 +11,7 @@ from peer_lab import Lab, MIB, until
 def metadata(binary, topic, ready, screen):
     title = {"A32":"Download a torrent on this computer",
              "A33":"Send a torrent to another computer as it downloads",
+             "A35":"Resume a paused torrent from the same link",
              "B15":"Paste a magnet and see what it contains",
              "B16":"Resolve a bare info hash",
              "B21":"Retry when metadata becomes available",
@@ -26,6 +27,8 @@ def metadata(binary, topic, ready, screen):
                 fixture.stdin.flush()
                 return int(fixture.stdout.readline())
             with Lab(binary) as lab:
+                if topic == "A35":
+                    return resume_magnet(lab, data, tell, title)
                 if topic == "A33":
                     return send_magnet(lab, data, tell, title)
                 if topic == "A32":
@@ -94,6 +97,43 @@ def metadata(binary, topic, ready, screen):
                         c.finish("Atlas resolved the title from metadata. Studio received all 30 matching files over GoSync.")
         finally:
             fixture.stdin.close()
+
+def resume_magnet(lab, data, tell, title):
+    from commands import line, shell
+    from peer_roles import quit_terminal, stopped
+
+    lab.setup(["Atlas"])
+    with lab.terminal("Atlas", "--mode=terminal", "--setup") as ui:
+        ui.wait("Use this computer only")
+        ui.send("\r")
+        ui.wait("Local downloads only")
+        tell("serve")
+        ui.send("magnet:?xt=urn:btih:" + data["hash"] + "\r")
+        ui.wait("Field Recordings", 60)
+        jid = lab.downloads("Atlas", "list")["jobs"][0]["id"]
+        until("verified prefix", lambda: lab.job("Atlas", jid, minimum=MIB))
+        lab.downloads("Atlas", "pause", jid)
+        ui.wait("Paused")
+        quit_terminal(ui, warn=True)
+    stopped(lab)
+    saved = lab.profile("Atlas") / "host-options.json"
+    assert json.loads(saved.read_text())["local-only"] == "true"
+    with shell(lab) as ui:
+        c = Clip(lab.binary, "A35", title, ui,
+                 prerequisite="A torrent is paused in the same profile. The recording uses local-only setup and a private test swarm.")
+        line(c, "gosync", "Reopen GoSync. Your unfinished download stays paused.", "Paused", ms=3200)
+        c.paste(data["hash"], "Paste the original magnet or its info hash into Search.")
+        c.press("Enter", "GoSync selects the existing transfer. Check the verified bytes.",
+                "Already in Transfers", ms=3800)
+        assert lab.job("Atlas", jid, "paused") and len(lab.downloads("Atlas", "list")["jobs"]) == 1
+        c.press("p", "Resume this transfer when you are ready.", ms=2600)
+        done = until("completed album", lambda: lab.job("Atlas", jid, "complete"), 90)
+        c.show("Verified", "On this device means the local copy is complete.", "On this device", ms=3500)
+        for track in Path(data["path"]).rglob("*.raw"):
+            assert track.read_bytes() == (Path(done["path"]) / track.relative_to(data["path"])).read_bytes()
+        assert tell("queries") > 0 and len(done["files"]) == 30
+        c.finish("The original transfer finished with all 30 files. If the paused job is already selected, press **p** directly.", poster=2)
+
 
 def solo_magnet(lab, data, tell, title):
     from commands import line, shell
