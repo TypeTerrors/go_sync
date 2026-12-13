@@ -8,11 +8,18 @@ from pathlib import Path
 from clips import BASE, verify
 from controls import differences
 from links import ROOT, broken
-from mac_capture import area, load_frames
+from mac_capture import area, capture_options, load_frames
 from PIL import Image
 
 
 class TestCoverage(unittest.TestCase):
+    def test_native_window_capture_excludes_the_display(self):
+        self.assertEqual(capture_options(area("window:1234")), ["-o", "-l1234"])
+        self.assertEqual(capture_options(area("5,6,700,600")), ["-C", "-R5,6,700,600"])
+        for invalid in ("window:", "window:0", "window:-1", "window:1 -C", "window:4294967296"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                area(invalid)
+
     def test_native_import_preserves_pixels_and_rejects_replacements(self):
         self.assertEqual(area("10,20,820,740"), "10,20,820,740")
         for invalid in ("-i", "0,0,10,10", "0,0,8192,6000"):

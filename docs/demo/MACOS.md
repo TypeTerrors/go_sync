@@ -106,6 +106,8 @@ record_mac E03 frame 190,130,860,610 'Transfers' 'Locate the active download and
 record_mac E03 finish 'The live transfer count agreed with the selected peer.' --poster 3
 ```
 
+For a more private capture, replace the rectangle with `window:ID`, for example `record_mac E03 frame window:1234 'Status' 'Check the transfer graph.'`. Use the current WindowServer ID of the test window or menu. Recheck the ID after reopening it. This captures just that window without the pointer or shadow. Check the contents of the window itself for private details.
+
 Use `--delay 8` for slow menus or `--ms 3200` for warnings. The helper checks the installed revision and original PNG hashes, preserves aspect ratio and applies the terminal guide's pacing. Use a fresh output directory for a retake. Review every frame at 820 px and full width for accurate selection, readability and privacy. Only the `guide` subtree contains deliverables.
 
 ```sh

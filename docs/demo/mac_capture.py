@@ -17,12 +17,22 @@ from PIL import Image
 
 
 def area(value):
+    if re.fullmatch(r"window:[1-9][0-9]{0,9}", value) and int(value[7:]) < 2**32:
+        return value
     if not re.fullmatch(r"\d+,\d+,\d+,\d+", value):
-        raise argparse.ArgumentTypeError("use x,y,width,height on the main display")
+        raise argparse.ArgumentTypeError("use window:ID or x,y,width,height on the main display")
     _, _, w, h = map(int, value.split(","))
     if not (300 <= w <= 1400 and 180 <= h <= 1200):
         raise argparse.ArgumentTypeError("capture one complete menu or window at a readable size")
     return value
+
+
+def capture_options(target):
+    if target.startswith("window:"):
+        # A single window excludes other apps and notifications. Do not
+        # fall back to the display if the window closes during the delay.
+        return ["-o", "-l" + target[7:]]
+    return ["-C", "-R" + target]
 
 
 def revision(binary):
@@ -41,7 +51,10 @@ def load_frames(folder, manifest):
         if sha256(path.read_bytes()).hexdigest() != item["sha256"]:
             raise ValueError(f"changed screenshot {i}")
         with Image.open(path) as im:
-            pic = im.convert("RGB")
+            # Window captures have transparent corners. Use the same
+            # backdrop there as in the margins of the guide.
+            pic = Image.new("RGB", im.size, clips.BG)
+            pic.paste(im, mask=im.getchannel("A") if "A" in im.getbands() else None)
         pic.thumbnail((930, 870), Image.Resampling.LANCZOS)
         frames.append(pic)
     if len(frames) < 2:
@@ -61,7 +74,7 @@ def capture(args, folder, state):
         raise ValueError("existing frame, inspect the unfinished recording first")
     print(f"Capturing {args.area} in {args.delay} seconds", flush=True)
     time.sleep(args.delay)
-    subprocess.run(["/usr/sbin/screencapture", "-x", "-C", "-t", "png", "-R" + args.area, path], check=True)
+    subprocess.run(["/usr/sbin/screencapture", "-x", "-t", "png", *capture_options(args.area), path], check=True)
     with Image.open(path) as frame:
         frame.verify()
     step = {"key": args.key, "text": args.caption, "area": args.area, "ms": args.ms,
