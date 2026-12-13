@@ -13,8 +13,9 @@ find one another with mDNS or explicitly configured addresses, and exchange
 files over gRPC. It supports verified incremental growing-file transfers,
 bidirectional edits and conflict preservation, project exclusions, resumable
 recovery, and cascading distribution. Ten-peer operation and fault recovery are
-validated in Docker. A native Linux ARM64/AMD64 two-host wired-LAN run also passes;
-native macOS/Windows and a three-host physical LAN remain unvalidated.
+validated in Docker. A native Linux ARM64/AMD64 two-host wired-LAN run also passed.
+The [native Mac checks](results/MACOS_SETUP.md) cover private loopback transfers.
+Physical Mac and Windows trials and a three-host LAN remain open for this revision.
 
 ## Build and test
 

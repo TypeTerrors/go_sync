@@ -1,5 +1,7 @@
 # Local qualification reports
 
+See [native Mac setup and routing](MACOS_SETUP.md) for the PR #6 desktop build, private setup and delivery checks, recording coverage and remaining physical trials.
+
 Start with [the latest release checks](OVERNIGHT.md) for standalone torrents, verified transfers to a Docker receiver, project handoff and encrypted recovery. The [four-workflow baseline](FOUR_SCENARIOS.md) includes the earlier interruption tests and longer measurements.
 
 See [temporary senders and persistent receivers](PEER_ROLES.md) for the earlier two-day test, role changes, clean and abrupt terminal exits, service catch-up, authenticated handoff, mixed versions, rollback and Linux Docker coverage.

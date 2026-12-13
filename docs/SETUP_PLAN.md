@@ -96,10 +96,20 @@ Two clean local checkouts produced identical development artifacts with `make de
 - On Linux ARM64, vet and the private race suite passed at `719c397`. Two clean builds produced identical packages. The isolated upgrade from `50da724` retained the old invitation.
 - A repeated routing test queried the temporary sender during socket teardown. The fixture now waits for the observed socket to disappear and independently checks that the sender is stopped before deleting the test copy. Four consecutive runs passed with both receiver digests intact.
 
+### Mac qualification on 13 December 2026
+
+See [builds, failures, per-device results, digests and reproduction steps](results/MACOS_SETUP.md). Stock refers to `22618d0fb18e8b85af3ff7822a04db84a147a78d`. Corrections were tested in local packages on Apple Silicon.
+
+- [x] Build and verify the native app. Exercise the wizard, extra profile, Solo interruption and resume, Cascade, private Folder Sync and small terminal layouts. Reproduce the stock first-open timeout through the Saved command and verify the fix.
+- [x] Exercise the menu bar, Activity, Settings, Terminal from the CLI-launched tray, live service attachment, deliberate restart, receiving grants, private storage and APFS aliases.
+- [x] Route one job to two independent folders over loopback. Interrupt one receiver and require both signed receipts, both hashes, an empty excluded peer and one upstream request. Preserve copies after deleting the test origin.
+- [x] Start with E03 Activity, record 52 of 60 native Mac variants and refresh shared A13. `make check-guides` and native WebKit checks passed in both offline editions.
+- [x] Check stock hardware archives and routes read-only. Require both hardware interfaces in the native Plex test before preflight.
+
 ### Remaining physical checks
 
-- [ ] Run the native Mac CLI and packaged menu-bar app on this revision. Check small terminal layouts, private setup, service attachment and grant changes after restarting the receiver. Earlier hardware results cover older builds only.
-- [ ] On separate test hardware, verify private multicast discovery, reconnect and per-receiver folders with disposable storage. Use two synthetic libraries and check that each file is complete before it becomes visible. Physical Mac-to-receiver and Plex behavior remain unverified here.
-- [ ] `python3 docs/demo/controls.py --strict-native` reports 60 missing macOS variants. Five older clips (A13, A15 Ubuntu, E02 Ubuntu, E23 Ubuntu and E25 Ubuntu) show one Up press to reach Connection details. Current guides and recording recipes say to press Up twice. Refresh the native captures in an approved desktop lab.
+- [ ] Repeat Search & Download, Transfer Manager and Send a Folder from the LaunchServices-opened app with normal Terminal permission. The separately staged app opened, but its Terminal request timed out.
+- [ ] `python3 docs/demo/controls.py --strict-native` exits 1 for A21, E21, E22, E24, E40, E41, E53 and E54. Use an authorized [disposable login session](demo/MACOS.md#test-login-logout-and-windows) for login items, logout and service removal. Refresh Ubuntu A15, E02, E23 and E25 separately with two Up presses.
+- [ ] On an isolated LAN, verify [Mac-to-Spark mDNS discovery and reconnect](LAN_TESTING.md#private-mac-to-spark-discovery) and the [disposable Plex receiver](LAN_TESTING.md#native-origin-and-ubuntu-receiver). Confirm final publication in both synthetic libraries. Repeat the isolated torrent and removable-storage trials separately.
 
 The initial local qualification used synthetic data, private test identities and disposable networks. No public discovery test, live library, installed service or physical network change was part of that run.
