@@ -23,9 +23,11 @@ const (
 	pageSources
 	pageConnection
 	pageTour
+	pagePeerSettings
 )
 
 type navigation struct {
+	remote                  peerSettingsPage
 	receiving               receivingPage
 	folders                 tea.Model
 	showFolders             bool
@@ -123,6 +125,12 @@ func (m model) peerIndex(peers []dm.Peer) int {
 func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 	key := k.String()
 	m.savedPeer = ""
+	if m.page == pagePeerSettings {
+		if key != "f2" || m.remote.applying {
+			return m.peerSettingsKey(k)
+		}
+		m.closePeerSettings()
+	}
 	if m.page == pagePeers && m.options != nil && m.options.preference {
 		if key != "f2" {
 			return m.optionKey(key)
@@ -306,6 +314,8 @@ func (m model) navigationView() string {
 		}
 	case pagePeers:
 		footer = m.peersView(body)
+	case pagePeerSettings:
+		footer = m.peerSettingsView(body)
 	case pageReceiving:
 		footer = m.receivingView(body)
 	case pageTour:

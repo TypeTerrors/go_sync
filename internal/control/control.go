@@ -27,6 +27,8 @@ type request struct {
 	Create      sessions.CreateRequest `json:"create,omitempty"`
 	Enabled     bool                   `json:"enabled,omitempty"`
 	Destination *dm.DestinationRequest `json:"destination,omitempty"`
+	Admin       *dm.AdminRequest       `json:"admin,omitempty"`
+	Settings    *dm.SettingsRequest    `json:"settings,omitempty"`
 	Download    *dm.Request            `json:"download,omitempty"`
 }
 
@@ -41,6 +43,12 @@ type response struct {
 	Data     json.RawMessage `json:"data,omitempty"`
 	Error    string          `json:"error,omitempty"`
 }
+
+// Keep an explicit host rejection distinct from losing the local socket
+// while an edit may already have reached the remote device.
+type hostError string
+
+func (e hostError) Error() string { return string(e) }
 
 type Server struct{ server *http.Server }
 
@@ -136,6 +144,22 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 				result = host.Activity()
 			} else {
 				err = errors.New("update the GoSync host to view activity")
+			}
+		case "peer-admin":
+			if len(downloads) == 0 || req.Admin == nil {
+				err = errors.New("missing local administration request")
+			} else if host, ok := downloads[0].(dm.AdminHost); ok {
+				result, err = host.Admin(r.Context(), *req.Admin)
+			} else {
+				err = errors.New("update the local host to manage administrator grants")
+			}
+		case "peer-settings":
+			if len(downloads) == 0 || req.Settings == nil {
+				err = errors.New("missing peer settings request")
+			} else if host, ok := downloads[0].(dm.SettingsHost); ok {
+				result, err = host.PeerSettings(r.Context(), *req.Settings)
+			} else {
+				err = errors.New("update the local host to manage peer settings")
 			}
 		case "destinations":
 			if len(downloads) == 0 || req.Destination == nil {
@@ -253,7 +277,7 @@ func (c *Client) call(ctx context.Context, req *request, output any) error {
 		if result.Existing != "" {
 			return dm.ExistingJob{ID: result.Existing}
 		}
-		return errors.New(result.Error)
+		return hostError(result.Error)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("local control returned HTTP %d", resp.StatusCode)
@@ -287,6 +311,22 @@ func (c *Client) Downloads(ctx context.Context) (dm.Snapshot, error) {
 func (c *Client) DownloadView(ctx context.Context, id string) (dm.Snapshot, error) {
 	var out dm.Snapshot
 	err := c.call(ctx, &request{Action: "download-view", ID: id}, &out)
+	return out, err
+}
+
+func (c *Client) Admin(ctx context.Context, cmd dm.AdminRequest) (dm.AdminBook, error) {
+	var out dm.AdminBook
+	err := c.call(ctx, &request{Action: "peer-admin", Admin: &cmd}, &out)
+	return out, err
+}
+
+func (c *Client) PeerSettings(ctx context.Context, cmd dm.SettingsRequest) (dm.PeerSettings, error) {
+	var out dm.PeerSettings
+	err := c.call(ctx, &request{Action: "peer-settings", Settings: &cmd}, &out)
+	var reply hostError
+	if err != nil && cmd.Edit != nil && !errors.As(err, &reply) {
+		return dm.PeerSettings{}, errors.New("result unknown · reconnect and refresh the receiver")
+	}
 	return out, err
 }
 

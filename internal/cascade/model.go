@@ -415,6 +415,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case preferenceResult:
 		m.savedPreference(v)
 		return m, nil
+	case peerSettingsResult:
+		m.handlePeerSettings(v)
+		return m, nil
 	case optionsResult:
 		m.receivedOptions(v)
 		return m, nil
@@ -438,6 +441,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.receiving.picker != nil {
 			m.receiving.picker.SetHeight(max(4, m.height-10))
+		}
+		if m.remote.input != nil {
+			m.remote.input.Width = max(8, m.width-10)
 		}
 		cmd := m.updateFolder(v)
 		return m, cmd

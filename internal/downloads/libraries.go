@@ -94,7 +94,7 @@ func (m *Manager) loadLibraries() error {
 			e.location = loc
 			e.ID = fingerprint([]byte(rand.Text()))
 		}
-		if overlaps(inbox.Folder, folder) || inbox.Volume == e.Volume || overlaps(m.cfg.Folder, folder) {
+		if overlaps(inbox.Folder, folder) || inbox.Volume == e.Volume || overlaps(m.cfg.Folder, folder) || p.Admin.overlapsInbox(e.location) {
 			return fmt.Errorf("%s overlaps the default inbox", label)
 		}
 		for _, other := range p.Entries {

@@ -25,6 +25,7 @@ const (
 	DownloadService_Confirm_FullMethodName      = "/DownloadService/Confirm"
 	DownloadService_Destinations_FullMethodName = "/DownloadService/Destinations"
 	DownloadService_Reserve_FullMethodName      = "/DownloadService/Reserve"
+	DownloadService_PeerSettings_FullMethodName = "/DownloadService/PeerSettings"
 )
 
 // DownloadServiceClient is the client API for DownloadService service.
@@ -41,6 +42,8 @@ type DownloadServiceClient interface {
 	Confirm(ctx context.Context, in *DeliveryChallenge, opts ...grpc.CallOption) (*DeliveryProof, error)
 	Destinations(ctx context.Context, in *DestinationQuery, opts ...grpc.CallOption) (*DestinationMenu, error)
 	Reserve(ctx context.Context, in *DownloadReservation, opts ...grpc.CallOption) (*DestinationAck, error)
+	// Direct mTLS only. Receiver-local grants are never managed through this RPC.
+	PeerSettings(ctx context.Context, in *PeerSettingsRequest, opts ...grpc.CallOption) (*PeerSettingsReply, error)
 }
 
 type downloadServiceClient struct {
@@ -120,6 +123,16 @@ func (c *downloadServiceClient) Reserve(ctx context.Context, in *DownloadReserva
 	return out, nil
 }
 
+func (c *downloadServiceClient) PeerSettings(ctx context.Context, in *PeerSettingsRequest, opts ...grpc.CallOption) (*PeerSettingsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PeerSettingsReply)
+	err := c.cc.Invoke(ctx, DownloadService_PeerSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DownloadServiceServer is the server API for DownloadService service.
 // All implementations must embed UnimplementedDownloadServiceServer
 // for forward compatibility.
@@ -134,6 +147,8 @@ type DownloadServiceServer interface {
 	Confirm(context.Context, *DeliveryChallenge) (*DeliveryProof, error)
 	Destinations(context.Context, *DestinationQuery) (*DestinationMenu, error)
 	Reserve(context.Context, *DownloadReservation) (*DestinationAck, error)
+	// Direct mTLS only. Receiver-local grants are never managed through this RPC.
+	PeerSettings(context.Context, *PeerSettingsRequest) (*PeerSettingsReply, error)
 	mustEmbedUnimplementedDownloadServiceServer()
 }
 
@@ -161,6 +176,9 @@ func (UnimplementedDownloadServiceServer) Destinations(context.Context, *Destina
 }
 func (UnimplementedDownloadServiceServer) Reserve(context.Context, *DownloadReservation) (*DestinationAck, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Reserve not implemented")
+}
+func (UnimplementedDownloadServiceServer) PeerSettings(context.Context, *PeerSettingsRequest) (*PeerSettingsReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PeerSettings not implemented")
 }
 func (UnimplementedDownloadServiceServer) mustEmbedUnimplementedDownloadServiceServer() {}
 func (UnimplementedDownloadServiceServer) testEmbeddedByValue()                         {}
@@ -284,6 +302,24 @@ func _DownloadService_Reserve_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DownloadService_PeerSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PeerSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).PeerSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_PeerSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).PeerSettings(ctx, req.(*PeerSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // DownloadService_ServiceDesc is the grpc.ServiceDesc for DownloadService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -310,6 +346,10 @@ var DownloadService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Reserve",
 			Handler:    _DownloadService_Reserve_Handler,
+		},
+		{
+			MethodName: "PeerSettings",
+			Handler:    _DownloadService_PeerSettings_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

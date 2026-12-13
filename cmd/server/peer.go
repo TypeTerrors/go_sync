@@ -29,6 +29,7 @@ gosync --mode=terminal       Open search and transfers on this peer
 gosync --mode=terminal --network -    Set the shared LAN phrase privately
     [--lan-interface NAME]            Use one interface for Named LAN discovery and transfers
 gosync peer interfaces               List eligible interfaces without starting a peer
+gosync peer admin --help             Manage local grants for private receivers
 gosync --setup               Choose Solo, Cascade or Folder Sync in the terminal
 gosync --mode=desktop        Open the installed native tray
 gosync --mode=background     Start this peer or return its current status
@@ -49,6 +50,8 @@ func peerArgs(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "admin":
+		return peerAdminCommand(args[1:])
 	case "interfaces":
 		if len(args) != 1 {
 			return errors.New("usage: gosync peer interfaces")

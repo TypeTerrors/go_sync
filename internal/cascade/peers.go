@@ -25,6 +25,11 @@ func (m *model) peersKey(key string) tea.Cmd {
 	switch key {
 	case "up", "down":
 		m.inspectID = peers[(i+step(key)+len(peers))%len(peers)].ID
+	case "s":
+		if !m.downloadOverlay() {
+			m.inspectID = p.ID
+			return m.openPeerSettings(p)
+		}
 	case "u":
 		if !m.downloadOverlay() {
 			m.page, m.showFolders = pageMain, false
@@ -143,7 +148,10 @@ func (m model) peersView(body []string) string {
 		body[n-2] = dim("  Choose an approved folder on this peer for future downloads.")
 	}
 	if !m.downloadOverlay() {
-		keys = append(keys, "u", "Receivers")
+		keys = append(keys, "s", "Settings", "u", "Receivers")
+		if w < 86 && inspect {
+			return hints(append(keys, "Esc", "Back")...)
+		}
 	}
 	return hints(append(keys, "F2", "Menu", "Esc", "Back")...)
 }

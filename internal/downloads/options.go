@@ -19,6 +19,21 @@ import (
 
 // A forwarded progress report is never a capability or a dial target.
 func (m *Manager) direct(id string) (dm.Peer, pb.DownloadServiceClient, error) {
+	p, client, err := m.directLink(id)
+	if err != nil {
+		return p, nil, err
+	}
+	if !p.Destinations {
+		return p, nil, errors.New("update the receiver to choose a destination")
+	}
+	if p.Mode == "off" {
+		return p, nil, errors.New("receiving is off")
+	}
+	return p, client, nil
+}
+
+// Settings can still be reached on a service whose receiving mode is off.
+func (m *Manager) directLink(id string) (dm.Peer, pb.DownloadServiceClient, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	var chosen *link
@@ -30,14 +45,7 @@ func (m *Manager) direct(id string) (dm.Peer, pb.DownloadServiceClient, error) {
 	if chosen == nil || time.Since(chosen.device.LastSeen) > offlineAfter || m.closed {
 		return dm.Peer{}, nil, errors.New("no direct connection to this receiver")
 	}
-	p := chosen.device
-	if !p.Destinations {
-		return p, nil, errors.New("update the receiver to choose a destination")
-	}
-	if p.Mode == "off" {
-		return p, nil, errors.New("receiving is off")
-	}
-	return p, chosen.client, nil
+	return chosen.device, chosen.client, nil
 }
 
 func authenticated(ctx context.Context, p *peer.Peer, want string) bool {

@@ -58,23 +58,26 @@ type Config struct {
 // Registry and endpoint changes use mu. Each job owns its writer, progress
 // and cancellation independently, even when two jobs come from the same peer.
 type Manager struct {
-	verifiers    chan struct{}
-	probes       chan struct{}
-	roster       membership
-	cfg          Config
-	policyMu     sync.RWMutex
-	policy       receiving
-	ctx          context.Context
-	cancel       context.CancelFunc
-	mu           sync.Mutex
-	jobs         map[string]*job
-	dormant      map[string]*job // saved incoming work, invisible until an explicit service start
-	forgotten    map[string]bool
-	reservations map[string]reservation
-	links        map[string]*link
-	closed       bool
-	network      sync.WaitGroup
-	upload       meter
+	verifiers chan struct{}
+	probes    chan struct{}
+	roster    membership
+	cfg       Config
+	policyMu  sync.RWMutex
+	policy    receiving
+	// Per-process revision changes under policyMu on each policy commit.
+	// A draft made before a receiver restart can never apply afterwards.
+	settingsRevision string
+	ctx              context.Context
+	cancel           context.CancelFunc
+	mu               sync.Mutex
+	jobs             map[string]*job
+	dormant          map[string]*job // saved incoming work, invisible until an explicit service start
+	forgotten        map[string]bool
+	reservations     map[string]reservation
+	links            map[string]*link
+	closed           bool
+	network          sync.WaitGroup
+	upload           meter
 }
 
 func Open(parent context.Context, cfg Config) (*Manager, error) {
@@ -102,6 +105,7 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 		cancel()
 		return nil, fmt.Errorf("read receiving settings: %w", err)
 	}
+	m.settingsRevision = newSettingsRevision()
 	if err := m.loadLibraries(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("configure service destinations: %w", err)

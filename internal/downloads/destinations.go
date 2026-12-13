@@ -21,6 +21,7 @@ import (
 // Separate from the legacy temporary-folder policy. Peers see only the
 // projection produced by the authenticated destination RPC.
 type receiving struct {
+	Admin       adminPolicy          `json:",omitzero"`
 	Preferences map[string]dm.Choice `json:",omitempty"`
 	Mode        string
 	Inbox       location
@@ -87,6 +88,7 @@ func (m *Manager) storePolicy(p receiving) error {
 		return err
 	}
 	m.policy = p
+	m.settingsRevision = newSettingsRevision()
 	return nil
 }
 
@@ -95,6 +97,10 @@ func (m *Manager) storePolicy(p receiving) error {
 func (m *Manager) current() receiving {
 	m.policyMu.RLock()
 	defer m.policyMu.RUnlock()
+	return m.currentLocked()
+}
+
+func (m *Manager) currentLocked() receiving {
 	p := m.policy
 	if p.Mode == "" {
 		p.Mode = m.cfg.Device.Mode
@@ -207,6 +213,14 @@ func (m *Manager) Destinations(ctx context.Context, req dm.DestinationRequest) (
 }
 
 func (m *Manager) edit(req dm.DestinationRequest) error {
+	m.policyMu.Lock()
+	defer m.policyMu.Unlock()
+	return m.editLocked(req)
+}
+
+// The remote settings protocol can reach only the subset explicitly
+// authorized by the receiver. Both paths share validation and persistence.
+func (m *Manager) editLocked(req dm.DestinationRequest) error {
 	if len(req.Senders) > maxMembers {
 		return errors.New("too many senders")
 	}
@@ -215,8 +229,6 @@ func (m *Manager) edit(req dm.DestinationRequest) error {
 			return errors.New("use the sender's full device ID")
 		}
 	}
-	m.policyMu.Lock()
-	defer m.policyMu.Unlock()
 	p := m.policy
 	p.Revision++
 	p.Entries = slices.Clone(p.Entries)
@@ -253,9 +265,12 @@ func (m *Manager) edit(req dm.DestinationRequest) error {
 			return err
 		}
 		for _, e := range p.Entries {
-			if overlaps(e.Folder, loc.Folder) {
+			if overlaps(e.Folder, loc.Folder) || e.Volume == loc.Volume {
 				return errors.New("choose a folder separate from existing named destinations")
 			}
+		}
+		if req.Action == "add" && p.Admin.overlapsInbox(loc) {
+			return errors.New("choose a folder separate from approved inboxes")
 		}
 		if req.Action == "default" {
 			loc.Label = "Default inbox"
@@ -289,6 +304,7 @@ func (m *Manager) edit(req dm.DestinationRequest) error {
 		case "rename":
 			e.Label = req.Label
 		case "remove":
+			p.Admin = p.Admin.without(e.ID)
 			p.Entries = slices.Delete(p.Entries, index, index+1)
 		case "allow", "revoke":
 			if len(req.Senders) == 0 {

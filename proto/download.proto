@@ -11,6 +11,8 @@ service DownloadService {
   rpc Confirm(DeliveryChallenge) returns (DeliveryProof);
   rpc Destinations(DestinationQuery) returns (DestinationMenu);
   rpc Reserve(DownloadReservation) returns (DestinationAck);
+  // Direct mTLS only. Receiver-local grants are never managed through this RPC.
+  rpc PeerSettings(PeerSettingsRequest) returns (PeerSettingsReply);
 }
 
 message DownloadHello {
@@ -114,4 +116,49 @@ message DownloadDescriptor {
 message DownloadChunk {
   bytes data = 1;
   bytes signature = 2;
+}
+
+// An empty edit is a read. Each write needs the revision from that read.
+// No physical paths, certificates or process options belong on this wire.
+message PeerSettingsRequest {
+  string receiver = 1;
+  string revision = 2;
+  oneof edit {
+    string mode = 3;
+    string inbox = 4;
+    PeerLabel rename = 5;
+    PeerSenderRule sender_rule = 6;
+  }
+}
+
+message PeerLabel {
+  string id = 1;
+  string label = 2;
+}
+
+message PeerSenderRule {
+  string destination = 1;
+  string sender = 2;
+  bool allowed = 3;
+}
+
+message PeerInbox {
+  PeerLabel choice = 1;
+  bool selected = 2;
+  bool available = 3;
+}
+
+message PeerDestination {
+  PeerLabel choice = 1;
+  bool can_rename = 2;
+  repeated PeerSenderRule rules = 3;
+}
+
+message PeerSettingsReply {
+  string receiver = 1;
+  string revision = 2;
+  string mode = 3;
+  bool can_change_mode = 4;
+  repeated PeerInbox inboxes = 5;
+  repeated PeerDestination destinations = 6;
 }

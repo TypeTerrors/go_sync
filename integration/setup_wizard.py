@@ -132,6 +132,25 @@ def cascade(binary):
                     peer = status(lab, "Vault")
                     assert peer["role"] == "service"
                     ui.wait("Automatic copies", 14)
+                    # A shared phrase authenticates discovery. Only an explicit
+                    # local grant authorizes changes from a temporary sender.
+                    press(ui, "\x10", "s Settings")
+                    press(ui, "s", "access refused")
+                    owner = current["downloads"]["device"]["id"]
+                    lab.command("Vault", "peer", "admin", "grant", owner, "--mode")
+                    press(ui, "r", "Receiving mode")
+                    press(ui, "\r", "Accept new copies")
+                    press(ui, DOWN, "Ask on the receiver")
+                    press(ui, "\r", "Review change")
+                    press(ui, "a", "Applied on")
+                    assert (
+                        lab.command("Vault", "destinations", "list")["device"]["mode"]
+                        == "manual"
+                    )
+                    lab.command("Vault", "peer", "admin", "revoke", owner)
+                    lab.command("Vault", "destinations", "mode", "automatic")
+                    press(ui, ESC, "s Settings")
+                    press(ui, ESC, "Search or paste")
                     press(ui, lab.feed.url("Sketch") + "\r", "Sketch.bin")
                     job = lab.downloads(name, "list")["jobs"][0]["id"]
                     lab.verify(job, "Origin", "Vault")
