@@ -115,9 +115,23 @@ def exercise(binary):
                 for n, label in peers.items():
                     partial = until("assigned copy", lambda n=n, job=j["id"]: lab.job(n, job, minimum=2*MIB))
                     assert Path(partial["folder"]).name == label
+            # The origin can know the peer names before their first progress
+            # reports. A peer can change rows as its parent is filled in.
+            # Wait for both edges on the screen before navigating by row.
             key("3")
-            key(DOWN, "Destination")
-            ui.wait(lambda s: "Projects" in s or "Media" in s)
+            ui.wait(lambda s: "› Atlas" in s and "Default inbox" in s and
+                    all("─ " + name in s for name in peers))
+            remaining = peers.copy()
+
+            def selected_destination():
+                lines = ui.text().splitlines()
+                row = next((line for line in lines if line.startswith("›")), "")
+                detail = next((line for line in lines if line.startswith("Destination")), "")
+                return next((name for name, label in remaining.items() if name in row and label in detail), None)
+
+            while remaining:
+                key(DOWN)
+                del remaining[until("selected receiver and its folder", selected_destination)]
             lab.feed.limit = lab.feed.size
             for j in jobs:
                 lab.verify(j["id"], "Atlas", *peers)
