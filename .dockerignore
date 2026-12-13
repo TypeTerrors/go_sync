@@ -4,3 +4,11 @@ dist
 gosync
 badgerdb*
 sync_folder
+# Recordings, rendered guides and local build caches aren't build inputs.
+docs
+.gocache
+**/__pycache__
+
+# Local Buildx exports for moving the downloads service between machines.
+gosync-*.tar
+gosync-*.tar.gz

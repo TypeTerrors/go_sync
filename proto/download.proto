@@ -1,0 +1,164 @@
+syntax = "proto3";
+option go_package = "github.com/TypeTerrors/go_sync/proto;filesync";
+
+// Device IDs on this service are fingerprints of authenticated TLS clients.
+// Job descriptions are signed by the initiating device and survive relaying.
+service DownloadService {
+  rpc List(DownloadHello) returns (stream DownloadListing);
+  rpc Describe(DownloadRef) returns (DownloadDescriptor);
+  rpc ReadChunk(DownloadRef) returns (DownloadChunk);
+  // Direct, certificate-bound calls. No destination data is forwarded.
+  rpc Confirm(DeliveryChallenge) returns (DeliveryProof);
+  rpc Destinations(DestinationQuery) returns (DestinationMenu);
+  rpc Reserve(DownloadReservation) returns (DestinationAck);
+  // Direct mTLS only. Receiver-local grants are never managed through this RPC.
+  rpc PeerSettings(PeerSettingsRequest) returns (PeerSettingsReply);
+}
+
+message DownloadHello {
+  string name = 1;
+  uint32 port = 2;
+  string receive_mode = 3;
+  // Reports already received directly need not be repeated through a relay.
+  repeated string direct = 4;
+  uint32 destinations_version = 5; // 0 for pre-destination peers.
+  // Describes this authenticated connection. Missing on older peers.
+  string role = 6; // interactive or service
+  uint32 handoff_version = 7;
+}
+
+message DownloadListing {
+  DownloadHello device = 1;
+  string job = 2;
+  uint64 generation = 3;
+  bytes revision = 4;
+  repeated DownloadProgress progress = 5;
+  // An Open LAN catch-up copy must not start a new public discovery window.
+  bool archive = 6;
+}
+
+message DownloadProgress {
+  string id = 1;
+  string name = 2;
+  string parent = 3;
+  string state = 4;
+  int64 verified_bytes = 5;
+  bytes verified = 6; // Complete implicitly covers all chunks.
+  bytes receiving = 7;
+  int64 rate = 8;
+  int64 updated_ms = 9; // Reporter clock, forwarded unchanged for ordering.
+  // Only the directly connected origin may see an approved label.
+  string destination_label = 10;
+}
+
+// Only the original downloader may ask a direct persistent receiver.
+// No paths, filenames, destination labels or source URLs cross this RPC.
+message DeliveryChallenge {
+  string job = 1;
+  string holder = 2;
+  uint64 generation = 3;
+  bytes nonce = 4;
+}
+
+message DeliveryProof {
+  // Signed over the two device IDs, job, generation, final SHA-256 and nonce.
+  bytes signature = 1;
+}
+
+message DestinationQuery {
+  string receiver = 1;
+}
+
+message DestinationMenu {
+  string receiver = 1;
+  string mode = 2;
+  repeated DestinationOption options = 3;
+}
+
+message DestinationOption {
+  string id = 1;
+  uint64 revision = 2;
+  string label = 3;
+  string hint = 4; // Optional display text, never usable for selection.
+  bool available = 5;
+}
+
+message DownloadReservation {
+  string receiver = 1;
+  bytes job_key = 2;
+  string destination = 3;
+  uint64 revision = 4;
+  bytes signature = 5; // Proof of job-key ownership bound to both devices.
+  bool change = 6; // A request concerning an existing, unfinished copy.
+}
+
+message DestinationAck {
+  string receiver = 1;
+  string job = 2;
+  string destination = 3;
+  uint64 revision = 4;
+  string label = 5;
+  int64 expires_ms = 6;
+}
+
+message DownloadRef {
+  string job = 1;
+  uint64 generation = 2;
+  uint32 index = 3;
+}
+
+message DownloadDescriptor {
+  // Exact JSON bytes signed by the origin. Contains only public metadata.
+  bytes manifest = 1;
+  bytes signature = 2;
+}
+
+message DownloadChunk {
+  bytes data = 1;
+  bytes signature = 2;
+}
+
+// An empty edit is a read. Each write needs the revision from that read.
+// No physical paths, certificates or process options belong on this wire.
+message PeerSettingsRequest {
+  string receiver = 1;
+  string revision = 2;
+  oneof edit {
+    string mode = 3;
+    string inbox = 4;
+    PeerLabel rename = 5;
+    PeerSenderRule sender_rule = 6;
+  }
+}
+
+message PeerLabel {
+  string id = 1;
+  string label = 2;
+}
+
+message PeerSenderRule {
+  string destination = 1;
+  string sender = 2;
+  bool allowed = 3;
+}
+
+message PeerInbox {
+  PeerLabel choice = 1;
+  bool selected = 2;
+  bool available = 3;
+}
+
+message PeerDestination {
+  PeerLabel choice = 1;
+  bool can_rename = 2;
+  repeated PeerSenderRule rules = 3;
+}
+
+message PeerSettingsReply {
+  string receiver = 1;
+  string revision = 2;
+  string mode = 3;
+  bool can_change_mode = 4;
+  repeated PeerInbox inboxes = 5;
+  repeated PeerDestination destinations = 6;
+}

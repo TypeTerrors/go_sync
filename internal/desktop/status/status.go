@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/control"
 	"github.com/TypeTerrors/go_sync/internal/telemetry"
 )
 
@@ -121,6 +122,7 @@ func Matches(s telemetry.StatusSnapshot, folder, folderID string) bool {
 }
 
 type Model struct {
+	Peer                                *control.Activity
 	Health                              Health
 	Title, Detail                       string
 	Files, Peers, KnownPeers, Transfers int

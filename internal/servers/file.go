@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/pathguard"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"github.com/charmbracelet/log"
 	"github.com/dgraph-io/badger/v3"
@@ -40,19 +41,50 @@ func validName(name string) error {
 	return nil
 }
 func NewEngine(folder, state string, options ...Option) (*Engine, error) {
+	return openEngine(folder, state, true, options...)
+}
+
+// OpenStoredEngine opens a stopped workspace for maintenance. Never recreate
+// a missing mount point or adopt offline edits as a side effect of opening it.
+func OpenStoredEngine(folder, state string) (*Engine, error) {
+	if folder == "" || state == "" {
+		return nil, fmt.Errorf("existing workspace and state paths required")
+	}
+	manifest, err := os.Stat(filepath.Join(state, "MANIFEST"))
+	if err != nil {
+		return nil, fmt.Errorf("existing state required: %w", err)
+	}
+	if !manifest.Mode().IsRegular() {
+		return nil, fmt.Errorf("existing state required: invalid manifest")
+	}
+	return openEngine(folder, state, false, WithStoredState())
+}
+
+func openEngine(folder, state string, create bool, options ...Option) (*Engine, error) {
 	folder, err := filepath.Abs(folder)
 	if err != nil {
 		return nil, err
 	}
-	if err = os.MkdirAll(folder, 0755); err != nil {
-		return nil, err
+	if create {
+		if err = os.MkdirAll(folder, 0755); err != nil {
+			return nil, err
+		}
 	}
 	folder, err = filepath.EvalSymlinks(folder)
 	if err != nil {
 		return nil, err
 	}
-	if err = os.MkdirAll(state, 0700); err != nil {
+	inside, err := pathguard.Within(folder, state)
+	if err != nil {
 		return nil, err
+	}
+	if inside {
+		return nil, fmt.Errorf("state directory must be outside sync folder")
+	}
+	if create {
+		if err = os.MkdirAll(state, 0700); err != nil {
+			return nil, err
+		}
 	}
 	state, err = filepath.EvalSymlinks(state)
 	if err != nil {
@@ -61,13 +93,6 @@ func NewEngine(folder, state string, options ...Option) (*Engine, error) {
 	state, err = filepath.Abs(state)
 	if err != nil {
 		return nil, err
-	}
-	rel, err := filepath.Rel(folder, state)
-	if err != nil {
-		return nil, err
-	}
-	if rel == "." || (rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))) {
-		return nil, fmt.Errorf("state directory must be outside sync folder")
 	}
 	root, err := os.OpenRoot(folder)
 	if err != nil {
@@ -92,6 +117,10 @@ func NewEngine(folder, state string, options ...Option) (*Engine, error) {
 	if err = e.load(); err != nil {
 		e.Close()
 		return nil, err
+	}
+	if !create && e.id == "" {
+		e.Close()
+		return nil, fmt.Errorf("existing state required: missing node identity")
 	}
 	if err = e.loadFolderID(); err != nil {
 		e.Close()

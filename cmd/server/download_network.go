@@ -1,0 +1,211 @@
+package main
+
+import (
+	"bufio"
+	"crypto/hmac"
+	"crypto/tls"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/TypeTerrors/go_sync/internal/autolan"
+	"github.com/TypeTerrors/go_sync/internal/catalog"
+	"github.com/TypeTerrors/go_sync/internal/statefile"
+	"github.com/charmbracelet/x/term"
+	"golang.org/x/crypto/argon2"
+)
+
+// The network is independent of the display name, SSID and GoSync release.
+// This derived key is as sensitive as the original phrase.
+type lanSettings struct {
+	Mode string `json:"mode"`
+	Key  []byte `json:"key,omitempty"`
+}
+
+type lanInterfaceFlag struct{ opts *downloadOptions }
+
+func listLANInterfaces() error {
+	links, err := autolan.Links()
+	if err != nil {
+		return err
+	}
+	if len(links) == 0 {
+		return errors.New("no running multicast interface with a private subnet")
+	}
+	for _, link := range links {
+		fmt.Printf("%s\t%s\n", catalog.Clean(link.Name()), link.Address())
+	}
+	return nil
+}
+
+func (f lanInterfaceFlag) String() string {
+	if f.opts == nil || f.opts.link == nil {
+		return ""
+	}
+	return f.opts.link.Name()
+}
+
+func (f lanInterfaceFlag) Set(name string) error {
+	if f.opts.link != nil {
+		return errors.New("choose only one --lan-interface")
+	}
+	link, err := autolan.SelectLink(name)
+	f.opts.link = link
+	return err
+}
+
+// A selector is never permission to create or join an open network. Check
+// before initializing a profile and again in a detached host after option load.
+func (o downloadOptions) checkLink() error {
+	if o.link == nil || len(o.networkKey) != 0 {
+		return nil
+	}
+	saved, err := o.profile.networkSettings()
+	if err != nil {
+		return err
+	}
+	if saved == nil || saved.Mode != "named" {
+		return errors.New("--lan-interface requires a Named LAN, use --network - with a shared phrase")
+	}
+	return nil
+}
+
+func readNetworkKey(s string) ([]byte, error) {
+	if s == "-" {
+		if term.IsTerminal(os.Stdin.Fd()) {
+			fmt.Fprint(os.Stderr, "Shared network phrase: ")
+			b, err := term.ReadPassword(os.Stdin.Fd())
+			fmt.Fprintln(os.Stderr)
+			if err != nil {
+				return nil, errors.New("cannot read network phrase")
+			}
+			s = string(b)
+			clear(b)
+		} else {
+			line, err := bufio.NewReader(io.LimitReader(os.Stdin, 1027)).ReadString('\n')
+			if err != nil && err != io.EOF {
+				return nil, errors.New("cannot read network phrase")
+			}
+			s = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
+		}
+	}
+	return deriveNetworkKey(s)
+}
+
+func deriveNetworkKey(s string) ([]byte, error) {
+	if strings.TrimSpace(s) == "" || !utf8.ValidString(s) || len(s) > 1024 || strings.ContainsAny(s, "\r\n\x00") {
+		return nil, errors.New("use a nonempty single-line network phrase of at most 1024 bytes")
+	}
+	return argon2.IDKey([]byte(s), []byte("GoSync LAN v1 shared phrase"), 3, 64*1024, 4, 32), nil
+}
+
+func (p downloadProfile) networkSettings() (*lanSettings, error) {
+	b, err := os.ReadFile(p.path("group", "lan.json"))
+	if os.IsNotExist(err) {
+		return nil, nil
+	} // pre-existing or explicitly invited group
+	if err != nil {
+		return nil, err
+	}
+	var s lanSettings
+	if json.Unmarshal(b, &s) != nil || !(s.Mode == "open" && s.Key == nil || s.Mode == "named" && len(s.Key) == 32) {
+		return nil, errors.New("invalid LAN settings, refusing to share")
+	}
+	return &s, nil
+}
+
+func (o downloadOptions) checkSavedNetwork() error {
+	s, err := o.profile.networkSettings()
+	if err != nil {
+		return err
+	}
+	if s == nil || s.Mode != "named" || !hmac.Equal(o.networkKey, s.Key) {
+		return errors.New("network differs from this profile, check the phrase or choose a separate --profile")
+	}
+	return nil
+}
+
+func (o downloadOptions) checkRunningNetwork(s peerStatus) error {
+	if o.link != nil && (s.LAN != "named" || s.LANInterface != o.link.Name() || s.LANAddress != o.link.Address()) {
+		return errors.New("peer is running on a different LAN interface, stop it before changing --lan-interface")
+	}
+	if len(o.networkKey) == 0 {
+		return nil
+	}
+	if s.LAN != "named" {
+		return errors.New("peer is already running in another mode, stop it before selecting a named network")
+	}
+	return o.checkSavedNetwork()
+}
+
+func (o *downloadOptions) prepareNetwork() error {
+	// The detached child reads a fixed length derived key from its private
+	// stdin pipe. Neither its command line nor service settings carry secrets.
+	if os.Getenv("GOSYNC_LAN_KEY_STDIN") == "1" && o.owner == "detached" {
+		o.networkKey = make([]byte, 32)
+		if _, err := io.ReadFull(os.Stdin, o.networkKey); err != nil {
+			return errors.New("missing network key from launcher")
+		}
+	}
+	if len(o.networkKey) > 0 && (o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "") {
+		return errors.New("enable LAN discovery and remove manual peers before choosing a network")
+	}
+	if err := o.checkLink(); err != nil {
+		return err
+	}
+	var initial *lanSettings
+	// Fresh local-only profiles must match the Solo wizard. A temporary
+	// local-only override on an existing profile keeps its saved membership.
+	if !o.localOnly && !o.inviteOnly && o.addresses == "" {
+		initial = &lanSettings{Mode: "open"}
+		if len(o.networkKey) > 0 {
+			initial = &lanSettings{Mode: "named", Key: o.networkKey}
+		}
+	}
+	p := o.profile
+	if err := p.initialize("", initial); err != nil {
+		return err
+	}
+	s, err := p.networkSettings()
+	if err != nil {
+		return err
+	}
+	if s == nil {
+		if len(o.networkKey) > 0 || o.link != nil {
+			return errors.New("this profile uses invitations, choose a fresh --profile for a named LAN")
+		}
+		return nil
+	}
+	if o.inviteOnly || o.addresses != "" {
+		return errors.New("use a separate invitation profile for a private group or manual addresses")
+	}
+	if len(o.networkKey) > 0 {
+		if s.Mode == "named" && !hmac.Equal(s.Key, o.networkKey) {
+			return errors.New("different network phrase, check it or use a new --profile")
+		}
+		s = initial
+	}
+	if o.noMDNS {
+		o.localOnly = true
+		o.mode = "off"
+	}
+	pair, err := tls.LoadX509KeyPair(p.path("group", "identity", "peer.pem"), p.path("group", "identity", "peer-key.pem"))
+	if err != nil {
+		return err
+	}
+	o.lan, err = autolan.NewOnLink(pair, s.Key, o.link)
+	return err
+}
+
+// Called only by the host holding the exclusive control socket. A failed
+// second launch cannot change an active peer's membership.
+func (o downloadOptions) saveNetwork() error {
+	if len(o.networkKey) > 0 {
+		return statefile.Write(o.profile.path("group", "lan.json"), lanSettings{Mode: "named", Key: o.networkKey})
+	}
+	return nil
+}

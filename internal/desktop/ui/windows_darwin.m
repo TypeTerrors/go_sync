@@ -20,7 +20,7 @@ void GSPrepareWindows(void) {
         NSMenu *appMenu = [[NSMenu alloc] initWithTitle:@"GoSync"];
         NSMenuItem *appItem = [[NSMenuItem alloc] initWithTitle:@"GoSync" action:nil keyEquivalent:@""];
         appItem.submenu = appMenu; [main addItem:appItem];
-        for (NSArray *spec in @[@[@"Settings…",@",",@"settings"],@[@"Activity",@"1",@"details"],@[@"Quit Tray · keep syncing",@"q",@"quit"]]) {
+        for (NSArray *spec in @[@[@"Settings…",@",",@"settings"],@[@"Activity",@"1",@"details"],@[@"Quit Tray · keep peer running",@"q",@"quit"]]) {
             NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:spec[0] action:@selector(perform:) keyEquivalent:spec[1]];
             item.target = windowMenuActions; item.representedObject = spec[2]; [appMenu addItem:item];
         }
@@ -126,9 +126,9 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
 
 @interface GSSettingsController : NSWindowController
 @property NSDictionary *data;
-@property NSTextField *folderName, *folderHint, *health, *security, *feedback, *receiveMode, *receiveHint;
+@property NSTextField *downloadStatus, *folderName, *folderHint, *health, *security, *feedback, *receiveMode, *receiveHint;
 @property NSPathControl *folderPath, *configPath, *receivePath;
-@property NSButton *chooseFolder, *chooseConfig, *startStop, *login, *trayLogin, *reveal, *remove, *chooseIncoming, *openIncoming;
+@property NSButton *chooseFolder, *chooseConfig, *startStop, *login, *trayLogin, *reveal, *remove, *chooseIncoming, *openIncoming, *destinations;
 - (void)update:(NSDictionary *)data;
 @end
 
@@ -146,7 +146,8 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     scroll.documentView = root;
     self.window.contentView = scroll;
     GSText(root, NSMakeRect(24,18,480,32), @"Settings", 25, NSFontWeightBold, NO);
-    GSText(root, NSMakeRect(24,53,580,18), @"Choose what syncs and when GoSync runs.", 12, NSFontWeightRegular, YES);
+    _downloadStatus = GSText(root, NSMakeRect(24,53,580,18), @"Choose what syncs and when GoSync runs.", 12, NSFontWeightRegular, YES);
+    _destinations = GSButton(root,NSMakeRect(254,21,226,30),@"Download Destinations…",@"destinations",self,@selector(sendAction:));
     GSButton(root,NSMakeRect(486,21,130,30),@"View Activity",@"details",self,@selector(sendAction:));
 
     NSView *folder = GSAddCard(root,NSMakeRect(24,88,592,126));
@@ -161,7 +162,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     _folderHint = GSText(folder,NSMakeRect(20,94,552,17),@"Use a new folder, or import an existing configuration below.",11,NSFontWeightRegular,YES);
 
     NSView *incoming = GSAddCard(root,NSMakeRect(24,230,592,130));
-    GSText(incoming,NSMakeRect(20,16,330,22),@"Incoming transfers",14,NSFontWeightSemibold,NO);
+    GSText(incoming,NSMakeRect(20,16,330,22),@"Incoming folder transfers",14,NSFontWeightSemibold,NO);
     _chooseIncoming = GSButton(incoming,NSMakeRect(370,12,204,30),@"Choose Incoming Folder…",@"choose-incoming",self,@selector(pickIncoming:));
     _receivePath = GSPath(incoming,NSMakeRect(18,46,556,24),@"Select a configuration to see its incoming folder");
     _receivePath.accessibilityLabel = @"Incoming transfers folder";
@@ -170,10 +171,10 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     _receiveHint = GSText(incoming,NSMakeRect(20,109,554,17),@"Each new transfer uses its own subfolder.",11,NSFontWeightRegular,YES);
 
     NSView *service = GSAddCard(root,NSMakeRect(24,376,592,172));
-    GSText(service,NSMakeRect(20,16,330,22),@"Synchronization",14,NSFontWeightSemibold,NO);
+    GSText(service,NSMakeRect(20,16,330,22),@"Background peer",14,NSFontWeightSemibold,NO);
     _health = GSText(service,NSMakeRect(20,42,410,19),@"Not configured",12,NSFontWeightRegular,YES);
     _startStop = GSButton(service,NSMakeRect(456,16,116,30),@"Start",@"start-stop",self,@selector(startStop:));
-    _login = [NSButton checkboxWithTitle:@"Start synchronization at login" target:self action:@selector(sendAction:)];
+    _login = [NSButton checkboxWithTitle:@"Start peer at login" target:self action:@selector(sendAction:)];
     _login.frame = NSMakeRect(20,76,550,24); _login.identifier = @"login";
     [service addSubview:_login];
     _trayLogin = [NSButton checkboxWithTitle:@"Show GoSync in the menu bar at login" target:self action:@selector(sendAction:)];
@@ -216,19 +217,30 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     }
     GSSetText(_receiveMode, mode);
     GSSetText(_receiveHint, !canChange && selected ? @"Stop GoSync before changing this folder; previous transfers stay intact." : hint);
+    GSSetText(_downloadStatus,GSString(data,@"downloadStatus"));
+    _destinations.enabled = [data[@"canDestinations"] boolValue] && !busy;
     _chooseIncoming.enabled = selected && canChange && GSString(data,@"receiveFolder").length > 0;
     _openIncoming.enabled = selected && !busy && GSString(data,@"receiveFolder").length > 0;
-    GSSetText(_folderHint, !canChange && selected ? @"Stop synchronization before switching folders." : @"Previous folders, configurations, and sync history stay intact.");
+    GSSetText(_folderHint, !canChange && selected ? @"Stop this peer before choosing a sync folder." : @"Previous folders, configurations, and sync history stay intact.");
     GSSetText(_health,GSString(data,@"title"));
-    GSSetText(_security, !selected ? @"Connection mode appears after selecting a folder." : [GSString(data,@"security") isEqualToString:@"Mutual TLS"] ? @"Mutual TLS · authenticated and encrypted" : [GSString(data,@"security") isEqualToString:@"Open LAN"] ? @"Open LAN · unauthenticated and unencrypted" : @"Configuration needs attention before starting.");
+    NSString *security = GSString(data,@"security");
+    NSString *connection = @"Configuration needs attention before starting.";
+    if (!selected) connection = @"Connection mode appears after selecting a folder.";
+    else if ([security isEqualToString:@"Mutual TLS"]) connection = @"Mutual TLS · authenticated and encrypted";
+    else if ([security isEqualToString:@"Open LAN"]) connection = @"Open LAN · unauthenticated and unencrypted";
+    else if ([security isEqualToString:@"Local downloads"]) connection = @"Local downloads only · pair securely for mirroring";
+    else if ([security isEqualToString:@"Named LAN · TLS"] || [security isEqualToString:@"Open LAN · TLS"]) connection = security;
+    else if ([data[@"standalone"] boolValue] && [GSString(data,@"health") isEqualToString:@"stopped"])
+        connection = @"Connection mode appears when the peer runs.";
+    GSSetText(_security, connection);
     _chooseFolder.enabled = _chooseConfig.enabled = canChange;
-    _chooseFolder.title = selected ? @"Choose New Folder…" : @"Choose Folder…";
+    _chooseFolder.title = GSString(data,@"fullPath").length ? @"Choose New Folder…" : @"Choose Folder…";
     BOOL stop = [data[@"canStop"] boolValue];
     _startStop.title = stop ? @"Stop" : @"Start";
     _startStop.enabled = stop || [data[@"canStart"] boolValue];
     _login.state = [data[@"login"] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
     _trayLogin.state = [data[@"trayLogin"] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
-    _login.enabled = [data[@"installed"] boolValue] && !busy;
+    _login.enabled = [data[@"canLogin"] boolValue] && !busy;
     _trayLogin.enabled = !busy;
     _reveal.enabled = selected && !busy;
     _remove.enabled = ([data[@"installed"] boolValue] || [data[@"trayLogin"] boolValue]) && !busy;
@@ -288,6 +300,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
 @property NSSegmentedControl *tabs;
 @property NSTableView *table;
 @property NSScrollView *tableScroll;
+@property BOOL refreshingRows;
 @property NSButton *rescan;
 - (void)update:(NSDictionary *)data;
 @end
@@ -328,6 +341,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     _freshness.alignment = NSTextAlignmentRight;
     _table = [[NSTableView alloc] initWithFrame:NSMakeRect(0,0,790,218)];
     _table.delegate = self; _table.dataSource = self;
+    _table.target = self; _table.doubleAction = @selector(openDownload:);
     _table.rowHeight = 35;
     _table.style = NSTableViewStyleFullWidth;
     _table.usesAlternatingRowBackgroundColors = YES;
@@ -366,9 +380,9 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     for (NSTableColumn *column in [_table.tableColumns copy]) [_table removeTableColumn:column];
     NSArray *keys, *titles, *widths;
     switch (_tabs.selectedSegment) {
-        case 1: keys=@[@"name",@"received",@"target",@"time"]; titles=@[@"Receiving file",@"Payload received",@"Target size",@"Started"]; widths=@[@310,@155,@125,@180]; break;
+        case 1: keys=@[@"name",@"received",@"target",@"time"]; titles=@[@"Transfer",@"Received",@"Target",@"Status / start"]; widths=@[@310,@155,@125,@180]; break;
         case 2: keys=@[@"name",@"detail"]; titles=@[@"Item",@"Needs attention"]; widths=@[@260,@510]; break;
-        default: keys=@[@"name",@"state",@"time"]; titles=@[@"Peer",@"Status",@"Last successful sync"]; widths=@[@330,@220,@220]; break;
+        default: keys=@[@"name",@"state",@"time"]; titles=@[@"Peer",@"Status",@"Last seen"]; widths=@[@330,@220,@220]; break;
     }
     for (NSUInteger i=0;i<keys.count;i++) {
         NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier:keys[i]];
@@ -380,6 +394,14 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     [_table deselectAll:nil];
     [self configureTable];
     [self update:self.data ?: @{}];
+}
+- (void)openTransferAtRow:(NSInteger)row {
+    if (![self.data[@"fresh"] boolValue] || row < 0 || row >= self.rows.count) return;
+    NSString *action = GSString(self.rows[row], @"action");
+    if ([action hasPrefix:@"download:"] || [action hasPrefix:@"session:"]) GSDispatchWindowAction(action.UTF8String);
+}
+- (void)openDownload:(id)sender {
+    [self openTransferAtRow:_table.clickedRow];
 }
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView { return self.rows.count; }
 - (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
@@ -395,20 +417,25 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     cell.accessibilityLabel = [NSString stringWithFormat:@"%@: %@",column.title,cell.stringValue];
     return cell;
 }
-- (void)tableViewSelectionDidChange:(NSNotification *)notification { [self updateRowDetail]; }
+- (void)tableViewSelectionDidChange:(NSNotification *)notification {
+    if (!_refreshingRows) [self updateRowDetail];
+}
 - (void)updateRowDetail {
     NSInteger row = _table.selectedRow;
     NSString *detail;
     if (row >= 0 && row < self.rows.count) detail = self.rows[row][@"detail"];
-    else if (_tabs.selectedSegment == 1) detail = @"Payload counts only bytes received in this attempt, not reused blocks. It is not a completion percentage. Uploads are counted, but per-file upload details are not reported by the service.";
-    else if (_tabs.selectedSegment == 2) detail = self.rows.count ? @"Select an item to read its full explanation." : @"Conflicts, scan failures, unsupported paths, and peer errors appear here.";
-    else detail = @"Peers are recently reachable after a successful reconciliation; this is not a live connection count. Select a peer for its identity and any reported error.";
-    _rowDetail.string = detail ?: @"";
+    else if (_tabs.selectedSegment == 1) detail = @"Downloads show locally verified bytes. Folder sync shows payload received this attempt and excludes reused blocks.";
+    else if (_tabs.selectedSegment == 2) detail = self.rows.count ? @"Select an item to read its full explanation." : @"Pending offers, storage issues, conflicts, scan failures and peer errors appear here.";
+    else detail = @"Online means the download peer is responding. Recently reachable records a successful folder sync. Select a peer for details.";
+    // Replacing NSTextView's string clears the user's selection even when
+    // only the heartbeat or another row changed.
+    detail = detail ?: @"";
+    if (![_rowDetail.string isEqualToString:detail]) _rowDetail.string = detail;
 }
 - (void)update:(NSDictionary *)data {
     self.data = data;
     GSSetText(_title,GSString(data,@"title"));
-    GSSetText(_subtitle,GSString(data,@"fullPath").length ? GSString(data,@"fullPath") : @"Choose a folder in Settings to get started.");
+    GSSetText(_subtitle,GSString(data,@"fullPath").length ? GSString(data,@"fullPath") : GSString(data,@"summary"));
     GSSetText(_peerCount,GSString(data,@"peers")); GSSetText(_receive,GSString(data,@"receive")); GSSetText(_send,GSString(data,@"send"));
     _rescan.enabled = [data[@"canRescan"] boolValue];
     NSString *health = GSString(data,@"health");
@@ -429,18 +456,30 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     NSString *key = _tabs.selectedSegment == 1 ? @"transferRows" : _tabs.selectedSegment == 2 ? @"issueRows" : @"peerRows";
     NSArray *next = [data[key] isKindOfClass:NSArray.class] ? data[key] : @[];
     if (![self.rows isEqual:next]) {
-        NSString *selected = _table.selectedRow >= 0 && _table.selectedRow < self.rows.count ? self.rows[_table.selectedRow][@"name"] : nil;
+        NSString *selected = _table.selectedRow >= 0 && _table.selectedRow < self.rows.count ? (self.rows[_table.selectedRow][@"id"] ?: self.rows[_table.selectedRow][@"name"]) : nil;
+        // Ignore the intermediate deselection. Refresh the detail once
+        // below, after the previous row has been found by identity.
+        _refreshingRows = YES;
         self.rows = next;
         [_table reloadData];
         [_table deselectAll:nil];
-        for (NSUInteger i=0;i<next.count;i++) if ([next[i][@"name"] isEqual:selected]) { [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:i] byExtendingSelection:NO]; break; }
+        for (NSUInteger i=0;i<next.count;i++) if ([(next[i][@"id"] ?: next[i][@"name"]) isEqual:selected]) { [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:i] byExtendingSelection:NO]; break; }
+        _refreshingRows = NO;
     }
     _empty.hidden = self.rows.count > 0;
-    NSString *empty = _tabs.selectedSegment == 1 ? @"No receiving files in this snapshot" : _tabs.selectedSegment == 2 ? @"No issues reported in this snapshot" : @"No peers discovered yet";
-    if (!GSString(data,@"configPath").length) empty = @"Choose a folder in Settings to see activity here.";
-    else if (!fresh && !historical) empty = @"Start synchronization to see live activity.";
+    NSString *empty = _tabs.selectedSegment == 1 ? @"No transfers on this peer" : _tabs.selectedSegment == 2 ? @"No issues reported in this snapshot" : @"No peers discovered yet";
+    if (!GSString(data,@"configPath").length) empty = @"Select a profile in Settings to see activity here.";
+    else if (!fresh && !historical) empty = @"Start GoSync to see live activity.";
     GSSetText(_empty,empty);
-    GSSetText(_footnote, _tabs.selectedSegment == 1 && fresh ? [NSString stringWithFormat:@"%@ receiving · %@ sending · Upload file names are not included in the snapshot.",data[@"downloads"] ?: @0,data[@"uploads"] ?: @0] : !fresh && historical ? @"These are last-known values. Start synchronization to receive fresh measurements." : @"Locally idle does not mean every peer has finished syncing.");
+    NSString *footnote = @"Locally idle does not mean every peer has finished syncing.";
+    if (_tabs.selectedSegment == 1 && fresh) {
+        footnote = @"Double-click a download or folder transfer to open it in the terminal.";
+        NSInteger sending = [data[@"uploads"] isKindOfClass:NSNumber.class] ? [data[@"uploads"] integerValue] : 0;
+        if (sending > 0) footnote = [NSString stringWithFormat:@"%ld sending · Upload file names are not included. %@", (long)sending, footnote];
+    } else if (!fresh && historical) {
+        footnote = @"These are last-known values. Start GoSync to receive fresh measurements.";
+    }
+    GSSetText(_footnote, footnote);
     [self updateRowDetail];
 }
 @end

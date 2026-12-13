@@ -45,12 +45,12 @@ for name in "abc":
     config = json.loads((peer / "peer.json").read_text())
     config.update({"sync-folder": "/files", "state-dir": "/state", "tls-ca": "/identity/ca.pem", "tls-cert": "/identity/peer.pem", "tls-key": "/identity/peer-key.pem", "sync-interval": "250ms", "no-mdns": True, "peers": ",".join(f"{n}:50051" for n in "abc" if n != name)})
     (peer / "peer.json").write_text(json.dumps(config))
-    services[name] = {"image": "gosync-regression:local", "build": {"context": str(repo), "dockerfile": "integration/Dockerfile"},
+    services[name] = {"build": {"context": str(repo), "dockerfile": "integration/Dockerfile"},
                       "user": f"{os.getuid()}:{os.getgid()}", "command": ["--config=/config/peer.json"],
                       "volumes": [f"{peer / 'files'}:/files", f"{peer / 'state'}:/state", f"{peer / 'identity'}:/identity:ro", f"{peer / 'peer.json'}:/config/peer.json:ro"], "stop_grace_period": "10s"}
 compose_file = root / "compose.json"
 compose_file.write_text(json.dumps({"services": services, "networks": {"default": {"internal": True}}}))
-base = ["docker", "compose", "-p", f"gosync-operations-{os.getpid()}", "-f", str(compose_file)]
+base = ["docker", "compose", "-p", root.name.replace("_", "0"), "-f", str(compose_file)]
 def compose(*args):
     return subprocess.run(base + list(args), check=True, capture_output=True, text=True).stdout
 
@@ -93,6 +93,6 @@ finally:
     try:
         (root / "compose.log").write_text(compose("logs", "--no-color"))
     finally:
-        compose("down", "--remove-orphans")
+        compose("down", "--remove-orphans", "--rmi", "local")
     (root / "results.json").write_text(json.dumps(results, indent=2))
     print(f"Logs and results: {root}", flush=True)

@@ -75,6 +75,28 @@ func (a *App) dashboardData(path string, m status.Model, cfg configfile.Descript
 	} else if cfg.Folder == "" {
 		security = "Unverified"
 	}
+	if cfg.Folder == "" && path != "" {
+		folder, location = "Downloads", "No permanent sync folder"
+	}
+	if p := m.Peer; p != nil {
+		title = m.Title
+		summary = fmt.Sprintf("%d downloading · %d mirroring · %d need attention", p.Downloads.Active, p.Downloads.Mirroring, p.Downloads.Attention+p.PendingTransfers)
+		if cfg.Insecure || p.Insecure {
+			security = "Open LAN"
+		} else if p.LocalOnly {
+			security = "Local downloads"
+		} else if p.LAN == "open" {
+			security = "Open LAN · TLS"
+		} else if p.LAN == "named" {
+			security = "Named LAN · TLS"
+		} else {
+			security = "Mutual TLS"
+		}
+		if cfg.Folder == "" {
+			folder, location = p.Downloads.Device.Name, "Downloads · "+p.Owner
+			files = fmt.Sprint(len(p.Downloads.Jobs))
+		}
+	}
 	return map[string]any{
 		"version": version.Label(), "versionDetail": "GoSync Desktop " + version.Summary(),
 		"health": m.Health, "title": title, "detail": m.Detail, "summary": summary,

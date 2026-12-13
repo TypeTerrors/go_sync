@@ -18,6 +18,8 @@ REPO = Path(__file__).resolve().parents[1]
 HELPER = (REPO / "integration/lan_peer.py").read_text()
 
 class Peer:
+    area = "gosync-lan"
+
     def __init__(self, spec, run_id):
         self.spec = spec
         self.name = spec["name"]
@@ -31,12 +33,12 @@ class Peer:
             self.options += ["-o", "ControlPath=" + spec["control"]]
         self.root = ""
         self.info = self.call("probe")
-        self.root = str(Path(self.info["home"]) / ".local/state/gosync-lan" / run_id / self.name)
+        self.root = str(Path(self.info["home"]) / ".local/state" / self.area / run_id / self.name)
         self.started = False
         self.prepared = False
 
-    def call(self, op, **kwargs):
-        args = [sys.executable, "-c", HELPER] if not self.ssh else ["ssh", *self.options, self.ssh, shlex.join(["python3", "-c", HELPER])]
+    def call(self, op, *, helper=HELPER, **kwargs):
+        args = [sys.executable, "-c", helper] if not self.ssh else ["ssh", *self.options, self.ssh, shlex.join(["python3", "-c", helper])]
         result = subprocess.run(args, input=json.dumps(dict(op=op, root=self.root, **kwargs)), capture_output=True, text=True, timeout=90)
         if result.returncode:
             raise RuntimeError(f"{self.name}/{op}: {result.stderr.strip()}")

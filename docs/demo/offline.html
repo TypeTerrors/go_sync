@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>GoSync walkthroughs</title>
+<style>
+:root{color-scheme:dark;--bg:#10192a;--ink:#edf1fc;--panel:#192944;--line:#344767;--sea:#66dfc1;--warm:#ffb680;--sub:#b4c4df}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.55 system-ui,sans-serif}
+header,.layout{max-width:1200px;margin:auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;padding-block:22px;gap:12px}
+header b{font-size:1.35rem;color:var(--sea);letter-spacing:-.05em}
+header span{margin-left:12px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:284px minmax(0,820px);gap:4%;align-items:start}
+a{color:var(--sea);text-underline-offset:.24em}
+a:hover{color:white}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+[hidden],.enhance{display:none!important}
+.ready .enhance{display:flex!important}
+.search{align-items:center;gap:9px;width:min(100%,420px)}
+input{width:100%;min-width:0;padding:10px 14px;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:8px;font:inherit}
+input::placeholder{color:var(--sub)}
+#browse{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:0 14px 20px 2px;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+summary{cursor:pointer;font-weight:600;padding:11px 6px;font-size:.96rem}
+#browse>summary{color:var(--sub);font-weight:500;font-size:.91rem}
+nav details{border-top:1px solid var(--line)}
+nav details[open] summary{color:var(--sea)}
+nav a{display:block;text-decoration:none;color:var(--sub);line-height:1.4;padding:9px 8px 9px 18px;font-size:.91rem;margin:2px 0;border-left:3px solid transparent}
+nav a[aria-current],nav a:hover{background:var(--panel);color:var(--ink);border-left-color:var(--sea)}
+nav small{color:var(--warm);margin-left:.3em}
+main,article{min-width:0}
+article:focus-visible{outline:none}
+article{border-top:1px solid var(--line);padding:14px 0 3rem;overflow-wrap:anywhere}
+.meta,footer,.hint{color:var(--sub);font-size:.9rem}
+.meta span{color:var(--warm);font:600 .93rem ui-monospace,monospace;margin-right:10px}
+h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.18;letter-spacing:-.028em;margin:.5em 0 .4em}
+p{margin:.65rem 0}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:18px 0 12px;font-size:.91rem}
+.play{display:inline-block;text-decoration:none;padding:7px 15px;border-radius:6px;background:var(--sea);color:#0e2130;font-weight:700}
+.play:hover{background:white;color:#0e2130}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:7px}
+.ready img{cursor:pointer}
+ol{padding:0 0 0 1.8rem;line-height:1.75}
+li{padding:.36rem 0 .36rem .4rem}
+li::marker{color:var(--sea);font-weight:600}
+kbd,code{font: .93rem/1.6 ui-monospace,"DejaVu Sans Mono",monospace}
+kbd{background:var(--panel);color:var(--warm);padding:.19em .45em;border:1px solid var(--line);border-radius:5px;margin-right:.26rem}
+pre{background:#0b1221;color:var(--sea);padding:12px 14px;border-radius:6px;margin:.5rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.result{background:#132e39;padding:14px 18px;border-left:3px solid var(--sea);border-radius:4px}
+.result strong{color:var(--sea);margin-right:.45rem}
+footer{font-size:.79rem;padding-top:12px}
+@media(max-width:900px){
+  header,.layout{padding-inline:16px}
+  .layout{display:block}
+  #browse{position:relative;top:auto;max-height:52vh;padding:0 0 6px}
+  #browse:not([open])>summary::before{content:"Choose a task · ";color:var(--sea)}
+  header{padding-block:14px 6px;flex-wrap:wrap}
+  .search{flex:1 1 240px}
+  .search kbd{display:none}
+}
+@media print{
+  body{color:#10192a;background:white}
+  #browse,.controls,header,.ready .enhance{display:none!important}
+  .layout{display:block}
+  .meta,footer,kbd,.result,.result strong,.hint,pre{color:inherit;background:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><b>GoSync</b><span>Walkthroughs</span></div>
+  <div class="search enhance">
+    <input id="search" type="search" aria-label="Search walkthroughs" placeholder="Find a task, key or command" autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+</header>
+<div class="layout">
+  <details id="browse" open>
+    <summary><span id="count" role="status"><!--count--> walkthroughs</span></summary>
+    <nav aria-label="Chapters"><!--navigation--></nav>
+  </details>
+  <main><!--content--></main>
+</div>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const browse = el('browse'), search = el('search'), count = el('count');
+const narrow = matchMedia('(max-width:900px)');
+const items = Array.from(document.querySelectorAll('nav a'), link => {
+  const page = el(link.hash.slice(1));
+  const text = (page.textContent + ' ' + (page.dataset.recording || '')).toLowerCase();
+  return {link, page, group: link.parentElement, text};
+});
+const groups = Array.from(document.querySelectorAll('nav details'));
+let current, first, playing;
+function stop() {
+  if (!playing) return;
+  playing.image.src = playing.still;
+  playing.link.textContent = playing.title;
+  playing = null;
+}
+function show() {
+  stop();
+  current = items.find(item => item.link.hash === location.hash) || items[0];
+  for (const item of items) {
+    item.page.hidden = item !== current;
+    if (item === current) item.link.setAttribute('aria-current','page');
+    else item.link.removeAttribute('aria-current');
+  }
+  if (!search.value.trim()) {
+    for (const group of groups) group.open = group === current.group;
+  }
+  browse.open = !narrow.matches;
+  document.title = current.page.querySelector('h1').textContent + ' · GoSync';
+  if (location.hash) current.page.focus({preventScroll:true});
+  if (browse.open && !current.link.hidden) {
+    const row = current.link.getBoundingClientRect(), nav = browse.getBoundingClientRect();
+    if (row.top < nav.top || row.bottom > nav.bottom) browse.scrollTop += row.top - nav.top - 80;
+  }
+  window.scrollTo(0,0);
+}
+function filter() {
+  const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let hits = 0;
+  first = null;
+  for (const item of items) {
+    item.link.hidden = !words.every(word => item.text.includes(word));
+    if (!item.link.hidden) {
+      hits++;
+      if (!first) first = item;
+    }
+  }
+  for (const group of groups) {
+    group.hidden = !group.querySelector('a:not([hidden])');
+    group.open = words.length ? !group.hidden : group === current.group;
+  }
+  count.textContent = hits ? hits + (hits === 1 ? ' walkthrough' : ' walkthroughs') : 'No matches. Try a shorter search.';
+  browse.open = true;
+  browse.scrollTop = 0;
+}
+for (const item of items) {
+  item.link.addEventListener('click', () => { if (item === current) show(); });
+  const link = item.page.querySelector('.play');
+  if (!link) continue;
+  const image = item.page.querySelector('img');
+  function toggle(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    if (playing) {stop(); return;}
+    playing = {link, image, title:link.textContent, still:image.src};
+    image.src = link.href;
+    link.textContent = 'Stop GIF';
+  }
+  link.addEventListener('click', toggle);
+  image.addEventListener('click', toggle);
+}
+search.addEventListener('input', filter);
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.key === '/' && event.target !== search) {
+    event.preventDefault();
+    search.focus();
+    search.select();
+  } else if (event.key === 'Enter' && event.target === search && first) {
+    event.preventDefault();
+    first.link.click();
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    search.value = '';
+    filter();
+    show();
+    current.page.focus({preventScroll:true});
+  }
+});
+window.addEventListener('hashchange', show);
+narrow.addEventListener('change', () => {browse.open = !narrow.matches;});
+show();
+document.documentElement.classList.add('ready');
+</script>
+</body>
+</html>

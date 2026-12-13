@@ -40,7 +40,7 @@ func (a *App) finishPresentation() {
 
 func loginItems(enabled bool) (*systray.MenuItem, *systray.MenuItem) {
 	menu := systray.AddMenuItem("Launch at Login", "Independent background service and menu bar preferences")
-	return menu.AddSubMenuItemCheckbox("Start synchronization", "", false),
+	return menu.AddSubMenuItemCheckbox("Start peer at login", "", false),
 		menu.AddSubMenuItemCheckbox("Show menu bar app", "", enabled)
 }
 
@@ -58,7 +58,7 @@ func (a *App) present(path string, m status.Model, cfg configfile.Description, s
 	} else {
 		a.start.Show()
 	}
-	if service.Installed && (service.State == status.Running || service.State == status.Starting || service.State == status.Failed) {
+	if canStop(m, service) {
 		a.stop.Show()
 	} else {
 		a.stop.Hide()

@@ -4,19 +4,23 @@ package ui
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
 	desktopconfig "github.com/TypeTerrors/go_sync/internal/desktop/config"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
+	"github.com/TypeTerrors/go_sync/internal/statefile"
 )
 
 func (a *App) changeReceiveFolder(ctx context.Context, folder string) error {
 	if err := a.canChangeFolder(ctx); err != nil {
 		return err
 	}
-	path, _ := a.selection()
+	path, cfg := a.selection()
 	if path == "" {
 		return fmt.Errorf("choose a synchronization configuration first")
 	}
@@ -30,6 +34,35 @@ func (a *App) changeReceiveFolder(ctx context.Context, folder string) error {
 	root, err := a.validateReceiveFolder(ctx, folder)
 	if err != nil {
 		return err
+	}
+	if cfg.Profile != "" {
+		lock, err := peerprofile.Lock(ctx, cfg.Profile)
+		if err != nil {
+			return err
+		}
+		defer lock.Close()
+		if err = a.canChangeFolder(ctx); err != nil {
+			return err
+		}
+		file := filepath.Join(cfg.Profile, "host-options.json")
+		options := map[string]string{}
+		if b, err := os.ReadFile(file); err == nil {
+			if err = json.Unmarshal(b, &options); err != nil {
+				return err
+			}
+			if options == nil {
+				return errors.New("empty host options")
+			}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+		options["incoming-folder"] = root
+		if err = statefile.Write(file, options); err != nil {
+			return err
+		}
+		cfg.ReceiveFolder = root
+		a.selectHost(path, cfg)
+		return nil
 	}
 	if err = desktopconfig.SetReceiveFolder(path, root); err != nil {
 		return err
@@ -79,8 +112,16 @@ func (a *App) validateReceiveFolder(ctx context.Context, folder string) (string,
 	if err != nil {
 		return "", err
 	}
-	selected, _ := a.selection()
-	if selected != "" {
+	selected, current := a.selection()
+	if current.Profile != "" {
+		profile, err := canonicalIncomingDirectory(current.Profile)
+		if err != nil {
+			return "", err
+		}
+		if foldersOverlap(profile, root) {
+			return "", errors.New("choose a folder outside private peer settings")
+		}
+	} else if selected != "" {
 		profiles = append(profiles, selected)
 	}
 	seen := map[string]bool{}

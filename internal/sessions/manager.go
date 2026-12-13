@@ -16,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TypeTerrors/go_sync/internal/servers"
+	"github.com/TypeTerrors/go_sync/internal/statefile"
 	pb "github.com/TypeTerrors/go_sync/proto"
 	"google.golang.org/grpc"
 )
@@ -123,7 +124,7 @@ func New(ctx context.Context, cfg Config) (*Manager, error) {
 	if errors.Is(err, os.ErrNotExist) {
 		m.device.ID, err = randomHex(16)
 		if err == nil {
-			err = writeJSON(identityFile, Peer{ID: m.device.ID})
+			err = statefile.Write(identityFile, Peer{ID: m.device.ID})
 		}
 	} else if err == nil {
 		err = json.Unmarshal(raw, &m.device)
@@ -167,17 +168,43 @@ func New(ctx context.Context, cfg Config) (*Manager, error) {
 	m.mu.Lock()
 	// Reopen active jobs only; a canceled or finished session never restarts itself.
 	for _, r := range m.jobs {
-		if r.saved.Session.Folder != "" && !terminal(r.saved.Session.State) {
-			if err = m.startLocked(r); err != nil {
-				r.saved.Session.State = "attention"
-				r.saved.Session.Error = err.Error()
-				_ = m.persistLocked(r)
-			}
+		if !m.suspendedLocked(r) {
+			m.restartLocked(r)
 		}
 	}
 	m.mu.Unlock()
 	return m, nil
 }
+func (m *Manager) suspendedLocked(r *record) bool {
+	return m.cfg.SuspendReceivers && r.saved.Session.Role == "receive"
+}
+
+func (m *Manager) restartLocked(r *record) {
+	if r.saved.Session.Folder != "" && !terminal(r.saved.Session.State) {
+		if err := m.startLocked(r); err != nil {
+			r.saved.Session.State = "attention"
+			r.saved.Session.Error = err.Error()
+			_ = m.persistLocked(r)
+		}
+	}
+}
+
+// StartReceivers restores incoming transfer sessions only on an explicit
+// service launch. The saved folder and approval policy are unchanged.
+func (m *Manager) StartReceivers() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed || !m.cfg.SuspendReceivers {
+		return
+	}
+	m.cfg.SuspendReceivers = false
+	for _, r := range m.jobs {
+		if r.saved.Session.Role == "receive" {
+			m.restartLocked(r)
+		}
+	}
+}
+
 func validLabel(s string) bool {
 	return strings.TrimSpace(s) != "" && len(s) <= 256 && utf8.ValidString(s) && strings.IndexFunc(s, unicode.IsControl) < 0
 }
@@ -186,7 +213,7 @@ func (m *Manager) Register(reg grpc.ServiceRegistrar) {
 	pb.RegisterTransferSessionServiceServer(reg, &peerService{manager: m})
 }
 func (m *Manager) persistLocked(r *record) error {
-	err := writeJSON(filepath.Join(m.cfg.StateDir, "records", r.saved.Session.ID+".json"), r.saved)
+	err := statefile.Write(filepath.Join(m.cfg.StateDir, "records", r.saved.Session.ID+".json"), r.saved)
 	if err != nil {
 		r.saved.Session.State = "attention"
 		r.saved.Session.Error = "cannot persist session state: " + err.Error()
@@ -197,6 +224,17 @@ func (m *Manager) copySessionLocked(r *record) Session {
 	s := r.saved.Session
 	s.Participants = append([]Participant{}, s.Participants...)
 	return s
+}
+
+// PeerAddresses returns direct endpoints without polling each job's metrics.
+func (m *Manager) PeerAddresses() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make([]string, 0, len(m.peers))
+	for _, p := range m.peers {
+		out = append(out, p.Address)
+	}
+	return out
 }
 func (m *Manager) Snapshot() Snapshot {
 	m.mu.Lock()
@@ -209,6 +247,9 @@ func (m *Manager) Snapshot() Snapshot {
 		out.Peers = append(out.Peers, p)
 	}
 	for _, r := range m.jobs {
+		if m.suspendedLocked(r) {
+			continue
+		}
 		out.Sessions = append(out.Sessions, m.copySessionLocked(r))
 		records = append(records, r)
 	}
@@ -232,7 +273,7 @@ func (m *Manager) job(id string) (*record, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	r := m.jobs[id]
-	if r == nil {
+	if r == nil || m.suspendedLocked(r) {
 		return nil, fmt.Errorf("unknown transfer session")
 	}
 	if m.closed {
@@ -689,16 +730,21 @@ func (m *Manager) addPeer(ctx context.Context, address, expectedID string) (Peer
 	if err != nil {
 		return Peer{}, err
 	}
-	if !validHex(info.Id, 16) || !validLabel(info.Name) || info.Protocol != Protocol || info.Port == 0 || info.Port > 65535 {
+	return m.recordPeer(address, expectedID, info)
+}
+
+// ObservePeer consumes the folder service's response on an authenticated
+// download link. As with discovery, this grants no access to any folder.
+func (m *Manager) ObservePeer(address string, info *pb.SessionDevice) {
+	if host, port, err := net.SplitHostPort(address); err != nil || host == "" || port == "" {
+		return
+	}
+	_, _ = m.recordPeer(address, "", info)
+}
+
+func folderPeer(address string, info *pb.SessionDevice) (Peer, error) {
+	if info == nil || !validHex(info.Id, 16) || !validLabel(info.Name) || info.Protocol != Protocol || info.Port == 0 || info.Port > 65535 {
 		return Peer{}, fmt.Errorf("device does not support this transfer-session protocol")
-	}
-	if expectedID != "" && info.Id != expectedID {
-		return Peer{}, fmt.Errorf("advertised device identity does not match its endpoint")
-	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if info.Id == m.device.ID {
-		return Peer{}, fmt.Errorf("this is the local GoSync device")
 	}
 	mode := info.ReceiveMode
 	if mode == "" {
@@ -707,7 +753,25 @@ func (m *Manager) addPeer(ctx context.Context, address, expectedID string) (Peer
 	if mode != "automatic" && mode != "manual" && mode != "off" || info.ReceiveFolder != "" && !validLabel(info.ReceiveFolder) || info.ReceiveError != "" && !validLabel(info.ReceiveError) {
 		return Peer{}, fmt.Errorf("device returned invalid receiving capabilities")
 	}
-	p := Peer{ID: info.Id, Name: info.Name, Address: address, LastSeen: time.Now(), Compatible: true, ReceiveMode: mode, ReceiveFolder: info.ReceiveFolder, ReceiveError: info.ReceiveError}
+	return Peer{ID: info.Id, Name: info.Name, Address: address, LastSeen: time.Now(), Compatible: true, ReceiveMode: mode, ReceiveFolder: info.ReceiveFolder, ReceiveError: info.ReceiveError}, nil
+}
+
+func (m *Manager) recordPeer(address, expectedID string, info *pb.SessionDevice) (Peer, error) {
+	p, err := folderPeer(address, info)
+	if err != nil {
+		return Peer{}, err
+	}
+	if expectedID != "" && info.Id != expectedID {
+		return Peer{}, fmt.Errorf("advertised device identity does not match its endpoint")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed {
+		return Peer{}, fmt.Errorf("GoSync is stopping")
+	}
+	if info.Id == m.device.ID {
+		return Peer{}, fmt.Errorf("this is the local GoSync device")
+	}
 	m.peers[p.ID] = p
 	// Refresh saved endpoints after DHCP/restart without changing participant identity.
 	for _, r := range m.jobs {

@@ -35,6 +35,7 @@ func (a *App) openDashboard() {
 }
 
 func (a *App) preparePresentation() {
+	go a.watchDisplay()
 	item := systray.AddMenuItem("Open Dashboard", "Folder, live activity and synchronization controls")
 	go func() {
 		for {
@@ -62,11 +63,9 @@ func (a *App) present(path string, m status.Model, cfg configfile.Description, s
 	data["busy"] = !available
 	data["canStart"] = available && path != "" && service.State != status.Unknown && service.State != status.Running && service.State != status.Starting && !m.Fresh
 	data["showStart"] = service.State != status.Running && service.State != status.Starting && !m.Fresh
-	data["canStop"] = available && service.Installed && (service.State == status.Running || service.State == status.Starting || service.State == status.Failed)
-	data["showStop"] = service.Installed && (service.State == status.Running || service.State == status.Starting || service.State == status.Failed)
-	data["canRescan"] = available && m.Fresh
+	data["showStop"] = canStop(m, service)
 	data["login"] = service.Enabled
-	data["canLogin"] = available && service.Installed
+
 	data["trayLogin"] = a.native.TrayLogin()
 	if encoded, err := json.Marshal(data); err == nil {
 		a.presentation.dashboard.update(encoded)
@@ -75,6 +74,6 @@ func (a *App) present(path string, m status.Model, cfg configfile.Description, s
 
 func loginItems(enabled bool) (*systray.MenuItem, *systray.MenuItem) {
 	menu := systray.AddMenuItem("Launch at Login", "Independent daemon and tray preferences")
-	return menu.AddSubMenuItemCheckbox("Start synchronization", "", false),
+	return menu.AddSubMenuItemCheckbox("Start peer at login", "", false),
 		menu.AddSubMenuItemCheckbox("Show tray app", "", enabled)
 }

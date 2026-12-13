@@ -27,7 +27,7 @@ func (e receiveIssue) Error() string { return e.public + ": " + e.cause.Error() 
 func (e receiveIssue) Unwrap() error { return e.cause }
 
 func (m *Manager) receiveLabel() string {
-	if m.cfg.ReceiveMode != "automatic" || m.cfg.ReceiveFolder == "" {
+	if m.cfg.SuspendReceivers || m.cfg.ReceiveMode != "automatic" || m.cfg.ReceiveFolder == "" {
 		return ""
 	}
 	name := filepath.Base(m.cfg.ReceiveFolder)
@@ -38,6 +38,9 @@ func (m *Manager) receiveLabel() string {
 }
 
 func (m *Manager) receivingLocked() (ReceivingConfig, string) {
+	if m.cfg.SuspendReceivers {
+		return ReceivingConfig{Mode: "off"}, ""
+	}
 	cfg := ReceivingConfig{Mode: m.cfg.ReceiveMode, Folder: m.cfg.ReceiveFolder}
 	if cfg.Mode != "automatic" {
 		return cfg, ""

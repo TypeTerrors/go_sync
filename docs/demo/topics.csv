@@ -1,0 +1,300 @@
+id,action,target
+A01,First download,shared
+A02,Install on macOS,macOS
+A03,Install on Ubuntu,Ubuntu
+A04,Start from desktop,macOS + Ubuntu
+A05,Start from terminal,shared
+A06,Start in background,shared
+A07,Foreground service,shared
+A08,Create a group,shared
+A09,Invite a device,shared
+A10,Join a group,shared
+A11,Local only,shared
+A12,Choose an existing profile,shared
+A13,Secure an older workspace,shared
+A14,Add a peer by address,shared
+A15,Attach a second UI,macOS + Ubuntu
+A16,Attach the tray later,macOS + Ubuntu
+A17,Close the terminal,shared
+A18,Read status while stopped,shared
+A19,Stop the background peer,shared
+A20,Linux login and logout,Ubuntu
+A21,macOS login and logout,macOS
+A22,Back out of first launch,shared
+A23,Discover download peers automatically,shared
+A24,Use a shared LAN phrase,shared
+A25,Download without a receiver,shared
+A26,Keep a live download running,shared
+A27,Share one temporary peer,shared
+A28,Return the next day,shared
+A29,Check each peer’s role,shared
+A30,Take the quick tour,shared
+A31,Add a receiver during a download,shared
+A32,Download a torrent on this computer,shared
+A33,Send a torrent to another computer as it downloads,shared
+A34,Choose one interface for a private LAN,shared
+A35,Resume a paused torrent from the same link,shared
+A36,Compare Solo and Cascade with Folder Sync,shared
+A37,Start a private Folder Sync group,shared
+A38,Join Folder Sync with an empty folder,shared
+A39,Save another profile without switching devices,shared
+A40,Set up a private Cascade receiver,shared
+B01,Browse,shared
+B02,Search,shared
+B03,Filter,shared
+B04,Sort,shared
+B05,Result details,shared
+B06,Start a result,shared
+B07,Batch,shared
+B08,Choose a local destination,shared
+B09,Change sources,shared
+B10,Enable all,shared
+B11,Discard source edits,shared
+B12,All sources off,shared
+B13,Custom feed,shared
+B14,Provider unavailable,shared
+B15,Magnet,shared
+B16,Bare info hash,shared
+B17,Link to file,shared
+B18,Choose destination for pasted input,shared
+B19,Open local file,shared
+B20,Paste local path,shared
+B21,Metadata timeout,shared
+B22,Cancel a local file selection,shared
+C01,Search view,shared
+C02,Split view,shared
+C03,Transfers view,shared
+C04,Change focus,shared
+C05,Peer sidebar,shared
+C06,Inspect relay,shared
+C07,File list,shared
+C08,Jobs,shared
+C09,Switch jobs,shared
+C10,Pause,shared
+C11,Resume,shared
+C12,Retry,shared
+C13,Cancel,shared
+C14,Forget,shared
+C15,Help,shared
+C16,Switch tools,shared
+C17,Compact terminal,shared
+C18,Incoming while typing,shared
+C19,Relay interruption,shared
+C20,Two origins,shared
+C21,Local versus mirrored,shared
+C22,Inspect a device,shared
+C23,This device,shared
+C24,Sources from Settings,shared
+C25,Page through a long history,shared
+C26,Download using the menu,shared
+C27,Keep running,shared
+C28,Quit and resume later,shared
+C29,Retry delivery,shared
+C30,Move the local copy away,shared
+C31,Disconnect with a receiver pending,shared
+C32,Recover a missing service copy,shared
+C33,Exit in a narrow window,shared
+D01,All eligible,shared
+D02,Restrict receivers,shared
+D03,Restore all,shared
+D04,Automatic receiving,shared
+D05,Manual receiving,shared
+D06,Decline,shared
+D07,Receiving off,shared
+D08,Add a destination in the terminal,shared
+D09,Add a destination in Settings,macOS + Ubuntu
+D10,Headless destinations,shared
+D11,Rename a destination,shared
+D12,Share a location,shared
+D13,Revoke a destination,shared
+D14,Choose per peer,shared
+D15,Check a batch,shared
+D16,Change an active destination,shared
+D17,Publish to another volume,shared
+D18,Move a finished file,shared
+D19,Missing drive,shared
+D20,Collision,shared
+D21,Offline or older peer,shared
+D22,Duplicate job,shared
+D23,Remember a destination,shared
+D24,Use the inbox once,shared
+D25,Clear a remembered destination,shared
+D26,Override the source,shared
+D27,Remove a destination,shared
+D28,Correct a blocked choice,shared
+D29,Choose Manual,shared
+D30,Restore Automatic,shared
+D31,Accept to inbox,shared
+D32,Hide the folder hint,shared
+D33,Refresh locations,shared
+D34,Move from history,shared
+D35,Undo an active move request,shared
+D36,Discard a receiver edit,shared
+D37,Cancel a batch review,shared
+D38,Choose the current folder,shared
+D39,Return a known service,shared
+D40,Add a new Open LAN receiver,shared
+D41,Choose a Plex folder from the origin,shared
+D42,Return a receiver to its inbox,shared
+D43,Choose two receivers for one download,shared
+D44,Review a different folder on each receiver,shared
+D45,Grant and revoke access to peer settings,shared
+D46,Limit inboxes and folder permissions,shared
+D47,Change receiving mode on a peer,shared
+D48,Select a receiver-approved inbox,shared
+D49,Rename a destination label remotely,shared
+D50,Allow and revoke one sender on a receiver,shared
+D51,Refresh a stale peer settings draft,shared
+E01,Open dashboard,macOS + Ubuntu
+E02,Search & Download,macOS + Ubuntu
+E03,Activity,macOS + Ubuntu
+E04,Peers,macOS + Ubuntu
+E05,Transfers,macOS + Ubuntu
+E06,Attention,macOS + Ubuntu
+E07,Transfer Manager,macOS + Ubuntu
+E08,New Transfer / Send a Folder,macOS + Ubuntu
+E09,Open Downloads Folder,macOS + Ubuntu
+E10,Open Sync Folder,macOS + Ubuntu
+E11,Rescan Now,macOS + Ubuntu
+E12,Start GoSync,macOS + Ubuntu
+E13,Stop GoSync,macOS + Ubuntu
+E14,Settings,macOS + Ubuntu
+E15,Choose Folder,macOS + Ubuntu
+E16,Use Existing,macOS + Ubuntu
+E17,Choose Incoming Folder,macOS + Ubuntu
+E18,Open Incoming Folder,macOS + Ubuntu
+E19,Open configuration,macOS + Ubuntu
+E20,View Logs,macOS + Ubuntu
+E21,Start peer at login,macOS + Ubuntu
+E22,Show tray at login,macOS + Ubuntu
+E23,Quit Tray,macOS + Ubuntu
+E24,Remove Service,macOS + Ubuntu
+E25,Terminal unavailable,macOS + Ubuntu
+E26,Profile in use,macOS + Ubuntu
+E27,Pause folder sync,macOS + Ubuntu
+E28,Resume folder sync,macOS + Ubuntu
+E29,Open a folder session from Activity,macOS + Ubuntu
+E30,Set the default download inbox,macOS + Ubuntu
+E31,Choose Manual in Settings,macOS + Ubuntu
+E32,Turn receiving off in Settings,macOS + Ubuntu
+E33,Restore Automatic in Settings,macOS + Ubuntu
+E34,Allow one trusted sender,macOS + Ubuntu
+E35,Revoke a trusted sender,macOS + Ubuntu
+E36,Rename a saved location,macOS + Ubuntu
+E37,Show a folder hint,macOS + Ubuntu
+E38,Hide a folder hint,macOS + Ubuntu
+E39,Remove a location,macOS + Ubuntu
+E40,Stop launching the peer at login,macOS + Ubuntu
+E41,Hide the tray at login,macOS + Ubuntu
+E42,Use this computer only,macOS + Ubuntu
+E43,Join a group from the desktop,macOS + Ubuntu
+E44,Create a group on the desktop,macOS + Ubuntu
+E45,Set up folder sync at first launch,macOS + Ubuntu
+E46,Use existing configuration at first launch,macOS + Ubuntu
+E47,Choose a desktop profile,macOS + Ubuntu
+E48,Copy an Activity detail,macOS
+E49,Paste a folder path,macOS
+E50,Select the Activity text,macOS
+E51,Close a window,macOS
+E52,Minimize a window,macOS
+E53,Show only the tray at login,macOS + Ubuntu
+E54,Start the peer without a tray,macOS + Ubuntu
+F01,Choose a source folder,shared
+F02,Enter a path,shared
+F03,Select folder receivers,shared
+F04,Start a folder session,shared
+F05,Manual folder acceptance,shared
+F06,Inspect a session,shared
+F07,Finish and Verify,shared
+F08,Cancel a session,shared
+F09,Resume a session,shared
+F10,Pause permanent sync,shared
+F11,Resume permanent sync,shared
+F12,Synced file operations,shared
+F13,Offline recovery,shared
+F14,Command-line search,shared
+F15,Command-line add,shared
+F16,List and control jobs,shared
+F17,Search folder sessions,shared
+F18,Search folder receivers,shared
+F19,Decline a folder offer,shared
+F20,Refresh the session list,shared
+F21,Browse and refresh folders,shared
+F22,Back out of a review,shared
+F23,Pause a download,shared
+F24,Resume a download,shared
+F25,Retry a download,shared
+F26,Cancel a download,shared
+F27,Forget a job,shared
+F28,Accept an offer,shared
+F29,Accept into a chosen folder,shared
+F30,Move a local download,shared
+F31,Move a published copy,shared
+F32,Request a remote move,shared
+F33,Submit a receiver destination,shared
+F34,Select JSON fields,shared
+F35,Open a copy by ID,shared
+F36,Change the receiving policy,shared
+F37,Set the default inbox,shared
+F38,Add an approved destination,shared
+F39,Rename from the shell,shared
+F40,Allow a sender,shared
+F41,Revoke a sender,shared
+F42,Toggle a folder hint,shared
+F43,List approved locations,shared
+F44,Remember a remote location,shared
+F45,Reset a preference,shared
+F46,List folder sessions,shared
+F47,List folder peers,shared
+F48,Connect a folder peer,shared
+F49,Start a folder session,shared
+F50,Inspect a folder session,shared
+F51,Accept a folder offer,shared
+F52,Finish a folder session,shared
+F53,Cancel a folder session,shared
+F54,Resume a folder session,shared
+F55,Stop permanent sync,shared
+F56,Start permanent sync,shared
+F57,Open the folder manager,shared
+F58,Open a new session wizard,shared
+F59,Open a session by ID,shared
+F60,Attach to the peer,shared
+F61,Select a profile,shared
+F62,Select a workspace,shared
+F63,Start a standalone host,shared
+F64,Stop a standalone host,shared
+F65,Import a private invitation,shared
+F66,Start a local-only peer,shared
+F67,Create a group from the shell,shared
+F68,Check build and help,shared
+F69,Initialize an authority,shared
+F70,Issue a peer identity,shared
+F71,Initialize a workspace,shared
+F72,Check a configuration,shared
+F73,Read permanent sync status,shared
+F74,Request a rescan,shared
+F75,Inspect the stored manifest,shared
+F76,Verify a stopped workspace,shared
+F77,Look up file history,shared
+F78,Restore a version,shared
+F79,Restore a conflict,shared
+F80,Prune retired history,shared
+F81,Mark an external file complete,shared
+F82,Check a completion marker,shared
+F83,Remove a location from the shell,shared
+F84,Run a permanent folder service,shared
+F85,Connect through a state directory,shared
+F86,Find task-specific help,shared
+F87,Run a temporary folder host,shared
+F88,Choose a relay fanout,shared
+F89,Limit folder transfer work,shared
+F90,Choose the scan intervals,shared
+F91,Keep incoming folders separate,shared
+F92,Seed an existing shared folder,shared
+F93,Join with existing files,shared
+F94,Continue a project on another computer,shared
+F95,Recover a deleted project file,shared
+F96,Create an independent backup,shared
+F97,Recover on a clean computer,shared
+F98,Create an encrypted backup,shared
+F99,Check and recover an encrypted backup,shared

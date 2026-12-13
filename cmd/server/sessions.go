@@ -12,7 +12,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/cascade"
+	"github.com/TypeTerrors/go_sync/internal/catalog"
 	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/sessions"
 	"github.com/TypeTerrors/go_sync/internal/tui"
 )
@@ -23,6 +26,9 @@ func (p *peerFlags) String() string         { return strings.Join(*p, ",") }
 func (p *peerFlags) Set(value string) error { *p = append(*p, value); return nil }
 
 func controlState(state, config string) (string, error) {
+	if state != "" && config != "" {
+		return "", fmt.Errorf("choose one of --state-dir or --config")
+	}
 	if !control.Supported() {
 		return "", fmt.Errorf("transfer-session controls currently require macOS or Linux")
 	}
@@ -30,14 +36,18 @@ func controlState(state, config string) (string, error) {
 		return filepath.Abs(state)
 	}
 	if config == "" {
-		args, err := startupArgs(nil)
+		dir, err := peerprofile.Dir()
 		if err != nil {
-			return "", fmt.Errorf("specify --state-dir for an existing daemon, or use its saved configuration: %w", err)
+			return "", err
 		}
-		if len(args) != 2 || args[0] != "--config" {
-			return "", fmt.Errorf("cannot resolve saved daemon configuration")
+		s, err := peerprofile.Resolve(dir)
+		if err != nil {
+			return "", err
 		}
-		config = args[1]
+		if s.Profile != "" {
+			return filepath.Join(s.Profile, "state"), nil
+		}
+		config = s.Config
 	}
 	config, err := filepath.Abs(config)
 	if err != nil {
@@ -57,7 +67,25 @@ func controlState(state, config string) (string, error) {
 	return filepath.Abs(state)
 }
 
+const sessionUsage = `gosync session list                     Show this host and its folder transfers
+gosync session peers                    List folder peer IDs and receiving policies
+gosync session add-peer HOST:PORT       Connect to a known peer by address
+gosync session create --source DIR --peer ID [--peer ID ...] [--label NAME]
+gosync session inspect ID               Read a session and its participants
+gosync session accept ID --destination DIR
+gosync session finish|cancel|resume ID
+gosync session permanent-start|permanent-stop
+
+Use a running peer. Append --state-dir DIR or --config FILE to select one.
+Use the ID from session peers for --peer, or supply HOST:PORT.
+Other options: --json, --timeout 30s. For the folder interface use gosync tui.
+`
+
 func sessionCommand(args []string) error {
+	if len(args) == 1 && helpRequested(args[0]) {
+		fmt.Print(sessionUsage)
+		return nil
+	}
 	if len(args) == 0 {
 		return fmt.Errorf("usage: gosync session list|peers|create|accept|inspect|finish|cancel|resume|add-peer|permanent-start|permanent-stop [options]")
 	}
@@ -184,6 +212,9 @@ func tuiCommand(args []string) error {
 	if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected terminal interface arguments")
 	}
+	if *newSession && *id != "" {
+		return fmt.Errorf("choose one of --new or --session")
+	}
 	resolved, err := controlState(*state, *config)
 	if err != nil {
 		return err
@@ -192,5 +223,18 @@ func tuiCommand(args []string) error {
 	defer client.Close()
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	return tui.Run(ctx, client, tui.Options{StartAtNew: *newSession, SessionID: *id})
+	if err := tui.CheckTerminal(); err != nil {
+		return err
+	}
+	dir, err := peerprofile.Dir()
+	if err != nil {
+		dir = resolved
+	}
+	catalogPath := filepath.Join(dir, "cascade")
+	if _, err = os.Stat(filepath.Join(filepath.Dir(resolved), "group", "identity", "peer.pem")); err == nil {
+		catalogPath = filepath.Dir(resolved)
+	}
+	settings, loadErr := catalog.Load(catalogPath)
+	err = cascade.RunFolders(ctx, client, settings, loadErr, tui.Options{StartAtNew: *newSession, SessionID: *id})
+	return terminalExit(ctx, err)
 }

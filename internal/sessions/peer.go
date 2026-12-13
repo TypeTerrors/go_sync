@@ -34,7 +34,7 @@ func tokenEqual(a, b string) bool {
 	return len(a) == 64 && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
 func (s *peerService) Offer(ctx context.Context, offer *pb.SessionOffer) (*pb.SessionReply, error) {
-	if offer == nil || !validHex(offer.Id, 16) || !validHex(offer.Capability, 32) || !validLabel(offer.Label) || offer.Source == nil || !validHex(offer.Source.Id, 16) || !validLabel(offer.Source.Name) || offer.Source.Protocol != Protocol || offer.Source.Port == 0 || offer.Source.Port > 65535 {
+	if offer == nil || !validHex(offer.Id, 16) || !validHex(offer.Capability, 32) || !validLabel(offer.Label) || offer.Source == nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid transfer session offer")
 	}
 	if offer.SourceFolderLabel != "" && !validLabel(offer.SourceFolderLabel) {
@@ -52,11 +52,20 @@ func (s *peerService) Offer(ctx context.Context, offer *pb.SessionOffer) (*pb.Se
 	if err != nil || net.ParseIP(host) == nil {
 		return nil, status.Error(codes.InvalidArgument, "offer requires an IP transport peer")
 	}
-	source := Peer{ID: offer.Source.Id, Name: offer.Source.Name, Address: net.JoinHostPort(host, strconv.Itoa(int(offer.Source.Port))), LastSeen: time.Now(), Compatible: true}
+	// Receiving an offer must not erase this sender's reverse-direction
+	// policy or inbox label from the folder picker.
+	source, err := folderPeer(net.JoinHostPort(host, strconv.Itoa(int(offer.Source.Port))), offer.Source)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid source device")
+	}
 	m.mu.Lock()
 	if m.closed {
 		m.mu.Unlock()
 		return nil, status.Error(codes.Unavailable, "GoSync is stopping")
+	}
+	if m.cfg.SuspendReceivers {
+		m.mu.Unlock()
+		return nil, status.Error(codes.PermissionDenied, "interactive peer does not receive folder transfers")
 	}
 	if r := m.jobs[offer.Id]; r != nil {
 		if r.saved.Session.Role != "receive" || r.saved.Session.Source.ID != source.ID || !tokenEqual(r.saved.Capability, offer.Capability) {
@@ -355,6 +364,14 @@ func runData(ctx context.Context, cleanup func(), run func() error) error {
 	case err := <-result:
 		return err
 	case <-ctx.Done():
-		return ctx.Err()
+		// Cleanup cancels ctx after queuing the result. If both cases are
+		// ready, preserve the completed RPC's status. Never wait for a
+		// stalled delegate when cancellation came from the session.
+		select {
+		case err := <-result:
+			return err
+		default:
+			return ctx.Err()
+		}
 	}
 }

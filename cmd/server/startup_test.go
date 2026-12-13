@@ -292,3 +292,43 @@ func TestInitJoinArchivesInsteadOfPublishingExistingFiles(t *testing.T) {
 		t.Fatal("join published archived contents")
 	}
 }
+
+func TestPrivateProjectRejectsIdentityInsideWorkspace(t *testing.T) {
+	base := t.TempDir()
+	folder := filepath.Join(base, "files")
+	issuer := filepath.Join(base, "ca")
+	identity := filepath.Join(folder, "identity")
+	config := filepath.Join(base, "private.json")
+	if err := os.Mkdir(folder, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := createAuthority(issuer); err != nil {
+		t.Fatal(err)
+	}
+	if err := issuePeer(issuer, identity, "development", 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := initCommand([]string{"--config", config, "--sync-folder", folder, "--identity", identity, "--bootstrap", "seed"}); err == nil || !strings.Contains(err.Error(), "outside") {
+		t.Fatalf("accepted private key under project: %v", err)
+	}
+	if _, err := os.Stat(config); !os.IsNotExist(err) {
+		t.Fatal("unexpected configuration after rejection")
+	}
+	// Check startup with an existing configuration too. No listener is needed.
+	if err := runDaemon([]string{"--sync-folder", folder, "--state-dir", filepath.Join(base, "state"), "--tls-key", filepath.Join(identity, "peer-key.pem"), "--tls-cert", filepath.Join(identity, "peer.pem"), "--tls-ca", filepath.Join(identity, "ca.pem")}, true); err == nil || !strings.Contains(err.Error(), "outside") {
+		t.Fatalf("accepted an existing configuration with private credentials inside project: %v", err)
+	}
+}
+
+func TestSetupChecksPathsEvenWhenNeitherExists(t *testing.T) {
+	base := t.TempDir()
+	folder := filepath.Join(base, "Project")
+	config := filepath.Join(base, "PROJECT", "local", "peer.json")
+	if err := initCommand([]string{"--config", config, "--sync-folder", folder}); err == nil || !strings.Contains(err.Error(), "outside") {
+		t.Fatalf("accepted ambiguous settings path: %v", err)
+	}
+	entries, err := os.ReadDir(base)
+	if err != nil || len(entries) != 0 {
+		t.Fatal(entries, err)
+	}
+}

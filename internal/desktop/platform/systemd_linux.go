@@ -33,7 +33,8 @@ func New(binary, tray string) (*Native, error) {
 	}
 	return &Native{Exec{}, home, config, binary, tray}, nil
 }
-func (n *Native) unitPath() string { return filepath.Join(n.ConfigHome, "systemd", "user", unit) }
+func (n *Native) unitPath() string    { return filepath.Join(n.ConfigHome, "systemd", "user", unit) }
+func (n *Native) servicePath() string { return n.unitPath() }
 func (n *Native) ctl(ctx context.Context, args ...string) (string, error) {
 	return n.Run.Run(ctx, "systemctl", append([]string{"--user"}, args...)...)
 }
@@ -84,6 +85,9 @@ func unitQuote(value string) (string, error) {
 	return strconv.Quote(value), nil
 }
 func (n *Native) Install(ctx context.Context, config string) error {
+	return n.install(ctx, config, false)
+}
+func (n *Native) install(ctx context.Context, config string, peer bool) error {
 	binary, err := unitQuote(n.Binary)
 	if err != nil {
 		return err
@@ -109,6 +113,10 @@ func (n *Native) Install(ctx context.Context, config string) error {
 		return err
 	}
 	text := managed + "# " + markConfig(config) + "\n[Unit]\nDescription=GoSync shared folder\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nExecStart=:" + binary + " --config " + path + "\nWorkingDirectory=%h\nRestart=on-failure\nRestartSec=3\nTimeoutStopSec=20\nKillSignal=SIGTERM\nNoNewPrivileges=true\nUMask=0077\n\n[Install]\nWantedBy=default.target\n"
+	if peer {
+		text = strings.Replace(text, "Description=GoSync shared folder", "Description=GoSync peer", 1)
+		text = strings.Replace(text, "ExecStart=:"+binary+" --config ", "Environment=GOSYNC_HOST_OWNER=service\nExecStart=:"+binary+" downloads host --profile ", 1)
+	}
 	if err = WritePrivate(n.unitPath(), []byte(text)); err != nil {
 		return err
 	}
@@ -169,7 +177,7 @@ func (n *Native) SetTrayLogin(_ context.Context, enabled bool) error {
 	if err != nil {
 		return err
 	}
-	return writeManaged(path, []byte(managed+"[Desktop Entry]\nType=Application\nName=GoSync Desktop\nExec="+executable+"\nIcon=gosync\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"), managed)
+	return writeManaged(path, []byte(managed+"[Desktop Entry]\nType=Application\nName=GoSync Desktop\nExec="+executable+" --login\nIcon=gosync\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"), managed)
 }
 func (n *Native) TrayLogin() bool {
 	_, err := os.Stat(filepath.Join(n.ConfigHome, "autostart", "gosync-desktop.desktop"))

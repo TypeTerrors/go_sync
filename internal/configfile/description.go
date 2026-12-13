@@ -5,6 +5,8 @@ import "time"
 // Description contains resolved paths and public settings, never key contents.
 // The daemon is the authority for parsing and validating its own configuration.
 type Description struct {
+	// Profile is present for peers without a permanent folder configuration.
+	Profile       string        `json:"profile,omitempty"`
 	ConfigPath    string        `json:"config_path"`
 	Folder        string        `json:"folder"`
 	StateDir      string        `json:"state_dir"`

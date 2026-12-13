@@ -82,6 +82,22 @@ func TestServiceCommandsStayInUserManager(t *testing.T) {
 		}
 	}
 }
+
+func TestTrayAutostartOnlyObserves(t *testing.T) {
+	r := &recordingRunner{}
+	n := Native{Run: r, ConfigHome: t.TempDir(), Tray: "/an app/gosync-desktop"}
+	if err := n.SetTrayLogin(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(n.ConfigHome, "autostart", "gosync-desktop.desktop")
+	entry, err := os.ReadFile(file)
+	if err != nil || !strings.Contains(string(entry), "Exec=\"/an app/gosync-desktop\" --login\n") {
+		t.Fatal(string(entry), err)
+	}
+	if err = n.SetTrayLogin(t.Context(), false); err != nil || n.TrayLogin() || len(r.calls) != 0 {
+		t.Fatal("tray toggle should leave systemd alone", r.calls, err)
+	}
+}
 func TestPathsRejectUnitInjection(t *testing.T) {
 	for _, path := range []string{"/a\nExecStart=/evil", "/a\r", "/a\x00b"} {
 		if _, err := unitQuote(path); err == nil {
@@ -109,5 +125,52 @@ func TestGeneratedUnitPassesSystemdValidation(t *testing.T) {
 	data, _ := os.ReadFile(n.unitPath())
 	if markedConfig(data) != "/a config/100%.yaml" {
 		t.Fatal("configuration identity lost")
+	}
+}
+
+func TestPeerServiceRunsForegroundAndPreservesOwnership(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "library 100%")
+	n := Native{Run: &recordingRunner{}, Home: dir, ConfigHome: dir, Binary: "/usr/bin/true"}
+	if err := WritePrivate(filepath.Join(p, "group", "identity", "peer.pem"), []byte("certificate")); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.InstallPeer(t.Context(), p); err != nil {
+		t.Fatal(err)
+	}
+	path, err := n.ManagedPath()
+	if err != nil || path != p {
+		t.Fatal(path, err)
+	}
+	b, err := os.ReadFile(n.unitPath())
+	if err != nil || !strings.Contains(string(b), "downloads host --profile") || !strings.Contains(string(b), "100%%") || !strings.Contains(string(b), "GOSYNC_HOST_OWNER=service") {
+		t.Fatal(string(b), err)
+	}
+	if tool, err := exec.LookPath("systemd-analyze"); err == nil {
+		if output, err := exec.Command(tool, "verify", n.unitPath()).CombinedOutput(); err != nil {
+			t.Fatalf("%s: %v", output, err)
+		}
+	}
+	if err := WritePrivate(n.unitPath(), []byte("custom")); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.InstallPeer(t.Context(), p); err == nil {
+		t.Fatal("replaced a custom service")
+	}
+}
+
+func TestOpenFolderDoesNotWaitOnInheritedFileManagerPipes(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "xdg-open")
+	t.Setenv("PATH", dir)
+	if err := os.WriteFile(script, []byte("#!/bin/sh\n[ \"$1\" = '/Holiday films' ] || exit 2\n/bin/sleep 3 &\nexit 0\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	n := Native{Run: Exec{}}
+	if err := n.Open(t.Context(), "/Holiday films"); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.Open(t.Context(), "/Wrong"); err == nil {
+		t.Fatal("launcher failure went unnoticed")
 	}
 }

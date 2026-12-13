@@ -20,6 +20,40 @@ func (n *Native) OpenTransfers(ctx context.Context, state string, newSession boo
 	if err != nil {
 		return err
 	}
+	return n.openTerminal(ctx, args)
+}
+
+// OpenSession links an Activity row to the same session, including offers.
+func (n *Native) OpenSession(ctx context.Context, state, id string) error {
+	args, err := transferArguments(n.Binary, state, false)
+	if err != nil {
+		return err
+	}
+	return n.openTerminal(ctx, append(args, "--session", id))
+}
+
+func (n *Native) OpenDownloads(ctx context.Context, state, profile, job, device string) error {
+	args, err := transferArguments(n.Binary, state, false)
+	if err != nil {
+		return err
+	}
+	args[1] = "downloads"
+	if profile != "" {
+		if !filepath.IsAbs(profile) || strings.ContainsAny(profile, "\x00\r\n") {
+			return fmt.Errorf("invalid profile")
+		}
+		args[2], args[3] = "--profile", profile
+	}
+	if job != "" {
+		args = append(args, "--job", job)
+	}
+	if device != "" {
+		args = append(args, "--device", device)
+	}
+	return n.openTerminal(ctx, args)
+}
+
+func (n *Native) openTerminal(ctx context.Context, args []string) error {
 	command, err := transferTerminal(runtime.GOOS, args, exec.LookPath)
 	if err != nil {
 		return err
@@ -28,7 +62,12 @@ func (n *Native) OpenTransfers(ctx context.Context, state string, newSession boo
 		// osascript returns once Terminal has opened the independent shell.
 		_, err = n.Run.Run(ctx, command.path, command.args...)
 		if err != nil {
-			return fmt.Errorf("open Transfer Manager in Terminal (allow GoSync to control Terminal if macOS asks): %w", err)
+			// CommandContext reports the killed osascript process while
+			// macOS may still be waiting for Automation consent.
+			if ctx.Err() == context.DeadlineExceeded {
+				return fmt.Errorf("timed out opening Terminal. Check GoSync’s access to Terminal in System Settings → Privacy & Security → Automation, then try again (%w)", ctx.Err())
+			}
+			return fmt.Errorf("open GoSync in Terminal (allow GoSync to control Terminal if macOS asks): %w", err)
 		}
 		return nil
 	}
@@ -103,7 +142,7 @@ func transferTerminal(goos string, args []string, lookup func(string) (string, e
 			return terminalCommand{path, append(append([]string{}, terminal.flags...), args...)}, nil
 		}
 	}
-	return terminalCommand{}, fmt.Errorf("no supported terminal was found; install GNOME Terminal, Konsole, Xfce Terminal or xterm, or run gosync tui from your terminal")
+	return terminalCommand{}, fmt.Errorf("no supported terminal was found; install GNOME Terminal, Konsole, Xfce Terminal or xterm, or run gosync --mode=terminal directly")
 }
 
 func startTransferTerminal(ctx context.Context, command terminalCommand, grace time.Duration) error {

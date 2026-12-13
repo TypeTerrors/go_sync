@@ -1,11 +1,14 @@
 package configfile
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 )
+
+var ErrNoWorkspace = errors.New("no saved configuration")
 
 func DefaultPath() (string, error) {
 	dir, err := os.UserConfigDir()
@@ -31,7 +34,7 @@ func StartupArgs(args []string) ([]string, error) {
 			} else if !os.IsNotExist(legacyErr) {
 				return nil, legacyErr
 			}
-			return nil, fmt.Errorf("no saved configuration at %s; choose a folder first: gosync init --sync-folder /path/to/shared", config)
+			return nil, fmt.Errorf("%w at %s; choose a folder first: gosync init --sync-folder /path/to/shared", ErrNoWorkspace, config)
 		}
 		return nil, err
 	}

@@ -430,3 +430,29 @@ func TestMetricsGenerationFollowsEngineLifetime(t *testing.T) {
 		t.Fatal("active engine restart reused old counter epoch")
 	}
 }
+
+func TestObserveDirectPeerKeepsIndependentPolicyAndIdentity(t *testing.T) {
+	d := newDevice(t, "Atlas")
+	peer := &pb.SessionDevice{Id: strings.Repeat("a", 32), Name: "Studio", Port: 8001, Protocol: Protocol, ReceiveMode: "manual"}
+	const endpoint = "127.0.0.1:8001"
+	d.m.ObservePeer("not an address", peer)
+	d.m.ObservePeer(endpoint, nil)
+	d.m.ObservePeer(endpoint, d.m.deviceMessage())
+	peer.Protocol++
+	d.m.ObservePeer(endpoint, peer)
+	peer.Protocol--
+	peer.ReceiveMode = "unexpected"
+	d.m.ObservePeer(endpoint, peer)
+	if len(d.m.Snapshot().Peers) != 0 {
+		t.Fatal("accepted an invalid folder peer")
+	}
+	peer.ReceiveMode = "manual"
+	d.m.ObservePeer(endpoint, peer)
+	peer.Name = "Studio renamed"
+	peer.ReceiveMode = "off"
+	d.m.ObservePeer(endpoint, peer)
+	s := d.m.Snapshot()
+	if len(s.Peers) != 1 || s.Peers[0].ID != peer.Id || s.Peers[0].Name != peer.Name || s.Peers[0].ReceiveMode != "off" || len(s.Sessions) != 0 {
+		t.Fatalf("invalid observation: %+v", s)
+	}
+}

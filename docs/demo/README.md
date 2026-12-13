@@ -1,4 +1,103 @@
-# The README demo
+# Recording GoSync
+
+[Current walkthroughs](../walkthroughs/README.md) · [Topics](topics.csv) · [Ubuntu capture](UBUNTU.md) · [macOS capture](MACOS.md)
+
+Each guide covers one action. The [manifest](walkthroughs.json) stores the exact build, platform, steps, commands, result, dimensions, timing and digests. Shared clips come from a real terminal. Native clips use the installed desktop. Each still links to a GIF so motion is optional.
+
+## Recording environment
+
+Use a disposable Linux environment with Go 1.25.1+, Python 3.10+, Bash, jq, OpenSSL, coreutils, iproute2, util-linux and unprivileged user namespaces. Install JetBrains Mono and DejaVu Sans Mono. Set `JETBRAINS_MONO` to the directory containing `JetBrainsMono-Regular.ttf` and `JetBrainsMono-Bold.ttf`, and `DEJAVU_MONO` to the fallback TTF if they are outside their usual Linux locations. Use an isolated desktop guest for native settings or login changes.
+
+From the repository root, create a private environment. Checking an existing recording set needs Go and the Python dependencies only.
+
+```sh
+work=$(mktemp -d)
+python3 -m venv "$work/env"
+. "$work/env/bin/activate"
+python3 -m pip install -r docs/demo/session-requirements.txt
+make check-guides
+```
+
+This matches current CLI flags, menu labels and actions to [topics](topics.csv) via [controls.json](controls.json), checks [reviewed source files](review.json), decodes every GIF, checks the still against an actual frame, verifies pacing and hashes, and checks local links and generated pages. The default check reports remaining Mac variants. `python3 docs/demo/controls.py --strict-native` requires every variant. A new action needs a topic and a reviewed recording.
+
+On Linux, run `make check-peer` to exercise [temporary senders, persistent services and both two-day trials](../results/PEER_ROLES.md), [automatic discovery and address changes](../results/AUTOMATIC_LAN.md), both versions of the relay, folder permissions, interrupted moves, a full disk and rollback. See [test results and prerequisites](../results/UNIFIED_PEER.md#repeat-on-linux).
+
+## Check setup and delivery on Linux
+
+Run these from the repository root with the recording environment above. The default target builds a temporary CLI. To check a package, point it at the extracted executable. Supply the optional previous version to exercise upgrade and an older receiver.
+
+```sh
+make check-setup
+PEER_BINARY="$PWD/current/usr/bin/gosync" \
+  SETUP_PREVIOUS_BINARY="$PWD/previous/usr/bin/gosync" make check-setup
+```
+
+The eight fixtures drive the terminal, local commands and services in temporary homes. Each has its own Linux network and PID namespaces and a 150-second limit. The group uses private identities or a generated phrase. Solo runs without GoSync sharing. The torrent seeder and bootstrap run inside the test network. No public index, real downloads or desktop services are needed.
+
+Check for two different receiver folders, independent signed confirmations, interruptions, revocation, an offline edit and recovery of a multi-file torrent. See the [acceptance checklist and evidence](../SETUP_PLAN.md).
+
+## Capture the terminal
+
+Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The seven torrent examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
+
+```sh
+go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
+  -o "$work/gosync" ./cmd/server
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 C23 C24 C26 D07 D16 D23
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 A30 A31 C27 C28 C29 C30 C31 C32 C33 D39 D40 D41 D42
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" F94 F95 F96 F97
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A34
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A36 A37 A38 A39 A40
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" D43 D44 D45 D46 D47 D48 D49 D50 D51
+docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" A32 A33 A35 B15 B16 B21 C07
+```
+
+The setup clips use temporary homes and generated group identities or a masked phrase. D43 and D44 verify the files and two independent receipts before publishing the clips. D45–D51 exercise receiver grants and verify effects on the receiver, including recovery from a concurrent local edit. The CLI examples use full synthetic IDs.
+
+To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The seven seeder topics always use `swarm.sh`.
+
+```sh
+awk -F, '$3=="shared" && $1!~/^(A32|A33|A35|B15|B16|B21|C07)$/ {print $1}' docs/demo/topics.csv
+```
+
+The harness waits for each expected screen and checks the host, files or setting. Most screens use 96 × 28 cells on a 904 × 664 canvas. The two resize examples keep the same cell size at 80 × 24 and 68 × 18. The smaller one demonstrates the abbreviated exit warning below the 72 × 20 minimum. The title and keys stay outside the grid. Reading time is independent of network speed. Give selections about two seconds and results at least three. Split recordings longer than 25 seconds. Keep each GIF below 1 MiB.
+
+## Review and regenerate
+
+Follow [Ubuntu](UBUNTU.md) and [Mac](MACOS.md) separately for native variants. For every changed screen, compare the recording with the running build at full width and 820 px. Inspect the glyphs, focus, result, privacy of every frame and copyable commands. Rerecord changed controls before accepting updated fingerprints.
+
+```sh
+python3 docs/demo/guides.py --write
+python3 docs/demo/controls.py
+# Only after reviewing the affected clips, if the source fingerprints changed
+python3 docs/demo/controls.py --accept-views
+make check-guides
+```
+
+If the project has an external progress tracker, add `--tracker ../walkthroughs/progress.csv` to the guide update. A native topic stays partially recorded until every required variant is present. Keep raw native captures, invitation directories, logs and temporary accounts private. Use the platform-specific import commands to add only finished GIFs, stills and results.
+
+## Export an offline guide
+
+Use `make guide` with the Python environment active to run the audit and build `dist/gosync-walkthroughs.zip`. Unzip the entire directory and open `GoSync/index.html` in a browser. All media is local. A plain browser without scripts shows the full list of instructions and links. Desktop builds include a smaller `Walkthroughs.html` with the same instructions and search. Packaging the desktop needs only the Python standard library for this part.
+
+To test the local files on Linux, use a disposable display with WebKitGTK 4.1, GTK 3, PyGObject and Xvfb. The test opens an ephemeral WebKit context and checks navigation, playback, keyboard controls, request URLs and both desktop and narrow layouts.
+
+```sh
+unzip dist/gosync-walkthroughs.zip -d "$work"
+python3 docs/demo/offline.py --desktop "$work/package"
+xvfb-run -a -s '-screen 0 1440x1080x24' /usr/bin/python3 scripts/test-offline-guide.py "$work/GoSync/index.html"
+xvfb-run -a -s '-screen 0 1440x1080x24' /usr/bin/python3 scripts/test-offline-guide.py "$work/package/Walkthroughs.html"
+```
+
+On macOS, run the native WebKit check from the repository root with Xcode command line tools. It compares both guides to the manifest, searches for Activity, verifies keyboard navigation at desktop and phone widths, and plays each Mac recording from the local archive. The app's text edition has no media.
+
+```sh
+work=$(mktemp -d)
+ditto -x -k dist/gosync-walkthroughs.zip "$work"
+swift scripts/test-macos-guide.swift "$work/GoSync/index.html" "$APP/Contents/Resources/Walkthroughs.html"
+```
+
+## Original README demo
 
 [← Back to GoSync](../../readme.md)
 
@@ -7,7 +106,7 @@ Atlas, Orbit, and Vault are presentation names for those containers. They discov
 each other over mDNS and exchange data using separately issued mutual TLS
 identities on an isolated Docker bridge.
 
-GoSync is a headless service. The three-panel display is artwork for the README,
+The original demo follows the headless service. Its three-panel display is artwork for the README,
 not a dashboard shipped with the application. It makes all three folders readable
 at once without recording tiny terminals. All names, contents, hashes, byte counts,
 and writer states come from the recorded run. Connector pulses are decorative;

@@ -1,291 +1,87 @@
-<h1 align="center">GoSync</h1>
-<p align="center">
-  <b>Still downloading. Already arriving.</b><br>
-  Send a download folder to your other computers as it fills up.<br>
-  Keep shared folders in sync when you want them there all the time.
-</p>
+# GoSync
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-66edc1?style=flat-square&labelColor=111c2d" alt="Apache License 2.0"></a>
-  <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.25.1%2B-66edc1?style=flat-square&labelColor=111c2d" alt="Go 1.25.1 or newer"></a>
-  <a href="docs/GUIDE.md#trusted-lan-setup"><img src="https://img.shields.io/badge/Optional-mutual_TLS_1.3-bba0ff?style=flat-square&labelColor=111c2d" alt="Optional mutual TLS 1.3"></a>
-  <a href="docs/results/README.md"><img src="https://img.shields.io/badge/Docker-10_peers_tested-ffc477?style=flat-square&labelColor=111c2d" alt="Ten peers tested in Docker"></a>
-</p>
+**Download a torrent from your terminal.** Paste a magnet link or info hash, or search by title. GoSync finds the files, shows their progress and saves them on your computer. The torrent client is built in.
 
-## Install in one command
+[Install](docs/INSTALLING.md) · [Download here](#1-download-a-torrent-here) · [Send copies](#2-send-a-copy-while-the-torrent-downloads) · [Work across computers](#3-continue-a-project-on-another-computer) · [Back up and recover](#4-back-up-and-recover) · [Walkthroughs](docs/walkthroughs/README.md)
 
-**Mac or Ubuntu? Copy this line into Terminal and press Enter.**
+## Start here
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash
-```
+Run **`gosync`** to open Search right away. A fresh quick launch uses **Open LAN**. Nearby services can receive your new downloads automatically. Use it only on a network you trust.
 
-Install and start GoSync on each computer. Already running it? Open the tray and
-choose **New Transfer…** to send a download folder. GoSync finds available peers
-on your LAN. Selected peers receive automatically in a separate session folder
-inside **`~/GoSync Incoming`**; there is no receiver window to visit or approve.
+For control over sharing, start with **`gosync --setup`**. Choose a preset, review it and press **a** to apply. You can explore all three without starting a peer. Existing profiles keep their settings.
 
-macOS 12+ · Ubuntu 24.04+ · Apple Silicon / ARM64 · Intel / AMD 64-bit
+| [Choose a preset](docs/SETUP.md) | What happens |
+| --- | --- |
+| [Solo](docs/walkthroughs/startup.md#a11) | Save downloads on this computer only. GoSync discovery and sharing stay off. |
+| [Cascade](docs/walkthroughs/startup.md#a40) | Send verified chunks to one or more private receivers while you download. Each keeps its finished copy. |
+| [Folder Sync](docs/walkthroughs/startup.md#a37) | Keep a shared folder up to date across trusted devices. Later edits, renames and deletions travel too. |
 
-Ubuntu asks for your administrator password during installation. Mac builds are
-currently ad-hoc signed: macOS may require **Privacy & Security → Open Anyway**.
-[Installation, updates & alternatives](docs/INSTALLING.md)
+[![Actual GoSync setup wizard showing the Cascade choices and how each receiver saves a copy. Play the 20-second walkthrough.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
 
-Find your version in the tray/dashboard footer or the terminal interface's
-bottom-right corner. `gosync --version` and `gosync --help` show the same build
-tag. Release binaries embed their exact GitHub tag; local builds are marked `dev`.
+### 1. Download a torrent here
 
-<p align="center">
-  <a href="#send-a-download-while-it-grows">Send a download</a> ·
-  <a href="#choose-a-folder-choose-your-peers">Choose your peers</a> ·
-  <a href="#close-the-menu-keep-transferring">Keep transferring</a> ·
-  <a href="#always-on-folders-and-nas-replicas">Always-on sync</a> ·
-  <a href="#get-started">Get started</a> ·
-  <a href="#go-deeper">Documentation</a>
-</p>
-
-## Send a download while it grows
-
-Start a download on one computer. Let the others receive verified snapshots
-while it is still writing. When the downloader finishes, choose **Finish and
-Verify** to check the final copy on every selected receiver.
-
-![Real GoSync transfer sessions: a download grows on Atlas and arrives on Orbit and Vault before the source finishes, then all selected peers verify the final manifest.](docs/media/session-growing.gif)
-
-*Recorded from the running terminal interface with three disposable peers and
-mutual TLS. The download is simulated locally; this is a functional demonstration,
-not a network-speed benchmark. [Recording details](docs/demo/README.md)*
-
-## Choose a folder. Choose your peers.
-
-The file does not have to exist yet. Pick the folder your download will land in,
-then select one or more computers and start. Each selected computer creates its
-own session folder inside **`~/GoSync Incoming`** and receives unattended.
-Existing source files are included too.
-
-![Actual Bubble Tea workflow: choose an empty source folder, select two discovered peers, and start from the sender. Both receivers create their own inbox folders automatically.](docs/media/session-setup.gif)
-
-1. **Send:** tray → **New Transfer…** → choose the source folder and receivers.
-2. **Download:** write into the source folder normally. New files, growing files,
-   edits, subfolders, renames, and deletions follow the source.
-3. **Finish:** once the downloader is done, choose **Finish and Verify**.
-
-The Bubble Tea menu runs in your terminal and controls the existing daemon.
-There is no extra service to start for each transfer, and no pairing code.
-You can also open it directly with `gosync tui`.
-
-Temporary sessions are **one-way copies**. Originals remain on the sending
-computer. Receiver edits are preserved and require attention; they never become
-changes on the sender. Separate session subfolders keep same-named downloads
-apart, while filenames inside each session stay the same. Receivers can configure
-a different inbox, require manual approval, or disable new incoming sessions.
-
-**Use automatic receiving only with peers you trust.** In simple LAN mode,
-any reachable peer can offer files into your inbox without a prompt; that mode
-is unauthenticated and unencrypted. Existing mutual-TLS configurations remain
-secured. [Receiving policies and security](docs/TRANSFER_SESSIONS.md#receiving-policies)
-
-## Close the menu. Keep transferring.
-
-Close the terminal or quit the tray and your transfers keep running. Reopen
-Transfer Manager to check progress, cancel a session, resume interrupted work,
-or verify completion. Each session has its own state and destination.
-
-![Real GoSync controls: a file transfers after the terminal closes, a canceled session resumes, and a temporary transfer continues while permanent synchronization is stopped.](docs/media/session-controls.gif)
-
-**Cancel session** stops that session and preserves its files and recovery state.
-**Stop GoSync** in the tray stops the whole daemon and interrupts all its jobs.
-The terminal menu can start or stop permanent folder synchronization independently
-while temporary sessions continue.
-
-An idle session is still watching for new files. It does not mean a download has
-finished. Payload counters include transfer work and retries; they are not
-completion percentages. **Finish and Verify** requires every selected receiver,
-including one that is temporarily offline.
-
-[Session controls, recovery & CLI commands](docs/TRANSFER_SESSIONS.md)
-
-## Two ways to use GoSync
-
-| | Temporary transfer sessions | Always-on synchronization |
-|:---|:---|:---|
-| **Best for** | Sending a download or a folder for a particular job | Shared projects, always-on peers, and replicated NAS folders |
-| **Direction** | One sender → selected receivers | Changes can originate on any peer |
-| **Destination** | Automatic per-session folder in each receiver's inbox | A configured shared folder on each peer |
-| **Lifetime** | Watches until you finish or cancel | Runs with your configured background service |
-| **Distribution** | Direct transfers to each selected receiver | Existing cascading relay tree with fallback |
-
-Both modes can run in the same daemon. This release supports one permanent folder
-per daemon plus multiple temporary sessions. Session cascading and custom
-per-file names are future work.
-
-## Always-on folders and NAS replicas
-
-For computers that stay on, configure a shared folder once. Create a file on
-Atlas, edit it on Orbit, rename it on Vault: changes follow you between peers.
-Offline peers catch up when they reconnect; concurrent versions are preserved
-for conflict resolution.
-
-![Three real Docker peers: Atlas creates a file, Orbit edits it, Vault renames it, and Atlas deletes it; every operation reaches all three folders.](docs/media/three-peers.gif)
-
-*This older animation visualizes recorded file observations from three containers;
-it is an explanatory display, not an application window. The terminal GIFs above
-show the actual new interface. [Reproduce the demos](docs/demo/README.md)*
-
-**Replicated storage behind a NAS.** Serve a folder through your existing SMB or
-NFS service and use GoSync to keep copies on other storage machines. Those
-machines can also be computers you work on. GoSync supplies file replication;
-pooled capacity, a single shared mount, and automatic NAS failover require
-separate services.
-
-Deletions propagate too. Replicas and retained history are useful recovery tools;
-keep independent backups for data you cannot replace.
-
-## Desktop controls on Mac and Ubuntu
-
-The macOS menu-bar app and Ubuntu tray provide native Settings and live Activity
-windows. Choose or import a configuration, open your folder, rescan, see peer
-and transfer activity, and manage startup. **Transfer Manager…** opens the
-terminal menu; **New Transfer…** goes straight to its folder picker.
-
-Quitting the UI leaves the daemon running. Your operating system's service
-lifecycle governs what happens at logout. Existing mutual-TLS configurations
-remain secured; simple LAN setup uses unencrypted, unauthenticated connections
-and is intended for a LAN you trust.
-
-[Mac and Ubuntu desktop guide](docs/DESKTOP.md) · [Platform dependencies](docs/DESKTOP_DEPENDENCIES.md)
-
-## What comes with it
-
-| Feature | What it does |
-|:---|:---|
-| **Folder transfer sessions** | Select a folder and peers on the sender; receivers use separate inbox folders automatically. |
-| **LAN discovery** | Finds session-capable peers with mDNS. Explicit addresses work where multicast is unavailable. |
-| **Verified completion** | Seals a final manifest and collects verified receipts from every selected receiver. |
-| **Interruption recovery** | Revalidates retained staging and resumes without discarding destinations or session history. |
-| **Incremental updates** | Reuses unchanged blocks after insertions, deletions, and moved ranges. |
-| **Cheaper growing files** | Append transfers read the source suffix; receivers verify snapshots before publication. |
-| **Always-on cascading** | A preferred relay tree spreads permanent-sync upload work; fallback handles missing relays. |
-| **Conflict recovery** | Permanent sync preserves concurrent versions, remembers deletions, and supports history and restore. |
-| **Project-friendly folders** | Shared `.gosyncignore` rules, nested directories, dotfiles, and executable permissions. |
-| **Shared limits** | Permanent sync and temporary sessions share the daemon's transfer and upload limits. |
-
-## Get started
-
-**Desktop:** [install in one command](#install-in-one-command), configure and start
-GoSync on each peer, then choose **New Transfer…**. Update every participating peer
-to a version that supports automatic receiving. Earlier session-capable versions
-still need manual acceptance; versions without sessions can use permanent
-synchronization only.
-
-**Build from source:** install **Go 1.25.1+**, then:
+For a local-only profile, run
 
 ```sh
-git clone https://github.com/TypeTerrors/go_sync.git
-cd go_sync
-make build
+gosync --setup
 ```
 
-Choose your permanent shared folder once on each computer:
+Leave **Solo** selected, press **Enter** to review and **a** to apply. On a fresh install, Search opens and future `gosync` launches use Solo. Paste a magnet or hash and press **Enter**. To search by title, type a name, press **Enter**, highlight a result and press **d**. Press **f** to inspect the files. The default folder is `~/Downloads/GoSync`.
 
-```sh
-./gosync init --sync-folder "$HOME/Shared"
-./gosync
-```
+[![GoSync finishes a 30-file torrent on a laptop with no receivers. Select to play.](docs/media/walkthroughs/a32.png)](docs/media/walkthroughs/a32.gif)
 
-Local folder paths can differ. GoSync saves YAML configuration and private state,
-then discovers peers in the default LAN group. Existing files are included. On
-later starts, run `gosync` or `./gosync` again. Open `gosync tui` from another
-terminal to manage temporary sessions in that daemon.
+[Watch the 19-second magnet download](docs/media/walkthroughs/a32.gif) · [Search by title](docs/walkthroughs/startup.md#a25) · [Take the optional F1 tour](docs/walkthroughs/startup.md#a30)
 
-Automatic LAN mode is unencrypted and unauthenticated. Optional mutual TLS is
-available below. A sessions-only daemon can run without a permanent shared
-folder; see the [session guide](docs/TRANSFER_SESSIONS.md#command-line-control).
-Native Settings currently manages permanent-folder profiles.
+### 2. Send a copy while the torrent downloads
 
-<details>
-<summary><b>See the one-command installation walkthrough</b></summary>
+Choose [**Cascade**](docs/SETUP.md#cascade) on each computer. For a private group, use the same strong **Named LAN** phrase. Choose **Send only** on your laptop and **Receive automatically** on an always-on machine. On a headless receiver, use `gosync --service --network -`. Start either end first.
 
-![Illustrated copy/paste installation guide with real installer output recorded in an Ubuntu container.](docs/media/quick-install.gif)
+The **origin** is whichever device starts this download. It fetches the torrent. GoSync finds matching receivers and sends verified chunks as they arrive. Receivers can forward chunks to others. The next download can start on another device.
 
-The animation illustrates the copy/paste step and recorded installer output.
-[How it was made](docs/demo/README.md#installation-walkthrough).
+[![A torrent downloading on Atlas while Studio receives chunks. Select to play.](docs/media/walkthroughs/a33.png)](docs/media/walkthroughs/a33.gif)
 
-</details>
+- **Skip folder selection** to use each receiver’s inbox. To remember a folder for future jobs, press **Ctrl+P**, highlight the peer, press **→** and choose an approved label with **Enter**.
+- **Route one download** with **u**. Use **Space** to select devices and **→** to pick one folder on each. You can send the same file to [**Mini → Movies** and **Studio → Series**](docs/walkthroughs/receiving.md#d44). Check the rows before pressing **Enter** to start.
+- **Check before leaving.** Press **Esc**, then **3** to see each copy. Use **Ctrl+C** for a fresh check. **Safe to disconnect** requires a signed confirmation from each explicit receiver. An unrestricted automatic job needs one confirmed service copy. Check the intended receiver before removing your local file.
+- **Come back tomorrow.** Deleting a standalone download on the laptop leaves completed remote copies in place. A new **Send only** session skips other devices’ downloads. On the receiver, `gosync` attaches to the service and closing the terminal leaves it running.
 
-<details>
-<summary><b>Optional: authenticated, encrypted peers with mutual TLS</b></summary>
+[Watch a receiver join mid-download](docs/walkthroughs/startup.md#a31) · [Linux Docker service](docs/DOCKER.md) · [Use Plex’s existing bind mounts](docs/DOCKER.md#use-your-plex-libraries) · [Pick a destination](docs/walkthroughs/receiving.md#d41)
 
-On a provisioning machine, create a private authority and a separate identity
-bundle for each peer. Keep these outside your repository:
+### 3. Continue a project on another computer
 
-```sh
-./gosync trust init --out "$HOME/gosync-setup/authority"
-./gosync trust issue --authority "$HOME/gosync-setup/authority" \
-  --name atlas --out "$HOME/gosync-setup/atlas-identity"
-./gosync trust issue --authority "$HOME/gosync-setup/authority" \
-  --name orbit --out "$HOME/gosync-setup/orbit-identity"
-```
+Use [**Folder Sync**](docs/SETUP.md#folder-sync) to pick up work where you left it. Save a Go test on your laptop, wait for it to arrive on your desktop, then fix the code there. The fix travels back to the laptop. Any member can make the next edit.
 
-Transfer each peer's own identity bundle to that machine through a trusted
-channel. Keep the authority's signing key private. On Atlas, create a configuration
-for a fresh, empty shared folder:
+[Set up a private project](docs/PROJECTS.md) with a separate identity for each computer. Seed the reviewed folder once and join with an empty folder on the other machine. Use `.gosyncignore` for secrets, dependencies and build output. **Edits, renames and deletions propagate in both directions.** Keep standalone download folders outside the project.
 
-```sh
-./gosync init --config "$HOME/gosync-setup/gosync.json" \
-  --sync-folder "$HOME/Shared" --state-dir "$HOME/gosync-state" \
-  --identity "$HOME/gosync-setup/atlas-identity" --folder-id studio
-./gosync --config "$HOME/gosync-setup/gosync.json"
-```
+[Watch the Go test move between machines](docs/walkthroughs/folders.md#f94) · [Resolve concurrent edits](docs/PROJECTS.md#undo-a-change-or-resolve-a-conflict) · [Run sync in the background](docs/GUIDE.md#run-in-the-background)
 
-Repeat on Orbit with `orbit-identity` and the **same folder ID**. Add more peers the
-same way. Each peer needs its own persistent state directory outside the shared
-folder. mDNS finds peers; their certificates authorize access.
+### 4. Back up and recover
 
-Starting with existing files? Choose the appropriate [bootstrap policy](docs/GUIDE.md#run).
-See the [operating guide](docs/GUIDE.md) for explicit addresses, certificate handling,
-Docker deployment, and background services.
+A synchronized deletion can reach every live replica. Keep an [independent encrypted backup](docs/RECOVERY.md) on protected storage. Give a stopped, up-to-date replica the public key. Keep the recovery key offline and the checksum in a separate trusted record. You can check a backup without decrypting it and restore on a clean computer without the old peers.
 
-</details>
+[Create an encrypted backup](docs/walkthroughs/maintenance-cli.md#f98) · [Check and recover it](docs/walkthroughs/maintenance-cli.md#f99) · [Watch a plain tar drill](docs/walkthroughs/maintenance-cli.md#f96) · [Find a deleted file on a replica](docs/walkthroughs/folders.md#f95)
 
-## Tested, with evidence
+## Where do the files go?
 
-The [automatic-receiving qualification report](docs/results/automatic-receiving.md)
-records sender-only creation, unattended receivers, duplicate-offer handling,
-distinct session destinations, restart, and exact final hashes.
-The [Mac-to-Spark report](docs/results/automatic-receiving-macos.md) adds real
-bidirectional mDNS transfers and native Mac checks, including the unsuccessful
-LaunchAgent launch context and the successful Terminal launch context.
-The earlier [transfer-session qualification report](docs/results/transfer-sessions.md)
-records the original manual-receiving workflow, growing downloads,
-rename/edit/delete behavior, cancel/resume, crash recovery, offline completion,
-and transfers continuing after the terminal closes. It distinguishes native
-runtime tests from builds and desktop automation.
+| Task | What happens to the files |
+| --- | --- |
+| Download | The local path is visible in Search. **D** on a result or **Ctrl+D** on a pasted link chooses a different local folder. |
+| Send a copy | A receiver verifies chunks in its inbox, then moves the finished copy to the approved location. [Reset to Default inbox](docs/walkthroughs/receiving.md#d42) or [change a running transfer](docs/walkthroughs/receiving.md#d16). |
+| Sync a project | Each peer has its own local path. Peers share supported files and folders that pass the exclusion rules. |
+| Recover | A fresh directory holds the recovered files for review. No peer starts automatically. |
 
-Existing [regression reports](docs/results/README.md) cover permanent
-synchronization, mDNS, conflicts, secure operations, network and storage faults,
-and ten-peer static/growing transfers with relay recovery.
+## One peer, several ways to use it
 
-GoSync provides eventual consistency. Wait for the required verification before
-using a completed download or switching machines when you need the latest files.
-Symlinks, special files, ACLs, and extended attributes are outside the current
-mirrored file model. [Measurements and limits](docs/PERFORMANCE.md)
+| What you want | How to do it |
+| --- | --- |
+| [Check activity](docs/walkthroughs/startup.md#a18) | `gosync --status` checks the host without starting one. |
+| [Keep a download running](docs/walkthroughs/startup.md#a26) | Run `gosync --service` in a second shell on the same computer. This also enables receiving according to its policy. |
+| [Use desktop controls](docs/DESKTOP.md) | Open GoSync from Applications or run `gosync --tray` with the macOS or Ubuntu desktop package. |
+| [Control receiving](docs/DOWNLOADS.md#receiving-and-final-locations) | Attach to the service and open **F2 → Settings** for Automatic, Manual or Off and approved destinations. |
+| [Manage a receiver](docs/PEER_SETTINGS.md) | Its owner can grant a trusted device limited access. In **Peers**, highlight the receiver and press **s** for **Settings**. Review and apply one change at a time. |
+| [Send a folder once](docs/TRANSFER_SESSIONS.md) | Follow files written by another app and finish with **Finish and Verify**. |
+| [Use a saved default workspace](docs/GUIDE.md) | Bare `gosync` starts that workspace. Use `gosync --mode=terminal` for Downloads. |
 
-## Go deeper
+This development branch needs a [matching build](docs/INSTALLING.md#try-this-branch). With Go 1.25.1 or newer, run `go build -o gosync ./cmd/server` and use `./gosync` locally. Only download and share files you have permission to use.
 
-| | |
-|:---|:---|
-| [**Temporary transfers**](docs/TRANSFER_SESSIONS.md) | Sender-only workflow, receiving policies, completion, recovery, and scripting |
-| [**Desktop guide**](docs/DESKTOP.md) | Menu-bar/tray controls, Settings, Activity, installation, and service lifecycle |
-| [**Operating guide**](docs/GUIDE.md) | Configuration, trust, file semantics, conflicts, and deployment |
-| [**Releases**](docs/RELEASING.md) | Downloadable builds, checksums, tags, and release automation |
-| [**Performance & scaling**](docs/PERFORMANCE.md) | Transfer costs, relay measurements, and validation boundaries |
-| [**Qualification reports**](docs/results/README.md) | Saved functional, Docker, and native results |
-| [**Demo source**](docs/demo/README.md) | Reproducible recordings and their provenance |
-| [**LAN testing**](docs/LAN_TESTING.md) | Repeatable two- and three-machine validation |
-
-For development: `make test` runs race checks, `make integration` runs the
-regression suites, and `make qualification` runs the extended Docker matrix.
-See the [build and test guide](docs/GUIDE.md#build-and-test) for prerequisites.
-
-Licensed under the [Apache License 2.0](LICENSE).
+[Download guide](docs/DOWNLOADS.md) · [Offline walkthroughs](docs/INSTALLING.md#read-the-guide-offline) · [Test results](docs/results/OVERNIGHT.md) · [Performance](docs/PERFORMANCE.md) · [Release process](docs/RELEASING.md) · [Apache 2.0](LICENSE)

@@ -80,7 +80,7 @@ func FolderServerOptions(id string, active ...func() context.Context) []grpc.Ser
 	}
 	return []grpc.ServerOption{
 		grpc.UnaryInterceptor(func(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
-			if strings.HasPrefix(info.FullMethod, "/TransferSessionService/") {
+			if strings.HasPrefix(info.FullMethod, "/TransferSessionService/") || strings.HasPrefix(info.FullMethod, "/DownloadService/") {
 				return next(ctx, req)
 			}
 			if err := checkFolder(ctx, id); err != nil {
@@ -94,7 +94,7 @@ func FolderServerOptions(id string, active ...func() context.Context) []grpc.Ser
 			return next(child, req)
 		}),
 		grpc.StreamInterceptor(func(srv any, stream grpc.ServerStream, info *grpc.StreamServerInfo, next grpc.StreamHandler) error {
-			if strings.HasPrefix(info.FullMethod, "/TransferSessionService/") {
+			if strings.HasPrefix(info.FullMethod, "/TransferSessionService/") || strings.HasPrefix(info.FullMethod, "/DownloadService/") {
 				return next(srv, stream)
 			}
 			if err := checkFolder(stream.Context(), id); err != nil {

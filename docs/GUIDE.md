@@ -1,6 +1,10 @@
 # GoSync operating guide
 
-[← Back to GoSync](../readme.md)
+[GoSync](../readme.md) · [Set up a private project](PROJECTS.md) · [Back up and recover](RECOVERY.md) · [Launch modes](INSTALLING.md#start-a-peer) · [Permanent sync and recovery examples](walkthroughs/maintenance-cli.md)
+
+**This guide covers permanent folders.** Use this mode to keep a shared directory synchronized across computers, including edits and deletions. A saved default workspace still starts with `gosync`.
+
+For downloads that should stay on the NAS after the laptop copy is gone, start `gosync --service` on the NAS and open [Downloads](DOWNLOADS.md) with `gosync --mode=terminal` on the laptop. Look for **Send only** and [check the handoff before leaving](DOWNLOADS.md#when-can-i-close-the-laptop). Keep the inbox and final location outside any synchronized folder. For an unattended Plex server use [the download-specific Compose example](DOCKER.md). A [temporary folder transfer](TRANSFER_SESSIONS.md) follows changes made by a different program.
 
 GoSync is a Go service that mirrors a directory between peers. Automatic LAN
 setup needs only a folder selection; mutual TLS is available for authenticated,
@@ -9,12 +13,13 @@ find one another with mDNS or explicitly configured addresses, and exchange
 files over gRPC. It supports verified incremental growing-file transfers,
 bidirectional edits and conflict preservation, project exclusions, resumable
 recovery, and cascading distribution. Ten-peer operation and fault recovery are
-validated in Docker. A native Linux ARM64/AMD64 two-host wired-LAN run also passes;
-native macOS/Windows and a three-host physical LAN remain unvalidated.
+validated in Docker. A native Linux ARM64/AMD64 two-host wired-LAN run also passed.
+The [native Mac checks](results/MACOS_SETUP.md) cover private loopback transfers.
+Physical Mac and Windows trials and a three-host LAN remain open for this revision.
 
 ## Build and test
 
-For a prebuilt app, use the [one-command installer](INSTALLING.md).
+For a prebuilt app, use the [matching package](INSTALLING.md).
 For graphical operation, see [GoSync Desktop](DESKTOP.md):
 macOS menu-bar and Ubuntu tray controls, folder selection, service management,
 and existing CLI configuration adoption. Quitting the tray keeps syncing.
@@ -47,10 +52,7 @@ interruption/restart, and independent permanent synchronization.
 
 ## Temporary download transfers
 
-For a one-time copy to selected computers, use **Transfer Manager…** from the
-tray or `gosync tui`. Select a source folder, select receivers, then accept the
-offer locally on each receiver with an empty destination folder. The folder can
-be empty before a download begins; existing contents are also included.
+On a managed workspace or invitation-only service, follow an external writer with **Send a Folder…** in the tray or **F2 → 2** in the terminal. Choose the source folder and receivers. Each Automatic receiver creates a separate directory in its incoming folder. Manual receivers choose an empty destination for the offer. The source may be empty before a download begins. Existing contents are included too.
 Temporary sessions share the running daemon and its transfer limits. Use
 **Finish and Verify** after writing ends to require verified receipts from every
 selected receiver. Closing the menu keeps transfers running.
@@ -58,10 +60,12 @@ selected receiver. Closing the menu keeps transfers running.
 The [transfer session guide](TRANSFER_SESSIONS.md) covers terminal controls,
 the scripting API, destination ownership, security, cancellation, restart, and
 the first version's direct-transfer limits. `gosync session permanent-stop`
-stops only the configured permanent folder job; stopping the OS service stops
+stops only the configured permanent folder job. Stopping the OS service stops
 the entire daemon and interrupts its sessions as well.
 
 ## Simple LAN startup
+
+For source code and private files, follow [private project setup](PROJECTS.md). The short example below is for an isolated trusted network where every participant may read and change the folder.
 
 Run once on each computer, choosing the local folder to synchronize:
 
@@ -595,7 +599,9 @@ paths/expiry, folder ID and reachability for persistent errors; inspect
 
 ## Run in the background
 
-On Linux with a user systemd session:
+For a [downloads receiver](walkthroughs/startup.md#a06), pair the device once and use `gosync --mode=background`. Enable **Start peer at login** if you want it to return automatically. For another supervisor, use `gosync downloads host --profile /absolute/path/to/profile` in the foreground. See [what stays running](INSTALLING.md#what-stays-running).
+
+The following commands install a **permanent workspace** service. Skip them if GoSync Desktop already manages your unit. For a Linux user systemd session, an example Open LAN setup follows. Use the [secure setup](#trusted-lan-setup) for authenticated access.
 
 ```sh
 make install install-service
@@ -624,6 +630,11 @@ installs the protobuf generators. `make dist` builds amd64/arm64 binaries for
 Linux, macOS and Windows. The separate desktop package supplies a macOS
 LaunchAgent; see [desktop lifecycle and validation](DESKTOP.md). Windows service
 installation is not supplied.
+
+For a persistent download receiver on Linux, including a Plex server, use the
+[downloads Compose guide](DOCKER.md). Downloaded copies are independent.
+The following configuration is for permanent folder synchronization and
+propagates edits and deletions.
 
 `docker build -t gosync:local .` builds the production image. The example
 `deploy/compose.yaml` mounts configuration/identity read-only and data/state

@@ -1,0 +1,13 @@
+# Optional override for an invitation profile without multicast.
+# Use together with compose.downloads.yaml. See docs/DOCKER.md.
+services:
+  downloads:
+    command:
+      - --service
+      - --foreground
+      - --name=${GOSYNC_NAME:-Plex}
+      - --port=${GOSYNC_PORT:-50052}
+      - --folder=/downloads
+      - --fanout=${GOSYNC_FANOUT:-2}
+      - --no-mdns
+      - --peers=${GOSYNC_PEERS:?set GOSYNC_PEERS to one or more host:port addresses}

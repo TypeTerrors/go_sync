@@ -10,6 +10,7 @@ import (
 	"encoding/pem"
 	"flag"
 	"fmt"
+	"io"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -17,6 +18,15 @@ import (
 )
 
 func trustCommand(args []string) error {
+	if len(args) == 1 && helpRequested(args[0]) {
+		fmt.Print(`gosync trust init --out ISSUER
+gosync trust issue --authority ISSUER --name NAME --out IDENTITY [--days 365]
+
+Keep ISSUER private. Issue a separate identity for each device.
+For a downloads profile, use gosync downloads invite and join.
+`)
+		return nil
+	}
 	if len(args) == 0 {
 		return fmt.Errorf("use trust init or trust issue")
 	}
@@ -78,6 +88,9 @@ func privatePEM(key *ecdsa.PrivateKey) ([]byte, error) {
 	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), nil
 }
 func createAuthority(out string) error {
+	return generateAuthority(out, os.Stdout)
+}
+func generateAuthority(out string, report io.Writer) error {
 	cert, key, err := newCertificate("GoSync private authority", 3650)
 	if err != nil {
 		return err
@@ -97,10 +110,13 @@ func createAuthority(out string) error {
 	if err = writeIdentity(out, map[string][]byte{"ca.pem": pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), "ca-key.pem": secret}); err != nil {
 		return err
 	}
-	fmt.Printf("Created authority %s; CA SHA-256 %x\n", out, sha256.Sum256(der))
+	fmt.Fprintf(report, "Created authority %s; CA SHA-256 %x\n", out, sha256.Sum256(der))
 	return nil
 }
 func issuePeer(authority, out, name string, days int) error {
+	return generatePeer(authority, out, name, days, os.Stdout)
+}
+func generatePeer(authority, out, name string, days int, report io.Writer) error {
 	public, err := os.ReadFile(filepath.Join(authority, "ca.pem"))
 	if err != nil {
 		return err
@@ -152,6 +168,6 @@ func issuePeer(authority, out, name string, days int) error {
 	if err = writeIdentity(out, map[string][]byte{"ca.pem": public, "peer.pem": pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), "peer-key.pem": secret}); err != nil {
 		return err
 	}
-	fmt.Printf("Created peer %s at %s; expires %s\n", name, out, cert.NotAfter.Format(time.RFC3339))
+	fmt.Fprintf(report, "Created peer %s at %s; expires %s\n", name, out, cert.NotAfter.Format(time.RFC3339))
 	return nil
 }

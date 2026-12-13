@@ -35,12 +35,12 @@ def main():
                    "--peers=" + ",".join(f"{peer}:50051" for peer in names if peer != name)]
         if args.fanout is not None:
             command.append(f"--fanout={args.fanout}")
-        services[name] = {"image": "gosync-regression:local", "build": {"context": str(repo), "dockerfile": "integration/Dockerfile"},
+        services[name] = {"build": {"context": str(repo), "dockerfile": "integration/Dockerfile"},
                           "user": f"{os.getuid()}:{os.getgid()}", "command": command,
                           "volumes": [f"{folder}:/files", f"{root / name / 'state'}:/state"], "stop_grace_period": "10s"}
     config = root / "compose.json"
     config.write_text(json.dumps({"services": services, "networks": {"default": {"internal": True}}}))
-    base = ["docker", "compose", "-p", f"gosync-mesh-{os.getpid()}", "-f", str(config)]
+    base = ["docker", "compose", "-p", root.name.replace("_", "0"), "-f", str(config)]
     def compose(*commands):
         return subprocess.run(base + list(commands), check=True, capture_output=True, text=True).stdout
     def wait(predicate, timeout=90):
@@ -144,7 +144,7 @@ def main():
         try:
             (root / "compose.log").write_text(compose("logs", "--no-color"))
         finally:
-            compose("down", "--remove-orphans")
+            compose("down", "--remove-orphans", "--rmi", "local")
         (root / "results.json").write_text(json.dumps(report, indent=2))
         print(f"Logs and results: {root}", flush=True)
 

@@ -10,6 +10,14 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
+// PortableName validates a single component before it can be joined to a local path.
+func PortableName(part string) error {
+	if part == "" || part == "." || part == ".." || strings.ContainsAny(part, "/\\:") {
+		return fmt.Errorf("invalid path component")
+	}
+	return portableComponent(part)
+}
+
 func portableComponent(part string) error {
 	if len(part) > 255 || !utf8.ValidString(part) || !norm.NFC.IsNormalString(part) || strings.HasSuffix(part, ".") || strings.HasSuffix(part, " ") || strings.ContainsAny(part, "<>\"|?*") {
 		return fmt.Errorf("nonportable path component %q", part)

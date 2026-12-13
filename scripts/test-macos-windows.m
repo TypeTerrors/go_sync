@@ -43,6 +43,14 @@ int main(void) {
         check([settings.receiveMode.stringValue containsString:@"unavailable"],@"empty configuration invents no receiving policy");
         check(![settings.security.stringValue containsString:@"Mutual TLS"],@"no invented security mode");
         check(!activity.empty.hidden && activity.table.numberOfRows == 0,@"empty activity explains setup");
+        for (NSString *mode in @[@"Named LAN · TLS", @"Open LAN · TLS"]) {
+            [settings update:@{@"configPath":@"/private/profile", @"security":mode, @"standalone":@YES}];
+            check([settings.security.stringValue isEqualToString:mode],@"display the active LAN mode without reporting an invalid configuration");
+        }
+        [settings update:@{@"configPath":@"/private/profile", @"security":@"Unverified", @"standalone":@YES, @"health":@"stopped"}];
+        check([settings.security.stringValue containsString:@"when the peer runs"],@"stopping a standalone peer does not invalidate the profile");
+        [settings update:@{@"configPath":@"/private/config.json", @"security":@"Unverified", @"health":@"error"}];
+        check([settings.security.stringValue containsString:@"needs attention"],@"an invalid configuration still warns the user");
         [data addEntriesFromDictionary:@{@"configPath":@"/private/profile.json",@"fullPath":@"/private/Workspace",@"folder":@"Workspace",@"security":@"Mutual TLS",@"title":@"Syncing",@"health":@"syncing",@"canChangeFolder":@NO,@"canStop":@YES,@"installed":@YES,@"fresh":@YES,@"login":@YES,@"canRescan":@YES,@"heartbeat":@"Nov 22, 14:00:00",@"peers":@"1 / 1",@"receive":@"1.2 MB/s",@"send":@"800 kB/s",@"peerRows":@[@{@"name":@"127.0.0.1:1234",@"state":@"Recently reachable",@"time":@"Just now",@"detail":@"Node: peer-1"}],@"transferRows":@[@{@"name":@"a<b>.bin",@"received":@"1.0 MiB",@"target":@"8.0 MiB",@"time":@"Just now",@"detail":@"Payload received this attempt, not a completion percentage."}]}];
         [settings update:data]; [activity update:data];
         data[@"receiveFolder"] = @"/private/Incoming <&>"; data[@"receiveMode"] = @"automatic";
@@ -61,16 +69,49 @@ int main(void) {
         [activity.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
         [activity updateRowDetail];
         check([activity.rowDetail.string isEqualToString:@"Node: peer-1"],@"selected peer details readable");
+        [activity.rowDetail selectAll:nil];
+        [activity update:data];
+        check(NSEqualRanges(activity.rowDetail.selectedRange, NSMakeRange(0,activity.rowDetail.string.length)),
+              @"a live refresh leaves selected Activity text ready to copy");
         activity.tabs.selectedSegment = 1; [activity changeTab:nil];
-        check(activity.table.numberOfRows == 1 && [activity.table.tableColumns[0].title isEqualToString:@"Receiving file"],@"transfers tab has structured rows");
+        check(activity.table.numberOfRows == 1 && [activity.table.tableColumns[0].title isEqualToString:@"Transfer"],@"transfers tab has structured rows");
+        check([activity.rowDetail.string containsString:@"verified bytes"],@"download progress explains verification");
+        [activity.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+        [activity updateRowDetail];
         check([activity.rowDetail.string containsString:@"not a completion percentage"],@"no misleading progress percentage");
+        NSString *download = @"download:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        NSString *session = @"session:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        NSDictionary *job = @{@"name":@"Studio", @"id":download, @"action":download, @"detail":@"Verified download"};
+        NSDictionary *transfer = @{@"name":@"Studio", @"id":session, @"action":session};
+        data[@"uploads"] = @2;
+        data[@"transferRows"] = @[job, transfer];
+        [activity update:data];
+        check([activity.footnote.stringValue containsString:@"2 sending"],@"retains upload count");
+        [activity.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+        [activity openTransferAtRow:0];
+        check([actions.lastObject isEqualToString:download],@"open exact download");
+        activity.rowDetail.selectedRange = NSMakeRange(0,8);
+        data[@"transferRows"] = @[transfer, job];
+        [activity update:data];
+        check(activity.table.selectedRow == 1,@"selection follows ID across a reorder");
+        check(NSEqualRanges(activity.rowDetail.selectedRange, NSMakeRange(0,8)),
+              @"a reordered transfer keeps its selected substring");
+        data[@"transferRows"] = @[transfer, @{@"name":@"Studio", @"id":download, @"action":download, @"detail":@"Complete"}];
+        [activity update:data];
+        check([activity.rowDetail.string isEqualToString:@"Complete"],@"a new transfer status replaces stale detail");
+        [activity openTransferAtRow:0];
+        check([actions.lastObject isEqualToString:session],@"open exact folder session");
         data[@"fresh"] = @NO; data[@"canStop"] = @NO; data[@"canStart"] = @YES; data[@"canRescan"] = @NO; data[@"canChangeFolder"] = @YES;
         [activity update:data]; [settings update:data];
+        [activity openTransferAtRow:1];
+        check([actions.lastObject isEqualToString:session],@"historical rows cannot activate a job");
         check([activity.freshness.stringValue hasPrefix:@"Historical"],@"stale snapshot explicitly historical");
         check(!activity.rescan.enabled && settings.chooseFolder.enabled,@"stopped state gating");
         check(settings.chooseIncoming.enabled,@"stopped service enables incoming picker");
         [settings.openIncoming performClick:nil];
         check([actions.lastObject isEqualToString:@"incoming-folder"],@"opening incoming folder routes through controller");
+        NSArray<NSString *> *expectedActions = @[@"stop", download, session, @"incoming-folder"];
+        check([actions isEqualToArray:expectedActions],@"only the four requested actions reached the controller");
         for (NSString *mode in @[@"manual",@"off"]) {
             data[@"receiveMode"] = mode; [settings update:data];
             NSString *expected = [mode isEqualToString:@"manual"] ? @"approval required" : @"Receiving off";
@@ -90,8 +131,10 @@ int main(void) {
                 check([[window.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]] isEqualToString:name],@"window follows requested appearance");
             }
         }
+        check([actions isEqualToArray:expectedActions],@"rendering windows dispatches no actions");
+        NSArray<NSString *> *beforeClose = [actions copy];
         [settings.window close]; [activity.window close]; [dashboardWindow close];
-        check(actions.count == 2,@"closing windows never stops the daemon");
+        check([actions isEqualToArray:beforeClose],@"closing windows dispatches no actions");
         puts("AppKit window checks passed: version footer, single status icon, empty, live, historical, incoming policy/actions, tables, light/dark rendering, window closure.");
     }
     return 0;

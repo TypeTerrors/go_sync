@@ -224,12 +224,12 @@ static void GSDecorateMenu(NSMenu *menu) {
     }
     NSDictionary *symbols = @{
         @"Open Sync Folder": @"folder", @"Rescan Now": @"arrow.clockwise",
-        @"Status, Peers & Transfers…": @"chart.xyaxis.line", @"Start GoSync": @"play",
+        @"Activity…": @"chart.xyaxis.line", @"Start GoSync": @"play",
         @"Stop GoSync": @"stop", @"Settings…": @"slider.horizontal.3",
         @"View Logs…": @"doc.text.magnifyingglass", @"Launch at Login": @"power",
-        @"Quit Tray · keep syncing": @"rectangle.portrait.and.arrow.right"
+        @"Quit Tray · keep peer running": @"rectangle.portrait.and.arrow.right"
     };
-    NSDictionary *keys = @{@"Open Sync Folder": @"o", @"Rescan Now": @"r", @"Settings…": @",", @"Quit Tray · keep syncing": @"q"};
+    NSDictionary *keys = @{@"Open Sync Folder": @"o", @"Rescan Now": @"r", @"Settings…": @",", @"Quit Tray · keep peer running": @"q"};
     for (NSMenuItem *item in menu.itemArray) {
         NSString *symbol = symbols[item.title];
         if (!symbol) continue;

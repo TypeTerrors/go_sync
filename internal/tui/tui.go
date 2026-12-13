@@ -28,11 +28,23 @@ type Options struct {
 	SessionID  string
 }
 
+// New builds the folder client for the shared terminal workspace.
+func New(ctx context.Context, client Client, options Options) tea.Model {
+	return newModel(ctx, client, options)
+}
+
+func CheckTerminal() error {
+	if !isatty.IsTerminal(os.Stdin.Fd()) && !isatty.IsCygwinTerminal(os.Stdin.Fd()) {
+		return fmt.Errorf("the transfer menu requires an interactive terminal; use gosync session --help for scripting commands")
+	}
+	return nil
+}
+
 // Run attaches to an existing local daemon. It deliberately has no service
 // installation or engine-start fallback.
 func Run(ctx context.Context, client Client, options Options) error {
-	if !isatty.IsTerminal(os.Stdin.Fd()) && !isatty.IsCygwinTerminal(os.Stdin.Fd()) {
-		return fmt.Errorf("the transfer menu requires an interactive terminal; use gosync session --help for scripting commands")
+	if err := CheckTerminal(); err != nil {
+		return err
 	}
 	uiCtx, cancel := context.WithCancel(ctx)
 	defer cancel()

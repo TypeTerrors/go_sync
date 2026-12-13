@@ -1,29 +1,94 @@
-# Install GoSync Desktop
+# Install and start GoSync
 
-[← GoSync](../readme.md) · [Desktop guide](DESKTOP.md) · [Releases](RELEASING.md)
+[GoSync](../readme.md) · [First launch](DESKTOP.md#first-launch) · [Startup walkthroughs](walkthroughs/startup.md) · [Release process](RELEASING.md)
 
-Copy this command into Terminal on each computer and press Enter:
+## Try this branch
+
+The download, destination and shared peer controls in these guides require a **matching development build**. Check `gosync --version` on each device. The public installer follows published releases, which may have older controls.
+
+- **Ubuntu Desktop 24.04+** · In the directory containing the native package, run `sudo apt install ./gosync-desktop-linux-$(dpkg --print-architecture).deb`. Open **GoSync** from Applications. [Watch the installation](walkthroughs/startup.md#a03-ubuntu).
+- **macOS 12+** · [Open the matching desktop ZIP in Finder and move GoSync.app](walkthroughs/startup.md#a02-macos) to Applications. Follow the [Mac first-launch steps](#macos) to choose a profile before opening the app.
+- **CLI only** · From the checkout with Go 1.25.1 or newer, run `go build -o gosync ./cmd/server`. Use `./gosync` in place of `gosync` for the examples. A standalone CLI supports the terminal and background modes. Desktop mode needs the companion in the native package.
+
+You can build the native desktop package with `make desktop` on each supported system. See [build dependencies](DESKTOP.md#building-and-validation). An Apple Silicon CLI by itself contains no menu-bar app.
+
+### macOS
+
+Opening the app directly on a fresh profile uses Open LAN. To start with a private choice, open Terminal first. Set `APP` to the installed copy. Use `/Applications/GoSync.app` for a system-wide installation.
+
+```sh
+APP="$HOME/Applications/GoSync.app"
+export PATH="$APP/Contents/MacOS:$PATH"
+gosync --version
+gosync-desktop --version
+gosync --tray --setup
+```
+
+Both versions should show the same commit. Choose [Use this computer only](walkthroughs/desktop.md#e42-macos) for Solo, [create a group](walkthroughs/desktop.md#e44-macos), [join by invitation](walkthroughs/desktop.md#e43-macos) or [import an existing configuration](walkthroughs/desktop.md#e46-macos). Check [Mac permissions](DESKTOP.md#macos) if the app cannot open Terminal.
+
+## Read the guide offline
+
+The development desktop package includes searchable steps, commands and results. Open `/usr/share/doc/gosync-desktop/Walkthroughs.html` on Ubuntu. On macOS, choose **Show Package Contents** on GoSync.app and open `Contents/Resources/Walkthroughs.html`.
+
+For the animations, extract the separate `gosync-walkthroughs.zip` with its media folder intact and open `GoSync/index.html`. Press **/** to find a key, command or task, **Enter** to open the first match and **Esc** to clear the search. Select **Play GIF** when you want motion. The [recording guide](demo/README.md#export-an-offline-guide) explains how to build this archive from the checkout.
+
+## Start a peer
+
+For [a torrent on this computer](walkthroughs/startup.md#a32), run `gosync` and paste a magnet or search for a title. Press **F1** for the optional tour. A fresh quick launch shares automatically on Open LAN. Use it only on a trusted network. To keep downloads local or create a private group, start with [`gosync --setup`](SETUP.md).
+
+For [a copy on another computer](walkthroughs/startup.md#a33), also run `gosync --service` on that computer or [use Docker](DOCKER.md). It can join after you open the laptop. **Ctrl+P** shows receivers and optional folders.
+
+For edits in both directions, [set up permanent project sync](PROJECTS.md). For an independent archive, [back up a stopped replica](RECOVERY.md).
+
+| Start from | What happens |
+| --- | --- |
+| `gosync` in a fresh interactive terminal | [Search opens](walkthroughs/startup.md#a05) on a temporary **Send only** peer. It [discovers services](walkthroughs/startup.md#a29) and sends what you start here. Files from elsewhere stay off this device. |
+| `gosync` on a running downloads service | **Connected to service** means the terminal controls the existing host and keeps its receiving policy. Closing the terminal leaves the service running. |
+| `gosync --service` | [Start or reuse a persistent peer](walkthroughs/startup.md#a06). A fresh profile receives automatically. [Starting it mid-download](walkthroughs/startup.md#a26) keeps the same process, identity and transfer. |
+| `gosync --service --foreground` | [Run under a supervisor](walkthroughs/startup.md#a07) or Docker. Use that supervisor to stop it. |
+| **GoSync** in Applications or `gosync --tray` | Open [desktop controls](walkthroughs/startup.md#a04-ubuntu) for a persistent peer. **Search & Download…** opens the terminal on it. |
+| `gosync --status` | [Check without starting](walkthroughs/startup.md#a18). Add `--json` for the role, process owner and delivery details. |
+| `gosync --service --network -` | [Enter a shared phrase](walkthroughs/startup.md#a24) once per device to restrict membership. On the laptop use `gosync --mode=terminal --network -`. |
+| `gosync --setup` or `gosync --mode=terminal --setup` | [Preview Solo, Cascade and Folder Sync](walkthroughs/startup.md#a36). Press **Enter** to review and **a** to apply. Existing profiles stay intact. |
+| `gosync --tray --setup` | Open the [native desktop choices](DESKTOP.md#first-launch) on a new profile. |
+| `gosync peer admin list` | Check [delegated permissions](PEER_SETTINGS.md) on a running receiver. This command never starts a service. |
+| `gosync` with a saved default permanent workspace, or `gosync --config FILE` | Run the existing foreground sync service. Use `gosync --mode=terminal` for the download interface. Bare non-interactive scripts retain the workspace startup path. |
+
+The original commands still work. `downloads` and `--mode=terminal` open the terminal, `--mode=desktop` opens the tray, and `--mode=background` or `peer start` starts a service. `downloads host` runs in the foreground. `peer status` is read-only. `peer attach` can start a service.
+
+**For a receiver that needs no attention**, [start the peer](DOWNLOADS.md#connect-your-computers) and enable **Start peer at login** in Settings. Leave receiving on **Automatic**. You can keep the tray hidden. To leave it running in this login session, `gosync --service` is sufficient. [A returning service can recover missed files](walkthroughs/receiving.md#d39) from a service that retained them.
+
+A deliberate stop stays in effect when you reopen the tray or terminal. Use **Start GoSync** or `gosync --service` to restart a downloads profile. `gosync --status --json` reports `manually_stopped` after an explicit stop. [Closing a send-only terminal normally](walkthroughs/startup.md#a27) leaves no stop marker. A stopped permanent workspace needs **Start GoSync** or its original supervisor. Opening the terminal does not silently start syncing shared folders.
+
+If you have several saved setups, select one in the startup chooser. From a shell use `gosync peer select --profile DIR` for an initialized downloads profile or `gosync peer select --config FILE` for a workspace. A one-off `--state-dir DIR` connects to an existing daemon. Check the exact state path and process ID in `peer status` before changing a selection. Other running profiles keep their jobs.
+
+## What stays running?
+
+| Action | Background work | Interface and next login |
+| --- | --- | --- |
+| **Ctrl+C** or **q** in navigation on a temporary peer | The last terminal checks for unfinished work and a fresh service copy for every shared job. **Keep running** is the default if either check fails. | **Quit and resume later** keeps local progress. In Transfers use **p** to resume or **r** to retry delivery of a retained file. Closing the terminal window abruptly can skip the warning. |
+| Close a terminal attached to a service | Downloads, relays, folder sessions and sync continue on the host. | Reopen [the same job](walkthroughs/downloads-cli.md#f35) from the tray or terminal. |
+| Close Settings or Activity | No change. | The tray stays available. |
+| **Quit Tray · keep peer running** | No change. [See the running peer](walkthroughs/desktop.md#e23-ubuntu). | The tray closes. Its login setting stays as selected. |
+| **Pause or Resume Sync** | Only permanent sync pauses. Downloads and temporary transfers continue. | Resume from the same control. |
+| **Stop GoSync** or `gosync peer stop` | Interrupts this host’s jobs. Check for active work before confirming with `--force`. Other devices keep their copies. | The tray can stay open. A stop leaves login settings unchanged. |
+| Sign out of macOS | A per-user LaunchAgent ends at logout. | The two login switches control which components return at sign-in. |
+| Last Ubuntu logout | A normal systemd user service ends with its user manager. Other sessions, lingering and local policy can keep it alive. | The graphical tray closes. [Watch a login cycle](walkthroughs/startup.md#a20-ubuntu). |
+| Close the shell running a foreground daemon | A supervisor or shell can end it. A detached process has no guarantee across logout or reboot. | For unattended use configure login startup or a [dedicated service](GUIDE.md#run-in-the-background). |
+
+The two switches work independently. [Start only the peer](walkthroughs/desktop.md#e54-ubuntu), [show only the tray](walkthroughs/desktop.md#e53-ubuntu), enable both or leave both off. Disabling startup affects **future** logins. It leaves a running process alone. After upgrading an older tray autostart entry, turn **Show tray app** or **Show menu bar app** off and on once to write the current launch command.
+
+## Install a published release
+
+For a released version on macOS or Ubuntu Desktop, run as your normal desktop user.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash
 ```
 
-Supported: **macOS 12+** and **Ubuntu Desktop 24.04+**, Intel/AMD 64-bit and ARM64.
-No Go installation, Homebrew, peer addresses or pairing codes are required.
-The installer downloads the newest compatible published desktop release, verifies
-its SHA-256 checksum and installs it. Run as your regular desktop user, without
-putting `sudo` before the command. Ubuntu requests administrator access only for
-its normal package manager. macOS installs into `~/Applications/GoSync.app`.
+The installer selects a compatible published package, checks its SHA-256 digest and opens GoSync when a graphical session is available. Ubuntu asks for administrator access during package installation. macOS installs in `~/Applications/GoSync.app` by default. Review the options below before using this on a machine with an existing installation.
 
-GoSync opens after installation when a graphical session is available. Choose a
-folder or select an existing configuration, then read and confirm the app's setup
-prompt. The installer does not initialize a folder, reset history, or activate the
-synchronization service itself. Canceling setup leaves your files alone.
-
-**Automatic LAN sync is unencrypted and unauthenticated.** Existing files are
-shared and changes, including deletions, propagate between peers in the same LAN
-group. Use a trusted network and keep independent backups. Existing mutual-TLS
-configurations retain their security settings. See [first launch](DESKTOP.md#first-launch).
+**Trust matters.** On Open LAN, nearby GoSync installations can receive your shared downloads. An automatic service can also receive theirs. Use a strong shared phrase on every device before downloading on a shared network. The older **Open LAN** option for permanent folders lets other peers in the same LAN group read, edit and delete shared files without authentication or encryption. Only use it on an isolated, trusted network. Keep separate backups and use [mutual TLS](GUIDE.md#trusted-lan-setup) for authenticated folder sync.
 
 ## Platform notes
 
@@ -44,9 +109,18 @@ If `curl` is missing, install it with Ubuntu's package manager first.
 
 ## Updating an existing installation
 
-1. Choose **Stop GoSync**, then **Quit Tray**. Stop any separate CLI daemon too.
-2. Run the same installer command.
-3. Open GoSync and choose **Start GoSync** when ready.
+**Changed terminal lifetime.** Earlier versions left the downloads host running after the last window closed. The [last standalone terminal](walkthroughs/startup.md#a27) now ends the temporary peer. Previously accepted incoming jobs wait for a service. A local interrupted job waits for [Resume](walkthroughs/transfers.md#c28). A [returning laptop](walkthroughs/startup.md#a28) can send another file without downloading old jobs. For unattended receiving or relay, start `gosync --service` or use the login service. Existing background hosts continue until stopped. Older receivers can transfer data but cannot prove a saved copy to the new sender. Upgrade the receiving services before depending on [**Safe to disconnect**](DOWNLOADS.md#when-can-i-close-the-laptop). If a receiver finished on an older version, keep the file on the source, restart that same receiver with its existing identity and use [Retry delivery](walkthroughs/transfers.md#c29) from the source's retained history.
+
+**Scripts that inspect jobs.** `gosync downloads list` and `gosync destinations list` now report an error if no peer is running. An inspection after closing the laptop terminal leaves receiving off. Use `gosync --status --json` to check `running`. If a script relied on listing to start a receiver, start it explicitly with `gosync --service`.
+
+1. Check `gosync --status` (or `gosync peer status` on older versions) and finish active moves. Choose **Stop GoSync**, then **Quit Tray**. Stop any separate CLI daemon through its owner.
+2. Keep the previous binaries. Back up the stopped profile including identity, private state, configuration and any data you need to restore. Keep this backup private and separate from synchronized folders.
+3. Install the matching package. Use the same release installer only when updating to a published release.
+4. Open GoSync. Check the selected profile before choosing **Start GoSync**. Compare the device and group, inbox, policy, login settings and history with your previous setup. Try a small test transfer.
+
+For rollback, stop the new host and keep its current data separately. Restore the previous program and its matching stopped state together. Preserve files created since the backup. Avoid opening a newer database with an older binary. Never run the restored identity and the upgraded one at the same time.
+
+Restore the original inbox **in place** on the original volume. Recreating a directory with the same name can change its identity. **Needs folder** protects a paused download from writing to the wrong disk. Reconnect the original volume and retry. A different folder must be chosen through the receiving controls, never by editing a saved volume identifier.
 
 Updates preserve configuration, synchronized files, security settings, and state.
 A running daemon/tray or loaded Mac LaunchAgent blocks replacement. On macOS an
@@ -56,8 +130,7 @@ system and user Applications folders contain GoSync, select the intended one wit
 An unsuccessful Mac app replacement restores the old app where possible; if
 restoration cannot complete, the installer prints the retained backup location.
 
-A CLI installation can be adopted through **Settings → Select existing
-configuration**, keeping its explicit state directory. See [migration details](DESKTOP.md#controls-and-existing-cli-configurations).
+A CLI installation can be adopted through **Settings → Use Existing…**, keeping its explicit state directory. See [migration details](DESKTOP.md#controls-and-existing-cli-configurations).
 The tray manages one configuration and does not replace custom service units.
 
 ## Download first, inspect, then run
@@ -128,7 +201,6 @@ credentials are written to GoSync's configuration or copied to another computer.
 - **No icon after installation:** open GoSync from Applications; on GNOME check
   the AppIndicator extension. On macOS check Gatekeeper and privacy permissions.
 
-To uninstall, first use **Settings → Remove desktop service and login
-integration**. Then remove the Ubuntu package with the graphical package manager
+To uninstall, first stop any detached peer. Use **Settings → Remove Service…** if you installed login integration. Then remove the Ubuntu package with the graphical package manager
 or trash `GoSync.app`. Configuration, synchronized files, history and logs remain.
 [Service lifecycle and removal details](DESKTOP.md#background-lifecycle-and-removal).

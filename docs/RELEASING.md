@@ -95,6 +95,10 @@ and source modification flag. Ubuntu exposes the tag/revision in the package's
 numeric for Apple compatibility. Development DEBs use a `~dev` version suffix.
 These metadata files supplement the executable's built-in identity.
 
+The desktop packager includes the Go distribution's license and patent notice. It extracts the selected modules with source checksums in `go.sum`, including dependencies whose sources the current desktop build did not need to compile. A cold build needs the configured Go module proxy or a populated offline module cache. To prepare an offline build on the same platform, run `python3 scripts/package_notices.py dist/third-party` while connected to the proxy, then run `go mod verify`. Check that the checkout is still clean.
+
+The Ubuntu packager uses the commit time as `SOURCE_DATE_EPOCH` for `dpkg-deb` unless the caller sets it. To compare a repeat build, use the same clean revision, platform, toolchain, dependencies and file creation mask from checkout through packaging. Compare `sha256sum dist/gosync-desktop-linux-*.deb` from both builds.
+
 Previously published assets are immutable. Older releases without embedded tags
 are not relabeled or rebuilt in place; this behavior begins with the release
 that introduces it.
@@ -193,6 +197,48 @@ They never create tags or change release artifacts in the project repository.
 GitHub references: [merged PR events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_target),
 [token-trigger behavior](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow),
 and the [release API](https://docs.github.com/en/rest/releases/releases).
+
+### Rebuild the Linux receiver archives
+
+Use a clean checkout of the application commit, Docker Buildx with timestamp rewriting, Bash and GNU gzip. Run this in a disposable build environment. It exports two local archives without starting a service or publishing an image.
+
+```bash
+set -euo pipefail
+test -z "$(git status --porcelain)"
+commit=$(git rev-parse HEAD)
+epoch=$(git show -s --format=%ct)
+output=$(mktemp -d)
+echo "$output"
+for arch in arm64 amd64
+do
+  file="$output/gosync-downloads-linux-$arch.tar"
+  tag="gosync-downloads:$(git rev-parse --short=12 HEAD)-$arch"
+  docker buildx build --progress=plain --no-cache --provenance=false \
+    --platform "linux/$arch" --build-arg "SOURCE_DATE_EPOCH=$epoch" \
+    --build-arg "GOSYNC_COMMIT=$commit" --tag "$tag" \
+    --output "type=docker,rewrite-timestamp=true,dest=$file" .
+  gzip -n -6 "$file"
+done
+(cd "$output" && sha256sum *.tar.gz > SHA256SUMS)
+```
+
+Compare the two `SHA256SUMS` files from separate clean builds. Record the resolved `golang:1.25` digest from the plain log, the builder platform, Buildx and engine versions. A floating base tag can change between builds.
+
+Keep `--no-cache` for the comparison. BuildKit caps newer layer timestamps at the commit time. It can retain older directory timestamps from cached layers. In the [receiver trial](results/OVERNIGHT.md#packaging-and-coverage-limits), that changed the archive digest even though the executable and CA file matched.
+
+### Rehearse an Ubuntu upgrade
+
+On each target architecture use two trusted, locally built desktop packages in increasing version order. Use an unprivileged account with Python 3.10 or later and the desktop runtime dependencies already available.
+
+```sh
+python3 scripts/test-deb-upgrade.py /path/to/previous.deb /path/to/candidate.deb
+```
+
+The check installs both packages into one temporary directory with a separate dpkg database. It rejects maintainer scripts, checks the CLI and tray versions and packaged help after each install, and uses an invitation made by the earlier CLI with its replacement. It skips dependency resolution and triggers. No service starts. To check actual transfer state on an isolated Linux test machine, use the two extracted CLIs with the new build first. This second test uses Python dependencies from `docs/demo/session-requirements.txt`.
+
+```sh
+docs/demo/isolated.sh python3 integration/peer_upgrade.py /path/to/new/gosync /path/to/old/gosync
+```
 
 ## Desktop installer
 

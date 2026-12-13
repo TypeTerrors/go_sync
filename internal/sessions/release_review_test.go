@@ -169,6 +169,40 @@ func TestQueuedAcceptanceCannotStartAfterManagerShutdown(t *testing.T) {
 	}
 }
 
+// Delay the handler's select until the delegate has returned and its cleanup
+// has canceled the stream context. Both cases are now ready, just as when a
+// fast delegate finishes before the handler gets scheduled.
+type afterDataCleanup struct{ context.Context }
+
+func (c afterDataCleanup) Done() <-chan struct{} {
+	done := c.Context.Done()
+	<-done
+	return done
+}
+
+func TestCompletedDataResultSurvivesCleanup(t *testing.T) {
+	deadline, stop := context.WithTimeout(t.Context(), 5*time.Second)
+	defer stop()
+	for _, want := range []error{
+		nil,
+		status.Error(codes.Aborted, "transfer quantum reached; resume next pass"),
+		status.Error(codes.DataLoss, "hash mismatch"),
+	} {
+		// Exercise both choices of a select with two ready channels.
+		for range 32 {
+			ctx, cancel := context.WithCancel(deadline)
+			got := runData(afterDataCleanup{ctx}, cancel, func() error { return want })
+			if got != want {
+				t.Errorf("cleanup replaced delegate result %v with %v", want, got)
+				break
+			}
+		}
+	}
+	if err := deadline.Err(); err != nil {
+		t.Fatal("delegate did not release its context", err)
+	}
+}
+
 func TestTransferQuantumRetriesWithoutFalseAttention(t *testing.T) {
 	a, b := newDevice(t, "sender"), newDevice(t, "receiver")
 	a.cfg.TransferQuantum = 64 << 10
@@ -205,6 +239,7 @@ func TestTransferQuantumRetriesWithoutFalseAttention(t *testing.T) {
 
 func TestRetryClassificationPreservesActualFailures(t *testing.T) {
 	for _, err := range []error{
+		status.Error(codes.Canceled, "context canceled"),
 		status.Error(codes.Aborted, "local basis changed during append seeding"),
 		status.Error(codes.Aborted, "local basis changed during shifted copy"),
 		status.Error(codes.Aborted, "file changed during read: input/output error"),

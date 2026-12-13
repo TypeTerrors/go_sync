@@ -13,24 +13,42 @@ import (
 	"net/http"
 	"time"
 
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	sessions "github.com/TypeTerrors/go_sync/internal/sessionmodel"
 )
 
 var ErrUnavailable = errors.New("GoSync local controller is unavailable")
 
 type request struct {
-	Action  string                 `json:"action"`
-	ID      string                 `json:"id,omitempty"`
-	Folder  string                 `json:"folder,omitempty"`
-	Address string                 `json:"address,omitempty"`
-	Create  sessions.CreateRequest `json:"create,omitempty"`
-	Enabled bool                   `json:"enabled,omitempty"`
+	Action      string                 `json:"action"`
+	ID          string                 `json:"id,omitempty"`
+	Folder      string                 `json:"folder,omitempty"`
+	Address     string                 `json:"address,omitempty"`
+	Create      sessions.CreateRequest `json:"create,omitempty"`
+	Enabled     bool                   `json:"enabled,omitempty"`
+	Destination *dm.DestinationRequest `json:"destination,omitempty"`
+	Admin       *dm.AdminRequest       `json:"admin,omitempty"`
+	Settings    *dm.SettingsRequest    `json:"settings,omitempty"`
+	Download    *dm.Request            `json:"download,omitempty"`
+}
+
+type DownloadHost interface {
+	Snapshot() dm.Snapshot
+	DownloadView(string) dm.Snapshot
+	Action(context.Context, dm.Request) (string, error)
 }
 
 type response struct {
-	Data  json.RawMessage `json:"data,omitempty"`
-	Error string          `json:"error,omitempty"`
+	Existing string          `json:"existing,omitempty"`
+	Data     json.RawMessage `json:"data,omitempty"`
+	Error    string          `json:"error,omitempty"`
 }
+
+// Keep an explicit host rejection distinct from losing the local socket
+// while an edit may already have reached the remote device.
+type hostError string
+
+func (e hostError) Error() string { return string(e) }
 
 type Server struct{ server *http.Server }
 
@@ -51,13 +69,20 @@ func (l userListener) Accept() (net.Conn, error) {
 
 // Serve does not own the controller's lifetime. Closing a client or this server
 // never stops a job. The host shuts jobs down explicitly during daemon exit.
-func Serve(listener net.Listener, controller sessions.Controller, permanent func(context.Context, bool) error) *Server {
+func Serve(listener net.Listener, controller sessions.Controller, permanent func(context.Context, bool) error, downloads ...DownloadHost) *Server {
 	mux := http.NewServeMux()
+	if host, ok := controller.(terminalHost); ok {
+		serveTerminal(mux, host)
+	}
 	write := func(w http.ResponseWriter, result any, err error) {
 		w.Header().Set("Content-Type", "application/json")
 		r := response{}
 		if err != nil {
 			r.Error = err.Error()
+			var existing dm.ExistingJob
+			if errors.As(err, &existing) {
+				r.Existing = existing.ID
+			}
 			w.WriteHeader(http.StatusBadRequest)
 		} else if result != nil {
 			r.Data, err = json.Marshal(result)
@@ -98,6 +123,64 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 		var result any
 		var err error
 		switch req.Action {
+		case "check-exit":
+			if len(downloads) == 0 {
+				err = errors.New("no download host")
+			} else if host, ok := downloads[0].(interface {
+				CheckExit(context.Context, string) (dm.ExitReport, error)
+			}); ok {
+				result, err = host.CheckExit(r.Context(), req.ID)
+			} else {
+				err = errors.New("update GoSync to check delivery")
+			}
+		case "start-service":
+			if host, ok := controller.(terminalHost); ok {
+				err = host.StartService()
+			} else {
+				err = errors.New("update GoSync to start a service")
+			}
+		case "activity":
+			if host, ok := controller.(interface{ Activity() Activity }); ok {
+				result = host.Activity()
+			} else {
+				err = errors.New("update the GoSync host to view activity")
+			}
+		case "peer-admin":
+			if len(downloads) == 0 || req.Admin == nil {
+				err = errors.New("missing local administration request")
+			} else if host, ok := downloads[0].(dm.AdminHost); ok {
+				result, err = host.Admin(r.Context(), *req.Admin)
+			} else {
+				err = errors.New("update the local host to manage administrator grants")
+			}
+		case "peer-settings":
+			if len(downloads) == 0 || req.Settings == nil {
+				err = errors.New("missing peer settings request")
+			} else if host, ok := downloads[0].(dm.SettingsHost); ok {
+				result, err = host.PeerSettings(r.Context(), *req.Settings)
+			} else {
+				err = errors.New("update the local host to manage peer settings")
+			}
+		case "destinations":
+			if len(downloads) == 0 || req.Destination == nil {
+				err = errors.New("missing download host or destination request")
+			} else if host, ok := downloads[0].(dm.DestinationHost); ok {
+				result, err = host.Destinations(r.Context(), *req.Destination)
+			} else {
+				err = errors.New("update the GoSync host to manage destinations")
+			}
+		case "downloads", "download-view", "download":
+			if len(downloads) == 0 {
+				err = errors.New("downloads unavailable on this daemon")
+			} else if req.Action == "downloads" {
+				result = downloads[0].Snapshot()
+			} else if req.Action == "download-view" {
+				result = downloads[0].DownloadView(req.ID)
+			} else if req.Download == nil {
+				err = errors.New("missing download request")
+			} else {
+				result, err = downloads[0].Action(r.Context(), *req.Download)
+			}
 		case "create":
 			result, err = controller.Create(r.Context(), req.Create)
 		case "accept":
@@ -128,8 +211,11 @@ func Serve(listener net.Listener, controller sessions.Controller, permanent func
 func (s *Server) Close() error { return s.server.Close() }
 
 type Client struct {
+	socket    string
 	http      *http.Client
 	transport *http.Transport
+	release   func()
+	terminal  string
 }
 
 func NewClient(socket string) *Client {
@@ -144,9 +230,15 @@ func NewClient(socket string) *Client {
 		}
 		return conn, nil
 	}}
-	return &Client{http: &http.Client{Transport: transport}, transport: transport}
+	return &Client{socket: socket, http: &http.Client{Transport: transport}, transport: transport}
 }
-func (c *Client) Close() { c.transport.CloseIdleConnections() }
+func (c *Client) Close() {
+	if c.release != nil {
+		c.release()
+		c.release = nil
+	}
+	c.transport.CloseIdleConnections()
+}
 
 func (c *Client) call(ctx context.Context, req *request, output any) error {
 	method, endpoint := http.MethodGet, "/v1/snapshot"
@@ -172,11 +264,20 @@ func (c *Client) call(ctx context.Context, req *request, output any) error {
 	}
 	defer resp.Body.Close()
 	var result response
-	if err = json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&result); err != nil {
+	limit := int64(8 << 20)
+	if req != nil && (req.Action == "downloads" || req.Action == "download-view") {
+		// Up to 64 devices can each send two 128 KiB bitmaps, encoded
+		// in base64, in addition to the file metadata for a large job.
+		limit = 64 << 20
+	}
+	if err = json.NewDecoder(io.LimitReader(resp.Body, limit)).Decode(&result); err != nil {
 		return fmt.Errorf("invalid local control response: %w", err)
 	}
 	if result.Error != "" {
-		return errors.New(result.Error)
+		if result.Existing != "" {
+			return dm.ExistingJob{ID: result.Existing}
+		}
+		return hostError(result.Error)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("local control returned HTTP %d", resp.StatusCode)
@@ -193,6 +294,52 @@ func (c *Client) Snapshot(ctx context.Context) (sessions.Snapshot, error) {
 		err = fmt.Errorf("incompatible local control protocol %d", out.Protocol)
 	}
 	return out, err
+}
+
+func (c *Client) CheckExit(ctx context.Context) (dm.ExitReport, error) {
+	var report dm.ExitReport
+	err := c.call(ctx, &request{Action: "check-exit", ID: c.terminal}, &report)
+	return report, err
+}
+
+func (c *Client) Downloads(ctx context.Context) (dm.Snapshot, error) {
+	var out dm.Snapshot
+	err := c.call(ctx, &request{Action: "downloads"}, &out)
+	return out, err
+}
+
+func (c *Client) DownloadView(ctx context.Context, id string) (dm.Snapshot, error) {
+	var out dm.Snapshot
+	err := c.call(ctx, &request{Action: "download-view", ID: id}, &out)
+	return out, err
+}
+
+func (c *Client) Admin(ctx context.Context, cmd dm.AdminRequest) (dm.AdminBook, error) {
+	var out dm.AdminBook
+	err := c.call(ctx, &request{Action: "peer-admin", Admin: &cmd}, &out)
+	return out, err
+}
+
+func (c *Client) PeerSettings(ctx context.Context, cmd dm.SettingsRequest) (dm.PeerSettings, error) {
+	var out dm.PeerSettings
+	err := c.call(ctx, &request{Action: "peer-settings", Settings: &cmd}, &out)
+	var reply hostError
+	if err != nil && cmd.Edit != nil && !errors.As(err, &reply) {
+		return dm.PeerSettings{}, errors.New("result unknown · reconnect and refresh the receiver")
+	}
+	return out, err
+}
+
+func (c *Client) Destinations(ctx context.Context, cmd dm.DestinationRequest) (dm.DestinationBook, error) {
+	var out dm.DestinationBook
+	err := c.call(ctx, &request{Action: "destinations", Destination: &cmd}, &out)
+	return out, err
+}
+
+func (c *Client) Download(ctx context.Context, cmd dm.Request) (string, error) {
+	var id string
+	err := c.call(ctx, &request{Action: "download", Download: &cmd}, &id)
+	return id, err
 }
 func (c *Client) Create(ctx context.Context, req sessions.CreateRequest) (sessions.Session, error) {
 	var out sessions.Session

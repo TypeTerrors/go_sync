@@ -4,12 +4,14 @@ package control
 
 import (
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"net"
 	"os"
 	"path/filepath"
 	"runtime"
 
+	"github.com/TypeTerrors/go_sync/internal/pathguard"
 	"golang.org/x/sys/unix"
 )
 
@@ -19,9 +21,13 @@ func Supported() bool { return true }
 // /tmp or user runtime directory. Long paths use a private, short fallback that
 // fits macOS's Unix socket address limit.
 func SocketPath(state string) string {
-	state, _ = filepath.Abs(state)
-	if resolved, err := filepath.EvalSymlinks(state); err == nil {
+	// A launcher computes the address before the daemon creates its state
+	// directory. Resolve existing parents (including /tmp on macOS) before
+	// picking a socket or hashing the path, just as the listener will.
+	if resolved, err := pathguard.Resolve(state); err == nil {
 		state = resolved
+	} else if abs, err := filepath.Abs(state); err == nil {
+		state = abs
 	}
 	if direct := filepath.Join(state, "control", "daemon.sock"); len(direct) <= 100 {
 		return direct
@@ -45,6 +51,33 @@ type Endpoint struct {
 	lock *os.File
 	path string
 	info os.FileInfo
+}
+
+// A closed listener may belong to a host that is still saving checkpoints.
+// The host removes the socket and releases its lock after its last write.
+// A crash leaves the path behind but the kernel releases the lock.
+func endpointOwned(socket string) (bool, error) {
+	info, err := os.Lstat(socket)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil || info.Mode()&os.ModeSocket == 0 {
+		return false, err
+	}
+	// Observing a stopped peer must never create a profile or lock file.
+	fd, err := unix.Open(socket+".lock", unix.O_RDONLY|unix.O_CLOEXEC|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
+	if errors.Is(err, unix.ENOENT) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	defer unix.Close(fd)
+	err = unix.Flock(fd, unix.LOCK_SH|unix.LOCK_NB)
+	if errors.Is(err, unix.EWOULDBLOCK) || errors.Is(err, unix.EAGAIN) {
+		return true, nil
+	}
+	return false, err
 }
 
 func Listen(state string) (*Endpoint, error) {

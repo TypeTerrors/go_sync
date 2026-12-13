@@ -3,18 +3,34 @@ package platform
 import (
 	"context"
 	"errors"
-	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 )
 
 type recordingRunner struct {
 	calls  [][]string
 	output string
 	err    error
+}
+
+func TestTerminalTimeoutExplainsAutomationWithoutReportingKilled(t *testing.T) {
+	ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
+	defer cancel()
+	runner := &recordingRunner{err: errors.New("osascript: signal: killed")}
+	n := Native{Run: runner}
+	err := n.openTerminal(ctx, []string{"/test/gosync", "tui"})
+	if !errors.Is(err, context.DeadlineExceeded) || !strings.Contains(err.Error(), "Automation") || strings.Contains(err.Error(), "killed") {
+		t.Fatalf("unclear timeout: %v", err)
+	}
+	if err := n.openTerminal(t.Context(), []string{"/test/gosync", "tui"}); !errors.Is(err, runner.err) {
+		t.Fatalf("lost original error: %v", err)
+	}
 }
 
 type launchRunner struct {
@@ -109,6 +125,20 @@ func TestLaunchdDisabledFormats(t *testing.T) {
 	}
 }
 
+func TestFirstFolderStartDoesNotEnableLogin(t *testing.T) {
+	r := &launchRunner{}
+	n := Native{Run: r, Home: t.TempDir(), Binary: "/app/gosync", UID: 501}
+	if err := n.Install(t.Context(), "/cfg"); err != nil || !r.disabled {
+		t.Fatal("first install should leave login off", err)
+	}
+	if err := n.Enable(t.Context(), true); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.Install(t.Context(), "/cfg"); err != nil || r.disabled {
+		t.Fatal("lost existing login choice", err)
+	}
+}
+
 func TestLaunchdNeverExitedIsNotAFailure(t *testing.T) {
 	for _, tc := range []struct {
 		code  string
@@ -158,6 +188,9 @@ func TestLaunchAgentEscapesPathsAndPassesPlutil(t *testing.T) {
 	if !n.TrayLogin() {
 		t.Fatal("login integration missing")
 	}
+	if out, err := exec.Command("plutil", "-extract", "ProgramArguments.1", "raw", "-o", "-", n.agentPath(trayLabel)).CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "--login" {
+		t.Fatalf("tray should observe the peer on login: %s (%v)", out, err)
+	}
 	for _, label := range []string{daemonLabel, trayLabel} {
 		out, err := exec.Command("plutil", "-extract", "AssociatedBundleIdentifiers.0", "raw", "-o", "-", n.agentPath(label)).CombinedOutput()
 		if err != nil || strings.TrimSpace(string(out)) != desktopBundleID {
@@ -180,5 +213,28 @@ func TestLaunchAgentProtectsExistingDefinitions(t *testing.T) {
 	}
 	if n.Uninstall(context.Background()) == nil {
 		t.Fatal("custom agent removed")
+	}
+}
+
+func TestPeerLaunchAgentUsesSameProfile(t *testing.T) {
+	dir := t.TempDir()
+	n := Native{Run: &recordingRunner{}, Home: dir, Binary: "/Applications/GoSync.app/Contents/MacOS/gosync"}
+	profile := filepath.Join(dir, "Home & Studio")
+	if err := WritePrivate(filepath.Join(profile, "group", "identity", "peer.pem"), []byte("certificate")); err != nil {
+		t.Fatal(err)
+	}
+	if err := n.InstallPeer(t.Context(), profile); err != nil {
+		t.Fatal(err)
+	}
+	path, err := n.ManagedPath()
+	if err != nil || path != profile {
+		t.Fatal(path, err)
+	}
+	data, err := os.ReadFile(n.agentPath(daemonLabel))
+	if err != nil || !strings.Contains(string(data), "Home &amp; Studio") || !strings.Contains(string(data), "GOSYNC_HOST_OWNER") || !strings.Contains(string(data), "<string>--profile</string>") {
+		t.Fatal(string(data), err)
+	}
+	if out, err := exec.Command("plutil", "-lint", n.agentPath(daemonLabel)).CombinedOutput(); err != nil {
+		t.Fatalf("%s: %v", out, err)
 	}
 }

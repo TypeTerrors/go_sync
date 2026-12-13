@@ -185,6 +185,39 @@ func TestRecoverStaleSocketButNeverReplaceOtherFiles(t *testing.T) {
 	}
 }
 
+func TestSocketPathStableBeforeStateCreationViaAlias(t *testing.T) {
+	// The launcher prepares a client before the host creates any state.
+	// Model /tmp -> /private/tmp on Linux too. A long path must use the
+	// same hashed socket from either spelling, even across the size cutoff.
+	root, err := os.MkdirTemp("/tmp", "gsa-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(root) })
+	physical := filepath.Join(root, "physical-location")
+	if err := os.Mkdir(physical, 0700); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(root, "a")
+	if err := os.Symlink(physical, alias); err != nil {
+		t.Fatal(err)
+	}
+	for _, profile := range []string{"short", strings.Repeat("a", 42), strings.Repeat("b", 112)} {
+		state := filepath.Join(alias, profile, "state")
+		client := SocketPath(state)
+		if _, err := os.Stat(filepath.Dir(state)); !os.IsNotExist(err) {
+			t.Fatalf("looking up the socket created profile state: %v", err)
+		}
+		if err := os.MkdirAll(state, 0700); err != nil {
+			t.Fatal(err)
+		}
+		host := SocketPath(filepath.Join(physical, profile, "state"))
+		if client != host || SocketPath(state) != host {
+			t.Errorf("launcher socket %q differs from host socket %q", client, host)
+		}
+	}
+}
+
 func TestSocketPathWorksInMinimalContainersAndLongMacPaths(t *testing.T) {
 	// macOS's default temp root itself is long enough to need the fallback.
 	// Use an explicitly short fixture for this part and resolve /tmp's alias.
@@ -339,5 +372,34 @@ func TestPermanentControlIsIndependent(t *testing.T) {
 	defer f.mu.Unlock()
 	if f.canceled != 0 {
 		t.Fatal("permanent control canceled a session")
+	}
+}
+
+func TestActivityWaitsForFinalCheckpoints(t *testing.T) {
+	endpoint, err := Listen(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer endpoint.Close()
+	c := NewClient(endpoint.path)
+	defer c.Close()
+	// Model the gap between closing the local API and finishing all writes.
+	if err := endpoint.Listener.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 125*time.Millisecond)
+	defer cancel()
+	if _, err := c.Activity(ctx); !errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrUnavailable) {
+		t.Fatalf("reported a stopped host before it finished: %v", err)
+	}
+	// A dead process no longer holds its lock. Its stale socket must not
+	// prevent a new start or make a status probe wait for a live host.
+	if err := endpoint.lock.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel = context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	if _, err := c.Activity(ctx); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("stale endpoint: %v", err)
 	}
 }

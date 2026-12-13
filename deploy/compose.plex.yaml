@@ -1,0 +1,24 @@
+# Include this file from a Plex stack or run it on its own. See docs/DOCKER.md.
+name: gosync-downloads
+services:
+  downloads:
+    extends:
+      file: compose.downloads.yaml
+      service: downloads
+    environment:
+      # Opt in to specific origin IDs, or explicitly choose "*" on a trusted LAN.
+      GOSYNC_ORIGINS: "${GOSYNC_ORIGINS:?set GOSYNC_ORIGINS}"
+      GOSYNC_DESTINATIONS: |
+        Movies=/movies
+        TV Shows=/tv
+    volumes:
+      - type: bind
+        source: "${GOSYNC_MOVIES:?set GOSYNC_MOVIES}"
+        target: /movies
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${GOSYNC_TV:?set GOSYNC_TV}"
+        target: /tv
+        bind:
+          create_host_path: false

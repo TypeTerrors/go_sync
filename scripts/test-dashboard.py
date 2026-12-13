@@ -253,6 +253,7 @@ class WindowTests(unittest.TestCase):
         self.activity.stack.set_visible_child_name("transfers")
         self.assertIn("2 sending", self.activity.footnote.get_text())
         self.assertIn("Upload file names are not included", self.activity.footnote.get_text())
+        self.assertIn("Double-click", self.activity.footnote.get_text())
         self.activity.controls["rescan"].clicked()
         self.activity.controls["settings"].clicked()
         self.assertEqual(self.actions, ["rescan", "settings"])
@@ -263,8 +264,8 @@ class WindowTests(unittest.TestCase):
         self.activity.update(data)
         self.assertFalse(self.settings.controls["start-stop"].get_sensitive())
         self.assertEqual(self.activity.metrics["receive"].get_text(), "—")
-        self.assertIn("Choose a folder", self.activity.pages["peers"].empty.get_text())
-        for health, expected in [("starting", "Starting"), ("stopped", "Start synchronization"), ("error", "unavailable"), ("unavailable", "unavailable")]:
+        self.assertIn("Select a profile", self.activity.pages["peers"].empty.get_text())
+        for health, expected in [("starting", "Starting"), ("stopped", "Start GoSync"), ("error", "unavailable"), ("unavailable", "unavailable")]:
             self.activity.update({"configPath": "/profile", "health": health})
             self.assertIn(expected, self.activity.pages["peers"].empty.get_text())
         self.activity.update({"configPath": "/profile", "heartbeat": "yesterday", "fresh": False,
@@ -276,6 +277,31 @@ class WindowTests(unittest.TestCase):
         self.assertIn("Fresh measurements are unavailable", self.activity.footnote.get_text())
         self.assertFalse(self.activity.controls["rescan"].get_sensitive())
         self.assertEqual(len(self.activity.pages["peers"].store), 1)
+
+    def test_activity_activates_only_the_live_row_even_when_names_match(self):
+        download = "download:" + "a" * 32
+        folder = "session:" + "b" * 32
+        rows = [{"name": "Studio", "id": link, "action": link} for link in (download, folder)]
+        view = self.activity
+        page = view.pages["transfers"]
+        first = dashboard.Gtk.TreePath.new_first()
+        column = page.table.get_column(0)
+        view.update({"configPath": "/profile", "fresh": True, "transferRows": rows})
+        view.stack.set_visible_child_name("transfers")
+        page.table.get_selection().select_path(first)
+        page.table.row_activated(first, column)
+        view.update({"configPath": "/profile", "fresh": True, "transferRows": rows[::-1]})
+        model, selected = page.table.get_selection().get_selected()
+        self.assertEqual(model.get_path(selected).get_indices()[0], 1)
+        page.table.row_activated(first, column)
+        self.assertEqual(self.actions, [download, folder])
+        view.update({"configPath": "/profile", "fresh": False, "transferRows": rows})
+        page.table.row_activated(first, column)
+        view.update({"fresh": True, "transferRows": [{"name": "sample", "action": "stop"}]})
+        page.table.row_activated(first, column)
+        view.update({"fresh": True, "transferRows": []})
+        view.open_row(page.table, first, column, page)
+        self.assertEqual(self.actions, [download, folder])
 
     def test_window_close_reopen_never_emits_stop_or_quit(self):
         windows = dashboard.Windows(self.actions.append)

@@ -1,0 +1,37 @@
+# Linux downloads peer. Keep the private profile out of Plex's media tree.
+# See docs/DOCKER.md for permissions, optional networks and recovery.
+name: gosync-downloads
+services:
+  downloads:
+    image: "${GOSYNC_IMAGE:-gosync-downloads:local}"
+    build: ..
+    user: "${GOSYNC_UID:-1000}:${GOSYNC_GID:-1000}"
+    network_mode: host
+    restart: unless-stopped
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777
+    environment:
+      HOME: /config
+      XDG_CONFIG_HOME: /config
+    command:
+      - --service
+      - --foreground
+      - --name=${GOSYNC_NAME:-Plex}
+      - --port=${GOSYNC_PORT:-50052}
+      - --folder=/downloads
+      - --fanout=${GOSYNC_FANOUT:-2}
+    volumes:
+      - type: bind
+        source: "${GOSYNC_PROFILE:?set GOSYNC_PROFILE}"
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${GOSYNC_DOWNLOADS:?set GOSYNC_DOWNLOADS}"
+        target: /downloads
+        bind:
+          create_host_path: false

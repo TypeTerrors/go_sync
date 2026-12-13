@@ -4,6 +4,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"net"
@@ -17,6 +18,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/version"
 	"github.com/charmbracelet/log"
+	"github.com/mattn/go-isatty"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -27,7 +29,18 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+func helpRequested(s string) bool {
+	return s == "help" || s == "--help" || s == "-help" || s == "-h"
+}
+
 func run() error {
+	if len(os.Args) == 1 && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
+		// A saved sync workspace retains its original bare command.
+		if _, err := startupArgs(nil); errors.Is(err, configfile.ErrNoWorkspace) {
+			return downloadsCommand(nil)
+		}
+	}
 	if len(os.Args) > 1 && (os.Args[1] == "--version" || os.Args[1] == "-version" || os.Args[1] == "version") {
 		if len(os.Args) != 2 {
 			return fmt.Errorf("version takes no additional arguments")
@@ -39,7 +52,28 @@ func run() error {
 		return runDaemon(os.Args[2:], true)
 	}
 	if len(os.Args) > 1 {
+		if os.Args[1] == "--mode" || strings.HasPrefix(os.Args[1], "--mode=") {
+			return launchMode(os.Args[1:])
+		}
 		switch os.Args[1] {
+		case "--setup":
+			return downloadsCommand(os.Args[1:])
+		case "--service":
+			return downloadsCommand(append([]string{"background"}, os.Args[2:]...))
+		case "--tray":
+			return launchMode(append([]string{"--mode=desktop"}, os.Args[2:]...))
+		case "--status":
+			return downloadsCommand(append([]string{"status"}, os.Args[2:]...))
+		case "backup":
+			return backupCommand(os.Args[2:])
+		case "recover":
+			return recoverCommand(os.Args[2:])
+		case "peer":
+			return peerArgs(os.Args[2:])
+		case "destinations":
+			return destinationsCommand(os.Args[2:])
+		case "downloads":
+			return downloadsCommand(os.Args[2:])
 		case "session":
 			return sessionCommand(os.Args[2:])
 		case "tui":
@@ -74,8 +108,9 @@ func runDaemon(arguments []string, describe bool) error {
 	flags := flag.NewFlagSet("gosync", flag.ContinueOnError)
 	flags.Usage = func() {
 		fmt.Fprintln(flags.Output(), "GoSync "+version.Summary())
+		fmt.Fprint(flags.Output(), peerUsage)
 		fmt.Fprintln(flags.Output())
-		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: init, config, trust, status, rescan, inspect, verify, history, restore, prune, complete, verify-complete, session, tui")
+		fmt.Fprintln(flags.Output(), "Setup: gosync init --sync-folder /path/to/shared\nStart: gosync (saved default config), or gosync --config FILE [options]\nCommands: peer, downloads, destinations, session, tui, init, config, trust, status, rescan, inspect, verify, history, restore, backup, recover, prune, complete, verify-complete\nUse gosync COMMAND --help for the selected tool.")
 		fmt.Fprintln(flags.Output(), "Version: gosync --version")
 		flags.PrintDefaults()
 	}
@@ -104,6 +139,7 @@ func runDaemon(arguments []string, describe bool) error {
 	flags.StringVar(&cfg.Port, "port", "50051", "Listening port")
 	flags.StringVar(&cfg.Peers, "peers", "", "Optional comma-separated peer host:port addresses")
 	flags.BoolVar(&cfg.NoMDNS, "no-mdns", false, "Disable multicast discovery")
+	flags.BoolVar(&cfg.NoDHT, "no-dht", false, "Disable DHT for magnet downloads")
 	flags.BoolVar(&cfg.Insecure, "insecure", false, "Allow automatic LAN access without peer authentication or encryption")
 	flags.StringVar(&cfg.TLSCert, "tls-cert", "", "PEM certificate for this peer")
 	flags.StringVar(&cfg.TLSKey, "tls-key", "", "PEM private key for this peer")
@@ -145,7 +181,7 @@ func runDaemon(arguments []string, describe bool) error {
 		return fmt.Errorf("--sync-interval must be positive")
 	}
 	port, err := servers.ParsePort(cfg.Port)
-	if err != nil {
+	if err != nil && !(sessionsOnly && cfg.Port == "0") {
 		return err
 	}
 	serverCreds, clientCreds, err := transport(cfg)
@@ -164,6 +200,14 @@ func runDaemon(arguments []string, describe bool) error {
 		folder, err = filepath.Abs(cfg.SyncFolder)
 		if err != nil {
 			return err
+		}
+		for _, private := range []string{configPath, cfg.StateDir, cfg.TLSKey} {
+			if private == "" {
+				continue
+			}
+			if err := outsideFolder(folder, private); err != nil {
+				return err
+			}
 		}
 	}
 	if describe {
@@ -195,7 +239,11 @@ func runDaemon(arguments []string, describe bool) error {
 	if cfg.ReceiveMode == "automatic" && cfg.ReceiveFolder == "" {
 		log.Warn("Automatic incoming transfers are unavailable: no home directory is configured; set --receive-folder explicitly. Permanent synchronization remains available.")
 	}
-	return runHost(cfg, folder, port, serverCreds, clientCreds, sessionsOnly, deviceName)
+	mode := folderHost
+	if sessionsOnly {
+		mode = sessionHost
+	}
+	return runHost(cfg, folder, port, serverCreds, clientCreds, mode, deviceName, nil)
 }
 
 func transport(cfg conf.Config) (credentials.TransportCredentials, credentials.TransportCredentials, error) {

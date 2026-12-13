@@ -3,10 +3,27 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 )
+
+func TestTerminalExitOnlySuppressesExpectedCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	wrapped := fmt.Errorf("detach: %w", context.Canceled)
+	if err := terminalExit(ctx, wrapped); err != wrapped {
+		t.Fatal("an unrelated cancellation was hidden", err)
+	}
+	cancel()
+	if err := terminalExit(ctx, wrapped); err != nil {
+		t.Fatal("normal detach returned an error", err)
+	}
+	if err := terminalExit(ctx, context.DeadlineExceeded); err != context.DeadlineExceeded {
+		t.Fatal("unexpected failure was hidden", err)
+	}
+}
 
 func TestControlStateUsesConfigRelativePathWithoutCreatingHistory(t *testing.T) {
 	root := t.TempDir()
@@ -34,7 +51,15 @@ func TestControlStateUsesConfigRelativePathWithoutCreatingHistory(t *testing.T) 
 		t.Fatal("selected implicit working-directory state")
 	}
 	explicit := filepath.Join(root, "explicit")
-	if got, err := controlState(explicit, "/missing-config"); err != nil || got != explicit {
+	if got, err := controlState(explicit, ""); err != nil || got != explicit {
 		t.Fatal(got, err)
+	}
+	for _, path := range []string{filepath.Join(root, "default.yaml"), filepath.Join(root, "missing.yaml")} {
+		if got, err := controlState(explicit, path); err == nil || got != "" || os.IsNotExist(err) {
+			t.Fatalf("conflicting selectors must fail before resolving either path: %q, %v", got, err)
+		}
+	}
+	if _, err := os.Stat(explicit); !os.IsNotExist(err) {
+		t.Fatal("choosing a controller created the explicit state directory", err)
 	}
 }

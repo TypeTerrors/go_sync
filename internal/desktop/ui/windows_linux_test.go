@@ -8,22 +8,26 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/TypeTerrors/go_sync/internal/configfile"
 	"github.com/TypeTerrors/go_sync/internal/desktop/config"
 	"github.com/TypeTerrors/go_sync/internal/desktop/platform"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"golang.org/x/sys/unix"
 )
 
 type profileRunner struct {
-	configs     map[string]configfile.Description
-	active      string
-	initializes int
+	configs      map[string]configfile.Description
+	active       string
+	initializes  int
+	serviceCalls []string
 }
 
 func (r *profileRunner) Run(_ context.Context, name string, args ...string) (string, error) {
 	if name == "systemctl" {
+		r.serviceCalls = append(r.serviceCalls, strings.Join(args, " "))
 		return "LoadState=loaded\nActiveState=" + r.active + "\nMainPID=0\n", nil
 	}
 	if len(args) > 0 && args[0] == "init" {
@@ -73,6 +77,34 @@ func TestFolderPickerReusesImportedHistory(t *testing.T) {
 		t.Fatal("created replacement history")
 	}
 }
+
+func TestFirstLaunchImportOnlySelectsStoppedWorkspace(t *testing.T) {
+	a, r, first, second := profileApp(t)
+	a.path, a.cfg = "", configfile.Description{}
+	ctx := context.Background()
+	for _, state := range []string{"active", "activating", "unknown"} {
+		r.active = state
+		if err := a.selectExisting(ctx, first); err == nil {
+			t.Fatalf("switched away from a %s managed service", state)
+		}
+		if path, err := a.store.Discover(); err != nil || path != second {
+			t.Fatal(path, err)
+		}
+	}
+	r.active = "inactive"
+	if err := a.selectExisting(ctx, first); err != nil {
+		t.Fatal(err)
+	}
+	got, err := peerprofile.Resolve(a.store.Dir)
+	if err != nil || got.Config != first || a.cfg.StateDir != r.configs[first].StateDir || a.cfg.Insecure || r.initializes != 0 {
+		t.Fatal("selection changed the profile or history", got, err)
+	}
+	for _, v := range r.serviceCalls {
+		if !strings.HasPrefix(v, "--user show ") {
+			t.Fatal("selection changed service lifecycle", v)
+		}
+	}
+}
 func TestFolderSwitchCannotBypassActiveServiceOrState(t *testing.T) {
 	for _, target := range []string{"service", "selected-state", "target-state"} {
 		t.Run(target, func(t *testing.T) {
@@ -96,6 +128,9 @@ func TestFolderSwitchCannotBypassActiveServiceOrState(t *testing.T) {
 			}
 			if err := a.createFolderProfile(context.Background(), r.configs[first].Folder); err == nil {
 				t.Fatal("switched active folder")
+			}
+			if err := a.selectExisting(context.Background(), first); err == nil {
+				t.Fatal("imported active folder")
 			}
 			if path, _ := a.selection(); path != second || r.initializes != 0 {
 				t.Fatal("selection or history changed")
