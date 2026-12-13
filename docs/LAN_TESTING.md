@@ -45,7 +45,9 @@ python3 integration/lan_interface.py "$CLI" --ipv6
 python3 integration/lan_interface.py "$CLI" --previous "$OLDER_TRUSTED_CLI"
 ```
 
-The last check pairs the new origin with a compatible earlier Named LAN receiver using IPv4. The checks exercise the real terminal and service, listen for a reply on the excluded link, verify a signed receipt and 8,388,925 bytes, remove carrier on the virtual pair and restart with saved settings. For the physical trial record [the selected interface](DOWNLOADS.md#keep-a-private-group-on-one-interface), build identities and restart results separately. Keep real identifiers and the shared phrase out of reports.
+The last check pairs the new origin with a compatible earlier Named LAN receiver using IPv4, then upgrades the receiver on the same profile. It checks the existing device identity, private membership and verified copy.
+
+Each run uses the terminal and service, probes the excluded link, verifies a signed receipt and 8,388,925 bytes, removes carrier on the virtual pair and restarts with saved settings. The test then removes the selected address while the interface stays up. The peer must stop, refuse to start on another interface and use the replacement address after restart. A new transfer must get its own receipt. For the physical trial record [the selected interface](DOWNLOADS.md#keep-a-private-group-on-one-interface), build identities and restart results separately. Keep real identifiers and the shared phrase out of reports.
 
 ## Two-host Linux LAN result
 

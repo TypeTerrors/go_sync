@@ -100,15 +100,16 @@ def exercise(binary, previous, ipv6):
         for name in ("Origin", "Vault", "Excluded", "Unrelated"):
             lab.setup([name])
 
-        def service(inside, name, *flags, phrase=lab.phrase):
-            exe = previous if name == "Vault" and previous else binary
+        def service(inside, name, *flags, phrase=lab.phrase, exe=binary):
+            if phrase is None:
+                saved = json.loads((lab.profile(name) / "group/lan.json").read_text())
+                assert saved["mode"] == "named" and saved["key"]
             reply = run(
                 *inside,
                 exe,
                 "--service",
                 "--no-dht",
-                "--network",
-                "-",
+                *(("--network", "-") if phrase else ()),
                 "--name",
                 name,
                 "--profile",
@@ -117,7 +118,7 @@ def exercise(binary, previous, ipv6):
                 *flags,
                 env=lab.env(name),
                 cwd=lab.home(name),
-                input=phrase + "\n",
+                input=phrase + "\n" if phrase else "",
             )
             data = json.loads(reply)
             assert data["lan"] == "named" and data["running"]
@@ -140,7 +141,7 @@ def exercise(binary, previous, ipv6):
         assert bad.returncode and "Named LAN" in bad.stderr and not (lab.profile("Origin") / "group").exists()
         print("PASS · 14 eligible interfaces, unusable names rejected before profile creation")
         vault_flags = [] if previous else ["--lan-interface=remote"]
-        receiver = service(media, "Vault", *vault_flags)
+        receiver = service(media, "Vault", *vault_flags, exe=previous or binary)
         service(media, "Unrelated", "--lan-interface=remote", phrase=secrets.token_hex(32))
         rejected = service(extra, "Excluded", "--lan-interface=remote")
         profile = lab.profile("Origin")
@@ -175,7 +176,7 @@ def exercise(binary, previous, ipv6):
             lab.downloads("Vault", "stop")
             until("receiver stopped", lambda: not status(lab, "Vault")["running"])
             before = time.monotonic()
-            assert service(media, "Vault") == receiver
+            assert service(media, "Vault", exe=previous or binary) == receiver
             if not previous:
                 assert status(lab, "Vault")["lan_interface"] == "remote"
             until("receiver rediscovered", lambda: online(lab, "Vault") == {sender})
@@ -191,13 +192,19 @@ def exercise(binary, previous, ipv6):
             quit_terminal(ui)
             print("PASS · signed receipt, two exact copies of 8,388,925 bytes, excluded link stayed empty")
         stopped(lab, "Origin")
-        assert service((), "Origin") == sender
+        if previous:
+            lab.downloads("Vault", "stop")
+            until("older receiver stopped", lambda: not status(lab, "Vault")["running"])
+            assert service(media, "Vault", "--lan-interface=remote", phrase=None) == receiver
+            assert status(lab, "Vault")["lan_interface"] == "remote"
+            lab.verify(jid, "Vault")
+            print("PASS · upgrade retained the receiver, phrase and verified copy on the selected interface")
+        assert service((), "Origin", phrase=None) == sender
         assert status(lab, "Origin")["lan_interface"] == "media0"
         run("ip", "link", "set", "media0", "down")
         until("peer stops when its interface is lost", lambda: not status(lab, "Origin")["running"], 8)
-        if not previous:
-            # Bringing a veth down also removes carrier at the opposite end.
-            until("remote link loss", lambda: not status(lab, "Vault")["running"], 8)
+        # Bringing a veth down also removes carrier at the opposite end.
+        until("remote link loss", lambda: not status(lab, "Vault")["running"], 8)
         failure = Lab.run(lab, "Origin", "--service", "--profile", profile, check=False)
         assert failure.returncode and "media0" in failure.stderr
         assert json.loads((profile / "host-options.json").read_text())["lan-interface"] == "media0"
@@ -205,14 +212,32 @@ def exercise(binary, previous, ipv6):
         run("ip", "link", "set", "media0", "up")
         if ipv6:
             run("ip", "-6", "addr", "replace", selected_ip + "/64", "dev", "media0", "nodad")
-        if not previous:
-            assert service(media, "Vault") == receiver
-        assert service((), "Origin") == sender
+        assert service(media, "Vault", phrase=None) == receiver
+        assert service((), "Origin", phrase=None) == sender
         until("resumed on the selected link", lambda: online(lab, "Origin") == {receiver})
         assert not online(lab, "Excluded")
         print(
             "PASS · saved scope survives restart, link loss stops service, refused fallback and recovered on return"
         )
+        # A lease can disappear while the carrier stays up. Leave all 13
+        # other interfaces eligible while checking that selection fails closed.
+        subnet = "/64" if ipv6 else "/24"
+        next_ip = "fd77:1::3" if ipv6 else "10.77.1.3"
+        run("ip", "addr", "del", selected_ip + subnet, "dev", "media0")
+        until("address loss", lambda: not status(lab, "Origin")["running"], 8)
+        failure = Lab.run(lab, "Origin", "--service", "--profile", profile, check=False)
+        assert failure.returncode and "media0" in failure.stderr and "private subnet" in failure.stderr
+        assert not status(lab, "Origin")["running"]
+        run("ip", "addr", "add", next_ip + subnet, "dev", "media0", *(["nodad"] if ipv6 else []))
+        assert service((), "Origin", phrase=None) == sender
+        assert status(lab, "Origin")["lan_address"] == next_ip
+        until("new address discovered", lambda: online(lab, "Origin") == {receiver})
+        next_job = lab.downloads("Origin", "add", lab.feed.url("Orchid"))["id"]
+        assert next_job != jid
+        lab.verify(next_job, "Origin", "Vault")
+        confirmed(lab, "Origin", next_job, receiver)
+        assert not online(lab, "Excluded") and not lab.downloads("Excluded", "list")["jobs"]
+        print("PASS · address loss stopped the peer, restart used the new address and received a fresh receipt")
 
 
 if __name__ == "__main__":
