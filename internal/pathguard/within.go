@@ -58,6 +58,16 @@ func Within(base, name string) (bool, error) {
 	}
 }
 
+// Resolve returns an absolute physical path, allowing a not-yet-created
+// suffix. It does not create any directories or accept dangling symlinks.
+func Resolve(name string) (string, error) {
+	root, missing, err := existing(name)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(root, filepath.Join(missing...)), nil
+}
+
 // existing resolves the longest existing prefix. Treat a dangling symlink
 // as an error, not as an ordinary path that can safely be created later.
 func existing(name string) (string, []string, error) {

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"runtime"
 
+	"github.com/TypeTerrors/go_sync/internal/pathguard"
 	"golang.org/x/sys/unix"
 )
 
@@ -20,9 +21,13 @@ func Supported() bool { return true }
 // /tmp or user runtime directory. Long paths use a private, short fallback that
 // fits macOS's Unix socket address limit.
 func SocketPath(state string) string {
-	state, _ = filepath.Abs(state)
-	if resolved, err := filepath.EvalSymlinks(state); err == nil {
+	// A launcher computes the address before the daemon creates its state
+	// directory. Resolve existing parents (including /tmp on macOS) before
+	// picking a socket or hashing the path, just as the listener will.
+	if resolved, err := pathguard.Resolve(state); err == nil {
 		state = resolved
+	} else if abs, err := filepath.Abs(state); err == nil {
+		state = abs
 	}
 	if direct := filepath.Join(state, "control", "daemon.sock"); len(direct) <= 100 {
 		return direct

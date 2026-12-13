@@ -6,6 +6,27 @@ import (
 	"testing"
 )
 
+func TestResolveNewPath(t *testing.T) {
+	dir := t.TempDir()
+	root, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(dir, "alias")
+	if err := os.Symlink(".", alias); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Resolve(filepath.Join(alias, "fresh", "state")); err != nil || got != filepath.Join(root, "fresh", "state") {
+		t.Fatalf("resolve new path: %q, %v", got, err)
+	}
+	if err := os.Symlink("missing", filepath.Join(dir, "dangling")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Resolve(filepath.Join(alias, "dangling", "state")); err == nil {
+		t.Fatal("accepted a dangling symlink as an ordinary new directory")
+	}
+}
+
 func TestWithin(t *testing.T) {
 	parent := t.TempDir()
 	root := filepath.Join(parent, "Files")

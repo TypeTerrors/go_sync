@@ -185,6 +185,39 @@ func TestRecoverStaleSocketButNeverReplaceOtherFiles(t *testing.T) {
 	}
 }
 
+func TestSocketPathStableBeforeStateCreationViaAlias(t *testing.T) {
+	// The launcher prepares a client before the host creates any state.
+	// Model /tmp -> /private/tmp on Linux too. A long path must use the
+	// same hashed socket from either spelling, even across the size cutoff.
+	root, err := os.MkdirTemp("/tmp", "gsa-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(root) })
+	physical := filepath.Join(root, "physical-location")
+	if err := os.Mkdir(physical, 0700); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(root, "a")
+	if err := os.Symlink(physical, alias); err != nil {
+		t.Fatal(err)
+	}
+	for _, profile := range []string{"short", strings.Repeat("a", 42), strings.Repeat("b", 112)} {
+		state := filepath.Join(alias, profile, "state")
+		client := SocketPath(state)
+		if _, err := os.Stat(filepath.Dir(state)); !os.IsNotExist(err) {
+			t.Fatalf("looking up the socket created profile state: %v", err)
+		}
+		if err := os.MkdirAll(state, 0700); err != nil {
+			t.Fatal(err)
+		}
+		host := SocketPath(filepath.Join(physical, profile, "state"))
+		if client != host || SocketPath(state) != host {
+			t.Errorf("launcher socket %q differs from host socket %q", client, host)
+		}
+	}
+}
+
 func TestSocketPathWorksInMinimalContainersAndLongMacPaths(t *testing.T) {
 	// macOS's default temp root itself is long enough to need the fallback.
 	// Use an explicitly short fixture for this part and resolve /tmp's alias.
