@@ -174,6 +174,9 @@ func (j *job) publishMove(ctx context.Context, p *payload, h manifest) error {
 		return folderError(err)
 	}
 	mv.SourceID, mv.Token = srcID, srcID
+	if !j.host.current().allowsPublication(h.Origin, mv.Target) {
+		return errPublicationDenied
+	}
 	if _, err = j.host.bind(mv.Target, false, 0); err != nil {
 		return err
 	}
@@ -222,7 +225,7 @@ func (j *job) publishCandidate(ctx context.Context, p *payload, h manifest, mv m
 		if id, err := p.at(from, base).stamp(); err != nil || id != move.Token {
 			return folderError(errors.New("file changed before publication"))
 		}
-		err = publishAt(from, base, move.Target, move.Candidate)
+		err = j.host.publishAt(h.Origin, from, base, move.Target, move.Candidate)
 		if errors.Is(err, os.ErrExist) {
 			continue
 		}

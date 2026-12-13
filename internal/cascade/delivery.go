@@ -46,7 +46,7 @@ func (m model) safeToDisconnect() bool {
 			return false
 		}
 		if j.Delivery.Shared {
-			if len(j.Delivery.Holders) == 0 {
+			if !j.Delivery.Confirmed() {
 				return false
 			}
 			delivered = true
@@ -85,6 +85,8 @@ func (m model) deliveryLine(j dm.Job, w int) string {
 	status := ""
 	if m.safeToDisconnect() {
 		status = strong(mint, "✓ Safe to disconnect")
+	} else if terminal(j) && d.Missing > 0 {
+		status = hot(fmt.Sprintf("%d awaiting confirmation", d.Missing))
 	} else if terminal(j) && len(d.Holders) == 0 {
 		status = hot("Service copy unconfirmed")
 	}

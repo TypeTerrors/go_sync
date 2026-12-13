@@ -42,8 +42,14 @@ type optionsResult struct {
 // still admits future devices. Never freeze it to the discovery snapshot.
 type review struct {
 	requests []dm.Request
-	rows     []string
+	rows     []reviewRoute
 	scroll   int
+	paste    string
+}
+
+type reviewRoute struct {
+	peer   dm.Peer
+	folder dm.Choice
 }
 
 func (m *model) editTargets() {
@@ -108,7 +114,10 @@ func (m *model) targetKey(key string) tea.Cmd {
 		}
 	case "right":
 		if m.targetRow > 0 {
-			return m.openOptions(list[m.targetRow-1], "")
+			p := list[m.targetRow-1]
+			if len(m.targetDraft) == 0 || m.targetDraft[p.ID] {
+				return m.openOptions(p, "")
+			}
 		}
 	case "enter", "esc", "u":
 		defer func() { m.selectPeers = false; m.correct = ""; m.targetDraft = nil; m.draft = nil }()
@@ -291,7 +300,7 @@ func receiverRow(p dm.Peer, d dm.Choice, selected bool, w int) string {
 		folder = "Check choice"
 	}
 	if p.Mode == "manual" && d.ID == "" {
-		folder = "Ask on receipt"
+		folder = "Default inbox · ask"
 	}
 	mark := "[ ]"
 	if selected {
@@ -325,12 +334,66 @@ func (m model) targetScreen(body []string) {
 		body[6] = dim("  No peers yet. Local downloads still work.")
 	}
 	body[n-4] = rule(w)
-	body[n-3] = dim("  Select a subset to limit both receivers and relays.")
+	body[n-3] = dim("  Space selects receivers. → chooses a folder on an included device.")
 	if m.targetRow > 0 && m.targetRow <= len(list) {
 		p := list[m.targetRow-1]
 		body[n-3] = dim("  " + clean(p.Name, 22) + "   ·   " + clean(p.ID, w-33))
 		body[n-2] = dim("  " + cmp.Or(whyDefault(p), "→ Choose a location without changing the receiver list"))
+		if !all && !m.targetDraft[p.ID] {
+			body[n-2] = dim("  Press Space to include this receiver before choosing its folder.")
+		} else if all {
+			body[n-2] = dim("  Space selects only this device. → keeps all receivers included.")
+		}
 	}
+}
+
+// A review freezes one destination per included receiver. In automatic mode
+// newly discovered services can still join, using their own default inbox.
+func (m model) reviewRoutes(req *dm.Request, peers []dm.Peer) {
+	req.ReviewedRoutes = true
+	req.Peers = slices.Clone(req.Peers)
+	req.Destinations = maps.Clone(req.Destinations)
+	if req.Action == "reroute" {
+		return
+	}
+	for _, p := range peers {
+		if len(req.Peers) > 0 && !slices.Contains(req.Peers, p.ID) {
+			continue
+		}
+		if _, ok := req.Destinations[p.ID]; ok {
+			continue
+		}
+		d := m.snap.Preferences[p.ID]
+		if d.ID == "" || len(req.Peers) == 0 && whyDefault(p) != "" {
+			continue
+		}
+		if req.Destinations == nil {
+			req.Destinations = make(map[string]dm.Choice)
+		}
+		req.Destinations[p.ID] = d
+	}
+}
+
+func reviewRow(p dm.Peer, d dm.Choice, width int) string {
+	folder := cmp.Or(d.Label, "Default inbox")
+	if d.ID != "" && d.Label == "" {
+		folder = "Check choice"
+	}
+	state := ""
+	switch {
+	case !p.Online:
+		state = " · offline"
+	case p.Mode == "off" || p.Role == peerprofile.Interactive:
+		state = " · unavailable"
+	case d.ID != "" && (p.Mode == "" || !p.Destinations):
+		state = " · unavailable"
+	case p.Mode == "manual":
+		state = " · approval"
+	}
+	// Include a short device ID to disambiguate identical names and labels.
+	id := p.ID[:min(6, len(p.ID))]
+	device := pad(clean(p.Name, 17), 18) + pad(id, 6)
+	return device + " → " + clean(folder, max(12, width-33-len(state))) + state
 }
 
 func (m *model) submit(reqs []dm.Request) tea.Cmd {
@@ -338,7 +401,7 @@ func (m *model) submit(reqs []dm.Request) tea.Cmd {
 		return nil
 	}
 	r := reqs[0]
-	if len(reqs) == 1 && len(r.Destinations) == 0 && r.Action != "reroute" {
+	if len(reqs) == 1 && len(r.Peers) == 0 && len(r.Destinations) == 0 && r.Action != "reroute" {
 		return m.send(reqs)
 	}
 	peers := m.routePeers()
@@ -347,26 +410,17 @@ func (m *model) submit(reqs []dm.Request) tea.Cmd {
 			peers = append(peers, dm.Peer{ID: id, Name: clean(id, 12)})
 		}
 	}
-	var rows []string
+	reqs = slices.Clone(reqs)
+	for i := range reqs {
+		m.reviewRoutes(&reqs[i], peers)
+	}
+	r = reqs[0]
+	var rows []reviewRoute
 	for _, p := range peers {
 		if len(r.Peers) != 0 && !slices.Contains(r.Peers, p.ID) {
 			continue
 		}
-		dest := m.effectiveChoice(p, r.Destinations, r.Action == "reroute")
-		note := cmp.Or(dest.Label, "Default inbox")
-		if dest.ID != "" && dest.Label == "" {
-			note = "Check choice"
-		}
-		if p.Mode == "manual" {
-			note += " · approval"
-		}
-		if p.Mode == "off" {
-			note = "Receiving off"
-		}
-		if !p.Online {
-			note += " · offline"
-		}
-		rows = append(rows, pad(clean(p.Name, 22), 25)+note)
+		rows = append(rows, reviewRoute{p, r.Destinations[p.ID]})
 	}
 	m.review = &review{requests: reqs, rows: rows}
 	return nil
@@ -380,6 +434,10 @@ func (m *model) reviewKey(key string) tea.Cmd {
 		return m.send(v.requests)
 	case "esc":
 		m.review = nil
+		if v.paste != "" {
+			m.input.SetValue(v.paste)
+			return m.input.Focus()
+		}
 	case "up", "down":
 		v.scroll = max(0, min(len(v.rows)-1, v.scroll+step(key)))
 	}
@@ -422,9 +480,11 @@ func (m model) reviewScreen(body []string) {
 		scope = fmt.Sprintf("Selected devices only   ·   %d", len(r.Peers))
 	}
 	body[6] = hot("  " + scope)
+	body[7] = dim("  RECEIVER                 → DESTINATION")
 	from := max(0, v.scroll-(n-12))
 	for i := from; i < min(from+n-11, len(v.rows)); i++ {
-		body[8+i-from] = selectLine("  "+v.rows[i], i == v.scroll, w)
+		row := v.rows[i]
+		body[8+i-from] = selectLine("  "+reviewRow(row.peer, row.folder, w), i == v.scroll, w)
 	}
 	body[n-3] = rule(w)
 	body[n-2] = dim("  GoSync confirms each named location before fetching the file.")

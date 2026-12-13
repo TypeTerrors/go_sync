@@ -26,13 +26,16 @@ const (
 )
 
 type Request struct {
-	Confirm      bool              `json:"confirm,omitempty"`
-	Destinations map[string]Choice `json:"destinations,omitempty"`
-	Action       string            `json:"action"`
-	ID           string            `json:"id,omitempty"`
-	Source       string            `json:"source,omitempty"`
-	Folder       string            `json:"folder,omitempty"`
-	Peers        []string          `json:"peers,omitempty"`
+	// ReviewedRoutes freezes the peer-specific defaults shown at review.
+	// It never bypasses validation, permissions or reservation checks.
+	ReviewedRoutes bool              `json:"reviewed_routes,omitempty"`
+	Confirm        bool              `json:"confirm,omitempty"`
+	Destinations   map[string]Choice `json:"destinations,omitempty"`
+	Action         string            `json:"action"`
+	ID             string            `json:"id,omitempty"`
+	Source         string            `json:"source,omitempty"`
+	Folder         string            `json:"folder,omitempty"`
+	Peers          []string          `json:"peers,omitempty"`
 }
 
 // Map uses one bit per 1 MiB chunk. Chunks can arrive out of order.

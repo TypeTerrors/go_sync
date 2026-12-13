@@ -579,6 +579,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						return m, cmd
 					}
 					cmd := m.submit([]dm.Request{m.request(q)})
+					if m.review != nil {
+						m.review.paste = q
+					}
 					return m, cmd
 				}
 				if key.String() == "ctrl+d" {

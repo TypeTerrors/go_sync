@@ -96,6 +96,9 @@ func peerSummary(s peerStatus) string {
 			if n := len(j.Delivery.Holders); n > 0 {
 				copyStatus = "Verified on " + countLabel(n, "service")
 			}
+			if j.Delivery.Missing > 0 {
+				copyStatus += fmt.Sprintf(" · %d awaiting confirmation", j.Delivery.Missing)
+			}
 			fmt.Fprintf(&b, "    %s · %d pending · %d offline\n", copyStatus, j.Delivery.Pending, j.Delivery.Offline)
 		}
 	}

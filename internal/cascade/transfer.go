@@ -161,7 +161,7 @@ func (m model) jobLine(j dm.Job, w int) string {
 			}
 		}
 	}
-	if j.State == dm.Complete && j.Delivery.Shared && (len(j.Delivery.Holders) == 0 || j.Delivery.Offline > 0 || j.Delivery.Pending > 0) && title == "All copies ready" {
+	if j.State == dm.Complete && j.Delivery.Shared && (!j.Delivery.Confirmed() || j.Delivery.Offline > 0 || j.Delivery.Pending > 0) && title == "All copies ready" {
 		title = "Local complete"
 	}
 	if len(m.snap.Jobs) > 1 {

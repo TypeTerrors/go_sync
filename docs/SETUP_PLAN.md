@@ -11,9 +11,9 @@ Work from `feature/cascade-downloads` at `50da724` in a separate local branch. K
 
 ## 2. Route a single job to multiple receivers
 
-- [ ] Trace target IDs, saved options, destination reservations, signed manifests, receipts and restart behavior. Keep automatic routing and deliberate targeting distinct. Show receiver → destination rows at review, including the default inbox, offline, unavailable and approval states. A folder choice cannot silently widen or change the recipient set.
-- [ ] Keep the receiver's existing authorized, versioned labels and opaque IDs. Enforce one choice per selected receiver. Reject another receiver's selection, stale or revoked access, and explicit choices that cannot be honored. Preserve intentional defaults and late arrivals without silently rerouting.
-- [ ] Drive one origin and at least two isolated receivers on the same job. Check different folders, duplicate labels across peers, an excluded or late peer, loss of permission, a blocked destination and restart. Verify final-only publication, SHA-256 on each peer, individual signed confirmations and retention after deleting the standalone origin copy.
+- [x] Trace target IDs, saved options, destination reservations, signed manifests, receipts and restart behavior. Keep automatic routing and deliberate targeting distinct. Show receiver → destination rows at review, including the default inbox, offline, unavailable and approval states. A folder choice cannot silently widen or change the recipient set.
+- [x] Keep the receiver's existing authorized, versioned labels and opaque IDs. Enforce one choice per selected receiver. Reject another receiver's selection, stale or revoked access, and explicit choices that cannot be honored. Preserve intentional defaults and late arrivals without silently rerouting.
+- [x] Drive one origin and at least two isolated receivers on the same job. Check different folders, duplicate labels across peers, an excluded or late peer, loss of permission, a blocked destination and restart. Verify final-only publication, SHA-256 on each peer, individual signed confirmations and retention after deleting the standalone origin copy.
 
 ## 3. Delegate a bounded set of receiving settings
 
@@ -34,3 +34,10 @@ Work from `feature/cascade-downloads` at `50da724` in a separate local branch. K
 - Linux ARM64, isolated private test networks. `integration/setup_wizard.py` drove the real binary in a PTY. Preview, cancel and Back left the profile absent with no sockets. Applied Solo survived a bare restart. In-app setup preserved the selected peer. Two Named LAN peers discovered each other and verified delivery. Two invited Folder Sync peers exchanged creates, edits, renames and deletion after rejecting a nonempty join.
 - The private synthetic torrent recovery test in `integration/peer_sources.py --solo-recovery` repaired an interrupted Solo download and matched all 30 files. Native service attachment, terminal hangup and 72 × 20 menu navigation passed.
 - Wizard and profile tests ran twice with the Go race detector. The tests cover concurrent Apply, a redirected profile slot, missing volumes, unsafe folders, invalid identities, masked input, reduced motion and a hidden review on a small screen. The wizard never installs a login item. A separate profile is created when an existing profile is present.
+
+### Routing
+
+- In an isolated network, `integration/selected_receivers.py` drove a single pasted link through the native terminal. Mini and Studio both advertised Movies and Series. The origin chose Mini → Movies and Studio → Series. Both had verified prefixes while the source was blocked at 3 MiB. Neither destination contained a partial file.
+- One proof out of two produced an exit warning. Restarting the interrupted receiver completed the second copy and earned its own receipt. Both SHA-256 digests matched after removing the synthetic original and restarting the receivers. A late non-target got nothing. A late selected inbox kept an existing file under its original name.
+- Duplicate choices, cross-peer IDs, an excluded peer, a remembered folder on an offline target and revoked access all failed before fetching. Revocation **after** admission initially allowed the final rename. The new policy check blocked it and the owner recovered locally after restart without another fetch. `integration/peer_routes.py` also passed default selection, batch review and correction after restart.
+- The server, download engine and terminal passed race tests in a private namespace with the live Open LAN test excluded. Deliberately targeting devices requires each one's proof. An automatic, untargeted job without named routes keeps its existing one-service handoff.

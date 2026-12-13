@@ -105,6 +105,9 @@ func (m model) effectiveChoice(p dm.Peer, choices map[string]dm.Choice, correcti
 	if d, ok := choices[p.ID]; ok || correcting {
 		return d
 	}
+	if m.targetDraft[p.ID] {
+		return m.snap.Preferences[p.ID]
+	}
 	return m.preferred(p)
 }
 
@@ -117,8 +120,9 @@ func (m *model) choose(o *peerOptions, d dm.Destination) tea.Cmd {
 	if m.draft == nil {
 		m.draft = map[string]dm.Choice{}
 	}
-	pref := m.preferred(o.peer)
-	if (m.correct == "" && pref.ID == choice.ID && pref.Revision == choice.Revision) || (m.correct != "" && d.ID == "") {
+	// An explicit selection stays attached even if the peer goes offline
+	// or a saved preference changes before review.
+	if m.correct != "" && d.ID == "" {
 		delete(m.draft, o.peer.ID)
 	} else {
 		m.draft[o.peer.ID] = choice

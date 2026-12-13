@@ -173,3 +173,29 @@ func TestForwardedLegacyAndStaleProgressNeverProveDelivery(t *testing.T) {
 		}
 	}
 }
+
+func TestExplicitHandoffNeedsEachHolder(t *testing.T) {
+	now := time.Now()
+	complete := report{seen: now, direct: &link{}, progress: dm.Progress{Peer: dm.Peer{Role: peerprofile.Service, Handoff: true}, State: dm.Complete}}
+	j := job{
+		rec:           record{Shared: true, Key: []byte("origin"), Header: manifest{Targets: []string{"a", "b"}}, Routes: map[string]dm.Choice{"b": {ID: "movies"}}},
+		remote:        map[string]report{"a": complete, "b": complete},
+		confirmations: map[string]time.Time{"a": now},
+	}
+	if d := j.deliveryLocked(now); d.Missing != 1 || d.Confirmed() {
+		t.Fatal("one direct receipt covered two devices", d)
+	}
+	j.confirmations["b"] = now
+	if d := j.deliveryLocked(now); !d.Confirmed() || len(d.Holders) != 2 {
+		t.Fatal("missing proof", d)
+	}
+	j.rec.Header.Targets = nil
+	delete(j.remote, "b")
+	if d := j.deliveryLocked(now); d.Confirmed() || d.Offline != 1 || d.Missing != 1 {
+		t.Fatal("automatic job forgot a named destination", d)
+	}
+	j.rec.Routes = nil
+	if !j.deliveryLocked(now).Confirmed() {
+		t.Fatal("automatic handoff lost its one-service default")
+	}
+}

@@ -175,7 +175,7 @@ func TestMoveJournalRecovery(t *testing.T) {
 					t.Fatal(err)
 				}
 			default:
-				if err = publishAt(to, mv.Stage, to, mv.Candidate); err != nil {
+				if err = m.publishAt(r.Header.Origin, to, mv.Stage, to, mv.Candidate); err != nil {
 					t.Fatal(err)
 				}
 				checkFile(t, before.Path, data)
@@ -232,5 +232,35 @@ func TestMoveJournalRecovery(t *testing.T) {
 				checkFile(t, final, []byte("another file"))
 			}
 		})
+	}
+}
+
+func TestPublicationRechecksGrantAndPinnedDirectory(t *testing.T) {
+	m := openTest(t, testConfig(t))
+	origin := fingerprint([]byte("atlas"))
+	other := fingerprint([]byte("studio"))
+	d := editBook(t, m, dm.DestinationRequest{Action: "add", Path: t.TempDir(), Label: "Movies", Senders: []string{origin}}).Entries[0]
+	to := m.current().Entries[0].location
+	file := filepath.Join(to.Folder, "new")
+	if err := os.WriteFile(file, []byte("data"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.publishAt(other, to, "new", to, "other"); err != errPublicationDenied {
+		t.Fatal("published for a different sender", err)
+	}
+	substitute, err := m.bind(location{ID: to.ID, Folder: t.TempDir()}, false, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.publishAt(origin, to, "new", substitute, "alternate"); err != errPublicationDenied {
+		t.Fatal("accepted a different directory", err)
+	}
+	editBook(t, m, dm.DestinationRequest{Action: "revoke", ID: d.ID, Senders: []string{origin}})
+	if err := m.publishAt(origin, to, "new", to, "final"); err != errPublicationDenied {
+		t.Fatal("published after revocation", err)
+	}
+	editBook(t, m, dm.DestinationRequest{Action: "allow", ID: d.ID, Senders: []string{origin}})
+	if err := m.publishAt(origin, to, "new", to, "final"); err != nil {
+		t.Fatal(err)
 	}
 }

@@ -39,11 +39,25 @@ func (r report) canConfirm(now time.Time) bool {
 		r.progress.Handoff && now.Sub(r.seen) < offlineAfter
 }
 
+// A service that happens to be online cannot stand in for a specific
+// recipient. With no targets or routes the usual one-service handoff holds.
+func (r record) requiredReceivers() map[string]bool {
+	required := make(map[string]bool, len(r.Header.Targets)+len(r.Routes))
+	for _, id := range r.Header.Targets {
+		required[id] = true
+	}
+	for id := range r.Routes {
+		required[id] = true
+	}
+	return required
+}
+
 func (j *job) deliveryLocked(now time.Time) dm.Delivery {
 	if len(j.rec.Key) == 0 || j.rec.Private || j.history {
 		return dm.Delivery{}
 	}
 	d := dm.Delivery{Shared: j.rec.Shared}
+	required := j.rec.requiredReceivers()
 	for id, r := range j.remote {
 		if id == j.rec.Header.Origin {
 			continue
@@ -57,11 +71,15 @@ func (j *job) deliveryLocked(now time.Time) dm.Delivery {
 			d.Holders = append(d.Holders, id)
 		}
 	}
-	for _, id := range j.rec.Header.Targets {
+	for id := range required {
 		if _, known := j.remote[id]; !known {
 			d.Offline++
 		}
 	}
+	for _, id := range d.Holders {
+		delete(required, id)
+	}
+	d.Missing = len(required)
 	slices.Sort(d.Holders)
 	return d
 }
@@ -192,14 +210,21 @@ func (m *Manager) CheckExit(ctx context.Context, terminal string) (dm.ExitReport
 		case !r.Shared:
 			report.Local++
 		default:
+			required := r.requiredReceivers()
 			verified := false
 			for _, receiver := range options {
+				if len(required) > 0 && !required[receiver.id] {
+					continue
+				}
 				probe, cancel := context.WithTimeout(ctx, 3*time.Second)
 				ok := j.confirm(probe, r.Header, receiver)
 				cancel()
 				if ok {
-					verified = true
-					break
+					delete(required, receiver.id)
+					if len(required) == 0 {
+						verified = true
+						break
+					}
 				}
 			}
 			if verified {

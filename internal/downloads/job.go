@@ -707,7 +707,7 @@ func (j *job) finish(ctx context.Context) error {
 		if _, err = j.host.bind(j.rec.Assigned, false, 0); err != nil {
 			return err
 		}
-		err = publishAt(j.rec.Assigned, p.base, j.rec.Assigned, name)
+		err = j.host.publishAt(h.Origin, j.rec.Assigned, p.base, j.rec.Assigned, name)
 		if errors.Is(err, os.ErrExist) {
 			continue
 		}

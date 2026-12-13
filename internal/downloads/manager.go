@@ -501,7 +501,7 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 		}
 	}
 	choices := req.Destinations
-	if replacing == nil {
+	if replacing == nil && !req.ReviewedRoutes {
 		choices = m.withPreferences(h, choices)
 	}
 	routes, err := m.validRoutes(h, choices)

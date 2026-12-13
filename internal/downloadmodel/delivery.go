@@ -7,6 +7,13 @@ type Delivery struct {
 	Holders []string `json:"holders,omitempty"`
 	Pending int      `json:"pending,omitempty"`
 	Offline int      `json:"offline,omitempty"`
+	// Missing counts specifically selected or routed receivers that have
+	// not independently proved a published copy, even in a summary.
+	Missing int `json:"missing,omitempty"`
+}
+
+func (d Delivery) Confirmed() bool {
+	return len(d.Holders) > 0 && d.Missing == 0
 }
 
 type ExitReport struct {

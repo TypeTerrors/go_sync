@@ -199,7 +199,22 @@ func (p *payload) root(write bool) (*os.Root, error) {
 
 // Rename via checked directory descriptors. Never follow a path that was
 // swapped between the last validation and publication.
-func publishAt(from location, base string, to location, name string) error {
+// An accepted reservation is not a permanent write grant. Recheck the
+// sender and pinned directory under the policy lock at the exclusive rename.
+// Renaming a label or granting a different sender leaves this copy intact.
+// Local choices and the inbox have no ID and stay under local control.
+func (p receiving) allowsPublication(origin string, to location) bool {
+	if to.ID == "" {
+		return true
+	}
+	return slices.ContainsFunc(p.Entries, func(e entry) bool {
+		return e.ID == to.ID && e.Volume == to.Volume && e.Folder == to.Folder && e.permits(origin)
+	})
+}
+
+var errPublicationDenied = folderError(errors.New("destination permission changed, choose a local folder"))
+
+func (m *Manager) publishAt(origin string, from location, base string, to location, name string) error {
 	if filepath.Base(base) != base || filepath.Base(name) != name || !filepath.IsLocal(base) || !filepath.IsLocal(name) {
 		return errors.New("invalid output name")
 	}
@@ -213,7 +228,18 @@ func publishAt(from location, base string, to location, name string) error {
 		return err
 	}
 	defer dst.Close()
-	if err = publish.Rename(src, base, dst, name); err != nil {
+	if to.ID != "" {
+		m.policyMu.RLock()
+		if !m.policy.allowsPublication(origin, to) {
+			m.policyMu.RUnlock()
+			return errPublicationDenied
+		}
+	}
+	err = publish.Rename(src, base, dst, name)
+	if to.ID != "" {
+		m.policyMu.RUnlock()
+	}
+	if err != nil {
 		return folderError(err)
 	}
 	if err = dst.Sync(); err != nil {

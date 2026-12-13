@@ -197,9 +197,9 @@ func (m *Manager) setPreference(ctx context.Context, req dm.DestinationRequest) 
 	return m.storePolicy(p)
 }
 
-// Automatic jobs must still start with no peers. Only apply a preference
-// to a directly connected, eligible receiver. A disconnected device that
-// joins later uses its own inbox, just like a new peer.
+// A selected receiver keeps its remembered route even while disconnected.
+// An automatic job can still start alone. Late, untargeted arrivals without
+// an explicit choice use the receiver's normal inbox.
 func (m *Manager) withPreferences(h manifest, explicit map[string]dm.Choice) map[string]dm.Choice {
 	saved := m.current().Preferences
 	if len(saved) == 0 || m.cfg.Private {
@@ -208,6 +208,15 @@ func (m *Manager) withPreferences(h manifest, explicit map[string]dm.Choice) map
 	choices := maps.Clone(explicit)
 	if choices == nil {
 		choices = map[string]dm.Choice{}
+	}
+	if len(h.Targets) != 0 {
+		for _, id := range h.Targets {
+			_, chosen := choices[id]
+			if d, ok := saved[id]; ok && !chosen {
+				choices[id] = d
+			}
+		}
+		return choices
 	}
 	for _, p := range m.peers() {
 		if _, ok := choices[p.ID]; ok || !p.Online || !p.Destinations || p.Mode == "off" || !h.eligible(p.ID) {
