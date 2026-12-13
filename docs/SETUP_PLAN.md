@@ -28,8 +28,8 @@ One edit per review. Recheck the grant, revision and affected resource under the
 ## 4. Document, qualify and hand off
 
 - [x] Lead with the three presets and a receiver → folder example. Include a screenshot or short walkthrough of the actual wizard using fictional data. Explain local deletion, group trust, the safe administration boundary and rollback.
-- [ ] Exercise the native CLI and terminal on Linux ARM64 with private synthetic fixtures, run relevant Go, race, integration and guide checks, and perform bounded packaging and compatibility checks. Verify generated files and inspect outgoing changes.
-- [ ] Record evidence, failures corrected, limitations and outstanding Mac or physical tests. Keep commits local. No deployment, production data, Open LAN tests, system service changes, push, merge, pull request or release.
+- [x] Exercise the native CLI and terminal on Linux ARM64 with private synthetic fixtures, run relevant Go, race, integration and guide checks, and perform bounded packaging and compatibility checks. Verify generated files and inspect outgoing changes.
+- [x] Record evidence, failures corrected, limitations and outstanding Mac or physical tests. Keep commits local. No deployment, production data, Open LAN tests, system service changes, push, merge, pull request or release.
 
 ## Evidence
 
@@ -49,6 +49,7 @@ One edit per review. Recheck the grant, revision and affected resource under the
 - Duplicate choices, cross-peer IDs, an excluded peer, a remembered folder on an offline target and revoked access all failed before fetching. Revocation **after** admission initially allowed the final rename. The new policy check blocked it and the owner recovered locally after restart without another fetch. `integration/peer_routes.py` also passed default selection, batch review and correction after restart.
 - The server, download engine and terminal passed race tests in a private namespace with the live Open LAN test excluded. Deliberately targeting devices requires each one's proof. An automatic, untargeted job without named routes keeps its existing one-service handoff.
 - Recording the offline walkthrough exposed a missing reconnect hint. Review also found that toggling the last individual receiver could restore delivery to everyone. The receiver list now preserves that target until the user selects **All eligible devices** or adds another target. The terminal and race tests covered repeated Space, a replacement receiver and an explicit return to automatic delivery. The wizard now explains the lifetime of the selected role.
+- A separate packaged run of `integration/peer_roles.py` called only `two_days(binary, named=True)` in a private namespace. The downstream device verified chunks through a relay before the origin finished. After origin exit and holder restart, the offline service caught up. Reopening the send-only terminal did not restore the removed file or import the group’s other files. The next download cascaded successfully. The test used a short restart interval, with no overnight wait.
 - The resize regression first submitted a hidden review. The fix retained it at 68 × 18 with zero requests and restored it at 96 × 28. Status refreshes keep reviewed choices fixed. Unit tests distinguish identical short IDs and wide labels on the 72 × 20 review and show the complete values before changing settings.
 
 ### Delegated settings
@@ -57,3 +58,41 @@ One edit per review. Recheck the grant, revision and affected resource under the
 - A refresh immediately after reconnection originally trusted a stale offline UI snapshot. It now asks the host for the current authenticated link. The repeated test passed. `integration/setup_wizard.py` also exercised an authorized temporary sender using a private Named LAN phrase. The phrase alone granted no authority.
 - The previous packaged Linux ARM64 receiver at `50da724` reported the operation as unsupported. A folder-specific delivery and receipt still worked. Upgrade kept the identity and file with zero admin grants. This used the optional `--previous` argument to the private settings fixture.
 - Targeted race tests passed three runs. They exercise simultaneous conflicting writes, replaced directories, service-owned destinations, missing and wrong identities, ambiguous acknowledgements, hidden review, late replies, duplicate Apply and revocation. Tests of untrusted policies use inert values without starting a public service.
+
+### Linux ARM64 verification on 13 December 2026
+
+The tested source is `03ba11b6ceb80a53899dff99fc835295db763813` on the local `feature/cascade-setup-and-routing` branch. The subsequent evidence update changes only this checklist. See the [wizard](SETUP.md), [receiver settings](PEER_SETTINGS.md) and [isolated test instructions](demo/README.md#check-setup-and-delivery-on-linux).
+
+| Check | Result |
+| --- | --- |
+| Native terminal and previous receiver | `make check-setup` passed all eight fixtures with the extracted CLI and the previous `50da724` Linux ARM64 package. These included terminal navigation at 72 × 20, 80 × 24 and 96 × 28, discovery in both startup orders, private delivery and damaged torrent recovery. |
+| Go 1.25.5 | `go vet ./...` and `go test -race -count=1 -timeout=180s -skip '^TestDownloadsAutomaticLAN$' ./...` passed in an isolated namespace. 18 packages ran tests. Another 22 focused tests passed twice on the disposable private interface, including publication on a second filesystem. |
+| Desktop and compatibility | Desktop-tagged vet and race tests passed on six packages. 15 GTK dashboard checks passed on a virtual display. The CLI and tray identified the same commit. A temporary dpkg root upgraded from `50da724` and accepted the old private invitation. |
+| Build checks | `go mod verify` passed. `make generate_proto` left no differences. All 14 Python integration helper tests, seven build tests and 14 installer tests passed. The macOS installer script test requires native JXA. Linux AMD64 and Darwin ARM64/AMD64 CLIs cross-compiled and passed build metadata checks only. |
+| Guides | 14 new and 23 refreshed recordings. `make check-guides` checked 520 controls, 292 GIFs and stills, 2,130 links at the tested revision (2,133 with this report) and eight guide tests. WebKitGTK opened both offline editions, searched and navigated the guide at desktop and phone widths, and played the wizard, routing and settings clips from the media archive. |
+
+Two clean local checkouts produced identical development artifacts with `make desktop` and `python3 docs/demo/offline.py --zip dist/gosync-walkthroughs.zip`. These hashes refer to the tested source above.
+
+| File | SHA-256 |
+| --- | --- |
+| `gosync-desktop-linux-arm64.deb` | `6ada820637c6f21934ca87797eb74e1e3667d12ba8980040b9903ea852019be4` |
+| `gosync-walkthroughs.zip` | `e2569d8335718283583ccfddb1d234c853032d4aa64daa1393aff346b1c89270` |
+
+### Local changes
+
+| Commits | Main paths and changes |
+| --- | --- |
+| `4525ba4` | This ordered checklist, before implementation |
+| `ce7dd21`, `3e6b23c` | `cmd/server/peer_setup.go`, `internal/cascade/wizard*.go`, `internal/peerprofile` and host startup, including interrupted setup |
+| `12b0503`, `e0b1ec1`, `453338d` | `internal/cascade` review and targeting, `internal/downloads` reservations, publication and delivery proofs, saved commands, resize and label handling |
+| `3f30fc6` | `cmd/server/peer_admin.go`, `internal/control`, `internal/downloadmodel`, `internal/downloads`, `internal/cascade/peer_settings*.go` and `proto/download*` |
+| `b6b73e8` | `Makefile` and `integration/`, including the private multi-file magnet test |
+| `03ba11b` | `readme.md`, `docs/`, recordings and `scripts/test-offline-guide.py` |
+
+### Remaining physical checks
+
+- [ ] Run the native Mac CLI and packaged menu-bar app on this revision. Check small terminal layouts, private setup, service attachment and grant changes after restarting the receiver. Earlier hardware results cover older builds only.
+- [ ] On separate test hardware, verify private multicast discovery, reconnect and per-receiver folders with disposable storage. Use two synthetic libraries and check that each file is complete before it becomes visible. Physical Mac-to-receiver and Plex behavior remain unverified here.
+- [ ] `python3 docs/demo/controls.py --strict-native` reports 60 missing macOS variants. Five older clips (A13, A15 Ubuntu, E02 Ubuntu, E23 Ubuntu and E25 Ubuntu) show one Up press to reach Connection details. Current guides and recording recipes say to press Up twice. Refresh the native captures in an approved desktop lab.
+
+This work used synthetic data, private test identities and disposable networks. No public discovery test, live library, installed service, physical network change or publication was part of this run.
