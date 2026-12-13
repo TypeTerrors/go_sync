@@ -694,21 +694,33 @@ class Pair:
         print("PASS · two retained hashes and no restored local files after another private reconnect")
 
 
-def trial(parser, pair):
+def trial_args(parser, pair, argv=None):
     parser.add_argument("image", help="Matching local GoSync service image")
     parser.add_argument("plex_image", help="Local official Plex image. Prefer a pinned image digest")
+    # Only the containers on the throwaway bridge have a known default.
+    # Missing native selectors would allow discovery on unrelated links.
     default = "eth0" if pair is Pair else None
     if pair is Pair:
         parser.add_argument("--upgrade-from", help="Trusted previous local receiver image for the first checkpoint")
-    parser.add_argument("--receiver-interface", default=default, help="Receiver's exact Named LAN interface")
-    parser.add_argument("--origin-interface", default=default, help="Origin's exact Named LAN interface")
+    parser.add_argument("--receiver-interface", default=default, required=default is None,
+                        help="Receiver's exact Named LAN interface")
+    parser.add_argument("--origin-interface", default=default, required=default is None,
+                        help="Origin's exact Named LAN interface")
     parser.add_argument(
         "--off-seconds",
         type=int,
         default=0,
         help="leave the origin closed for this long before the return test (up to 48 hours)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    for name in (args.origin_interface, args.receiver_interface):
+        if not name or name != name.strip():
+            parser.error("choose an exact interface name")
+    return args
+
+
+def trial(parser, pair):
+    args = trial_args(parser, pair)
     if not os.getuid() or not __debug__:
         raise SystemExit("Run unprivileged with assertions enabled")
     if os.uname().sysname != "Linux":
@@ -718,8 +730,6 @@ def trial(parser, pair):
     )
     if not endpoint.startswith("unix://"):
         parser.error("use a local Docker engine on the test receiver")
-    if args.origin_interface == "" or args.receiver_interface == "":
-        parser.error("choose an exact interface name")
     if not 0 <= args.off_seconds <= 172800:
         parser.error("expected 0 to 172800 seconds")
     # Ensure a terminal disconnect during a long trial runs ExitStack

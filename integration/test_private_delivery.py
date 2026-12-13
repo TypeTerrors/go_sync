@@ -1,17 +1,37 @@
 """No host or container may start from a missing or changed test network."""
+import argparse
 import hashlib
+import io
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from peer_lab import Lab
 from peer_sources import SourceLab
-from plex_delivery import MOVIE, Pair, final_only, upgrade_version
+from plex_delivery import MOVIE, Pair, final_only, trial_args, upgrade_version
+from plex_lan import NativePair
 
 
 class PrivateDelivery(unittest.TestCase):
+    def test_native_trial_requires_both_interfaces_before_preflight(self):
+        origin = ["--origin-interface", "en0"]
+        receiver = ["--receiver-interface", "eth1"]
+        for flags in ([], origin, receiver, [*origin, "--receiver-interface", ""],
+                      [*receiver, "--origin-interface", "  "]):
+            with self.subTest(flags=flags):
+                stderr = io.StringIO()
+                with redirect_stderr(stderr), self.assertRaises(SystemExit) as err:
+                    trial_args(argparse.ArgumentParser(), NativePair, ["image", "plex", *flags])
+                self.assertEqual(err.exception.code, 2)
+                self.assertIn("interface", stderr.getvalue().split("error: ")[-1])
+        native = trial_args(argparse.ArgumentParser(), NativePair, ["image", "plex", *origin, *receiver])
+        self.assertEqual((native.origin_interface, native.receiver_interface), ("en0", "eth1"))
+        bridge = trial_args(argparse.ArgumentParser(), Pair, ["image", "plex"])
+        self.assertEqual((bridge.origin_interface, bridge.receiver_interface), ("eth0", "eth0"))
+
     def test_upgrade_is_confined_to_one_disposable_bridge(self):
         old = "GoSync dev-prev (commit " + "a" * 40 + ")"
         new = "GoSync dev-next (commit " + "b" * 40 + ")"

@@ -35,6 +35,31 @@ throughput. Logs and the full report are saved in the printed private controller
 directory, together with the temporary test credentials. Archive only the report
 and logs when sharing evidence, not its private keys.
 
+## Private Mac-to-Spark discovery
+
+Use two disposable accounts on an isolated multicast LAN, with no access to ordinary devices or the internet. Keep production services and login items out of the trial. For a stock comparison, extract the unmodified Mac and Linux ARM64 CLIs from the same commit. Check the archive hashes, both `--version` lines and the full revision before starting. Use the [Mac terminal check](demo/MACOS.md#check-a-terminal-attached-to-a-private-service) separately.
+
+On **both** hosts set `CLI` to the absolute path of the test executable. In a clean shell with no `GOSYNC_*` variables run `"$CLI" peer interfaces`. Verify direct routes in both directions, the interface names, subnet, address family and multicast support. Stop if the network boundary or either peer is uncertain. Set `LINK` to that machine’s verified interface and `LABEL` to `Atlas` on the Mac or `Studio` on the Spark. Start each peer with the same new random phrase at the hidden prompt. Keep all command output private.
+
+```sh
+umask 077
+trial=$(mktemp -d /tmp/gosync-named.XXXXXXXX) || exit 1
+trial=$(cd "$trial" && pwd -P) || exit 1
+profile="$trial/profile"
+test_peer() {
+    HOME="$trial" XDG_CONFIG_HOME="$trial/config" XDG_STATE_HOME="$trial/state" \
+        XDG_CACHE_HOME="$trial/cache" "$CLI" "$@" --profile "$profile"
+}
+test_peer --service --network - --lan-interface "$LINK" --no-dht --name "$LABEL" --json
+test_peer peer status --json
+```
+
+1. Require `running`, `role=service`, `lan=named`, discovery enabled and the expected `lan_interface` and `lan_address` on each host. Check the profile path and record the two device IDs privately. Only after both checks succeed, use `test_peer downloads list --json` to require exactly the other ID online on each machine. Use no `--peers`, address injection or overlay.
+2. In a separate Mac shell run `python3 integration/peer_demo.py` with the [test dependencies](demo/session-requirements.txt). On the Mac run `test_peer --mode=terminal --lan-interface "$LINK"`, paste the generated loopback URL and confirm the transfer. The receiver should see the same job ID and nonzero verified bytes while the source is held at 8 MiB. Check that its final file is absent. The terminal can detach while the service continues.
+3. On the Spark confirm the process belongs to this trial and that the synthetic job is the only work. Run `test_peer peer stop --force` and confirm it is stopped. Release the source to 16 MiB. Restart only that Spark profile with `test_peer --service --lan-interface "$LINK" --no-dht --json`. The interface selector requires saved Named LAN membership. Require a new process with the same device ID, automatic rediscovery of the exact pair, and progress beyond the first hold before releasing the final bytes.
+4. Require both jobs to finish. On Atlas require `delivery.holders` to contain just Studio’s ID and no missing receipt. Run `shasum -a 256` on the Mac and `sha256sum` on the Spark against the final paths. Both files must match the fixture’s digest. Close the fixture and require one upstream GET.
+5. On each host stop only the test profile with `test_peer peer stop` and check `test_peer peer status --json`. On interruption inspect any active job before stopping it. Once stopped, remove only the two newly created trial directories, including their derived keys. Keep the sanitized results. Use the [separate Plex trial](#native-origin-and-ubuntu-receiver) for indexing and final-name visibility.
+
 ## Private interface check on Linux
 
 To verify that a bare terminal attaches and detaches without replacing a private service, use `docs/demo/isolated.sh python3 integration/named_session.py "$CLI" --interface mirror0 --isolated-lan`. See the [separate Mac terminal check](demo/MACOS.md#check-a-terminal-attached-to-a-private-service) for native attachment.
@@ -143,7 +168,7 @@ Run from the **Ubuntu receiver** with the same Docker, Python, FFmpeg and local 
 
 1. Verify the ZIPs and image against the trusted build's checksums. Load the matching Linux image on the receiver. The CLI inside it and the Mac archive must report the same build. Use a pinned, local, unclaimed Plex image for the test.
 2. Run `./gosync peer interfaces` from the extracted Mac CLI. On Ubuntu use `docker run --rm --pull=never --network=host --cap-drop=ALL "$image" peer interfaces`. These read-only commands do not join a group. Select the interfaces on the isolated LAN, for example `en0` and `enp1s0`. Keep all test library paths separate from your media.
-3. From the repository root on the Ubuntu receiver, substitute the SSH alias, ZIP directory, image references and interface names.
+3. From the repository root on the Ubuntu receiver, substitute the SSH alias, ZIP directory, image references and interface names. Both interface flags are required for this hardware test. If you prepared the native seeder in advance, include `--seed "$packages/seed-macos-arm64"` for an Apple Silicon origin.
 
 ```sh
 packages=/path/to/trusted-build
