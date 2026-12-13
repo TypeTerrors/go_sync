@@ -34,18 +34,18 @@ func TestSetupWizardPreview(t *testing.T) {
 			key    string
 			labels []string
 		}{
-			{"1", []string{"Use this computer only", "Save to", "No GoSync sharing"}},
-			{"2", []string{"Origin for this download", "NAS → Movies", "Mini → TV", "Verified chunks",
+			{"1", []string{"Use this computer only", "Save to", "Download link", "Guide.pdf", "This computer", "One local copy"}},
+			{"2", []string{"This computer", "Laptop", "Desktop PC", "Each computer keeps a copy.", "Guide.pdf",
 				"Who can participate?", "● Everyone on my LAN (automatic)", "○ Computers with a shared password", "(advanced)",
 				"How should this computer behave?", "● Send and receive automatically", "○ Send only", "○ Ask before receiving"}},
-			{"3", []string{"Folder ID", "Deletions sync too", "Sync folder", "Create a group"}},
+			{"3", []string{"Folder ID", "Deletions sync too", "Sync folder", "Create a group", "Another computer", "Both ways"}},
 		} {
 			wizardKey(w, test.key)
 			view := w.View()
 			if lip.Width(view) != size[0] || lip.Height(view) != size[1] {
 				t.Fatal("incorrect dimensions", view)
 			}
-			for _, name := range append(test.labels, "Solo", "Cascade", "Folder Sync", "Previous", "Next", "Review", "Cancel", "│") {
+			for _, name := range append(test.labels, "Solo", "Cascade", "Folder Sync", "Previous", "Next", "Review", "Cancel", "HOW FILES MOVE", "│") {
 				if !strings.Contains(ansi.Strip(view), name) {
 					t.Fatalf("missing %s at %v\n%s", name, size, view)
 				}
@@ -170,7 +170,7 @@ func TestWizardCascadeSwitchGroups(t *testing.T) {
 		for _, width := range []int{72, 80, 95, 96, 112} {
 			w.Update(tea.WindowSizeMsg{Width: width, Height: height})
 			view := ansi.Strip(w.View())
-			for _, label := range []string{"Join a group", "~/Invitation", "● Ask before receiving", "Save to", "Verified chunks can relay.", "Review"} {
+			for _, label := range []string{"Join a group", "~/Invitation", "● Ask before receiving", "Save to", "Each computer keeps a copy.", "Review"} {
 				if !strings.Contains(view, label) {
 					t.Fatalf("missing %s at %d × %d\n%s", label, width, height, view)
 				}

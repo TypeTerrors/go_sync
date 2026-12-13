@@ -7,45 +7,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-func (w *wizard) diagram() []string {
-	// Offsets show the verified prefixes available at successive hops.
-	progress := func(delay int) string {
-		count := max(0, min(12, w.frame-delay))
-		if w.static {
-			count = 12 - delay
-		}
-		return paint(mint, strings.Repeat("▰", count)) + paint(track, strings.Repeat("▱", 12-count))
-	}
-	pulse := func(delay int) string {
-		chars := []rune("──────")
-		if !w.static {
-			chars[(w.frame+6-delay)%6] = '●'
-		}
-		return paint(accent, string(chars)+"→")
-	}
-	switch w.plan().Preset {
-	case Solo:
-		return []string{strong(sky, "  Link or search result"), "", "     " + pulse(0) + "  " + progress(0), "",
-			strong(mint, "  This computer"), "  Local downloads", "", dim("  No GoSync sharing")}
-	case Cascade:
-		return []string{strong(sky, "  Origin for this download"), "  " + progress(0),
-			dim("  ├") + pulse(1) + strong(mint, " NAS → Movies"), "  " + dim("│") + "  " + progress(2),
-			dim("  │   └") + pulse(3) + strong(mint, " Mini → TV"), "  " + dim("│") + "      " + progress(5),
-			dim("  └") + pulse(1) + strong(sky, " Desk → Inbox"), "     " + progress(3),
-			"", dim("  Verified chunks can relay.")}
-	default:
-		action := []string{"Create", "Edit", "Rename", "Delete"}[w.frame/6]
-		if w.static {
-			action = "Edits"
-		}
-		return []string{strong(sky, "  Laptop") + "    " + hot(action),
-			"     ⇅       " + progress(0),
-			strong(mint, "  Desktop") + "   ⇄   " + strong(sky, "Server"),
-			"     " + progress(2),
-			"", dim("  Any device can edit."), dim("  Deletions sync too."), "", hot("  Keep a separate backup.")}
-	}
-}
-
 // Shorten the command on the saved screen without treating characters in
 // a configured directory as shell syntax, including spaces and quotes.
 func setupArgument(path string) string {
@@ -205,7 +166,7 @@ func (f field) line(p *SetupPlan, focused bool, width int) string {
 	if value == "" {
 		value = "Choose…"
 	}
-	return selectLine(mark+pad(f.name, 12)+clean(value, width-15), focused, width)
+	return selectLine(mark+pad(f.name, 12)+clean(value, width-14), focused, width)
 }
 
 // The smallest Cascade form needs one introduction, two questions and
@@ -214,7 +175,7 @@ func (w *wizard) form(rows []field, width, height int) []string {
 	descriptions := [...]string{
 		"Use this computer only. Download a file and keep it here.",
 		"Automatically share new downloads.",
-		"Create, edit, rename or delete a file. Trusted peers keep the folder in sync.",
+		"Create, edit, rename or delete a file. Changes sync across trusted computers.",
 	}
 	cascade := w.plan().Preset == Cascade
 	var lines []string
@@ -295,36 +256,28 @@ func (w *wizard) View() string {
 		panel = max(36, panel+1)
 	}
 	body := l[4 : height-4]
-	a, b := make([]string, len(body)), make([]string, len(body))
+	a := make([]string, len(body))
 	rows := w.fields()
 	used := copy(a, w.form(rows, panel, len(body)))
-	gap := 0
-	if len(body) >= 14 {
-		gap = 1
-	}
-	b[gap] = dim("  HOW FILES MOVE   ·   Example")
-	copy(b[gap+1:], w.diagram())
+	b := w.diagram(width-7-panel, len(body))
 	if len(body) >= 17 && used <= len(body)-4 {
 		i := len(body) - 4
-		a[i], b[i] = rule(panel-1), "  "+rule(panel-3)
-		switch w.tab {
-		case 0:
+		a[i] = rule(panel - 1)
+		switch w.plan().Preset {
+		case Solo:
 			a[i+1], a[i+2] = strong(mint, "Local only"), dim("GoSync discovery is off.")
-			b[i+1], b[i+2] = strong(sky, "  One copy"), dim("  Removing it deletes your copy.")
-		case 1:
-			a[i+1], a[i+2] = strong(mint, "One origin per download"), dim("Any computer can start the next one.")
-			b[i+1], b[i+2] = strong(sky, "  After verification"), dim("  Deleting here keeps their copies.")
-		case 2:
-			a[i+1], a[i+2] = strong(mint, "Trusted peers"), dim("One private identity per device.")
-			b[i+1], b[i+2] = strong(sky, "  Example"), dim("  Continue a project on any peer.")
+		case Cascade:
+			a[i+1], a[i+2] = strong(mint, "Start on any computer"), dim("Others can share verified parts.")
+		case FolderSync:
+			a[i+1], a[i+2] = strong(mint, "Trusted computers"), dim("One private identity per device.")
 		}
 	}
 	for i := range body {
-		body[i] = "  " + pad(a[i], panel) + " " + paint(lineColor, "│") + " " + b[i]
+		body[i] = "  " + pad(a[i], panel) + " " + paint(lineColor, "│") + "  " + b[i]
 	}
 	active := rows[w.row]
 	l[height-4] = dim("  " + active.hint)
-	motion := "Pause motion"
+	motion := "Stop motion"
 	if w.static {
 		motion = "Static · animate"
 	}

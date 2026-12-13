@@ -100,7 +100,7 @@ func (w *wizard) fields() []field {
 	p := w.plan()
 	switch p.Preset {
 	case Solo:
-		return []field{{"Save to", p.Folder, "Use a dedicated local folder. No GoSync peers."}}
+		return []field{{"Save to", p.Folder, "Choose a folder on this computer for your downloads."}}
 	case Cascade:
 		rows := []field{
 			{participants, OpenLAN, "Open LAN needs no invitation. Trust every connected LAN."},
@@ -120,11 +120,15 @@ func (w *wizard) fields() []field {
 				rows = append(rows, field{"Invitation", p.Identity, "Use the identity directory issued to this computer."})
 			}
 		}
+		saveHint := "Save downloads and incoming copies in this folder."
+		if p.Receive == "" {
+			saveHint = "Save downloads here. This computer skips incoming copies."
+		}
 		return append(rows,
 			field{behavior, "automatic", "A service accepts copies even after the terminal closes."},
 			field{behavior, "", "Send while this terminal is open. Skip incoming copies."},
 			field{behavior, "manual", "A service waits for your approval before receiving each job."},
-			field{"Save to", p.Folder, "Your local downloads and default inbox."})
+			field{"Save to", p.Folder, saveHint})
 	default:
 		rows := []field{{"Group", p.Trust, "Create a private group or join with your own identity."},
 			{"Sync folder", p.Folder, "Choose a dedicated folder outside private state."},
@@ -236,7 +240,7 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if v.w == w {
 			w.ticking = false
 			if !w.static {
-				w.frame = (w.frame + 1) % 24
+				w.frame = (w.frame + 1) % diagramFrames
 				return w, w.Init()
 			}
 		}

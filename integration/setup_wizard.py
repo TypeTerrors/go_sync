@@ -65,13 +65,14 @@ def preview_and_solo(binary):
         with lab.terminal(name, "--setup", cols=72, rows=20) as ui:
             ui.wait("Use this computer only")
             no_peer(lab, name, ui)
-            press(ui, RIGHT, "NAS → Movies")
-            assert "Mini → TV" in ui.text() and "● Everyone on my LAN" in ui.text()
+            press(ui, RIGHT, "Desktop PC")
+            assert "Laptop" in ui.text() and "● Everyone on my LAN" in ui.text()
+            assert "Each computer keeps a copy." in ui.text()
             assert "● Send and receive automatically" in ui.text()
             before = ui.text()
             ui.wait(lambda screen: screen != before)
             press(ui, RIGHT, "Deletions sync too")
-            press(ui, LEFT, "Origin for this download")
+            press(ui, LEFT, "Each computer keeps a copy.")
             press(ui, "\r", "Apply Open LAN")
             assert "automatically accept files" in ui.text()
             no_peer(lab, name, ui)
@@ -105,7 +106,7 @@ def preview_and_solo(binary):
             assert Path(lab.downloads(name, "list")["folder"]) == expected
             press(ui, F2 + "4", "Setup wizard")
             press(ui, UP + "\r", "Use this computer only")
-            press(ui, "2", "NAS → Movies")
+            press(ui, "2", "Desktop PC")
             press(ui, ESC, "Settings   /   This device")
             assert not list(lab.profile(name).parent.glob("profile-*"))
             press(ui, "\r", "Use this computer only")
@@ -326,7 +327,7 @@ def loopback_cascade(binary):
             # launching, then supply explicit invitation and network flags.
             with lab.terminal(name, "--setup") as ui:
                 ui.wait("Setup wizard")
-                press(ui, "2", "NAS → Movies")
+                press(ui, "2", "Desktop PC")
                 press(ui, DOWN * 2 + " ", "Create a group")
                 if name == "Vault":
                     press(ui, DOWN + " ", "Join a group")
