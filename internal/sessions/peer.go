@@ -364,6 +364,14 @@ func runData(ctx context.Context, cleanup func(), run func() error) error {
 	case err := <-result:
 		return err
 	case <-ctx.Done():
-		return ctx.Err()
+		// Cleanup cancels ctx after queuing the result. If both cases are
+		// ready, preserve the completed RPC's status. Never wait for a
+		// stalled delegate when cancellation came from the session.
+		select {
+		case err := <-result:
+			return err
+		default:
+			return ctx.Err()
+		}
 	}
 }
