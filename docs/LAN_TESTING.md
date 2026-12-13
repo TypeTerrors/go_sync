@@ -122,6 +122,8 @@ python3 integration/compose_plex.py "$image" --reader ubuntu:24.04
 python3 integration/plex_delivery.py "$cli" "$image" "$plex"
 ```
 
+To test an upgrade during the interruption, add `--upgrade-from "$previous_image"` to the second command. Use a trusted earlier local GoSync image with a different recorded commit and support for private Named LAN and destination grants. The earlier receiver gets only the internal test bridge. It may predate `--lan-interface`. At the first checkpoint the test kills that container and switches to the candidate image on the same binds. It must get a new container ID, keep the receiver identity and verified progress, and finish in the chosen library. This option is limited to the single-machine trial.
+
 The first check uses container loopback. It exercises an absent bind source, a different directory under the same name, grants, collision handling, recovery and a read-only library reader. The second uses an internal Docker network for a laptop and receiver. Both Plex delivery tests prepare a disposable Named LAN on loopback before exposing the service to the test network. They pass the random phrase through standard input and the hidden prompt. An unclaimed Plex server runs on loopback alone with read-only binds to empty test libraries. Each trial uses a private torrent with generated video.
 
 - Start the laptop first and discover the new service by mDNS. The single-machine trial scopes both download peers to `eth0` on the internal bridge. Select Movies and interrupt the receiver after both ends verify chunks. The restarted receiver must retain its identity and previously verified progress.

@@ -8,10 +8,30 @@ from unittest.mock import MagicMock, patch
 
 from peer_lab import Lab
 from peer_sources import SourceLab
-from plex_delivery import MOVIE, Pair, final_only
+from plex_delivery import MOVIE, Pair, final_only, upgrade_version
 
 
 class PrivateDelivery(unittest.TestCase):
+    def test_upgrade_is_confined_to_one_disposable_bridge(self):
+        old = "GoSync dev-prev (commit " + "a" * 40 + ")"
+        new = "GoSync dev-next (commit " + "b" * 40 + ")"
+        for network, iface in ((None, "eth0"), ("host", "en0"), ("private", None)):
+            with patch("plex_delivery.run") as run, self.assertRaises(ValueError):
+                upgrade_version("old", new, network, iface)
+            run.assert_not_called()
+        with patch("plex_delivery.run", return_value="false") as run, self.assertRaises(ValueError):
+            upgrade_version("old", new, "host", "eth0")
+        self.assertEqual(run.call_count, 1)
+        for bad in (new, "GoSync dev (commit unknown)", "other"):
+            with patch("plex_delivery.run", side_effect=["true", bad]), self.assertRaises(ValueError):
+                upgrade_version("old", new, "internal", "eth0")
+        with patch("plex_delivery.run", side_effect=["true", old]), self.assertRaises(ValueError):
+            upgrade_version("old", "GoSync dev (commit unknown)", "internal", "eth0")
+        with patch("plex_delivery.run", side_effect=["true", old]) as run:
+            self.assertEqual(upgrade_version("old", new, "internal", "eth0"), old)
+        self.assertIn("--network=none", run.call_args.args)
+        self.assertIn("--pull=never", run.call_args.args)
+
     @unittest.skipUnless(sys.platform == "linux", "Linux receiver filesystem events")
     def test_detects_visible_partial_between_scans(self):
         with tempfile.TemporaryDirectory() as tmp:

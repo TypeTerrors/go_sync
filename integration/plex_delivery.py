@@ -10,6 +10,7 @@ import ctypes
 import hashlib
 import json
 import os
+import re
 import secrets
 import select
 import signal
@@ -40,6 +41,23 @@ def run(*args, check=True, **opts):
 
 def bind(path, target, ro=False):
     return ["--mount", f"type=bind,src={path},dst={target}" + (",readonly" if ro else "")]
+
+
+def upgrade_version(previous, current, network, interface):
+    """An earlier receiver may predate the interface flag. Never use it on the host LAN."""
+    if not previous or previous.startswith("-") or not network or interface != "eth0":
+        raise ValueError("upgrades require a trusted image on the single private eth0 bridge")
+    if run("docker", "network", "inspect", "-f", "{{.Internal}}", network) != "true":
+        raise ValueError("refusing an upgrade on a non-internal network")
+    version = run(
+        "docker", "run", "--rm", "--network=none", "--pull=never", "--cap-drop=ALL",
+        "--read-only", "--security-opt=no-new-privileges", previous, "--version",
+    )
+    release = re.compile(r"GoSync [^\n]+ \(commit ([a-f0-9]{40})\)")
+    before, after = release.fullmatch(version), release.fullmatch(current)
+    if not before or not after or before[1] == after[1]:
+        raise ValueError("choose a previous GoSync image with a distinct, recorded revision")
+    return version
 
 
 @contextmanager
@@ -266,6 +284,10 @@ class Pair:
         root = self.root
         self.origin_interface = args.origin_interface
         self.receiver_interface = args.receiver_interface
+        previous = getattr(args, "upgrade_from", None)
+        self.previous_version = None
+        if previous is not None:
+            self.previous_version = upgrade_version(previous, self.origin_version(), network, self.receiver_interface)
         self.origin_flags = ["--lan-interface=" + self.origin_interface] if self.origin_interface else []
         # Initialize the disposable bind on loopback before the service has
         # any LAN access. Keep the random phrase off argv and out of Compose.
@@ -277,7 +299,7 @@ class Pair:
             "docker", "run", "--rm", "-i", "--pull=never", "--network=none",
             "--user", USER, "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
             "--tmpfs", "/tmp:rw,size=32m,mode=1777", "-e", "HOME=/config", "-e", "XDG_CONFIG_HOME=/config",
-            *bind(root / "profile", "/config"), args.image,
+            *bind(root / "profile", "/config"), previous or args.image,
             "--service", "--profile", self.receiver_profile, "--network", "-", "--json",
             input=self.phrase + "\n",
         )
@@ -316,8 +338,6 @@ class Pair:
             )
         )
         service = config["services"]["downloads"]
-        if self.receiver_interface:
-            service["command"].append("--lan-interface=" + self.receiver_interface)
         # The one-machine trial needs a private bridge. On an isolated
         # two-machine LAN keep the shipped network and restart policy.
         if network is not None:
@@ -326,7 +346,16 @@ class Pair:
             assert service["network_mode"] == "host" and service["restart"] == "unless-stopped"
         service.pop("build")
         self.file = root / "lab.json"
-        self.file.write_text(json.dumps(config))
+        if previous:
+            # Only the migration fixture can use an older, single-link receiver.
+            service["image"] = previous
+            self.file.write_text(json.dumps(config))
+            service["image"] = args.image
+        if self.receiver_interface:
+            service["command"].append("--lan-interface=" + self.receiver_interface)
+        self.candidate = json.dumps(config)
+        if not previous:
+            self.file.write_text(self.candidate)
         self.compose = ["docker", "compose", "--env-file", "/dev/null", "-p", self.name, "-f", self.file]
         stack.callback(run, *self.compose, "down", "-t", "3", check=False)
 
@@ -339,13 +368,17 @@ class Pair:
         state = until("service start", lambda: self.status(self.receiver).get("downloads"))
         check = self.status(self.receiver)
         assert check["lan"] == "named" and check["role"] == "service"
-        assert check.get("lan_interface") == self.receiver_interface
-        if self.receiver_interface:
+        if self.previous_version:
+            links = run("docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", self.receiver)
+            assert set(json.loads(links)) == {self.name}
+        else:
+            assert check.get("lan_interface") == self.receiver_interface
+        if self.receiver_interface and not self.previous_version:
             assert check["lan_address"]
         assert state["folder"] == "/downloads"
         self.rid = state["device"]["id"]
         receiver = run("docker", "exec", self.receiver, "/gosync", "--version")
-        assert self.origin_version() == receiver
+        assert receiver == (self.previous_version or self.origin_version())
         print("Receiver started", receiver)
 
     def origin_version(self):
@@ -528,9 +561,17 @@ class Pair:
             )
             if interrupt:
                 previous = self.rid
+                container_id = self.receiver
+                upgrading = self.previous_version is not None
                 run("docker", "kill", self.receiver)
+                if upgrading:
+                    self.file.write_text(self.candidate)
+                    self.previous_version = None
                 self.start()
                 assert self.rid == previous
+                if upgrading:
+                    assert self.receiver != container_id
+                    print("PASS · new receiver image and container, existing private profile and identity")
                 job, checkpoint = until("receiver checkpoint", lambda: self.progress(self.receiver, jid, rbytes), 30)
                 assert checkpoint < data["bytes"] and job["state"] != "complete" and not any(repo.iterdir())
                 print(f"PASS · receiver retained identity and at least {rbytes} bytes after interruption")
@@ -657,6 +698,8 @@ def trial(parser, pair):
     parser.add_argument("image", help="Matching local GoSync service image")
     parser.add_argument("plex_image", help="Local official Plex image. Prefer a pinned image digest")
     default = "eth0" if pair is Pair else None
+    if pair is Pair:
+        parser.add_argument("--upgrade-from", help="Trusted previous local receiver image for the first checkpoint")
     parser.add_argument("--receiver-interface", default=default, help="Receiver's exact Named LAN interface")
     parser.add_argument("--origin-interface", default=default, help="Origin's exact Named LAN interface")
     parser.add_argument(
