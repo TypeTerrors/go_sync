@@ -198,6 +198,34 @@ GitHub references: [merged PR events](https://docs.github.com/en/actions/referen
 [token-trigger behavior](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow),
 and the [release API](https://docs.github.com/en/rest/releases/releases).
 
+### Rebuild the Linux receiver archives
+
+Use a clean checkout of the application commit, Docker Buildx with timestamp rewriting, Bash and GNU gzip. Run this in a disposable build environment. It exports two local archives without starting a service or publishing an image.
+
+```bash
+set -euo pipefail
+test -z "$(git status --porcelain)"
+commit=$(git rev-parse HEAD)
+epoch=$(git show -s --format=%ct)
+output=$(mktemp -d)
+echo "$output"
+for arch in arm64 amd64
+do
+  file="$output/gosync-downloads-linux-$arch.tar"
+  tag="gosync-downloads:$(git rev-parse --short=12 HEAD)-$arch"
+  docker buildx build --progress=plain --no-cache --provenance=false \
+    --platform "linux/$arch" --build-arg "SOURCE_DATE_EPOCH=$epoch" \
+    --build-arg "GOSYNC_COMMIT=$commit" --tag "$tag" \
+    --output "type=docker,rewrite-timestamp=true,dest=$file" .
+  gzip -n -6 "$file"
+done
+(cd "$output" && sha256sum *.tar.gz > SHA256SUMS)
+```
+
+Compare the two `SHA256SUMS` files from separate clean builds. Record the resolved `golang:1.25` digest from the plain log, the builder platform, Buildx and engine versions. A floating base tag can change between builds.
+
+Keep `--no-cache` for the comparison. BuildKit caps newer layer timestamps at the commit time. It can retain older directory timestamps from cached layers. In the [receiver trial](results/OVERNIGHT.md#packaging-and-coverage-limits), that changed the archive digest even though the executable and CA file matched.
+
 ### Rehearse an Ubuntu upgrade
 
 On each target architecture use two trusted, locally built desktop packages in increasing version order. Use an unprivileged account with Python 3.10 or later and the desktop runtime dependencies already available.

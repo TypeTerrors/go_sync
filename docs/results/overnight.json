@@ -1,0 +1,126 @@
+{
+  "application_commit": "2a91d910387ef525d2900da1da4470dde9d859b4",
+  "validation_harness_commit": "fa25a448760e16c57fa6564b3d86daefac293ce9",
+  "date_utc": "2026-12-13",
+  "scope": "Synthetic data, private test groups, Linux ARM64 and emulated x86-64. Single observations, with prebooted guests. Separate Mac checks used an earlier build and a test-only discovery overlay.",
+  "artifact_sha256": {
+    "GoSync-linux-amd64.zip": "ec3aa50a3b21771c06dd37283cd37f16e2322907e96f2d76f589717a26c8e8d6",
+    "GoSync-linux-arm64.zip": "8c40769c4fe9fe7bf0b411762ad31b99d20fc991e17cb69fef5843864e2ea748",
+    "GoSync-macos-amd64.zip": "aa792703b994a3f762192c5303f5838ac32bfb202210e7ec5b70e53283f84a88",
+    "GoSync-macos-arm64.zip": "2cb89203d7ddd486c5e946fc894522d9460b7cdcbee8e8776804f94d1faf770d",
+    "GoSync-windows-amd64.zip": "7ed9e1143b73d180cc7fa2d8bc85f0bc7a427ced70d78c729499e137d109ca17",
+    "GoSync-windows-arm64.zip": "a1831bacec6e7cfc60e5ff9299320e990110e15ce563c5790d8ca6978bb70f55",
+    "gosync-desktop-linux-amd64.deb": "56d65f4679eb2d8ed98169609abe6231f30570cabf3fc51fe097ecefe84e1acd",
+    "gosync-desktop-linux-arm64.deb": "b83e28dd8182447c23f36544094e0d9db17c467c03d75cba22d0f62fb0019a22",
+    "gosync-downloads-linux-amd64.tar.gz": "d55ea609c3a849db38cf590900ab18f62db7aeff5690ed2b390a18ebfb8dfec5",
+    "gosync-downloads-linux-arm64.tar.gz": "5bb856acbc1a09bdc86fbd65cfadfbe0ff4592e40525d0854cba2c9f192d0c88",
+    "gosync-walkthroughs.zip": "8e309cddf8bede1914e06d889698f5f33497026b11b9a2b004d47f765d68aa85"
+  },
+  "docker_build": {
+    "build_platform": "linux/arm64",
+    "engine": "29.2.1",
+    "buildx": "0.31.1",
+    "base": "golang:1.25@sha256:699337d620559a59b4a2bb298ad59611e535d2ee755a34cf2d2a98f37578dc80",
+    "go": "1.25.14",
+    "source_date_epoch": 1797139492,
+    "matching_no_cache_builds_per_architecture": 2
+  },
+  "solo": {
+    "application_commit": "ed058d0a527b5f3acb835d7164a1df0a6193ca4f",
+    "paused_jobs_after_repeat": 1,
+    "repaired_files_verified": 30
+  },
+  "named_lan": {
+    "eligible_interfaces": 14,
+    "rediscovery_after_restart_seconds": {
+      "candidate_ipv4": 1.138,
+      "candidate_ipv6_ula": 1.133,
+      "prior_receiver_ipv4": 1.12
+    },
+    "prior_receiver_commit": "22c13065807f3eae959a5bd94eb5647fa58db0c1",
+    "bytes_per_copy": 8388925,
+    "verified_copies_per_run": 2,
+    "results_after_relay_restart": {
+      "verified_copies": 20,
+      "origins": 2,
+      "hosts": 10
+    }
+  },
+  "delivery": {
+    "arm64_receiver_upgrade_from": "22c13065807f3eae959a5bd94eb5647fa58db0c1",
+    "linux_arm64_docker_upgrade": {
+      "Movies": {
+        "bytes": 11470407,
+        "origin_verified_before_pause": 2097152,
+        "receiver_verified_before_pause": 2097152,
+        "partial_items_indexed": 0,
+        "final_items_indexed": 1,
+        "signed_receipt": true,
+        "sha256": "c9984d11ddfec7403fcc8424ef63a88611dedd34573cf6703efef70cabd7846a"
+      },
+      "TV Shows": {
+        "bytes": 11939403,
+        "origin_verified_before_pause": 1048576,
+        "receiver_verified_before_pause": 1048576,
+        "partial_items_indexed": 0,
+        "final_items_indexed": 1,
+        "signed_receipt": true,
+        "sha256": "9e65aac6ccb390609bcbafe578e896f0e1b845e7a60b44802efae7dba97529c4"
+      }
+    },
+    "linux_arm64_origin_to_emulated_x86_64_docker": {
+      "Movies": {
+        "bytes": 11467247,
+        "origin_verified_before_pause": 3145728,
+        "receiver_verified_before_pause": 3145728,
+        "partial_items_indexed": 0,
+        "final_items_indexed": 1,
+        "signed_receipt": true,
+        "sha256": "1cc81fdbac758587dc068c97cdb0abdcba4f10b52c4c3e0ae20a18087471afa9"
+      },
+      "TV Shows": {
+        "bytes": 11935067,
+        "origin_verified_before_pause": 4194304,
+        "receiver_verified_before_pause": 1048576,
+        "partial_items_indexed": 0,
+        "final_items_indexed": 1,
+        "signed_receipt": true,
+        "sha256": "7e02c9de6fb6fc5beb6a842ec2d2009732676d51cf86e55a696b4c6e224dae81"
+      }
+    }
+  },
+  "project": {
+    "application_commit": "ed058d0a527b5f3acb835d7164a1df0a6193ca4f",
+    "checks_with_mdns": 11,
+    "checks_with_explicit_addresses": 11,
+    "filesystems": [
+      "ext4",
+      "case-folded ext4"
+    ]
+  },
+  "encrypted_recovery": {
+    "alert_exit_codes": {
+      "damaged": 1,
+      "future": 1,
+      "missed": 1,
+      "unavailable": 1
+    },
+    "backup_seconds": 2.503,
+    "both_ready_seconds": 40.286,
+    "build": "GoSync dev-2a91d9 (commit 2a91d910387ef525d2900da1da4470dde9d859b4)",
+    "bytes": 268524667,
+    "file_count": 10,
+    "first_ready_seconds": 9.858,
+    "payload_bytes": 268435456,
+    "payload_sha256": "486cc817b95d853d3c357ff283b204c0144bd255e73fe2deb1389493b257e3c0",
+    "point": "2026-12-13T05:26:08Z",
+    "point_age_seconds": 11.072,
+    "sha256": "f581225567c58e03637450a28fee9c743abf67eca4d3046d22647e491f43877e"
+  },
+  "coverage_limits": [
+    "Physical Mac with stock discovery and Mac-to-Plex remain unverified.",
+    "Recovery timings exclude guest provisioning and boot.",
+    "Local error signals only. No offsite storage or real alerts.",
+    "No eight-hour or overnight reconnect result."
+  ]
+}
