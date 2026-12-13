@@ -73,3 +73,34 @@ func TestFolderChoiceCannotChangeRecipients(t *testing.T) {
 		t.Fatal("an explicit folder matching the preference was dropped", r)
 	}
 }
+
+func TestOnlyAllRowCanRemoveTheLastTarget(t *testing.T) {
+	m := reference(t)
+	m.width, m.height = 72, 20
+	m.snap.Peers = []dm.Peer{
+		{ID: "one", Name: "One", Online: true, Mode: "automatic", Destinations: true},
+		{ID: "two", Name: "Two"},
+	}
+	m.snap.Preferences = nil
+	m.editNextTargets()
+	m.targetKey("down")
+	m.targetKey(" ")
+	m.targetKey(" ")
+	if !m.targetDraft["one"] || !strings.Contains(ansi.Strip(m.View()), "select All eligible devices above") {
+		t.Fatal("toggling the only receiver widened the next download", m.View())
+	}
+	m.targetKey("down")
+	m.targetKey(" ")
+	m.targetKey("up")
+	m.targetKey(" ")
+	if m.targetDraft["one"] || !m.targetDraft["two"] {
+		t.Fatal("unable to replace the sole receiver")
+	}
+	m.targetKey("up")
+	m.targetKey(" ")
+	m.targetKey("down")
+	m.targetKey("down")
+	if len(m.targetDraft) != 0 || !strings.Contains(ansi.Strip(m.View()), "reconnect to request") {
+		t.Fatal("the All row should preserve offline guidance", m.View())
+	}
+}

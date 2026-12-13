@@ -74,6 +74,10 @@ def selected(binary):
             for name, label in chosen.items():
                 key(ui, DOWN, ids[name])
                 key(ui, " ")
+                if name == "Mini":
+                    # A repeated Space must not re-enable every current and future peer.
+                    key(ui, " ", "select All eligible devices above")
+                    assert "[ ]  Studio" in ui.text()
                 key(ui, RIGHT, "Series")
                 assert "Unshared" not in ui.text() and "private-folder" not in ui.text()
                 for _ in range(list(books[name]).index(label) + 1):

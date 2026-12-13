@@ -85,7 +85,11 @@ func (w *wizard) fields() []field {
 		return []field{{"Save to", p.Folder, "Use a dedicated local folder. No GoSync peers."}}
 	case Cascade:
 		start := map[string]string{"": "Send only", "automatic": "Receive automatically", "manual": "Ask before receiving"}[p.Receive]
-		rows := []field{{"This device", start, "A receiving service stays on after the terminal closes."},
+		hint := "Send new downloads while this terminal is open. Skip incoming copies."
+		if p.Receive != "" {
+			hint = "A receiving service stays on after the terminal closes."
+		}
+		rows := []field{{"This device", start, hint},
 			{"Trust", p.Trust, "Use a strong shared phrase or a private invitation."}}
 		switch p.Trust {
 		case NamedLAN:

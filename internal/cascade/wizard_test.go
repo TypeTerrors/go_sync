@@ -58,6 +58,12 @@ func TestSetupWizardPreview(t *testing.T) {
 	if w.plan().Preset != Cascade {
 		t.Fatal("previous did not select Cascade")
 	}
+	for _, hint := range []string{"Skip incoming copies", "service stays on", "service stays on"} {
+		if !strings.Contains(ansi.Strip(w.View()), hint) {
+			t.Fatal("wrong help for the selected role", w.View())
+		}
+		wizardKey(w, " ")
+	}
 	wizardKey(w, "enter")
 	if w.review || !strings.Contains(w.View(), "private phrase") {
 		t.Fatal("empty phrase permitted")

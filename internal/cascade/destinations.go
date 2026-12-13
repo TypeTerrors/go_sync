@@ -108,7 +108,11 @@ func (m *model) targetKey(key string) tea.Cmd {
 		}
 		id := list[m.targetRow-1].ID
 		if m.targetDraft[id] {
-			delete(m.targetDraft, id)
+			// Empty means every eligible device, including future arrivals.
+			// Only an explicit choice on the All row can broaden the set.
+			if len(m.targetDraft) > 1 {
+				delete(m.targetDraft, id)
+			}
 		} else {
 			m.targetDraft[id] = true
 		}
@@ -338,12 +342,16 @@ func (m model) targetScreen(body []string) {
 	if m.targetRow > 0 && m.targetRow <= len(list) {
 		p := list[m.targetRow-1]
 		body[n-3] = dim("  " + clean(p.Name, 22) + "   ·   " + clean(p.ID, w-33))
-		body[n-2] = dim("  " + cmp.Or(whyDefault(p), "→ Choose a location without changing the receiver list"))
-		if !all && !m.targetDraft[p.ID] {
-			body[n-2] = dim("  Press Space to include this receiver before choosing its folder.")
-		} else if all {
-			body[n-2] = dim("  Space selects only this device. → keeps all receivers included.")
+		hint := whyDefault(p)
+		switch {
+		case !all && !m.targetDraft[p.ID]:
+			hint = "Press Space to include this receiver before choosing its folder."
+		case hint == "" && all:
+			hint = "Space selects only this device. → keeps all receivers included."
+		case hint == "" && len(m.targetDraft) == 1:
+			hint = "Add another receiver first, or select All eligible devices above."
 		}
+		body[n-2] = dim("  " + cmp.Or(hint, "→ Choose a location without changing the receiver list"))
 	}
 }
 
