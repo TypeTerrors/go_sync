@@ -130,13 +130,23 @@ func openDesktop(ctx context.Context, o downloadOptions) error {
 			args = []string{key, abs}
 		}
 	}
-	cmd := exec.Command(path, args...)
-	cmd.Stderr = os.Stderr
-	detachHost(cmd)
+	cmd := desktopCommand(path, args, os.Stderr)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
 	return cmd.Process.Release()
+}
+
+func desktopCommand(path string, args []string, stderr *os.File) *exec.Cmd {
+	cmd := exec.Command(path, args...)
+	// A detached tray can outlive its launcher by days. Keep terminal and
+	// log-file diagnostics, but let callers collecting output reach EOF as
+	// soon as the launcher exits, even when stderr shares stdout's pipe.
+	if info, err := stderr.Stat(); err == nil && info.Mode()&(os.ModeNamedPipe|os.ModeSocket) == 0 {
+		cmd.Stderr = stderr
+	}
+	detachHost(cmd)
+	return cmd
 }
 
 func (p downloadProfile) savedOptions() (map[string]string, error) {

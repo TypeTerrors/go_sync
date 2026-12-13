@@ -11,7 +11,7 @@
   "cmd/server/downloads.go": "ddcdd304892c51d2d5c666389cf0e951f06f36a47dafeb4e079e777c024e17cd",
   "cmd/server/main.go": "f8820ef321aeaa0bfba6c2bc27d0de9d7cbefbe98dae686f608d792fa731ca16",
   "cmd/server/operations.go": "00018c8becc8d5c4809e31643d274c6016b6e1f8bc3d76902c4d41bca4b81515",
-  "cmd/server/peer.go": "e7f4533a5d3f4dff906403da9091232ae61ddb37669a94ee7775b033d37a65e6",
+  "cmd/server/peer.go": "09485cbb1e0c3e7ce8e88a2d6365a69ede9fccb9e7e1b44450ea88490ee7443d",
   "cmd/server/peer_admin.go": "b2a68622656f80144b6db556bf92bcc445db779509a553738e5b9e1578d6bf40",
   "cmd/server/peer_service.go": "c1e83cd1d90f303325ded702ecd021b75402f80415dbc325efa833ee6e81a2c1",
   "cmd/server/peer_service_other.go": "631d21b8a2c31e5ce42c9f65714bc29e95a1aa717bcb8a3a2ca5030938b30d57",
