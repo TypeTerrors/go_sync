@@ -50,6 +50,8 @@ def upgrade(base, packages):
     cli = root / "usr/bin/gosync"
     docs = root / "usr/share/doc/gosync-desktop"
     invite = base / "invitation"
+    config = base / "workspace.json"
+    previous_workspace = None
     print("Using a temporary dpkg root. No dependency resolution, triggers or service startup.")
     for i, (pkg, (version, revision)) in enumerate(zip(packages, versions, strict=True)):
         # The temporary database deliberately has no OS packages. Running
@@ -77,31 +79,33 @@ def upgrade(base, packages):
             assert binary.resolve(strict=True) == root / "usr/lib/gosync" / name
             assert revision in run(binary, "--version")
         assert json.loads((docs / "build-info.json").read_text())["commit"] == revision
-        assert (docs / "Walkthroughs.html").stat().st_size
-        if i == 0:
-            run(
-                cli,
-                "downloads",
-                "invite",
-                "--profile",
-                base / "one",
-                "--name",
-                "Lab",
-                "--out",
-                invite,
-            )
+        if i == 0 and not (docs / "Walkthroughs.html").exists():
+            # A pre-download release shipped Markdown and private workspaces.
+            # Never accept missing HTML for a modern package or the candidate.
+            help_text = subprocess.check_output([cli, "--help"], stderr=subprocess.STDOUT, text=True, timeout=15)
+            commands = next(line for line in help_text.splitlines() if line.startswith("Commands:"))
+            assert "init" in commands and "downloads" not in commands
+            assert (docs / "INSTALLING.md").stat().st_size
+            (base / "shared").mkdir()
+            run(cli, "trust", "init", "--out", base / "ca")
+            run(cli, "trust", "issue", "--authority", base / "ca", "--name", "Lab", "--out", base / "identity")
+            run(cli, "init", "--config", config, "--sync-folder", base / "shared",
+                "--identity", base / "identity", "--receive-mode", "off")
+            previous_workspace = json.loads(run(cli, "config", "--config", config))
+            assert previous_workspace["insecure"] is False and previous_workspace["receive_mode"] == "off"
         else:
-            run(
-                cli,
-                "downloads",
-                "join",
-                "--profile",
-                base / "two",
-                "--identity",
-                invite,
-            )
+            assert (docs / "Walkthroughs.html").stat().st_size
+            if i == 0:
+                run(cli, "downloads", "invite", "--profile", base / "one", "--name", "Lab", "--out", invite)
+            elif previous_workspace is not None:
+                assert json.loads(run(cli, "config", "--config", config)) == previous_workspace
+            else:
+                run(cli, "downloads", "join", "--profile", base / "two", "--identity", invite)
         print(f"PASS · {arch} {state}, CLI and tray identify {revision[:12]}")
-    print("PASS · the updated CLI accepted the earlier private invitation without starting a service")
+    if previous_workspace is not None:
+        print("PASS · the updated CLI read the earlier private workspace with unchanged settings")
+    else:
+        print("PASS · the updated CLI accepted the earlier private invitation without starting a service")
 
 
 if __name__ == "__main__":
