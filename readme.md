@@ -25,7 +25,7 @@ The computer starting this download is its **origin**. A fresh terminal alone ru
 | [Cascade](docs/SETUP.md#cascade) | Share downloads automatically on your LAN, with a shared password or by invitation. Each computer keeps its finished copy. |
 | [Folder Sync](docs/walkthroughs/startup.md#a37) | Keep a shared folder up to date across trusted devices. Later edits, renames and deletions travel too. |
 
-[![The Cascade wizard shows who can join and how this computer receives files. Select to play.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
+[![Cascade sends Guide.pdf to a laptop and a desktop PC while this computer downloads it. Select to compare all three presets.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
 
 ### 1. Download a torrent here
 
@@ -43,7 +43,7 @@ Leave **Solo** selected, press **Enter** to review and **a** to apply. On a fres
 
 ### 2. Send a copy while the torrent downloads
 
-For example, run `gosync --service` on Mini and Studio, then `gosync` on your laptop. Start a torrent. The laptop fetches it once. Mini and Studio can receive verified chunks before the download finishes and relay them to each other. Each gets an independent copy. Start the next download on any of the three.
+To try the wizard’s example on a trusted LAN with fresh profiles, run `gosync --service` on a laptop and a desktop PC, then `gosync` on this computer. Start a download here. The laptop and desktop can receive verified parts of the file while it downloads and pass them on to each other. Each computer keeps an independent copy. You can start the next download on any of the three.
 
 The [**Cascade wizard**](docs/SETUP.md#cascade) separates two choices.
 
@@ -52,10 +52,10 @@ The [**Cascade wizard**](docs/SETUP.md#cascade) separates two choices.
 
 [![A torrent downloading on Atlas while Studio receives chunks. Select to play.](docs/media/walkthroughs/a33.png)](docs/media/walkthroughs/a33.gif)
 
-- **Skip folder selection** to use each receiver’s inbox. To remember a folder for future jobs, press **Ctrl+P**, highlight the peer, press **→** and choose an approved label with **Enter**.
-- **Route one download** with **u**. Use **Space** to select devices and **→** to pick one folder on each. You can send the same file to [**Mini → Movies** and **Studio → Series**](docs/walkthroughs/receiving.md#d44). Check the rows before pressing **Enter** to start.
+- **Skip folder selection** to use each computer’s default download folder, called **Default inbox** in GoSync. To remember a folder for future jobs, press **Ctrl+P**, highlight the computer, press **→** and choose an approved label with **Enter**.
+- **Route one download** with **u**. Use **Space** to select computers and **→** to pick a folder on each. [Check the computers and folders](docs/walkthroughs/receiving.md#d44) before pressing **Enter** to start.
 - **Check before leaving.** Press **Esc**, then **3** to see each copy. Use **Ctrl+C** for a fresh check. **Safe to disconnect** requires a signed confirmation from each explicit receiver. An unrestricted automatic job needs one confirmed service copy. Check the intended receiver before removing your local file.
-- **Come back tomorrow.** Deleting a standalone download on the laptop leaves completed remote copies in place. A new **Send only** session skips other devices’ downloads. On the receiver, `gosync` attaches to the service and closing the terminal leaves it running.
+- **Come back tomorrow.** Deleting a standalone download here leaves completed copies on the other computers in place. A new **Send only** session skips other devices’ downloads. On the receiver, `gosync` attaches to the service and closing the terminal leaves it running.
 
 [Watch a receiver join mid-download](docs/walkthroughs/startup.md#a31) · [Linux Docker service](docs/DOCKER.md) · [Use Plex’s existing bind mounts](docs/DOCKER.md#use-your-plex-libraries) · [Pick a destination](docs/walkthroughs/receiving.md#d41)
 
@@ -78,7 +78,7 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 | Task | What happens to the files |
 | --- | --- |
 | Download | The local path is visible in Search. **D** on a result or **Ctrl+D** on a pasted link chooses a different local folder. |
-| Send a copy | A receiver verifies chunks in its inbox, then moves the finished copy to the approved location. [Reset to Default inbox](docs/walkthroughs/receiving.md#d42) or [change a running transfer](docs/walkthroughs/receiving.md#d16). |
+| Send a copy | The receiving computer checks each part, then moves the finished copy to the approved folder. [Reset to Default inbox](docs/walkthroughs/receiving.md#d42) or [change a running transfer](docs/walkthroughs/receiving.md#d16). |
 | Sync a project | Each peer has its own local path. Peers share supported files and folders that pass the exclusion rules. |
 | Recover | A fresh directory holds the recovered files for review. No peer starts automatically. |
 

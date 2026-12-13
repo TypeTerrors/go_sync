@@ -212,7 +212,7 @@ def identity(lab, topic, title, ready, screen):
             c = Clip(lab.binary,topic,title,term,prerequisite="Use a new profile before choosing how to connect.")
             prompt(c,"gosync --setup","Open the optional wizard on a new profile.")
             c.press("Enter","Start with Solo. This is a preview.","Use this computer only")
-            c.press("→","Switch to Cascade. Open LAN needs no password or invite.","NAS → Movies")
+            c.press("→","Switch to Cascade. Open LAN needs no password or invite.","Desktop PC")
             c.press("↓ × 5","Highlight Ask before receiving.","› ○ Ask before receiving",input="\x1b[B"*5)
             c.press("Space","Require approval for incoming files. Sending stays automatic.","● Ask before receiving")
             c.press("Enter","Review who can receive your downloads. Nothing has started.","Apply Open LAN",ms=3200)
@@ -271,7 +271,7 @@ def identity(lab, topic, title, ready, screen):
         c=Clip(lab.binary,topic,title,term, prerequisite=prerequisite)
         c.show("Start","Review the three choices for this device.","Use this computer only")
         if topic=="A08":
-            c.press("2","Choose Cascade for independent copies on other computers.","NAS → Movies")
+            c.press("2","Choose Cascade for independent copies on other computers.","Desktop PC")
             c.press("↓ × 2","Highlight individually invited computers.","› ○ Individually",input="\x1b[B"*2)
             c.press("Space","Choose invitations. Keep Create a group on the first computer.","Create a group")
             c.press("↓ × 3","Highlight Send only for this temporary sender.","› ○ Send only",input="\x1b[B"*3)
@@ -298,7 +298,7 @@ def identity(lab, topic, title, ready, screen):
             c.press("3","Only the source appears in the transfer tree.","On this device")
             status=lab.command("Atlas","peer","status")
             assert status["local_only"] and not status["discovery"]
-            c.finish("The verified file is in the local inbox. This profile does not advertise or mirror downloads.")
+            c.finish("The verified file is in your download folder. This profile does not advertise or mirror downloads.")
 
 def profiles(lab, topic, title, ready, screen):
     from contextlib import contextmanager

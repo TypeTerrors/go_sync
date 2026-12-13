@@ -362,7 +362,7 @@ Run `gosync --setup` on a new profile.
 6. **d** · Start a local download. No receiver is required.
 7. **3** · Only the source appears in the transfer tree.
 
-The verified file is in the local inbox. This profile does not advertise or mirror downloads.
+The verified file is in your download folder. This profile does not advertise or mirror downloads.
 
 <a id="a12"></a>
 
@@ -1133,10 +1133,10 @@ On fresh profiles, `gosync --service` receives new downloads from `gosync` on a 
    gosync --setup
    ```
 
-2. **Enter** · Solo keeps each download on this computer.
-3. **→** · Cascade shares verified chunks as they arrive. No invite is required.
-4. **→** · Folder Sync keeps applying changes, including deletions.
-5. **m** · Pause the diagrams. Press m again to animate.
+2. **Enter** · Solo saves Guide.pdf on this computer only.
+3. **→** · The laptop and desktop get copies as this computer downloads.
+4. **→** · Add a file here. An edit on the other computer comes back.
+5. **m** · Use a still example. Press m again to animate.
 6. **←** · Choose who can join. Then choose how this computer receives files.
 7. **Enter** · Review Open LAN. Use it only if you trust every connected network.
 8. **q** · Leave without creating a profile.
@@ -1228,7 +1228,7 @@ Use `gosync --setup` on a fresh profile. For a private Named LAN, share one stro
 5. **Space** · Open the masked input.
 6. **Paste** · Use the same strong password on each computer.
 7. **Enter** · Keep the password in the draft.
-8. **Enter** · Check Named LAN, the inbox and the receiving service.
+8. **Enter** · Check Named LAN, the download folder and the receiving service.
 9. **a** · Apply and connect to the receiving service.
 
 The private service stays running when the terminal closes. Setup leaves login items unchanged. Choose **Send only** on a temporary sender and enter the same password. The shell prompt for `--network -` calls it a shared network phrase.

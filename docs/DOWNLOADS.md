@@ -16,7 +16,7 @@ Press [**F1**](walkthroughs/startup.md#a30) for an optional diagram of each work
 
 On the second computer, run [`gosync --service`](walkthroughs/startup.md#a06) or start the [Linux container](DOCKER.md). Start either computer first. A receiver can [join during a download](walkthroughs/startup.md#a31). Your **origin** is the computer that started this download. It uses the original link. The service can receive and relay verified chunks right away. [See both copies of one torrent](walkthroughs/startup.md#a33).
 
-**Ctrl+P** opens Peers from Search. The inbox works automatically. For a different final folder, select a receiver, press **→**, choose an [approved folder](walkthroughs/receiving.md#d41) and press **Enter**. Press **u** in Peers to restrict the next download to specific devices. In Downloads press **Esc**, then **3** for the transfer tree and [check delivery](#when-can-i-close-the-laptop).
+**Ctrl+P** opens Peers from Search. Each receiving computer uses its own download folder automatically. GoSync calls this folder **Default inbox**. For a different final folder, select a receiver, press **→**, choose an [approved folder](walkthroughs/receiving.md#d41) and press **Enter**. Press **u** in Peers to restrict the next download to specific devices. In Downloads press **Esc**, then **3** for the transfer tree and [check delivery](#when-can-i-close-the-laptop).
 
 **Send only** means your laptop skips downloads from other devices. **Connected to service** means a persistent service is already running and the terminal uses its receiving policy. Closing the terminal leaves that service running. [Check the roles](walkthroughs/startup.md#a29).
 

@@ -41,28 +41,28 @@ def compare(lab):
         )
         ui.send("\r", 0.1)
         ui.wait("Setup wizard")
-        c.motion("Enter", "Solo keeps each download on this computer.", 2.8)
+        c.motion("Enter", "Solo saves Guide.pdf on this computer only.", 2.8)
         ui.send("\x1b[C", 0.1)
-        ui.wait("NAS → Movies")
+        ui.wait("Desktop PC")
         c.motion(
             "→",
-            "Cascade shares verified chunks as they arrive. No invite is required.",
+            "The laptop and desktop get copies as this computer downloads.",
             5.0,
         )
         ui.send("\x1b[C", 0.1)
         ui.wait("Deletions sync too")
-        c.motion("→", "Folder Sync keeps applying changes, including deletions.", 3.6)
-        c.press("m", "Pause the diagrams. Press m again to animate.", "Static")
+        c.motion("→", "Add a file here. An edit on the other computer comes back.", 4.4)
+        c.press("m", "Use a still example. Press m again to animate.", "Static")
         c.press(
             "←",
             "Choose who can join. Then choose how this computer receives files.",
-            "NAS → Movies",
+            "Desktop PC",
         )
         c.press(
             "Enter",
             "Review Open LAN. Use it only if you trust every connected network.",
             "Apply Open LAN",
-            ms=3600,
+            ms=3000,
         )
         assert "automatically accept files" in ui.text()
         c.press(
@@ -239,7 +239,7 @@ def receiver(lab):
         )
         c.press("Enter", "Keep the password in the draft.", "· set")
         c.press(
-            "Enter", "Check Named LAN, the inbox and the receiving service.", "Review setup", ms=3000,
+            "Enter", "Check Named LAN, the download folder and the receiving service.", "Review setup", ms=3000,
         )
         assert "Named LAN" in ui.text() and "Apply Open LAN" not in ui.text()
         c.press(

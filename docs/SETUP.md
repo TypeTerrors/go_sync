@@ -6,16 +6,18 @@ Run `gosync --setup` in a terminal. It starts on **Solo**. You can compare the t
 
 **For automatic copies on a trusted LAN, you can skip setup.** On fresh profiles, run `gosync --service` on each receiving computer, then `gosync` on the computer starting the download. Compatible peers discover each other without a password or invitation. This is **Open LAN**. Use it only if you trust everyone on every connected LAN. To keep downloads local, apply Solo before the first ordinary launch. Existing profiles keep their previous startup behavior.
 
-[![The terminal wizard previews sends to a NAS, a second receiver and a default inbox](media/walkthroughs/a36.png)](media/walkthroughs/a36.gif)
+[![Guide.pdf downloads on this computer while a laptop and a desktop PC each receive a copy. Select to compare Solo, Cascade and Folder Sync.](media/walkthroughs/a36.png)](media/walkthroughs/a36.gif)
+
+**How files move** uses sample files and computers. In Solo, `Guide.pdf` stays here. In Cascade, watch the laptop and desktop start receiving it before the download finishes. Deleting a finished copy leaves the others alone. In Folder Sync, an edit on the other computer comes back to this one. A deletion travels the same way.
 
 ## Use the wizard
 
-1. Compare the diagrams with **← Previous** and **→ Next**, **Tab** and **Shift+Tab**, or **1**, **2**, **3**. The right side illustrates an example. It makes no connections.
+1. Compare the diagrams with **← Previous** and **→ Next**, **Tab** and **Shift+Tab**, or **1**, **2**, **3**.
 2. Use **↑↓** or **j/k** to move the cursor. **●** marks the selected answer. Press **Space** or **e** to select an answer, switch **Group** between create and join, or edit a field. **Ctrl+U** clears an editor. **Enter** keeps the edit and **Esc** discards it.
 3. Press **Enter** to review. If the cursor is on an unselected answer, the first **Enter** selects it. Use **↑↓** to scroll through a long review. **Esc** or **Backspace** returns to the choices. **q** or **Ctrl+C** cancels from review.
 4. Check the participants, role and folder. Only **a** on the summary applies the draft. For open sharing the action reads **Apply Open LAN**. Setup never installs a system service or login item.
 
-A 96 × 28 terminal shows the full layout. The minimum is 72 × 20. Press **m** to pause or resume animation. For a static preview from the beginning, run `GOSYNC_REDUCED_MOTION=1 gosync --setup`. **F1** in the main app still opens the read-only tour.
+A 96 × 28 terminal shows the full layout. The minimum is 72 × 20. Press **m** to switch between still and animated examples. For a static preview from the beginning, run `GOSYNC_REDUCED_MOTION=1 gosync --setup`. **F1** in the main app still opens the read-only tour.
 
 ## Solo
 
@@ -55,7 +57,9 @@ Running `gosync` on a computer with a service attaches to it and uses its receiv
 
 ### One download, two destinations
 
-Leave the receiver list alone for automatic delivery to eligible services. Each has a default inbox. To send to specific folders, the receiver first [approves its own labels](DOWNLOADS.md#approve-a-location-once) for the origin.
+Leave the receiver list alone for automatic delivery. **Default inbox** means the receiving computer’s download folder. To send to a different folder, the receiver first [approves its own labels](DOWNLOADS.md#approve-a-location-once) for the origin.
+
+The routing walkthrough names its two computers **Mini** and **Studio**. Use the computer names and folder labels you see on your network.
 
 1. On the origin, highlight a search result and press **u**. For a pasted link, use **Ctrl+P**, then **u** before submitting the link.
 2. [Choose receivers](walkthroughs/receiving.md#d43) with **Space**. The first press on Mini selects only Mini. Move to Studio and press **Space** to include both. Future peers are excluded. Select **All eligible devices** explicitly to go back to automatic delivery.
@@ -67,7 +71,7 @@ Leave the receiver list alone for automatic delivery to eligible services. Each 
 | Mini | Movies | This choice uses Mini’s own approval and folder. |
 | Studio | Series | Studio’s Movies stays untouched. |
 
-A label never identifies a folder on its own. An explicit named choice needs an online, direct receiver and a current grant. A missing or changed choice can block the job at **Needs destination**. Use **u** on the blocked transfer, pick a valid folder or deliberately choose **Default inbox**, and review again. A selected device with only its default inbox can catch up when it comes online. A late unselected device gets nothing from a restricted job.
+A label never identifies a folder on its own. An explicit named choice needs an online, direct receiver and a current grant. A missing or changed choice can block the job at **Needs destination**. Use **u** on the blocked transfer, pick a valid folder or deliberately choose **Default inbox**, and review again. A selected computer using its default folder can catch up when it comes online. A late unselected device gets nothing from a restricted job.
 
 In Transfers, wait for the individual signed confirmations. An unrestricted job with no named routes can hand off to one verified service. For selected devices or named routes, check each required copy. Use **Ctrl+C** for a fresh exit check. [Deleting the standalone origin copy](DOWNLOADS.md#can-i-remove-the-laptop-copy) leaves other copies intact. A new send-only session will not pull those files back. Keep download folders separate from Folder Sync.
 

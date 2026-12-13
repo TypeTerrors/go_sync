@@ -10,6 +10,10 @@ Use a separate test account without a running service on the laptop for [the sol
 
 Set `CLI` to the absolute path of the CLI inside the test app. Use the [terminal test dependencies](session-requirements.txt).
 
+For a visual check, use a 96 × 28 terminal and run `"$CLI" --setup` in a disposable home. Press **1**, **2** and **3** in turn. Give each example about 11 seconds. In Solo only this computer gets `Guide.pdf`. In Cascade the laptop and desktop begin receiving it before this computer reaches 100%. In Folder Sync, watch the other computer edit `Notes.txt` and the local line count catch up. After the rename and deletion both folders should be empty. Press **m** for a still example. Resize to 72 × 20, check the arrows and labels, then press **q** to cancel.
+
+Run the automated setup and delivery checks separately.
+
 ```sh
 python3 -m unittest discover -s integration -p test_setup_wizard.py
 python3 integration/setup_wizard.py "$CLI" --loopback
