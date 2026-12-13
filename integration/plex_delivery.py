@@ -6,12 +6,14 @@ binds with GoSync. No account, real media, host network or published port is use
 """
 
 import argparse
+import ctypes
 import hashlib
 import json
 import os
 import secrets
 import select
 import signal
+import struct
 import subprocess
 import tempfile
 import time
@@ -26,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 USER = f"{os.getuid()}:{os.getgid()}"
 MOVIE = "Copper Hill (2026).mp4"
 EPISODE = "Beacon - S02E03.mp4"
+COLLISION = "Archive.bin"
 
 
 def run(*args, check=True, **opts):
@@ -37,6 +40,44 @@ def run(*args, check=True, **opts):
 
 def bind(path, target, ro=False):
     return ["--mount", f"type=bind,src={path},dst={target}" + (",readonly" if ro else "")]
+
+
+@contextmanager
+def final_only(folder, expected):
+    """Observe the entire Linux bind, including the interval between Plex scans."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    fd = libc.inotify_init1(os.O_CLOEXEC | os.O_NONBLOCK)
+    if fd < 0:
+        raise OSError(ctypes.get_errno(), "inotify_init1")
+    try:
+        # IN_MODIFY, MOVED_FROM, MOVED_TO, CREATE, DELETE, DELETE_SELF, MOVE_SELF.
+        moved_to = 0x80
+        events = 0x02 | 0x40 | moved_to | 0x100 | 0x200 | 0x400 | 0x800
+        if libc.inotify_add_watch(fd, os.fsencode(folder), events) < 0:
+            raise OSError(ctypes.get_errno(), "watch media directory")
+        assert not any(folder.iterdir())
+        yield
+        visible = []
+        header = struct.Struct("iIII")
+        while True:
+            try:
+                data = os.read(fd, 65536)
+            except BlockingIOError:
+                break
+            pos = 0
+            while pos < len(data):
+                watch, mask, _, length = header.unpack_from(data, pos)
+                pos += header.size
+                name = os.fsdecode(data[pos:pos + length].split(b"\0")[0])
+                pos += length
+                # Refuse queue overflow, watch removal or a directory swap.
+                assert watch >= 0 and name, (watch, mask)
+                if not name.startswith(".gosync-local-move-"):
+                    visible.append((name, mask))
+        assert visible == [(expected, moved_to)], visible
+        assert list(folder.iterdir()) == [folder / expected]
+    finally:
+        os.close(fd)
 
 
 def container(stack, network, *args):
@@ -223,6 +264,9 @@ class Pair:
 
     def configure_receiver(self, stack, args, *, network):
         root = self.root
+        self.origin_interface = args.origin_interface
+        self.receiver_interface = args.receiver_interface
+        self.origin_flags = ["--lan-interface=" + self.origin_interface] if self.origin_interface else []
         # Initialize the disposable bind on loopback before the service has
         # any LAN access. Keep the random phrase off argv and out of Compose.
         self.phrase = secrets.token_hex(32)
@@ -272,6 +316,8 @@ class Pair:
             )
         )
         service = config["services"]["downloads"]
+        if self.receiver_interface:
+            service["command"].append("--lan-interface=" + self.receiver_interface)
         # The one-machine trial needs a private bridge. On an isolated
         # two-machine LAN keep the shipped network and restart policy.
         if network is not None:
@@ -291,7 +337,11 @@ class Pair:
         self.receiver = run(*self.compose, "ps", "-q", "downloads")
         assert self.receiver
         state = until("service start", lambda: self.status(self.receiver).get("downloads"))
-        assert self.status(self.receiver)["lan"] == "named"
+        check = self.status(self.receiver)
+        assert check["lan"] == "named" and check["role"] == "service"
+        assert check.get("lan_interface") == self.receiver_interface
+        if self.receiver_interface:
+            assert check["lan_address"]
         assert state["folder"] == "/downloads"
         self.rid = state["device"]["id"]
         receiver = run("docker", "exec", self.receiver, "/gosync", "--version")
@@ -314,6 +364,7 @@ class Pair:
                 self.origin,
                 "/gosync",
                 "--mode=terminal", "--profile", self.origin_profile, "--network", "-",
+                *self.origin_flags,
             ],
             self.root,
         )
@@ -342,6 +393,9 @@ class Pair:
         def peers():
             state = self.status(self.origin)
             assert state["role"] == "interactive" and state["discovery"] and state["lan"] == "named"
+            assert state.get("lan_interface") == self.origin_interface
+            if self.origin_interface:
+                assert state["lan_address"]
             return next(
                 (
                     p
@@ -351,8 +405,13 @@ class Pair:
                 None,
             )
 
+        before = time.monotonic()
         until("automatic multicast discovery of receiver", peers, 45)
+        print(f"PASS · receiver visible by mDNS within {time.monotonic() - before:.3f} s of status polling")
+        previous = getattr(self, "oid", None)
         self.oid = self.status(self.origin)["downloads"]["device"]["id"]
+        assert previous is None or self.oid == previous
+        assert {p["id"] for p in self.status(self.origin)["downloads"]["peers"] if p["online"]} == {self.rid}
         ui.send("\x10")
         ui.wait("Future downloads")
         ui.wait("Vault")
@@ -430,9 +489,12 @@ class Pair:
         assert pref[self.rid]["label"] == label
         ui.send("\x1b")
         ui.wait("Search or paste")
-        with self.seed(name) as (data, command):
+        with final_only(repo, name), self.seed(name) as (data, command):
+            # The single loopback bootstrap can finish its first query
+            # before a slow SSH status round trip. Make the seed available
+            # up front and wait for the durable result of metadata lookup.
+            command("serve")
             ui.send("magnet:?xt=urn:btih:" + data["hash"] + "\r")
-            ui.wait("Finding metadata")
             jid = until(
                 "local job",
                 lambda: next(
@@ -444,8 +506,8 @@ class Pair:
                     None,
                 ),
             )
-            command("serve")
             ui.wait(name, 70)
+            assert command("queries") > 0
             ui.send("3")
             remote, rbytes = until(
                 "early verified chunks at receiver", lambda: self.progress(self.receiver, jid, MIB), 55
@@ -469,7 +531,9 @@ class Pair:
                 run("docker", "kill", self.receiver)
                 self.start()
                 assert self.rid == previous
-                until("receiver checkpoint", lambda: self.progress(self.receiver, jid, rbytes), 30)
+                job, checkpoint = until("receiver checkpoint", lambda: self.progress(self.receiver, jid, rbytes), 30)
+                assert checkpoint < data["bytes"] and job["state"] != "complete" and not any(repo.iterdir())
+                print(f"PASS · receiver retained identity and at least {rbytes} bytes after interruption")
             command("finish")
             self.cli(self.origin, "downloads", "resume", jid)
             local, _ = until(
@@ -478,23 +542,17 @@ class Pair:
             finished, _ = until(
                 "receiver completion", lambda: self.progress(self.receiver, jid, state="complete"), 90
             )
-            until(
-                "signed receipt",
-                lambda: (
-                    self.rid in self.progress(self.origin, jid)[0].get("delivery", {}).get("holders", [])
-                ),
-                45,
-            )
+            self.receipt(jid)
             ui.wait("Safe to disconnect", 30)
-            assert command("queries") > 0
         received = repo / name
         assert finished["path"] == ("/movies/" if movies else "/tv/") + name
         assert not list((self.root / "inbox").iterdir())
+        assert received.is_file() and not received.is_symlink()
         assert hashlib.sha256(received.read_bytes()).digest() == expected
         path = ("/films/" if movies else "/series/") + name
         until("Plex automatically indexed the completed file", lambda: self.plex.files(label) == [path], 90)
         assert self.plex.scan(label) == [path]
-        print(f"PASS · {label} · Plex automatically indexed one completed file · SHA-256 {expected.hex()}")
+        print(f"PASS · {label} · one atomic publication, signed receipt, Plex indexed final file · SHA-256 {expected.hex()}")
         ui.send("\x03")
         assert ui.process.wait(timeout=9) == 0
         until("temporary process stopped", lambda: not self.status(self.origin)["running"])
@@ -504,6 +562,7 @@ class Pair:
 
     def verify_and_remove(self, name, reported, expected):
         laptop = self.root / "origin/Downloads/GoSync" / name
+        assert name in (MOVIE, EPISODE) and laptop.resolve(strict=True) == laptop
         assert reported == "/origin/Downloads/GoSync/" + name
         assert laptop.is_file() and not laptop.is_symlink() and laptop.stat().st_nlink == 1
         assert hashlib.sha256(laptop.read_bytes()).digest() == expected
@@ -511,7 +570,39 @@ class Pair:
         return laptop
 
     def absent(self, laptop):
-        return not laptop.exists()
+        return not os.path.lexists(laptop)
+
+    def receipt(self, jid):
+        until(
+            "verified receiver receipt at origin",
+            lambda: self.rid in self.progress(self.origin, jid)[0].get("delivery", {}).get("holders", []),
+            45,
+        )
+
+    def collision_path(self, source):
+        return "/fixture/" + source.name
+
+    def collision(self):
+        # Use the saved TV destination after a reconnect. No additional
+        # video should enter Plex and no existing file may change.
+        repo = self.root / "tv"
+        old, new = repo / COLLISION, repo / "Archive (1).bin"
+        with old.open("xb") as f:
+            f.write(b"pre-existing library file")
+        inode = old.stat().st_ino
+        source = self.root / "fixture" / COLLISION
+        with source.open("xb") as f:
+            f.write(bytes(range(256)) * 8193)
+        expected = hashlib.sha256(source.read_bytes()).digest()
+        job = self.cli(self.origin, "downloads", "add", self.collision_path(source))
+        self.receipt(job["id"])
+        final, _ = self.progress(self.receiver, job["id"], state="complete")
+        assert final["path"] == "/tv/" + new.name
+        assert old.stat().st_ino == inode and old.read_bytes() == b"pre-existing library file"
+        assert new.is_file() and not new.is_symlink() and hashlib.sha256(new.read_bytes()).digest() == expected
+        assert not any((self.root / "inbox").iterdir())
+        assert self.plex.scan("TV Shows") == ["/series/" + EPISODE]
+        print("PASS · saved library choice, original inode and bytes preserved, signed and verified numbered copy")
 
     def exercise(self, downtime):
         with self.terminal() as ui:
@@ -553,6 +644,10 @@ class Pair:
             assert self.absent(first) and self.absent(second)
             assert hashlib.sha256(remote.read_bytes()).digest() == digest
             assert hashlib.sha256(episode.read_bytes()).digest() == episode_digest
+            self.collision()
+            assert self.absent(first) and self.absent(second)
+            assert hashlib.sha256(remote.read_bytes()).digest() == digest
+            assert hashlib.sha256(episode.read_bytes()).digest() == episode_digest
         until("temporary origin shutdown", lambda: not self.status(self.origin)["running"], 24)
         assert self.absent(first) and self.absent(second)
         print("PASS · two retained hashes and no restored local files after another private reconnect")
@@ -561,6 +656,9 @@ class Pair:
 def trial(parser, pair):
     parser.add_argument("image", help="Matching local GoSync service image")
     parser.add_argument("plex_image", help="Local official Plex image. Prefer a pinned image digest")
+    default = "eth0" if pair is Pair else None
+    parser.add_argument("--receiver-interface", default=default, help="Receiver's exact Named LAN interface")
+    parser.add_argument("--origin-interface", default=default, help="Origin's exact Named LAN interface")
     parser.add_argument(
         "--off-seconds",
         type=int,
@@ -570,6 +668,15 @@ def trial(parser, pair):
     args = parser.parse_args()
     if not os.getuid() or not __debug__:
         raise SystemExit("Run unprivileged with assertions enabled")
+    if os.uname().sysname != "Linux":
+        parser.error("run on the disposable Linux receiver")
+    endpoint = os.environ.get("DOCKER_HOST") or run(
+        "docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"
+    )
+    if not endpoint.startswith("unix://"):
+        parser.error("use a local Docker engine on the test receiver")
+    if args.origin_interface == "" or args.receiver_interface == "":
+        parser.error("choose an exact interface name")
     if not 0 <= args.off_seconds <= 172800:
         parser.error("expected 0 to 172800 seconds")
     # Ensure a terminal disconnect during a long trial runs ExitStack

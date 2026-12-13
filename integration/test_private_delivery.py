@@ -8,10 +8,44 @@ from unittest.mock import MagicMock, patch
 
 from peer_lab import Lab
 from peer_sources import SourceLab
-from plex_delivery import Pair
+from plex_delivery import MOVIE, Pair, final_only
 
 
 class PrivateDelivery(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "Linux receiver filesystem events")
+    def test_detects_visible_partial_between_scans(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Path(tmp) / "library"
+            library.mkdir()
+            target = library / MOVIE
+            stage = Path(tmp) / "staging"
+            stage.write_bytes(b"verified bytes")
+            with self.assertRaises(AssertionError), final_only(library, MOVIE):
+                target.write_bytes(b"partial")
+                target.unlink()
+                stage.rename(target)
+            target.rename(stage)
+            with final_only(library, MOVIE):
+                stage.rename(target)
+
+    def test_preserve_redirected_downloads_and_broken_links(self):
+        pair = Pair.__new__(Pair)
+        with tempfile.TemporaryDirectory() as tmp:
+            pair.root = Path(tmp).resolve()
+            origin = pair.root / "origin"
+            origin.mkdir()
+            elsewhere = pair.root / "elsewhere"
+            (elsewhere / "GoSync").mkdir(parents=True)
+            (origin / "Downloads").symlink_to(elsewhere)
+            original = elsewhere / "GoSync" / MOVIE
+            original.write_bytes(b"existing")
+            with self.assertRaises(AssertionError):
+                pair.verify_and_remove(MOVIE, "/origin/Downloads/GoSync/" + MOVIE, hashlib.sha256(b"existing").digest())
+            self.assertEqual(original.read_bytes(), b"existing")
+            dangling = origin / "unexpected"
+            dangling.symlink_to(origin / "absent")
+            self.assertFalse(pair.absent(dangling))
+
     def test_receiver_identity_required_before_compose(self):
         pair = Pair.__new__(Pair)
         pair.compose = ["docker", "compose"]

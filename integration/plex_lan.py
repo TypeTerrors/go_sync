@@ -9,16 +9,15 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import re
 import shlex
 import subprocess
+from pathlib import Path
 
 from peer_lab import named_terminal
-from plex_delivery import EPISODE, MOVIE, Pair, ROOT, Screen, run, trial
+from plex_delivery import COLLISION, EPISODE, MOVIE, ROOT, Pair, Screen, run, trial
 from project_lan import executable
-
 
 HELPER = (ROOT / "integration/plex_origin.py").read_text()
 
@@ -29,11 +28,6 @@ class NativePair(Pair):
     def __init__(self, root, stack, args):
         if platform.system() != "Linux" or not args.isolated_lan:
             raise SystemExit("Run on a disposable Linux receiver with --isolated-lan")
-        endpoint = os.environ.get("DOCKER_HOST") or run(
-            "docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"
-        )
-        if not endpoint.startswith("unix://"):
-            raise SystemExit("Use a local Docker engine on the test receiver")
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._@-]*", args.origin):
             raise SystemExit("Supply a preconfigured SSH alias for the test origin")
         self.root, self.name = root, root.name
@@ -99,7 +93,7 @@ class NativePair(Pair):
 
     def control(self, action, *args, data=b""):
         cmd = self.ssh_command("python3", "-c", HELPER, action, self.home, self.token, *args)
-        proc = subprocess.run(cmd, input=data, stdout=subprocess.PIPE, timeout=120)
+        proc = subprocess.run(cmd, check=False, input=data, stdout=subprocess.PIPE, timeout=120)
         if proc.returncode:
             raise RuntimeError(f"origin {action} failed")
         return json.loads(proc.stdout)
@@ -111,7 +105,7 @@ class NativePair(Pair):
         return run(*self.ssh_command(*args), **kwargs)
 
     def send(self, path, name):
-        assert name in ("gosync", "seed", MOVIE, EPISODE)
+        assert name in ("gosync", "seed", MOVIE, EPISODE, COLLISION)
         data = path.read_bytes()
         assert self.control("put", name, data=data) == hashlib.sha256(data).hexdigest()
 
@@ -120,7 +114,7 @@ class NativePair(Pair):
 
     def terminal(self):
         cmd = self.ssh_command(*self.env, self.binary, "--mode=terminal", "--profile",
-                               self.origin_profile, "--network", "-", terminal=True)
+                               self.origin_profile, "--network", "-", *self.origin_flags, terminal=True)
         return named_terminal(Screen(cmd, self.root), self.phrase)
 
     def cli(self, cid, *args):
@@ -128,12 +122,9 @@ class NativePair(Pair):
             return json.loads(self.remote(*self.env, self.binary, *args, "--profile", self.origin_profile))
         return super().cli(cid, *args)
 
-    def discover(self, ui):
-        old = getattr(self, "oid", None)
-        super().discover(ui)
-        assert old is None or self.oid == old
-        assert self.status(self.receiver)["role"] == "service"
-        assert {p["id"] for p in self.status(self.origin)["downloads"]["peers"] if p["online"]} == {self.rid}
+    def collision_path(self, source):
+        self.send(source, source.name)
+        return self.home / source.name
 
     def seed_command(self, name):
         self.send(self.root / "fixture" / name, name)

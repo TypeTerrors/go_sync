@@ -120,12 +120,12 @@ python3 integration/plex_delivery.py "$cli" "$image" "$plex"
 
 The first check uses container loopback. It exercises an absent bind source, a different directory under the same name, grants, collision handling, recovery and a read-only library reader. The second uses an internal Docker network for a laptop and receiver. Both Plex delivery tests prepare a disposable Named LAN on loopback before exposing the service to the test network. They pass the random phrase through standard input and the hidden prompt. An unclaimed Plex server runs on loopback alone with read-only binds to empty test libraries. Each trial uses a private torrent with generated video.
 
-- Start the laptop first and discover the new service by mDNS. Select Movies and interrupt the receiver after both ends verify chunks.
-- Force a full Plex scan during each partial transfer. Require zero items, then wait for the Plex filesystem watcher to index the finished file automatically. Rescan and compare the exact paths and SHA-256 hashes.
+- Start the laptop first and discover the new service by mDNS. The single-machine trial scopes both download peers to `eth0` on the internal bridge. Select Movies and interrupt the receiver after both ends verify chunks. The restarted receiver must retain its identity and previously verified progress.
+- Force a full Plex scan during each partial transfer. Require zero items, then wait for the Plex filesystem watcher to index the finished file automatically. Linux inotify watches the bind across the entire transfer. Only a single rename into the final name may appear outside private staging. Rescan and compare the exact paths and SHA-256 hashes.
 - Remove only the laptop’s copy. Leave the receiver online. Reopen the laptop, select TV Shows and repeat. The old movie must remain on the server and absent on the laptop.
-- Reconnect again. Verify both server hashes and confirm that neither file returns to the laptop, including after the temporary host exits.
+- Reconnect again. Send a non-video fixture with the same name as a file in the remembered library. Verify the original inode and contents, the numbered copy and receipt. Check both video hashes and confirm that neither video returns to the laptop, including after the temporary host exits.
 
-For a longer return test, append `--off-seconds 28800` to the second command. The foreground test keeps the disposable containers and private test folders until it finishes. It does not change the system clock. Run the [physical LAN checks](#native-lan-validation) separately. Docker multicast and local Plex indexing do not prove that your router passes mDNS, that external metadata is available or that a TV client can play a file.
+Use the default short reconnects for a release check. The foreground test keeps the disposable containers and private test folders until it finishes. Run the [physical LAN checks](#native-lan-validation) separately. Docker multicast and local Plex indexing do not prove that your router passes mDNS, that external metadata is available or that a TV client can play a file.
 
 ### Native origin and Ubuntu receiver
 
@@ -133,10 +133,20 @@ Use the isolated network and origin DNS from [the solo trial](#solo-torrent-on-a
 
 Run from the **Ubuntu receiver** with the same Docker, Python, FFmpeg and local image prerequisites as above. Configure `test-origin` as an SSH alias for the unprivileged Mac or Linux test account with Python 3.8+ available. Verify the host key beforehand. Use a local Docker Engine and trusted matching ZIPs with their `.zip.sha256` files. The controller builds the seeder for the origin, or accepts `--seed /path/to/native-seeder` compiled from [swarm.go](demo/swarm.go) for its OS and CPU.
 
+1. Verify the ZIPs and image against the trusted build's checksums. Load the matching Linux image on the receiver. The CLI inside it and the Mac archive must report the same build. Use a pinned, local, unclaimed Plex image for the test.
+2. Run `./gosync peer interfaces` from the extracted Mac CLI. On Ubuntu use `docker run --rm --pull=never --network=host --cap-drop=ALL "$image" peer interfaces`. These read-only commands do not join a group. Select the interfaces on the isolated LAN, for example `en0` and `enp1s0`. Keep all test library paths separate from your media.
+3. From the repository root on the Ubuntu receiver, substitute the SSH alias, ZIP directory, image references and interface names.
+
 ```sh
+packages=/path/to/trusted-build
+image=gosync-downloads:YOUR_LOCAL_TAG
+plex=plexinc/pms-docker@sha256:REPLACE_WITH_DIGEST
 python3 -u integration/plex_lan.py test-origin "$image" "$plex" \
-  --packages /path/to/trusted-build --isolated-lan
+  --packages "$packages" --isolated-lan \
+  --origin-interface en0 --receiver-interface enp1s0
 ```
+
+Stop if the private bootstrap check fails. An unmodified CLI, no injected overlay and the correct network boundary are essential for this trial. Keep application credentials, SSH details and device identifiers out of shared logs.
 
 The default checks two quick reconnects. For a timed trial set `--off-seconds` and keep both systems and the foreground controller running. A separate pseudo-terminal opens the origin's temporary profile with `--network -`. The controller selects **Movies** and then **TV Shows** through the UI, checks signed receipts and exact file hashes, closes the terminal and removes only its verified test copy. Before and after the second download it checks that the first copy remains absent on the origin. The independently running Plex scanner sees only read-only test directories. The controller creates its own temporary folders and does not change DNS, install software, update a real library or open a Plex port.
 
