@@ -54,11 +54,23 @@ def sources():
             raise ValueError(f"module source unavailable for {sorted(selected)}")
 
 
+def go_license(goroot):
+    # Homebrew installs Go in libexec but moves LICENSE to the keg root.
+    # Never substitute the project's license or omit a missing Go notice.
+    license_file = goroot / "LICENSE"
+    if (not license_file.exists() and goroot.name == "libexec"
+            and (goroot.parent / "INSTALL_RECEIPT.json").is_file()):
+        candidate = goroot.parent / "LICENSE"
+        if candidate.is_file() and candidate.read_bytes().startswith(b"Copyright 2009 The Go Authors."):
+            return candidate
+    return license_file
+
+
 def copy_notices(destination):
     destination.mkdir(parents=True, exist_ok=True)
     goroot = Path(subprocess.check_output(["go", "env", "GOROOT"], text=True).strip())
-    for name in ("LICENSE", "PATENTS"):
-        shutil.copyfile(goroot / name, destination / ("Go-" + name))
+    shutil.copyfile(go_license(goroot), destination / "Go-LICENSE")
+    shutil.copyfile(goroot / "PATENTS", destination / "Go-PATENTS")
     for path, root in sources():
         for notice in sorted(root.iterdir()):
             if not notice.name.upper().startswith(

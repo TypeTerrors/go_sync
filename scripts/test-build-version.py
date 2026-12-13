@@ -10,9 +10,29 @@ import zipfile
 from pathlib import Path
 
 from build_version import PACKAGE, ROOT, git, ldflags, metadata, verify_binary
+from package_notices import go_license
 
 
 class PackageNoticeTests(unittest.TestCase):
+    def test_homebrew_license_without_replacing_standard_or_unrelated_notices(self):
+        with tempfile.TemporaryDirectory() as temp:
+            keg = Path(temp)
+            root = keg / "libexec"
+            root.mkdir()
+            relocated = keg / "LICENSE"
+            relocated.write_bytes(b"Copyright 2009 The Go Authors.\n")
+            with self.assertRaises(FileNotFoundError):
+                go_license(root).read_bytes()
+            (keg / "INSTALL_RECEIPT.json").write_text("{}")
+            self.assertEqual(go_license(root), relocated)
+            local = root / "LICENSE"
+            local.write_text("standard layout")
+            self.assertEqual(go_license(root), local)
+            local.unlink()
+            relocated.write_text("unrelated package")
+            with self.assertRaises(FileNotFoundError):
+                go_license(root).read_bytes()
+
     def test_notices_match_with_and_without_extracted_sources(self):
         with tempfile.TemporaryDirectory(prefix="gosync-notices-") as temp:
             root = Path(temp)
