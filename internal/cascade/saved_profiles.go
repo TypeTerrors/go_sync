@@ -48,6 +48,10 @@ func (w *wizard) profileKey(key string) tea.Cmd {
 			w.review = false
 			return nil
 		}
+		if w.direct {
+			w.canceled = true
+			return tea.Quit
+		}
 		w.profiles = nil
 		return w.Init()
 	}
@@ -123,6 +127,6 @@ func (w *wizard) profilesView(l []string) string {
 		l[row+1] = dim("    " + clean(entry.role()+"   ·   "+homeFolder(entry.Folder), w.width-6))
 	}
 	l[n-3] = dim(fmt.Sprintf("  %d of %d   ·   Review before switching", w.choice+1, len(w.profiles)))
-	l[n-1] = hints("  ↑↓", "Choose", "Enter", "Review", "Esc", "Setup wizard", "q", "Cancel")
+	l[n-1] = hints("  ↑↓", "Choose", "Enter", "Review", "Esc", "Back", "q", "Cancel")
 	return canvas(l, w.width)
 }

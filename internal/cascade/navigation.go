@@ -157,6 +157,9 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 	if m.page == pageMain && m.showFolders {
 		return m.updateFolder(k)
 	}
+	if key == "p" && (m.page == pageSettings || m.page == pageConnection) && m.setupOptions.Profiles != nil {
+		return m.openWizard(true)
+	}
 	switch key {
 	case "esc":
 		if m.page == pageSources {
@@ -227,13 +230,6 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 		return m.peersKey(key)
 	case pageSettings:
 		switch key {
-		case "p":
-			if m.setupOptions.Profiles != nil && m.setupOptions.Apply != nil {
-				m.settingsRow = settingSetup
-				cmd := m.openSetting()
-				m.wizard.openProfiles()
-				return cmd
-			}
 		case "up", "down":
 			start := m.firstSetting()
 			count := settingCount - start

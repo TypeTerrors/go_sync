@@ -163,6 +163,14 @@ def resume_solo(lab, name, device, folder):
         jid = job["id"]
         until("verified prefix", lambda: lab.job(name, jid, minimum=checkpoint))
         assert not (folder / "Solo.bin").exists()
+        # The in-app switch uses the same last-terminal guard as quitting.
+        # Declining it must also clear the pending switch on a later quit.
+        press(ui, F2 + "4", "Saved profiles")
+        press(ui, "p", "Choose a saved profile")
+        press(ui, DOWN + "\ra", "Pause here and switch to Solo")
+        press(ui, "\r", "Settings   /   This device")
+        assert check_host() == pid
+        assert not (lab.profile(name).parent / "selected-peer.json").exists()
         quit_terminal(ui, warn=True)
     stopped(lab, name)
     lab.feed.limit = lab.feed.size
@@ -380,6 +388,12 @@ def switch_profiles(binary):
                     press(ui, ESC, "Settings   /   This device")
                     press(ui, "p", "Choose a saved profile")
                     assert "Solo" in ui.text() and "Named LAN" in ui.text()
+                    press(ui, ESC, "Settings   /   This device")
+                    press(ui, UP + "\r", "Press p to switch to a saved Cascade profile")
+                    assert "Local downloads only" in ui.text() and "Off" in ui.text()
+                    press(ui, "p", "Choose a saved profile")
+                    press(ui, ESC, "Settings   /   Connection details")
+                    press(ui, "p", "Choose a saved profile")
                     press(ui, DOWN + "\r", "Open Cascade now")
                     press(ui, ESC, "Choose a saved profile")
                     assert status(lab, name)["pid"] == solo["pid"]

@@ -78,6 +78,7 @@ type wizard struct {
 	problem                                                   string
 	result                                                    SetupResult
 	profiles                                                  []SavedProfile
+	direct                                                    bool
 	choice                                                    int
 	switchTo                                                  *SavedProfile
 	showCommand                                               bool
