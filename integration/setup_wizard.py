@@ -208,6 +208,15 @@ def named_draft(ui, phrase, *, sender):
     assert phrase.encode() not in ui.raw
 
 
+def exit_sender(ui, peer):
+    # The short-lived host can still be draining its control socket after
+    # the terminal exits. Wait for that exact socket before probing status.
+    control = Path(peer["socket"])
+    assert control.is_socket()
+    quit_terminal(ui)
+    until("sender closed", lambda: not os.path.lexists(control), 7)
+
+
 def cascade(binary):
     with Lab(binary) as lab:
         phrase = secrets.token_hex(28)
@@ -253,7 +262,7 @@ def cascade(binary):
                     job = lab.downloads(name, "list")["jobs"][0]["id"]
                     lab.verify(job, "Origin", "Vault")
                     ui.wait("Safe to disconnect", 18)
-                    quit_terminal(ui)
+                    exit_sender(ui, current)
                 assert phrase.encode() not in ui.raw
         stopped(lab, "Origin")
         assert status(lab, "Vault")["running"]
@@ -277,7 +286,7 @@ def cascade(binary):
             restored = status(lab, "Origin")
             assert restored["lan"] == "named"
             assert restored["downloads"]["device"]["id"] == owner
-            quit_terminal(ui)
+            exit_sender(ui, restored)
         stopped(lab, "Origin")
         print(
             "PASS · incomplete profile refused by launcher and host, restored private ID retained"
