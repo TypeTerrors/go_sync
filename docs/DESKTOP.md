@@ -47,7 +47,7 @@ Opening the desktop app starts a receiving service on a fresh profile. The tray 
 
 To restrict membership, run `gosync --tray --network -` in a terminal on each new device and enter the same long, random phrase. The profile remembers a derived key. Later you can launch from Applications.
 
-For the optional choices below, run `gosync --tray --setup` on a new profile. Regular launches skip this dialog.
+For the native choices below, run `gosync --tray --setup` on a new profile. Regular launches skip this dialog. To compare **Solo**, **Cascade** and **Folder Sync**, use the [terminal wizard](SETUP.md) with `gosync --setup`. For remote settings use [Peers in the terminal](PEER_SETTINGS.md).
 
 | Choose | Result |
 | --- | --- |

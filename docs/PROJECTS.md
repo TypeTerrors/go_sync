@@ -6,6 +6,8 @@ For independent copies you can remove from your laptop, use [downloads](DOWNLOAD
 
 ## Set up once
 
+For a guided setup, run [`gosync --setup` and choose **Folder Sync**](SETUP.md#folder-sync). Start with an existing dedicated folder on A and an empty folder on B. Use **Create a group** on A and **Join a group** on B. A first workspace becomes your default. Skip the manual configuration below if you used the wizard.
+
 [Install GoSync](INSTALLING.md) on both machines. These examples use macOS or Linux shells. A has the reviewed project at `~/Projects/atlas`. B starts empty. Back up A before connecting. The explicit configuration below leaves your usual `gosync` startup unchanged.
 
 ### 1. Give each machine its own identity

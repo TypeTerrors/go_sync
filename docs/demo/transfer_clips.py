@@ -182,7 +182,7 @@ def settings(lab, topic, screen):
         c.press("F2", "Open the menu from the search field.", "Folder Transfers")
         c.press("4", "Open Settings. Start at Receiving.", "› Receiving")
         if topic == "C23":
-            c.press("↑", "Move up from Receiving to Connection details.", "› Connection details")
+            c.press("↑ × 2", "Move past Setup wizard to Connection details.", "› Connection details", input="\x1b[A"*2)
             c.press("Enter", "Check the device, discovery method and security.", "Mutual TLS")
             assert "Trust group" in ui.text() and "Manual addresses" in ui.text()
             c.press(

@@ -60,7 +60,8 @@ def choose(binary, topic, ready, screen):
                 assert book(lab, who="Atlas")["preferences"][studio]["id"] == d["id"]
                 c.press("Enter", "Use it for the first job as well.", "All eligible")
                 c.press("Enter", "Return to results.", "Receivers saved")
-                c.press("d", "Start the first title.", "Coastline.bin")
+                c.press("d", "Review Studio’s location for the first title.", "Review download")
+                c.press("Enter", "Start the download to Media.", "Coastline.bin")
                 first = latest(lab)
                 release(lab, first)
                 assert Path(lab.job("Studio", first)["path"]).parent.name == "Media"
@@ -101,12 +102,9 @@ def choose(binary, topic, ready, screen):
                     assert not book(lab, who="Atlas").get("preferences")
                 c.press("Enter", "Use the default inbox for this title.", "All eligible")
                 c.press("Enter", "Return to the results.", "Receivers saved")
-                if once:
-                    c.press("d", "Review the one-time location before starting.", "Review download")
-                    assert "Default inbox" in ui.text()
-                    c.press("Enter", "Start this job with Studio’s own inbox.", "Coastline.bin")
-                else:
-                    c.press("d", "Start this title using the receiver’s own default.", "Coastline.bin")
+                c.press("d", "Review the location before starting.", "Review download")
+                assert "Default inbox" in ui.text()
+                c.press("Enter", "Start this job with Studio’s own inbox.", "Coastline.bin")
                 job = latest(lab)
                 release(lab, job)
                 assert Path(lab.job("Studio", job)["path"]).parent.name == "GoSync"

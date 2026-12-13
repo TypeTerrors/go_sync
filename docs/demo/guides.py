@@ -8,7 +8,7 @@ import shutil
 from collections import Counter
 from pathlib import Path
 
-from chapters import CHAPTERS, section
+from chapters import CHAPTERS, instructions, section
 from clips import BASE, REPO, TRACE, verify
 from controls import load_topics
 
@@ -46,7 +46,7 @@ def chapter(entries, group):
         if data["prerequisite"]:
             page.extend([data["prerequisite"], ""])
         page.extend([f"[![{data['title']}]({still})]({gif})", ""])
-        for i, step in enumerate(data["steps"], 1):
+        for i, step in enumerate(instructions(data), 1):
             page.append(f"{i}. **{step['key']}** · {step['text']}")
             if step.get("command"):
                 page.extend(["", "   ```sh", "   "+step["command"], "   ```", ""])
@@ -138,9 +138,12 @@ def main():
              "2. **[Send a copy while downloading](startup.md#a33)** · Add a [background receiver](startup.md#a06) or use [Docker](../DOCKER.md). Choose an [approved folder](receiving.md#d41) from the origin.",
              "3. **[Continue a project on another computer](folders.md#f94)** · [Set up private sync](../PROJECTS.md) for edits in either direction. Deletions travel too.",
              "4. **[Back up and recover](maintenance-cli.md#f96)** · [Protect a backup](maintenance-cli.md#f98), [check and recover it](maintenance-cli.md#f99) or [restore one deleted file](folders.md#f95).", "",
-             "For a visual overview, press **F1** in Downloads or [play the quick tour](startup.md#a30).", "",
+             "Bare `gosync` on a fresh profile uses Open LAN. To choose what to share first, run [`gosync --setup`](startup.md#a36). See [Solo, Cascade and Folder Sync](../SETUP.md). For a visual overview, press **F1** in Downloads or [play the quick tour](startup.md#a30).", "",
              "## Common tasks", "",
              "| I want to… | Start here |", "| --- | --- |",
+             "| Set up this device | [Solo](startup.md#a11) · [Cascade receiver](startup.md#a40) · [Folder Sync](startup.md#a37) · [Join Folder Sync](startup.md#a38) · [Add a profile](startup.md#a39) |",
+             "| Deliver one job to two folders | [Choose receivers](receiving.md#d43) · [Review destination rows](receiving.md#d44) |",
+             "| Manage another device | [Grant access](receiving.md#d45) · [Change receiving](receiving.md#d47) · [Choose an inbox](receiving.md#d48) · [Recover locally](../PEER_SETTINGS.md#recover-locally) |",
              "| Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |",
              "| Send from a laptop | [First download](startup.md#a01) · [No receiver online](startup.md#a25) · [Return tomorrow](startup.md#a28) |",
              "| Start a receiver | [Start in the background](startup.md#a06) · [Add a receiver mid-download](startup.md#a31) · [Automatic discovery](startup.md#a23) · [Use a shared phrase](startup.md#a24) |",

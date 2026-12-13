@@ -373,7 +373,7 @@ Use the existing state directory of a running peer on your own account. Avoid sh
 4. **Enter** · The running peer supplies its live transfer view.
 5. **F2** · Open the menu to find Settings.
 6. **4** · Open Settings on the attached peer.
-7. **↑** · Highlight Connection details.
+7. **↑ × 2** · Highlight Connection details.
 8. **Enter** · Confirm the same process ID in Connection details.
 
 All three entry points reached the same peer and the same permanent sync service.

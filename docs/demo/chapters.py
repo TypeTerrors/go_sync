@@ -29,3 +29,15 @@ def section(topic):
         if n <= last:
             return name
     return "maintenance"
+
+
+def instructions(entry):
+    """Preserve the historical capture while explaining a changed key sequence."""
+    for step in entry["steps"]:
+        if step["key"] == "↑" and step["text"] == "Highlight Connection details.":
+            yield {
+                "key": "↑ × 2",
+                "text": "Move past Setup wizard to Connection details. This older clip predates the new row and shows one press.",
+            }
+        else:
+            yield step

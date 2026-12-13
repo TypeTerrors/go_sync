@@ -463,7 +463,7 @@ The selected relay recipient opened directly on the right download.
 1. **Start** · Begin on the paired device you want to inspect.
 2. **F2** · Open the menu from the search field.
 3. **4** · Open Settings. Start at Receiving.
-4. **↑** · Move up from Receiving to Connection details.
+4. **↑ × 2** · Move past Setup wizard to Connection details.
 5. **Enter** · Check the device, discovery method and security.
 6. **r** · Refresh the host information. Compare the PID and trust group.
 7. **Esc** · Return to Settings with Connection details selected.

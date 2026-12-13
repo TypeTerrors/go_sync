@@ -48,6 +48,15 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Add a new receiver on Open LAN](#d40)
 - [Choose a Plex folder from the origin](#d41)
 - [Return a receiver to its inbox](#d42)
+- [Choose two receivers for one download](#d43)
+- [Review a different folder on each receiver](#d44)
+- [Grant and revoke access to peer settings](#d45)
+- [Limit inboxes and folder permissions](#d46)
+- [Change receiving mode on a peer](#d47)
+- [Select a receiver-approved inbox](#d48)
+- [Rename a destination label remotely](#d49)
+- [Allow and revoke one sender on a receiver](#d50)
+- [Refresh a stale peer settings draft](#d51)
 
 <a id="d01"></a>
 
@@ -72,7 +81,7 @@ The late receiver saved a verified copy in its own inbox without prompting.
 
 ## Limit one download to selected receivers
 
-[Play 18 s GIF](../media/walkthroughs/d02.gif) · [Full-size still](../media/walkthroughs/d02.png)
+[Play 20 s GIF](../media/walkthroughs/d02.gif) · [Full-size still](../media/walkthroughs/d02.png)
 
 Mini and Studio are online. This choice applies to the next submission only.
 
@@ -83,9 +92,10 @@ Mini and Studio are online. This choice applies to the next submission only.
 3. **↓** · Highlight Mini without changing the routing yet.
 4. **Space** · Include Mini alone. Check that Studio is unchecked.
 5. **Enter** · Apply the subset to the next download.
-6. **d** · Start the file with this receiver list.
-7. **3** · Check the tree. Only Mini receives a copy.
-8. **Ready** · Both selected copies are verified.
+6. **d** · Check the selected receiver and its default inbox.
+7. **Enter** · Start the file with this receiver list.
+8. **3** · Check the tree. Only Mini receives a copy.
+9. **Ready** · Both selected copies are verified.
 
 Studio stayed online but had no job or file. Mini’s copy matched the source.
 
@@ -596,7 +606,7 @@ The active job kept its inbox. No second request was sent. Use **m** to request 
 
 ## Remember where Studio should save downloads
 
-[Play 22 s GIF](../media/walkthroughs/d23.gif) · [Full-size still](../media/walkthroughs/d23.png)
+[Play 24 s GIF](../media/walkthroughs/d23.gif) · [Full-size still](../media/walkthroughs/d23.png)
 
 Studio shared Media with Atlas. On Atlas press **u** in results and highlight Studio.
 
@@ -608,10 +618,11 @@ Studio shared Media with Atlas. On Atlas press **u** in results and highlight St
 4. **s** · Save this preference on Atlas for future downloads.
 5. **Enter** · Use it for the first job as well.
 6. **Enter** · Return to results.
-7. **d** · Start the first title.
-8. **↓** · Choose a second title. Leave Receivers closed.
-9. **d** · Start it directly. The saved location applies automatically.
-10. **Studio** · Check the published path for the second title.
+7. **d** · Review Studio’s location for the first title.
+8. **Enter** · Start the download to Media.
+9. **↓** · Choose a second title. Leave Receivers closed.
+10. **d** · Start it directly. The saved location applies automatically.
+11. **Studio** · Check the published path for the second title.
 
 Both titles arrived in Media. The second job needed no additional choices.
 
@@ -629,7 +640,7 @@ Atlas already remembers Media. Open **u**, highlight Studio and press **→**.
 2. **↑** · Highlight Default inbox.
 3. **Enter** · Use the default inbox for this title.
 4. **Enter** · Return to the results.
-5. **d** · Review the one-time location before starting.
+5. **d** · Review the location before starting.
 6. **Enter** · Start this job with Studio’s own inbox.
 7. **u** · Open Receivers for your next download.
 8. **↓** · Check Studio’s destination for the next file.
@@ -640,7 +651,7 @@ This file arrived in the inbox. The next one will use Media again.
 
 ## Clear a remembered destination
 
-[Play 18 s GIF](../media/walkthroughs/d25.gif) · [Full-size still](../media/walkthroughs/d25.png)
+[Play 20 s GIF](../media/walkthroughs/d25.gif) · [Full-size still](../media/walkthroughs/d25.png)
 
 Atlas already remembers Media. Open **u**, highlight Studio and press **→**.
 
@@ -651,9 +662,10 @@ Atlas already remembers Media. Open **u**, highlight Studio and press **→**.
 3. **s** · Clear the saved choice for Studio.
 4. **Enter** · Use the default inbox for this title.
 5. **Enter** · Return to the results.
-6. **d** · Start this title using the receiver’s own default.
-7. **u** · Open Receivers for your next download.
-8. **↓** · Check Studio’s destination for the next file.
+6. **d** · Review the location before starting.
+7. **Enter** · Start this job with Studio’s own inbox.
+8. **u** · Open Receivers for your next download.
+9. **↓** · Check Studio’s destination for the next file.
 
 The saved preference is gone. Studio’s own inbox applies to future downloads.
 
@@ -1037,3 +1049,239 @@ The Plex service offers Movies and TV Shows to Atlas. Open `gosync` on Atlas. At
 7. **Esc** · Leave the receiver selection unchanged.
 
 New copies can stay in the receiver’s inbox. The completed file remains in Movies.
+
+<a id="d43"></a>
+
+## Choose two receivers for one download
+
+[Play 20 s GIF](../media/walkthroughs/d43.gif) · [Full-size still](../media/walkthroughs/d43.png)
+
+Highlight one search result. Mini, Studio and Workshop are online and accept copies.
+
+[![Choose two receivers for one download](../media/walkthroughs/d43.png)](../media/walkthroughs/d43.gif)
+
+1. **u** · Automatic delivery includes every eligible receiver.
+2. **↓** · Highlight Mini.
+3. **Space** · Select only Mini. Studio and Workshop are now unchecked.
+4. **↓** · Highlight Studio.
+5. **Space** · Add Studio. Leave Workshop unchecked.
+6. **Enter** · Save these choices for the next submission.
+7. **d** · Check each receiver and its own destination before starting.
+8. **Enter** · Start a single download for both devices.
+9. **3** · Check both verified copies in the transfer tree.
+
+Mini and Studio each used their own default inbox and confirmed their copies. Workshop did not receive a job. Press **u** before a new download to select again.
+
+<a id="d44"></a>
+
+## Review a different folder on each receiver
+
+[Play 24 s GIF](../media/walkthroughs/d44.gif) · [Full-size still](../media/walkthroughs/d44.png)
+
+Start with Mini and Studio selected in **u**. Both have approved Movies and Series for this origin. Highlight Mini.
+
+[![Review a different folder on each receiver](../media/walkthroughs/d44.png)](../media/walkthroughs/d44.gif)
+
+1. **Start** · Space selects receivers. Use → to choose a folder for Mini.
+2. **→** · Inspect the locations Mini offers to this device.
+3. **↓** · Choose Movies on Mini.
+4. **Enter** · Keep this choice for the next download.
+5. **↓** · Highlight Studio. Both devices are still selected.
+6. **→** · These labels now refer to Studio’s own folders.
+7. **↓ × 2** · Choose Series on Studio.
+8. **Enter** · Keep Studio’s choice and return to the receiver list.
+9. **Enter** · Save these choices for the next submission.
+10. **d** · Check each receiver and its own destination before starting.
+11. **Enter** · Start a single download for both devices.
+
+Mini received its file in Movies. Studio received its file in Series. Both sent signed confirmations and both files matched the original. Workshop got nothing.
+
+<a id="d45"></a>
+
+## Grant and revoke access to peer settings
+
+[Play 13 s GIF](../media/walkthroughs/d45.gif) · [Full-size still](../media/walkthroughs/d45.png)
+
+Run these commands on the private receiver, Mini. Verify Atlas’s full device ID on both screens before assigning it to `ADMIN`.
+
+[![Grant and revoke access to peer settings](../media/walkthroughs/d45.png)](../media/walkthroughs/d45.gif)
+
+1. **Run** · Check local grants. Sending permission alone grants no control.
+
+   ```sh
+   gosync peer admin list
+   ```
+
+2. **Run** · Let Atlas read the receiving mode.
+
+   ```sh
+   gosync peer admin grant "$ADMIN" --read-only
+   ```
+
+3. **Run** · Replace that grant so Atlas can change the mode.
+
+   ```sh
+   gosync peer admin grant "$ADMIN" --mode
+   ```
+
+4. **Run** · Remove Atlas’s access to these settings.
+
+   ```sh
+   gosync peer admin revoke "$ADMIN"
+   ```
+
+5. **Run** · Check that Mini has no administrators.
+
+   ```sh
+   gosync peer admin list
+   ```
+
+
+Revoking a grant leaves previous settings, existing copies and independent send permissions in place.
+
+<a id="d46"></a>
+
+## Limit inboxes and folder permissions
+
+[Play 15 s GIF](../media/walkthroughs/d46.gif) · [Full-size still](../media/walkthroughs/d46.png)
+
+On Mini, verify the full IDs of the admin (`ADMIN`), another sender (`SENDER`) and a destination (`DEST` from `gosync destinations list`). This example uses `jq`, a single approved inbox and an existing Work folder.
+
+[![Limit inboxes and folder permissions](../media/walkthroughs/d46.png)](../media/walkthroughs/d46.gif)
+
+1. **Run** · Approve an existing local folder under the label Work.
+
+   ```sh
+   gosync peer admin inbox-add Work "$HOME/Work"
+   ```
+
+2. **Run** · Keep the ID of the only approved inbox in this example.
+
+   ```sh
+   BOX=$(gosync peer admin list --json | jq -r '.inboxes[0].id')
+   ```
+
+3. **Run** · Allow one inbox, one rename and one sender–folder pair.
+
+   ```sh
+   gosync peer admin grant "$ADMIN" --inbox "$BOX" --rename "$DEST" --access "$DEST=$SENDER"
+   ```
+
+4. **Run** · Remove the grant before retiring the inbox.
+
+   ```sh
+   gosync peer admin revoke "$ADMIN"
+   ```
+
+5. **Run** · Withdraw the inbox choice. Work and its contents stay in place.
+
+   ```sh
+   gosync peer admin inbox-remove "$BOX"
+   ```
+
+
+The administrator could only choose the local option and change the approved label or sender pair. The directory stayed on Mini.
+
+<a id="d47"></a>
+
+## Change receiving mode on a peer
+
+[Play 16 s GIF](../media/walkthroughs/d47.gif) · [Full-size still](../media/walkthroughs/d47.png)
+
+Mini gave Atlas a mode grant. Both are connected directly in a private group. Open the terminal on Atlas.
+
+[![Change receiving mode on a peer](../media/walkthroughs/d47.png)](../media/walkthroughs/d47.gif)
+
+1. **Ctrl+P** · Open Peers. Check the highlighted receiver’s full ID.
+2. **s** · Open the settings Mini permits this device to see.
+3. **Enter** · See how Mini handles new offers.
+4. **↓** · Choose manual approval on Mini.
+5. **Enter** · Review the new mode. Nothing has changed yet.
+6. **a** · Apply and wait for Mini to confirm the change.
+7. **Esc** · Return to Peers.
+
+Mini now asks before accepting new copies. Off skips future offers and still lets authorized devices reach these settings.
+
+<a id="d48"></a>
+
+## Select a receiver-approved inbox
+
+[Play 14 s GIF](../media/walkthroughs/d48.gif) · [Full-size still](../media/walkthroughs/d48.png)
+
+Mini gave Atlas permission to choose the Work inbox. Both are connected directly in a private group. Open the terminal on Atlas.
+
+[![Select a receiver-approved inbox](../media/walkthroughs/d48.png)](../media/walkthroughs/d48.gif)
+
+1. **Ctrl+P** · Open Peers. Check the highlighted receiver’s full ID.
+2. **s** · Open the settings Mini permits this device to see.
+3. **↓** · Highlight Default inbox. The mode is read only.
+4. **Enter** · Choose Work from the labels approved on Mini.
+5. **Enter** · Review where future downloads and copies will go.
+6. **a** · Make Work the default on Mini.
+
+Mini checked the local directory and confirmed the choice. Existing files and transfers stayed in place. Atlas received only a label.
+
+<a id="d49"></a>
+
+## Rename a destination label remotely
+
+[Play 18 s GIF](../media/walkthroughs/d49.gif) · [Full-size still](../media/walkthroughs/d49.png)
+
+Mini gave Atlas permission to rename Series. Both are connected directly in a private group. Open the terminal on Atlas.
+
+[![Rename a destination label remotely](../media/walkthroughs/d49.png)](../media/walkthroughs/d49.gif)
+
+1. **Ctrl+P** · Open Peers. Check the highlighted receiver’s full ID.
+2. **s** · Open the settings Mini permits this device to see.
+3. **↓** · Highlight Series on Mini.
+4. **Enter** · Open the label editor.
+5. **Ctrl+U** · Clear the current label.
+6. **Paste** · Enter the new label senders will see.
+7. **Enter** · Compare the two names before applying.
+8. **a** · Save the label on Mini.
+
+The label changed to Archive. The underlying folder stayed in place. Senders with an old choice may need to select it again.
+
+<a id="d50"></a>
+
+## Allow and revoke one sender on a receiver
+
+[Play 16 s GIF](../media/walkthroughs/d50.gif) · [Full-size still](../media/walkthroughs/d50.png)
+
+Mini gave Atlas permission to change Studio’s access to Series. Both are connected directly in a private group. Open the terminal on Atlas.
+
+[![Allow and revoke one sender on a receiver](../media/walkthroughs/d50.png)](../media/walkthroughs/d50.gif)
+
+1. **Ctrl+P** · Open Peers. Check the highlighted receiver’s full ID.
+2. **s** · Open the settings Mini permits this device to see.
+3. **↓** · Check Studio’s full sender ID for Series.
+4. **Enter** · Review the change from Blocked to Allowed.
+5. **a** · Give Studio permission to deliver to Series.
+6. **Enter** · Review the same sender and destination before revoking.
+7. **a** · Remove Studio’s access to this destination.
+
+Only Studio’s access to Series changed. Studio received no administrative rights. Existing copies stayed on Mini.
+
+<a id="d51"></a>
+
+## Refresh a stale peer settings draft
+
+[Play 25 s GIF](../media/walkthroughs/d51.gif) · [Full-size still](../media/walkthroughs/d51.png)
+
+Mini gave Atlas a mode grant. Both are connected directly in a private group. Open the terminal on Atlas.
+
+[![Refresh a stale peer settings draft](../media/walkthroughs/d51.png)](../media/walkthroughs/d51.gif)
+
+1. **Ctrl+P** · Open Peers. Check the highlighted receiver’s full ID.
+2. **s** · Open the settings Mini permits this device to see.
+3. **Enter** · See how Mini handles new offers.
+4. **↓** · Choose manual approval on Mini.
+5. **Enter** · Review the new mode. Nothing has changed yet.
+6. **a** · Mini’s owner changed the mode first. This draft is stale.
+7. **r** · Fetch the latest mode from Mini.
+8. **Enter** · Check why new offers are being skipped.
+9. **↓** · Choose automatic receiving for future offers.
+10. **Enter** · Check the new draft against the current mode.
+11. **a** · Apply and wait for Mini to confirm.
+
+The stale draft never changed Mini. Refresh and review again after a rejection. If the connection drops during Apply, refresh before deciding whether to retry.

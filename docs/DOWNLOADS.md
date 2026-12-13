@@ -8,7 +8,7 @@
 
 Run [`gosync`](walkthroughs/startup.md#a32) in a terminal. Use `./gosync` for a local build. Search opens immediately. Paste a magnet link or info hash and press **Enter**, or type a title, press **Enter** and press **d** on a result. Press **f** to see the files. A fresh profile saves them in `~/Downloads/GoSync`.
 
-**Open LAN** can share new downloads automatically. Only use it on a trusted network. For a computer that must never share, [choose local-only setup](walkthroughs/startup.md#a11) before the first normal launch. A saved default permanent workspace keeps its startup behavior. Use `gosync --mode=terminal` for Downloads.
+**Open LAN** can share new downloads automatically. Only use it on a trusted network. For private setup, run [`gosync --setup`](SETUP.md) before the first normal launch. Leave **Solo** selected for local downloads, choose **Cascade** for independent copies, or **Folder Sync** for ongoing changes. Review with **Enter** and apply with **a**. A saved default permanent workspace keeps its startup behavior. Use `gosync --mode=terminal` for Downloads.
 
 Press [**F1**](walkthroughs/startup.md#a30) for an optional diagram of each workflow. Use **1–4** inside the tour to jump between downloads, copies, [project sync](PROJECTS.md) and [backup](RECOVERY.md). **Esc** returns to what you were doing.
 
@@ -32,6 +32,9 @@ On a receiver, open **Search & Download…** from the tray or run `gosync` to st
 | [Destinations](walkthroughs/receiving.md#d04) | On a service set the inbox and approve named folders. |
 | [Search sources](walkthroughs/transfers.md#c24) | Select providers with **Space** and save with **Enter**. |
 | [Connection details](walkthroughs/transfers.md#c23) | Check your network, device identity and running process. Network access is set at startup. |
+| [Setup wizard](walkthroughs/startup.md#a39) | Save a separate profile while keeping the current peer and default unchanged. |
+
+To change settings on a different machine, open **Ctrl+P**, highlight the receiver and press **s** for **Settings**. The [receiver owner must grant access](PEER_SETTINGS.md) first. Normal downloads require no administrator privileges.
 
 ### Start a download
 
@@ -56,7 +59,7 @@ Fresh profiles [discover nearby peers automatically](walkthroughs/startup.md#a23
 | --- | --- |
 | Compatible devices on a trusted private LAN | `gosync` on the laptop. `gosync --service` or `gosync --tray` on the receivers. |
 | Devices with a shared phrase | [`gosync --mode=terminal --network -`](walkthroughs/startup.md#a24) on the laptop. `gosync --service --network -` on the receivers. Use the same strong secret once per device. |
-| Only this computer | [`gosync --mode=terminal --setup`](walkthroughs/startup.md#a11) and choose **Use this computer only**, or `gosync --service --local-only`. |
+| Only this computer | [`gosync --setup`](walkthroughs/startup.md#a11) and choose **Solo**, or `gosync --service --local-only`. |
 | Individually provisioned devices | [Create or join a group](#invitation-only-groups) before the first regular launch. |
 
 **Open LAN** lets any compatible participant on a reachable private LAN send new downloads and run a service that receives yours. Use it only if you trust every connected network. A computer connected to several LANs can relay between them. GoSync checks that each peer holds the key for its advertised certificate and encrypts each hop. Anyone can generate a new identity or use another computer’s name. The key alone cannot tell you who owns the computer.
@@ -105,7 +108,7 @@ gosync --mode=terminal
 
 ### Invitation-only groups
 
-1. On the first computer, run `gosync --mode=terminal --setup` and choose **[Create a group](walkthroughs/startup.md#a08)**. For a headless issuer use [`gosync --service --invite-only`](walkthroughs/peers-cli.md#f67). To keep the issuer running when you close a temporary terminal, [start a service from another shell](walkthroughs/startup.md#a26).
+1. On the first computer, run `gosync --setup`. Select **Cascade** and set **Trust** to **[Create a group](walkthroughs/startup.md#a08)** with **Space**. Review and apply. For a headless issuer use [`gosync --service --invite-only`](walkthroughs/peers-cli.md#f67). To keep the issuer running when you close a temporary terminal, [start a service from another shell](walkthroughs/startup.md#a26).
 2. On that computer, [make one invitation](walkthroughs/startup.md#a09) for the next device. Use a new output directory.
 
    ```sh
@@ -113,7 +116,7 @@ gosync --mode=terminal
    ```
 
 3. Transfer **only** this directory to Studio through a private channel. It contains Studio’s private key, its certificate and the public CA certificate. Keep the authority on the issuing machine. Make a separate invitation for every device.
-4. On a fresh profile on Studio, run `gosync --mode=terminal --setup`, choose **[Join a group](walkthroughs/startup.md#a10)** and select or paste the invitation directory. Remove the temporary transport copies after enrollment. For a receiver with no display, use the shell instead.
+4. On a fresh profile on Studio, run `gosync --setup`. Choose **Cascade**, set **This device** to **Receive automatically**, choose **[Join a group](walkthroughs/startup.md#a10)** under Trust and paste the invitation directory. Review and apply. Remove the temporary transport copies after enrollment. For a receiver with no display, use the shell instead.
 
    ```sh
    gosync downloads join --identity "$HOME/Studio-invite"
@@ -139,7 +142,7 @@ gosync --service
 | When | What to do |
 | --- | --- |
 | Every download should stay in the inbox | Do nothing. Change the local inbox with **d** on the Destinations screen. [Set a default](walkthroughs/receiving.md#d04). |
-| Only some peers should receive this job | On the source, **u** opens Receivers. Use **Space** to choose specific devices, **Enter** to apply or **Esc** to discard. Clear the selection on **All** to [restore automatic distribution](walkthroughs/receiving.md#d03). |
+| Only some peers should receive this job | On the origin, open **u**. Use **Space** to [choose individual receivers](walkthroughs/receiving.md#d43), **Enter** to save or **Esc** to discard. Use **Space** on **All eligible devices** to [restore automatic distribution](walkthroughs/receiving.md#d03). |
 | One receiver should save to a different drive | Approve a location once on that receiver, then [choose it on the source](walkthroughs/receiving.md#d14). Selecting a location alone leaves the other receivers eligible. |
 | The transfer already started | On the source press **3**, highlight the receiving device and press **m**. Select a location and press **Enter**. Choose **Default inbox** to [undo a move request](walkthroughs/receiving.md#d35). |
 | A file has already been published | On the computer holding that copy, choose it under **j**, press **m**, pick a directory and confirm with **y**. [Move a finished file](walkthroughs/receiving.md#d34). |
@@ -154,13 +157,15 @@ The sender sees a label, availability and an opaque ID with a revision. It canno
 
 **Future downloads** · On the origin press **Ctrl+P**, select the receiver and press **→**. **Enter** saves the highlighted location immediately. [Default inbox](walkthroughs/receiving.md#d42) clears it. This preference belongs to the origin. Other senders, existing files and the receiver’s access policy stay unchanged. A service can also [offer folders through its deployment](DOCKER.md#use-your-plex-libraries).
 
-**One download** · From Search, press **Esc → u**, select the receiver and press **→**. Pick an approved location.
+**One download** · From Search, press **Esc → u**. On the first receiver, **Space** selects just that receiver. Press **Space** on other devices to include them. Add a replacement before deselecting the last one. Use **→** to assign exactly one location to each included device. Changing a folder keeps the same receivers.
+
+For example, both Mini and Studio can offer Movies and Series. [Select Mini → Movies and Studio → Series](walkthroughs/receiving.md#d44). Each row uses that receiver’s independent approval and folder ID. A selection for one device cannot authorize a path on another. Confirm the rows at **Review download** before starting.
 
 - **Enter** applies it to this job. Return to Receivers and confirm with **Enter**. Review the destination when prompted.
 - **s** [remembers the location](walkthroughs/receiving.md#d23) on this source for future eligible downloads. Press **Enter** to use it now as well. The preference saves immediately.
 - Choose **Default inbox** with **Enter** for [just this job](walkthroughs/receiving.md#d24). Press **s** there to [clear the preference](walkthroughs/receiving.md#d25).
 
-Destination requests need a direct connection to an updated receiver. A late, offline or relay-only device uses its own inbox when it joins a job without an explicit reservation. A choice already attached to a job is checked before downloading. If the location changed or the sender lost access, **Needs destination** lets you [correct it with **u**](walkthroughs/receiving.md#d28). A duplicate submission keeps the existing job and its location.
+Destination requests need a direct connection to an updated receiver. An automatic late arrival with no explicit reservation uses its inbox. A selected receiver with a named choice, including a remembered one, must confirm it before fetching. An offline, revoked or unavailable location can block the job. Under **Needs destination**, [correct it with **u**](walkthroughs/receiving.md#d28). A duplicate submission keeps the existing job and its location. If the owner revokes permission during transfer, publication can stop until the receiver resolves it.
 
 The receiver stages data privately in its inbox for an incoming mirror. After verification it publishes the copy at the agreed location. No second approval is needed in Automatic mode. A local [override on the receiver](walkthroughs/receiving.md#d26) takes priority. Cross-volume moves keep the original until the destination has been checked and published. A collision gets a numbered sibling.
 
@@ -244,7 +249,7 @@ Use **Ctrl+C** in the terminal so GoSync can check before leaving. Closing a lap
 
 | What you see | What to do |
 | --- | --- |
-| [Safe to disconnect](walkthroughs/transfers.md#c31) | Every shared download in this session has a verified service copy and the local work is finished. Leave that service running. It can supply pending receivers. |
+| [Safe to disconnect](walkthroughs/transfers.md#c31) | The local work is finished. Each explicitly targeted receiver or reserved route has its own signed confirmation. An unrestricted automatic job with no reserved routes needs one confirmed service copy. Keep that service running for late peers. |
 | [Local only](walkthroughs/startup.md#a25) | There is no confirmed copy on a service. A completed solo download needs no exit confirmation. Keep the local file if you need it. To keep a job private, use a local-only profile from the start. |
 | [Service copy unconfirmed](walkthroughs/transfers.md#c32) | Keep the sender online. Check for a paused or manual receiver, a missing drive, an incomplete move or an older service. A reported 100% by itself is insufficient. |
 | [Keep running](walkthroughs/transfers.md#c27) | Press **Enter** or **Esc** to stay. This is the default for unfinished work, a missing confirmation or a failed check. |

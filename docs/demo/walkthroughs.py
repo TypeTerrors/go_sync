@@ -125,7 +125,13 @@ def sources(binary, topic):
 
 
 def record(binary, topic):
-    if topic in ("F96", "F97", "F98", "F99"):
+    if topic in ("A36", "A37", "A38", "A39", "A40"):
+        from setup_clips import wizard
+        wizard(binary,topic)
+    elif topic in ("D43", "D44", "D45", "D46", "D47", "D48", "D49", "D50", "D51"):
+        from peer_settings_clips import settings
+        settings(binary,topic)
+    elif topic in ("F96", "F97", "F98", "F99"):
         from backup_clips import backup
         backup(binary, topic)
     elif topic in ("F94", "F95"):

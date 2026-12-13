@@ -87,7 +87,7 @@ Ubuntu · [Play 18 s GIF](../media/walkthroughs/e02-ubuntu.gif) · [Full-size st
 4. **Type** · Begin a search without clicking into the input field.
 5. **F2** · Open the terminal menu to find Settings.
 6. **4** · Open Settings and check the device name.
-7. **↑** · Highlight Connection details.
+7. **↑ × 2** · Move past Setup wizard to Connection details. This older clip predates the new row and shows one press.
 8. **Enter** · Confirm the original process ID in Connection details.
 
 The terminal attached to the host that was already running behind the tray.
@@ -443,7 +443,7 @@ Ubuntu · [Play 18 s GIF](../media/walkthroughs/e23-ubuntu.gif) · [Full-size st
 4. **Ready** · Both peers finish verification while the tray is closed.
 5. **F2** · Open the terminal menu to find Settings.
 6. **4** · Open Settings and check the device name.
-7. **↑** · Highlight Connection details.
+7. **↑ × 2** · Move past Setup wizard to Connection details. This older clip predates the new row and shows one press.
 8. **Enter** · Confirm the original process ID in Connection details.
 
 Closing the tray left the host running. The same job reached both devices and their files match.
@@ -499,7 +499,7 @@ The tray on this test desktop cannot locate a supported terminal launcher. A she
 5. **Enter** · The terminal interface opens on your running peer.
 6. **F2** · Open the terminal menu to find Settings.
 7. **4** · Open Settings and check the device name.
-8. **↑** · Highlight Connection details.
+8. **↑ × 2** · Move past Setup wizard to Connection details. This older clip predates the new row and shows one press.
 9. **Enter** · Confirm the original process ID in Connection details.
 
 The existing shell connected successfully without changing the running peer.

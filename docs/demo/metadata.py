@@ -106,6 +106,8 @@ def resume_magnet(lab, data, tell, title):
     with lab.terminal("Atlas", "--mode=terminal", "--setup") as ui:
         ui.wait("Use this computer only")
         ui.send("\r")
+        ui.wait("Review setup")
+        ui.send("a")
         ui.wait("Local downloads only")
         tell("serve")
         ui.send("magnet:?xt=urn:btih:" + data["hash"] + "\r")

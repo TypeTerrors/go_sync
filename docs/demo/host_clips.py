@@ -296,7 +296,7 @@ def workspace(binary, topic):
                 c.press("Enter", "The running peer supplies its live transfer view.", "Search or paste")
                 c.press("F2", "Open the menu to find Settings.", "Folder Transfers")
                 c.press("4", "Open Settings on the attached peer.", "› Receiving")
-                c.press("↑", "Highlight Connection details.", "› Connection details")
+                c.press("↑ × 2", "Highlight Connection details.", "› Connection details", input="\x1b[A"*2)
                 c.press("Enter", "Confirm the same process ID in Connection details.", "PID " + str(pid))
                 assert lab.status()["pid"] == pid
                 c.finish(

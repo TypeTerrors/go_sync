@@ -206,18 +206,19 @@ def identity(lab, topic, title, ready, screen):
     if topic == "A22":
         with shell(lab) as term:
             c = Clip(lab.binary,topic,title,term,prerequisite="Use a new profile before choosing how to connect.")
-            prompt(c,"gosync --mode=terminal --setup","Open the optional setup menu on a new profile.")
-            c.press("Enter","Read the startup choices.","Use this computer only")
-            c.press("↓","Move past Create a group if you were invited.")
-            c.press("↓","Highlight Join a group.")
-            c.press("Enter","Open the invitation field.","Paste the directory")
-            c.press("Esc","Close the prompt if the invitation is not ready.",lambda s:"Paste the directory" not in s)
-            c.press("q","Exit setup without selecting another option.",lambda s:s.count("Atlas $")>=2)
+            prompt(c,"gosync --setup","Open the optional wizard on a new profile.")
+            c.press("Enter","Start with Solo. This is a preview.","Use this computer only")
+            c.press("→","Switch to Cascade.","NAS → Movies")
+            c.press("↓","Highlight Trust.","› Trust")
+            c.press("Space","Try a private invitation group.","Create a group")
+            c.press("Enter","Review the proposal. No settings have changed.","Review setup")
+            c.press("Esc","Go back to the draft.","Create a group")
+            c.press("q","Cancel the whole wizard without applying.",lambda s:s.count("Atlas $")>=2)
             execute(c,"gosync peer status","The profile remains stopped.","Stopped")
             assert not (lab.profile("Atlas")/"group").exists()
             assert not (lab.profile("Atlas").parent/"selected-peer.json").exists()
             assert not lab.command("Atlas","peer","status")["running"]
-            c.finish("No identity or profile choice was created. Reopen GoSync when you have the private invitation.",poster=4)
+            c.finish("The wizard created no identity or profile. GoSync stayed stopped.",poster=5)
         return
     if topic == "A09":
         lab.command("Atlas", "--mode=background", "--invite-only", "--name", "Atlas")
@@ -236,40 +237,46 @@ def identity(lab, topic, title, ready, screen):
         lab.ports["Studio"]=0
         invitation = lab.home("Studio")/"Invitation"
         lab.run("Atlas","downloads","invite","--name","Studio","--out",invitation)
-        source = lab.command("Atlas","--mode=background","--name","Atlas")
+        source = lab.command("Atlas","--mode=background","--invite-only","--name","Atlas")
         with lab.terminal("Studio","--mode=terminal","--setup") as term:
             c=Clip(lab.binary,topic,title,term,prerequisite="Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.")
-            c.show("Start","Run gosync --mode=terminal --setup on a fresh device.","Join a group")
-            c.press("↓","Pass Create a group. The group already exists.")
-            c.press("↓","Highlight Join a group.")
-            c.press("Enter","Open the private invitation prompt.","Paste the directory")
-            c.paste("~/Invitation","Paste the directory path. Never paste the key itself.")
-            c.press("Enter","Import Studio’s identity and start the peer.","Search or paste")
+            c.show("Start","Run gosync --setup on the device receiving the invitation.","Setup wizard")
+            c.press("2","Choose Cascade. This computer will start downloads.","Send only")
+            c.press("↓","Highlight Trust.","› Trust")
+            c.press("Space","Move past Named LAN.","Create a group")
+            c.press("Space","Choose Join a group.","Join a group")
+            c.press("↓","Choose Invitation.","› Invitation")
+            c.press("Space","Edit the directory path.","Ctrl+U clears")
+            c.paste("~/Invitation","Paste the path to the invitation directory.")
+            c.press("Enter × 2","Keep the path and review the setup.","Review setup",input="\r\r")
+            c.press("a","Apply the settings and start the sender.","Search or paste")
             ready(lab, "Studio")
-            c.show("Online","Studio discovers Atlas automatically using mDNS.","1 peer online")
-            c.press("Esc","Leave the search field.")
-            c.press("b","Check the paired device by name in the sidebar.","Atlas")
+            c.press("Ctrl+P","Studio discovered Atlas automatically using mDNS.","Atlas")
             peer=lab.command("Studio","peer","status")
             assert source["group"]==peer["group"] and source["pid"]!=peer["pid"] and peer["discovery"]
             assert source["downloads"]["device"]["id"]!=peer["downloads"]["device"]["id"]
             c.finish("Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.")
         return
     with lab.terminal("Atlas","--mode=terminal","--setup") as term:
-        c=Clip(lab.binary,topic,title,term, prerequisite="Run `gosync --mode=terminal --setup` on a new profile.")
+        c=Clip(lab.binary,topic,title,term, prerequisite="Run `gosync --setup` on a new profile.")
         c.show("Start","Review the three choices for this device.","Use this computer only")
         if topic=="A08":
-            c.press("↓","Highlight Create a group.")
-            c.press("Enter","Create the group on this device and open Downloads.", "Search or paste")
+            c.press("2","Choose Cascade for independent copies on other computers.","NAS → Movies")
+            c.press("↓","Highlight the trust method.","› Trust")
+            c.press("Space","Choose an invitation group instead of a shared phrase.","Create a group")
+            c.press("Enter","Review the new private group and the local folder.","Review setup")
+            c.press("a","Apply and open this computer as a sender.", "Search or paste")
             c.press("F2","Open the menu to find Settings.","Peers")
             c.press("4","Open Settings on the send-only terminal.","› Search sources")
-            c.press("↑","Highlight Connection details.","› Connection details")
+            c.press("↓","Highlight Connection details.","› Connection details")
             c.press("Enter","Check the security method and trust group.","Trust group")
             assert "Mutual TLS" in term.text()
             status=lab.command("Atlas","peer","status")
             assert status["group"] and status["discovery"] and not status["local_only"]
             c.finish("Atlas now owns this group. Issue a separate invitation for each additional device.")
         elif topic=="A11":
-            c.press("Enter","Check Local downloads only before starting a download.","Local downloads only")
+            c.press("Enter","Review the Solo profile and its local folder.","Review setup")
+            c.press("a","Apply and check Local downloads only.","Local downloads only")
             c.type("coast","Type a short search on this computer.")
             c.press("Enter","Browse the matching results.","Coastline After Dark")
             c.press("d","Start a local download. No receiver is required.", "Coastline.bin")
@@ -363,7 +370,7 @@ def profiles(lab, topic, title, ready, screen):
                     check.wait("Peers")
                     c.ui=check
                     c.press("4","From the menu, open Settings on the new workspace.","› Receiving")
-                    c.press("↑","Highlight Connection details.","› Connection details")
+                    c.press("↑ × 2","Highlight Connection details.","› Connection details",input="\x1b[A"*2)
                     c.press("Enter","Verify mutual TLS on the replacement workspace.","Mutual TLS")
                 assert not lab.command(name,"peer","status","--config","secure.json")["insecure"]
             assert old.read_bytes()==raw

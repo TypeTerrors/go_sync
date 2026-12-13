@@ -6,6 +6,8 @@ Choose [one automatic inbox](#start-on-a-trusted-lan) or [your existing Plex lib
 
 For a folder that must propagate later edits and deletions, see [permanent folder sync](GUIDE.md#run-in-the-background) and [its separate Compose file](../deploy/compose.yaml).
 
+For a private **Cascade** setup, use the terminal wizard’s **Named LAN** choice on the laptop and the [same phrase on the container](#optional-shared-phrase). The origin can [route a single job to several receivers](SETUP.md#one-download-two-destinations). A receiving service can also issue [limited settings grants](PEER_SETTINGS.md) to a trusted device. Bind mounts, deployment-managed labels and their grants remain under local Compose control.
+
 ## Start on a trusted LAN
 
 From a GoSync source checkout, use Docker Engine and the Compose plugin on Linux. These commands run one foreground process in [compose.downloads.yaml](../deploy/compose.downloads.yaml). Docker supervises it and restarts it after a crash or host reboot unless you stop it.

@@ -11,12 +11,15 @@ Choose any still to play its GIF. Each task also has text instructions and a res
 3. **[Continue a project on another computer](folders.md#f94)** · [Set up private sync](../PROJECTS.md) for edits in either direction. Deletions travel too.
 4. **[Back up and recover](maintenance-cli.md#f96)** · [Protect a backup](maintenance-cli.md#f98), [check and recover it](maintenance-cli.md#f99) or [restore one deleted file](folders.md#f95).
 
-For a visual overview, press **F1** in Downloads or [play the quick tour](startup.md#a30).
+Bare `gosync` on a fresh profile uses Open LAN. To choose what to share first, run [`gosync --setup`](startup.md#a36). See [Solo, Cascade and Folder Sync](../SETUP.md). For a visual overview, press **F1** in Downloads or [play the quick tour](startup.md#a30).
 
 ## Common tasks
 
 | I want to… | Start here |
 | --- | --- |
+| Set up this device | [Solo](startup.md#a11) · [Cascade receiver](startup.md#a40) · [Folder Sync](startup.md#a37) · [Join Folder Sync](startup.md#a38) · [Add a profile](startup.md#a39) |
+| Deliver one job to two folders | [Choose receivers](receiving.md#d43) · [Review destination rows](receiving.md#d44) |
+| Manage another device | [Grant access](receiving.md#d45) · [Change receiving](receiving.md#d47) · [Choose an inbox](receiving.md#d48) · [Recover locally](../PEER_SETTINGS.md#recover-locally) |
 | Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |
 | Send from a laptop | [First download](startup.md#a01) · [No receiver online](startup.md#a25) · [Return tomorrow](startup.md#a28) |
 | Start a receiver | [Start in the background](startup.md#a06) · [Add a receiver mid-download](startup.md#a31) · [Automatic discovery](startup.md#a23) · [Use a shared phrase](startup.md#a24) |

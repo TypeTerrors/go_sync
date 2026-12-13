@@ -34,6 +34,11 @@ A32,Download a torrent on this computer,shared
 A33,Send a torrent to another computer as it downloads,shared
 A34,Choose one interface for a private LAN,shared
 A35,Resume a paused torrent from the same link,shared
+A36,Compare Solo and Cascade with Folder Sync,shared
+A37,Start a private Folder Sync group,shared
+A38,Join Folder Sync with an empty folder,shared
+A39,Save another profile without switching devices,shared
+A40,Set up a private Cascade receiver,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared
@@ -131,6 +136,15 @@ D39,Return a known service,shared
 D40,Add a new Open LAN receiver,shared
 D41,Choose a Plex folder from the origin,shared
 D42,Return a receiver to its inbox,shared
+D43,Choose two receivers for one download,shared
+D44,Review a different folder on each receiver,shared
+D45,Grant and revoke access to peer settings,shared
+D46,Limit inboxes and folder permissions,shared
+D47,Change receiving mode on a peer,shared
+D48,Select a receiver-approved inbox,shared
+D49,Rename a destination label remotely,shared
+D50,Allow and revoke one sender on a receiver,shared
+D51,Refresh a stale peer settings draft,shared
 E01,Open dashboard,macOS + Ubuntu
 E02,Search & Download,macOS + Ubuntu
 E03,Activity,macOS + Ubuntu

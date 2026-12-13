@@ -20,7 +20,7 @@ For the animations, extract the separate `gosync-walkthroughs.zip` with its medi
 
 ## Start a peer
 
-For [a torrent on this computer](walkthroughs/startup.md#a32), run `gosync` and paste a magnet or search for a title. Press **F1** for the optional tour. New profiles share automatically on Open LAN. Use it only on a trusted network.
+For [a torrent on this computer](walkthroughs/startup.md#a32), run `gosync` and paste a magnet or search for a title. Press **F1** for the optional tour. A fresh quick launch shares automatically on Open LAN. Use it only on a trusted network. To keep downloads local or create a private group, start with [`gosync --setup`](SETUP.md).
 
 For [a copy on another computer](walkthroughs/startup.md#a33), also run `gosync --service` on that computer or [use Docker](DOCKER.md). It can join after you open the laptop. **Ctrl+P** shows receivers and optional folders.
 
@@ -35,7 +35,9 @@ For edits in both directions, [set up permanent project sync](PROJECTS.md). For 
 | **GoSync** in Applications or `gosync --tray` | Open [desktop controls](walkthroughs/startup.md#a04-ubuntu) for a persistent peer. **Search & Download…** opens the terminal on it. |
 | `gosync --status` | [Check without starting](walkthroughs/startup.md#a18). Add `--json` for the role, process owner and delivery details. |
 | `gosync --service --network -` | [Enter a shared phrase](walkthroughs/startup.md#a24) once per device to restrict membership. On the laptop use `gosync --mode=terminal --network -`. |
-| `gosync --mode=terminal --setup` or `gosync --tray --setup` | On a new profile, optionally choose local use or [an invitation group](DOWNLOADS.md#invitation-only-groups). |
+| `gosync --setup` or `gosync --mode=terminal --setup` | [Preview Solo, Cascade and Folder Sync](walkthroughs/startup.md#a36). Press **Enter** to review and **a** to apply. Existing profiles stay intact. |
+| `gosync --tray --setup` | Open the [native desktop choices](DESKTOP.md#first-launch) on a new profile. |
+| `gosync peer admin list` | Check [delegated permissions](PEER_SETTINGS.md) on a running receiver. This command never starts a service. |
 | `gosync` with a saved default permanent workspace, or `gosync --config FILE` | Run the existing foreground sync service. Use `gosync --mode=terminal` for the download interface. Bare non-interactive scripts retain the workspace startup path. |
 
 The original commands still work. `downloads` and `--mode=terminal` open the terminal, `--mode=desktop` opens the tray, and `--mode=background` or `peer start` starts a service. `downloads host` runs in the foreground. `peer status` is read-only. `peer attach` can start a service.

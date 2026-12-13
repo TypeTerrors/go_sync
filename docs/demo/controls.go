@@ -61,6 +61,9 @@ func scope(pkg, file, fn, expr string) string {
 			if file == "setup.go" {
 				return "cascade/setup"
 			}
+			if file == "wizard.go" {
+				return "cascade/wizard"
+			}
 			if fn != "step" {
 				return pkg + "/" + fn
 			}
@@ -85,6 +88,8 @@ func scope(pkg, file, fn, expr string) string {
 				return "cli/destinations"
 			case "peerArgs":
 				return "cli/peer"
+			case "parseAdmin":
+				return "cli/admin"
 			case "parseDownloadOptions", "downloadsCommand":
 				return "cli/downloads"
 			case "launchMode":
@@ -110,7 +115,7 @@ func (d inventory) inspect(src string) {
 		pkg = "server"
 	}
 	for _, decl := range f.Decls {
-		if file == "setup.go" && pkg == "cascade" {
+		if file == "wizard.go" && pkg == "cascade" {
 			if values, ok := decl.(*ast.GenDecl); ok && values.Tok == token.CONST {
 				for _, spec := range values.Specs {
 					for _, x := range spec.(*ast.ValueSpec).Values {

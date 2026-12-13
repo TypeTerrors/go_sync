@@ -22,6 +22,20 @@ This matches current CLI flags, menu labels and actions to [topics](topics.csv) 
 
 On Linux, run `make check-peer` to exercise [temporary senders, persistent services and both two-day trials](../results/PEER_ROLES.md), [automatic discovery and address changes](../results/AUTOMATIC_LAN.md), both versions of the relay, folder permissions, interrupted moves, a full disk and rollback. See [test results and prerequisites](../results/UNIFIED_PEER.md#repeat-on-linux).
 
+## Check setup and delivery on Linux
+
+Run these from the repository root with the recording environment above. The default target builds a temporary CLI. To check a package, point it at the extracted executable. Supply the optional previous version to exercise upgrade and an older receiver.
+
+```sh
+make check-setup
+PEER_BINARY="$PWD/current/usr/bin/gosync" \
+  SETUP_PREVIOUS_BINARY="$PWD/previous/usr/bin/gosync" make check-setup
+```
+
+The eight fixtures drive the terminal, local commands and services in temporary homes. Each has its own Linux network and PID namespaces and a 150-second limit. The group uses private identities or a generated phrase. Solo runs without GoSync sharing. The torrent seeder and bootstrap run inside the test network. No public index, real downloads or desktop services are needed.
+
+Check for two different receiver folders, independent signed confirmations, interruptions, revocation, an offline edit and recovery of a multi-file torrent. See the [acceptance checklist and evidence](../SETUP_PLAN.md).
+
 ## Capture the terminal
 
 Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The seven torrent examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
@@ -33,8 +47,12 @@ docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 A30 A31 C27 C28 C29 C30 C31 C32 C33 D39 D40 D41 D42
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" F94 F95 F96 F97
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A34
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A36 A37 A38 A39 A40
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" D43 D44 D45 D46 D47 D48 D49 D50 D51
 docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" A32 A33 A35 B15 B16 B21 C07
 ```
+
+The setup clips use temporary homes and generated group identities or a masked phrase. D43 and D44 verify the files and two independent receipts before publishing the clips. D45–D51 exercise receiver grants and verify effects on the receiver, including recovery from a concurrent local edit. The CLI examples use full synthetic IDs.
 
 To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The seven seeder topics always use `swarm.sh`.
 

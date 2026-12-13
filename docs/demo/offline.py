@@ -13,7 +13,7 @@ from html import escape
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-from chapters import CHAPTERS, section
+from chapters import CHAPTERS, instructions, section
 
 HERE = Path(__file__).resolve().parent
 MEDIA = HERE.parent / "media" / "walkthroughs"
@@ -24,9 +24,9 @@ START_HERE = {
     "f94": "Continue a project on another computer",
     "f96": "Back up a project and test recovery",
 }
-SHARING_SETUP = ("a31", "d41", "a30", "a06", "d42")
+SHARING_SETUP = ("a36", "a40", "a31", "d43", "d44", "d41", "d42", "d45", "d47", "a37", "a38", "a30", "a06")
 MANUALS = ("DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md", "TRANSFER_SESSIONS.md",
-           "DOWNLOADS.md", "GUIDE.md", "DOCKER.md", "PROJECTS.md", "RECOVERY.md")
+           "DOWNLOADS.md", "GUIDE.md", "DOCKER.md", "PROJECTS.md", "RECOVERY.md", "SETUP.md", "PEER_SETTINGS.md")
 
 
 def prose(value):
@@ -61,7 +61,7 @@ def topic(key, entry, media, heading, title):
             f'<a href="media/{key}.gif" target="_blank" rel="noopener">Open GIF</a></div>',
             f'<img loading="lazy" src="media/{key}.png" width="{w}" height="{h}" alt="{recording}">'])
     html.append('<ol>')
-    for step in entry["steps"]:
+    for step in instructions(entry):
         html.append(f'<li><kbd>{escape(step["key"])}</kbd> {prose(step["text"])}')
         if "command" in step:
             html.append(f'<pre><code>{escape(step["command"])}</code></pre>')

@@ -39,6 +39,11 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Send a torrent to another computer as it downloads](#a33)
 - [Choose one interface for a private LAN](#a34)
 - [Resume a paused torrent from the same link](#a35)
+- [Choose how this computer shares files](#a36)
+- [Create a private Folder Sync group](#a37)
+- [Join a trusted Folder Sync group](#a38)
+- [Save a second profile from Settings](#a39)
+- [Set up a private Cascade receiver](#a40)
 
 <a id="a01"></a>
 
@@ -225,19 +230,22 @@ GoSync respected the external owner. The first shell controlled this host.
 
 ## Create a trusted group
 
-[Play 16 s GIF](../media/walkthroughs/a08.gif) · [Full-size still](../media/walkthroughs/a08.png)
+[Play 22 s GIF](../media/walkthroughs/a08.gif) · [Full-size still](../media/walkthroughs/a08.png)
 
-Run `gosync --mode=terminal --setup` on a new profile.
+Run `gosync --setup` on a new profile.
 
 [![Create a trusted group](../media/walkthroughs/a08.png)](../media/walkthroughs/a08.gif)
 
 1. **Start** · Review the three choices for this device.
-2. **↓** · Highlight Create a group.
-3. **Enter** · Create the group on this device and open Downloads.
-4. **F2** · Open the menu to find Settings.
-5. **4** · Open Settings on the send-only terminal.
-6. **↑** · Highlight Connection details.
-7. **Enter** · Check the security method and trust group.
+2. **2** · Choose Cascade for independent copies on other computers.
+3. **↓** · Highlight the trust method.
+4. **Space** · Choose an invitation group instead of a shared phrase.
+5. **Enter** · Review the new private group and the local folder.
+6. **a** · Apply and open this computer as a sender.
+7. **F2** · Open the menu to find Settings.
+8. **4** · Open Settings on the send-only terminal.
+9. **↓** · Highlight Connection details.
+10. **Enter** · Check the security method and trust group.
 
 Atlas now owns this group. Issue a separate invitation for each additional device.
 
@@ -277,21 +285,23 @@ The invitation contains a private device key. Never share it with another device
 
 ## Join a group and discover its peers
 
-[Play 20 s GIF](../media/walkthroughs/a10.gif) · [Full-size still](../media/walkthroughs/a10.png)
+[Play 24 s GIF](../media/walkthroughs/a10.gif) · [Full-size still](../media/walkthroughs/a10.png)
 
 Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.
 
 [![Join a group and discover its peers](../media/walkthroughs/a10.png)](../media/walkthroughs/a10.gif)
 
-1. **Start** · Run gosync --mode=terminal --setup on a fresh device.
-2. **↓** · Pass Create a group. The group already exists.
-3. **↓** · Highlight Join a group.
-4. **Enter** · Open the private invitation prompt.
-5. **Paste** · Paste the directory path. Never paste the key itself.
-6. **Enter** · Import Studio’s identity and start the peer.
-7. **Online** · Studio discovers Atlas automatically using mDNS.
-8. **Esc** · Leave the search field.
-9. **b** · Check the paired device by name in the sidebar.
+1. **Start** · Run gosync --setup on the device receiving the invitation.
+2. **2** · Choose Cascade. This computer will start downloads.
+3. **↓** · Highlight Trust.
+4. **Space** · Move past Named LAN.
+5. **Space** · Choose Join a group.
+6. **↓** · Choose Invitation.
+7. **Space** · Edit the directory path.
+8. **Paste** · Paste the path to the invitation directory.
+9. **Enter × 2** · Keep the path and review the setup.
+10. **a** · Apply the settings and start the sender.
+11. **Ctrl+P** · Studio discovered Atlas automatically using mDNS.
 
 Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.
 
@@ -299,18 +309,19 @@ Both peers discovered each other without a manual address. The certificates belo
 
 ## Download on this computer only
 
-[Play 14 s GIF](../media/walkthroughs/a11.gif) · [Full-size still](../media/walkthroughs/a11.png)
+[Play 16 s GIF](../media/walkthroughs/a11.gif) · [Full-size still](../media/walkthroughs/a11.png)
 
-Run `gosync --mode=terminal --setup` on a new profile.
+Run `gosync --setup` on a new profile.
 
 [![Download on this computer only](../media/walkthroughs/a11.png)](../media/walkthroughs/a11.gif)
 
 1. **Start** · Review the three choices for this device.
-2. **Enter** · Check Local downloads only before starting a download.
-3. **Type** · Type a short search on this computer.
-4. **Enter** · Browse the matching results.
-5. **d** · Start a local download. No receiver is required.
-6. **3** · Only the source appears in the transfer tree.
+2. **Enter** · Review the Solo profile and its local folder.
+3. **a** · Apply and check Local downloads only.
+4. **Type** · Type a short search on this computer.
+5. **Enter** · Browse the matching results.
+6. **d** · Start a local download. No receiver is required.
+7. **3** · Only the source appears in the transfer tree.
 
 The verified file is in the local inbox. This profile does not advertise or mirror downloads.
 
@@ -376,7 +387,7 @@ Back up the old workspace. The example uses a new empty folder and new private s
    ```
 
 9. **4** · From the menu, open Settings on the new workspace.
-10. **↑** · Highlight Connection details.
+10. **↑ × 2** · Move past Setup wizard to Connection details. This older clip predates the new row and shows one press.
 11. **Enter** · Verify mutual TLS on the replacement workspace.
 
 The new workspace uses mutual TLS. The original configuration is unchanged. Use a different identity and the same folder ID on each additional device.
@@ -430,7 +441,7 @@ Ubuntu · [Play 20 s GIF](../media/walkthroughs/a15-ubuntu.gif) · [Full-size st
 5. **3** · Expand Transfers. The verified byte count has increased.
 6. **F2** · Open the terminal menu to find Settings.
 7. **4** · Open Settings and check the device name.
-8. **↑** · Highlight Connection details.
+8. **↑ × 2** · Move past Setup wizard to Connection details. This older clip predates the new row and shows one press.
 9. **Enter** · Confirm the original process ID in Connection details.
 
 The tray and terminal shared one job, one peer process and one upstream request.
@@ -622,32 +633,33 @@ The service ended after the last logout and started again with the same device i
 
 ## Leave first launch without enrolling
 
-[Play 18 s GIF](../media/walkthroughs/a22.gif) · [Full-size still](../media/walkthroughs/a22.png)
+[Play 20 s GIF](../media/walkthroughs/a22.gif) · [Full-size still](../media/walkthroughs/a22.png)
 
 Use a new profile before choosing how to connect.
 
 [![Leave first launch without enrolling](../media/walkthroughs/a22.png)](../media/walkthroughs/a22.gif)
 
-1. **Type** · Open the optional setup menu on a new profile.
+1. **Type** · Open the optional wizard on a new profile.
 
    ```sh
-   gosync --mode=terminal --setup
+   gosync --setup
    ```
 
-2. **Enter** · Read the startup choices.
-3. **↓** · Move past Create a group if you were invited.
-4. **↓** · Highlight Join a group.
-5. **Enter** · Open the invitation field.
-6. **Esc** · Close the prompt if the invitation is not ready.
-7. **q** · Exit setup without selecting another option.
-8. **Run** · The profile remains stopped.
+2. **Enter** · Start with Solo. This is a preview.
+3. **→** · Switch to Cascade.
+4. **↓** · Highlight Trust.
+5. **Space** · Try a private invitation group.
+6. **Enter** · Review the proposal. No settings have changed.
+7. **Esc** · Go back to the draft.
+8. **q** · Cancel the whole wizard without applying.
+9. **Run** · The profile remains stopped.
 
    ```sh
    gosync peer status
    ```
 
 
-No identity or profile choice was created. Reopen GoSync when you have the private invitation.
+The wizard created no identity or profile. GoSync stayed stopped.
 
 <a id="a23"></a>
 
@@ -1026,3 +1038,118 @@ A torrent is paused in the same profile. The recording uses local-only setup and
 5. **Verified** · On this device means the local copy is complete.
 
 The original transfer finished with all 30 files. If the paused job is already selected, press **p** directly.
+
+<a id="a36"></a>
+
+## Choose how this computer shares files
+
+[Play 20 s GIF](../media/walkthroughs/a36.gif) · [Full-size still](../media/walkthroughs/a36.png)
+
+The wizard is optional. Bare `gosync` keeps the existing quick launch.
+
+[![Choose how this computer shares files](../media/walkthroughs/a36.png)](../media/walkthroughs/a36.gif)
+
+1. **Type** · Open the wizard. Previewing a preset does not start a peer.
+
+   ```sh
+   gosync --setup
+   ```
+
+2. **Enter** · Solo keeps each download on this computer.
+3. **→** · Cascade relays verified chunks. Each finished copy is independent.
+4. **→** · Folder Sync keeps applying changes, including deletions.
+5. **m** · Pause the diagrams. Press m again to animate.
+6. **←** · Return to Cascade. The device starting a download is its origin.
+7. **Esc** · Leave without creating a profile.
+
+Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose. **↑↓** or **j/k** move between fields. **Space** or **e** edits. **Enter** opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.
+
+<a id="a37"></a>
+
+## Create a private Folder Sync group
+
+[Play 18 s GIF](../media/walkthroughs/a37.gif) · [Full-size still](../media/walkthroughs/a37.png)
+
+Back up and review `~/Work` first. Run `gosync --setup` on the computer with the initial files.
+
+[![Create a private Folder Sync group](../media/walkthroughs/a37.png)](../media/walkthroughs/a37.gif)
+
+1. **3** · Choose Folder Sync. Trusted devices can edit and delete files.
+2. **↓** · Choose Sync folder.
+3. **Space** · Edit the local folder path.
+4. **Paste** · Point to the reviewed folder on this device.
+5. **Enter** · Keep this path in the draft.
+6. **↓** · Keep workspace or edit the shared folder ID with Space.
+7. **Enter** · Read the warning about edits and deletions.
+8. **a** · Save the profile. Enter starts sync and Esc closes this screen.
+
+GoSync saved the private configuration. **Enter** runs Folder Sync in the foreground. **Esc** closes the wizard with the profile saved. Subsequent bare launches use the saved default. Scroll long summaries with **↑↓**.
+
+<a id="a38"></a>
+
+## Join a trusted Folder Sync group
+
+[Play 24 s GIF](../media/walkthroughs/a38.gif) · [Full-size still](../media/walkthroughs/a38.png)
+
+Start `gosync --setup` with an empty `~/Work` folder. Obtain a distinct identity and the same folder ID from the group owner. Here the ID is `workspace`.
+
+[![Join a trusted Folder Sync group](../media/walkthroughs/a38.png)](../media/walkthroughs/a38.gif)
+
+1. **3** · Choose Folder Sync. Trusted devices can edit and delete files.
+2. **Space** · Switch from creating a group to joining one.
+3. **↓** · Choose Sync folder.
+4. **Space** · Edit the local folder path.
+5. **Paste** · Use an existing empty folder.
+6. **Enter** · Keep this path in the draft.
+7. **↓ × 2** · Keep the matching folder ID and highlight Identity.
+8. **Space** · Open the identity directory field.
+9. **Paste** · Use only the directory issued to this computer.
+10. **Enter × 2** · Keep the path and review what this group can change.
+11. **a** · Save the profile. Enter starts sync and Esc closes this screen.
+
+GoSync saved the private configuration. **Enter** runs Folder Sync in the foreground. **Esc** closes the wizard with the profile saved. Subsequent bare launches use the saved default. Scroll long summaries with **↑↓**.
+
+<a id="a39"></a>
+
+## Save a second profile from Settings
+
+[Play 22 s GIF](../media/walkthroughs/a39.gif) · [Full-size still](../media/walkthroughs/a39.png)
+
+Open the terminal on an existing profile. Use a separate local folder for the new one.
+
+[![Save a second profile from Settings](../media/walkthroughs/a39.png)](../media/walkthroughs/a39.gif)
+
+1. **F2** · Open the menu.
+2. **4** · Open Settings.
+3. **↑** · Wrap to Setup wizard.
+4. **Enter** · Create a separate Solo profile.
+5. **Space** · Edit where this new profile saves files.
+6. **Ctrl+U** · Clear the proposed folder.
+7. **Paste** · Use a separate download folder.
+8. **Enter × 2** · Finish editing and review the new profile.
+9. **a** · Save and note the command for opening this profile.
+10. **Enter** · Return to Settings on the original peer.
+
+The existing peer and its default stayed unchanged. The saved screen gives the exact command to open the new profile.
+
+<a id="a40"></a>
+
+## Set up a private Cascade receiver
+
+[Play 20 s GIF](../media/walkthroughs/a40.gif) · [Full-size still](../media/walkthroughs/a40.png)
+
+Run `gosync --setup` on the receiving computer. Use a strong private phrase shared only with your devices.
+
+[![Set up a private Cascade receiver](../media/walkthroughs/a40.png)](../media/walkthroughs/a40.gif)
+
+1. **2** · Choose Cascade. Any device can start a download.
+2. **Space** · Enable a receiving service that can stay on after you leave.
+3. **↓** · Keep Named LAN as the trust method.
+4. **↓** · Highlight Phrase.
+5. **Space** · Open the masked input.
+6. **Paste** · Use the same strong phrase on your own devices.
+7. **Enter** · Keep the phrase in the draft.
+8. **Enter** · Review the inbox, trust and service lifetime.
+9. **a** · Apply and connect to the receiving service.
+
+GoSync connected to a running private service. Closing the terminal leaves it running. This choice does not install a login item. On a temporary origin choose **Send only** with the same phrase.

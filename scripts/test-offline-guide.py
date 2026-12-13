@@ -69,7 +69,7 @@ def test(page, screenshots):
         "f96": "Back up a project and test recovery",
     }
     first = [key for key in goals if key in articles]
-    setup = [key for key in ("a31", "d41", "a30", "a06", "d42") if key in articles]
+    setup = [key for key in ("a36", "a40", "a31", "d43", "d44", "d41", "d42", "d45", "d47", "a37", "a38", "a30", "a06") if key in articles]
     assert js("document.querySelector('nav summary').textContent") == "Start here"
     assert first == js("Array.from(document.querySelectorAll('nav details:first-child a'), a => a.hash.slice(1))")
     if setup:
@@ -86,11 +86,17 @@ def test(page, screenshots):
         expect("document.querySelector('#a32 img').naturalWidth === 904")
         expect("document.querySelector('#a32 img').clientWidth >= 810")
     capture("start")
+
+    def play(key):
+        image = f"document.querySelector('#{key} img')"
+        expect(f"{image}.naturalWidth > 0")
+        js(f"(document.querySelector('#{key} .play').click(),true)")
+        expect(f"{image}.src.endsWith('{key}.gif') && {image}.complete && {image}.naturalWidth > 0")
+        js(f"({image}.click(),true)")
+        expect(f"{image}.src.endsWith('{key}.png') && {image}.naturalWidth > 0")
+
     if media:
-        js("(document.querySelector('#a32 .play').click(),true)")
-        expect("document.querySelector('#a32 img').src.endsWith('a32.gif') && document.querySelector('#a32 img').complete")
-        js("(document.querySelector('#a32 img').click(),true)")
-        expect("document.querySelector('#a32 img').src.endsWith('a32.png')")
+        play("a32")
     # Old links still work, and links promoted from other chapters reopen Start here.
     js("(location.hash='a01',true)")
     expect("!document.getElementById('a01').hidden && !document.querySelector('nav details').open")
@@ -98,6 +104,12 @@ def test(page, screenshots):
         js(f"(location.hash='{key}',true)")
         expect(f"!document.getElementById('{key}').hidden")
         expect(f"document.querySelector('nav details[open] a[aria-current]').hash === '#{key}'")
+        if key in {"a36", "d44", "d47"}:
+            expect("document.documentElement.scrollWidth <= innerWidth")
+            if media:
+                play(key)
+            if key == "a36":
+                capture("wizard")
         if key in goals:
             assert js("document.querySelector('nav a[aria-current]').textContent") == goals[key]
             assert js(f"document.querySelector('#{key} h1').textContent") == goals[key]

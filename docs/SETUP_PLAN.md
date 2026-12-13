@@ -27,7 +27,7 @@ One edit per review. Recheck the grant, revision and affected resource under the
 
 ## 4. Document, qualify and hand off
 
-- [ ] Lead with the three presets and a receiver → folder example. Include a screenshot or short walkthrough of the actual wizard using fictional data. Explain local deletion, group trust, the safe administration boundary and rollback.
+- [x] Lead with the three presets and a receiver → folder example. Include a screenshot or short walkthrough of the actual wizard using fictional data. Explain local deletion, group trust, the safe administration boundary and rollback.
 - [ ] Exercise the native CLI and terminal on Linux ARM64 with private synthetic fixtures, run relevant Go, race, integration and guide checks, and perform bounded packaging and compatibility checks. Verify generated files and inspect outgoing changes.
 - [ ] Record evidence, failures corrected, limitations and outstanding Mac or physical tests. Keep commits local. No deployment, production data, Open LAN tests, system service changes, push, merge, pull request or release.
 
