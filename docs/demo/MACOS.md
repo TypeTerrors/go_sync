@@ -4,6 +4,20 @@ Use a logged-in test account on macOS 12+ and an isolated [Ubuntu desktop](UBUNT
 
 Use a separate test account without a running service on the laptop for [the solo torrent check](../LAN_TESTING.md#solo-torrent-on-a-native-terminal), [a native origin with Ubuntu and Plex](../LAN_TESTING.md#native-origin-and-ubuntu-receiver) and the [two-day handoff check](ROLE_LAB.md). Keep the desktop checks below separate from the remote terminal run.
 
+## Check a terminal attached to a private service
+
+Run this separately from the menu-bar and AppKit checks. Use a disposable account on an isolated LAN with the [terminal test dependencies](session-requirements.txt). The packaged CLI is enough. Leave login items and installed services alone. Run from the source checkout with `CLI` set to the absolute path of the matching executable. Replace `en0` with the interface listed for the test LAN.
+
+```sh
+"$CLI" --version
+"$CLI" peer interfaces
+python3 integration/named_session.py "$CLI" --interface en0 --isolated-lan
+```
+
+The check creates a temporary home and a private service with a random phrase, then rejects an incorrect phrase. It runs the CLI with no arguments twice in a pseudo-terminal. In **F2 → Settings → Connection details**, it compares the visible process ID, device ID, interface and address with the background service. Both a normal exit and a terminal hangup must leave the service running with the same identity. A deliberate service restart must retain the device and interface. The test stops its own peer before removing the temporary home.
+
+Record the macOS version, CLI revision and both results. Keep identifiers and addresses private. This covers one local terminal and service. Record the [two-machine trial](../LAN_TESTING.md#native-origin-and-ubuntu-receiver) and the graphical tray separately.
+
 ## Prepare the app
 
 Install Xcode command line tools, Go and the [recording dependencies](README.md#recording-environment). Start with a clean checkout. The mesh and fault tests require Docker. Record any unavailable prerequisites separately.
