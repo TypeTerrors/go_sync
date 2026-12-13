@@ -74,15 +74,23 @@ func TestWizardFailClosed(t *testing.T) {
 	}
 	for _, p := range []cascade.SetupPlan{
 		{Preset: cascade.Cascade, Folder: folder},
+		{Preset: cascade.Cascade, Folder: folder, Trust: "unknown"},
+		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.OpenLAN, Receive: "unknown"},
+		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.OpenLAN, Phrase: "stale"},
+		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.OpenLAN, Identity: folder},
 		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.NamedLAN, Phrase: " "},
+		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.NamedLAN, Phrase: "test", Identity: folder},
+		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.CreateGroup, Phrase: "test"},
 		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.JoinGroup, Identity: folder},
 		{Preset: cascade.Cascade, Folder: folder, Trust: cascade.JoinGroup, Identity: filepath.Join(home, "missing")},
 		{Preset: cascade.Solo, Folder: folder, Trust: cascade.CreateGroup},
+		{Preset: cascade.Solo, Folder: folder, Trust: cascade.OpenLAN},
 		{Preset: cascade.Solo, Folder: dir},
 		{Preset: cascade.Solo, Folder: file},
 		{Preset: cascade.Solo, Folder: folder + "/../other"},
 		{Preset: cascade.FolderSync, Folder: folder, Trust: cascade.JoinGroup, Identity: filepath.Join(home, "bundle"), FolderID: "work"},
 		{Preset: cascade.FolderSync, Folder: folder, Trust: cascade.NamedLAN, FolderID: "work"},
+		{Preset: cascade.FolderSync, Folder: folder, Trust: cascade.OpenLAN, FolderID: "work"},
 		{Preset: cascade.FolderSync, Folder: home, Trust: cascade.CreateGroup, FolderID: "work"},
 	} {
 		if _, err := applySetup(t.Context(), dir, p, false); err == nil {
@@ -98,6 +106,40 @@ func TestWizardFailClosed(t *testing.T) {
 	for _, args := range [][]string{{"--setup", "--job", "j"}, {"--setup", "--device", "d"}, {"--setup", "--network", "-"}, {"--setup", "--config", file}} {
 		if _, err := parseDownloadOptions(args); err == nil {
 			t.Fatal("conflicting flags accepted")
+		}
+	}
+}
+
+func TestWizardOpenLANProfileWithoutStartingHost(t *testing.T) {
+	// Inspect only the files that the launcher would read. Do not start
+	// discovery, bind sockets or attach to a service.
+	for _, receive := range []string{"automatic", "", "manual"} {
+		home := t.TempDir()
+		t.Setenv("HOME", home)
+		dir := filepath.Join(home, "config")
+		result, err := applySetup(t.Context(), dir, cascade.SetupPlan{
+			Preset: cascade.Cascade, Trust: cascade.OpenLAN, Receive: receive, Folder: "~/Inbox",
+		}, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		current, err := peerprofile.Resolve(dir)
+		if err != nil || current != result.Selection {
+			t.Fatal("unexpected default", err)
+		}
+		p := downloadProfile(current.Profile)
+		lan, err := p.networkSettings()
+		if err != nil || lan == nil || lan.Mode != "open" || lan.Key != nil {
+			t.Fatal("not a fresh Open LAN policy", err)
+		}
+		opts, err := p.savedOptions()
+		if err != nil || opts["receive-mode"] != receive || opts["local-only"] != "" || opts["network"] != "" {
+			t.Fatal("wrong receiving policy", receive, err)
+		}
+		for _, path := range []string{p.path("group", "authority", "ca-key.pem"), p.path("state")} {
+			if _, err := os.Stat(path); !os.IsNotExist(err) {
+				t.Fatal("unexpected signing key or live state", err)
+			}
 		}
 	}
 }

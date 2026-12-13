@@ -84,7 +84,8 @@ func check(_ path: String, media: Bool, expected: [String: Entry]) {
     _ = js("document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}))")
     expect("!document.querySelector('nav a[hidden]')")
     let native = articles.filter { $0.hasSuffix("-macos") }
-    let visits = native + ["a13", "a36", "d44", "d47"]
+    let setup = ["a08", "a09", "a10", "a11", "a22", "a36", "a37", "a38", "a39", "a40"]
+    let visits = native + setup + ["a13", "d44", "d47"]
     for key in visits {
         follow(key)
         if media {

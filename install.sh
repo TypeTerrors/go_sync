@@ -14,7 +14,7 @@ fetch() {
 valid_tag() { printf '%s\n' "$1" | grep -Eq '^v_[0-9a-f]{6}\.[0-9a-f]{1,12}$'; }
 
 # GitHub's Latest badge can point to an old CLI-only release with our non-semver
-# tags. Select the greatest recorded merge timestamp with both desktop assets.
+# tags. Select the greatest release timestamp with both desktop assets.
 # Ubuntu ships Python; macOS uses its built-in JavaScript interpreter instead.
 select_release() {
     if [ "$platform" = darwin ]; then

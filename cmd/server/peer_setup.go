@@ -141,6 +141,10 @@ func validateSetup(dir string, p cascade.SetupPlan) (folder, identity string, la
 }
 
 func setupTrust(p cascade.SetupPlan, folder string) (*lanSettings, error) {
+	// A stale credential must never turn a private draft into an open one.
+	if p.Trust != cascade.NamedLAN && p.Phrase != "" || p.Trust != cascade.JoinGroup && p.Identity != "" {
+		return nil, errors.New("credentials do not match the selected group")
+	}
 	switch p.Preset {
 	case cascade.Solo:
 		if p.Trust != "" || p.Receive != "" {
@@ -151,6 +155,8 @@ func setupTrust(p cascade.SetupPlan, folder string) (*lanSettings, error) {
 			return nil, errors.New("choose a receiving policy")
 		}
 		switch p.Trust {
+		case cascade.OpenLAN:
+			return &lanSettings{Mode: "open"}, nil
 		case cascade.NamedLAN:
 			key, err := deriveNetworkKey(p.Phrase)
 			if err != nil {
@@ -159,7 +165,7 @@ func setupTrust(p cascade.SetupPlan, folder string) (*lanSettings, error) {
 			return &lanSettings{Mode: "named", Key: key}, nil
 		case cascade.CreateGroup, cascade.JoinGroup:
 		default:
-			return nil, errors.New("choose a private network or invitation")
+			return nil, errors.New("choose who can participate in Cascade")
 		}
 	case cascade.FolderSync:
 		if p.Trust != cascade.CreateGroup && p.Trust != cascade.JoinGroup || p.Receive != "" {

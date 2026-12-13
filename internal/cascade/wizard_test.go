@@ -34,16 +34,18 @@ func TestSetupWizardPreview(t *testing.T) {
 			key    string
 			labels []string
 		}{
-			{"1", []string{"Use this computer only", "Save to", "No GoSync sharing"}},
-			{"2", []string{"Origin for this download", "NAS → Movies", "Mini → TV", "Named LAN", "Send only", "Verified chunks"}},
-			{"3", []string{"Folder ID", "Deletions sync too", "Sync folder", "Create a group"}},
+			{"1", []string{"Use this computer only", "Save to", "Download link", "Guide.pdf", "This computer", "One local copy"}},
+			{"2", []string{"This computer", "Laptop", "Desktop PC", "Each computer keeps a copy.", "Guide.pdf",
+				"Who can participate?", "● Everyone on my LAN (automatic)", "○ Computers with a shared password", "(advanced)",
+				"How should this computer behave?", "● Send and receive automatically", "○ Send only", "○ Ask before receiving"}},
+			{"3", []string{"Folder ID", "Deletions sync too", "Sync folder", "Create a group", "Another computer", "Both ways"}},
 		} {
 			wizardKey(w, test.key)
 			view := w.View()
 			if lip.Width(view) != size[0] || lip.Height(view) != size[1] {
 				t.Fatal("incorrect dimensions", view)
 			}
-			for _, name := range append(test.labels, "Solo", "Cascade", "Folder Sync", "Previous", "Next", "Review", "Cancel", "│") {
+			for _, name := range append(test.labels, "Solo", "Cascade", "Folder Sync", "Previous", "Next", "Review", "Cancel", "HOW FILES MOVE", "│") {
 				if !strings.Contains(ansi.Strip(view), name) {
 					t.Fatalf("missing %s at %v\n%s", name, size, view)
 				}
@@ -58,15 +60,11 @@ func TestSetupWizardPreview(t *testing.T) {
 	if w.plan().Preset != Cascade {
 		t.Fatal("previous did not select Cascade")
 	}
-	for _, hint := range []string{"Skip incoming copies", "service stays on", "service stays on"} {
-		if !strings.Contains(ansi.Strip(w.View()), hint) {
-			t.Fatal("wrong help for the selected role", w.View())
-		}
-		wizardKey(w, " ")
-	}
+	wizardKey(w, "down")
+	wizardKey(w, " ")
 	wizardKey(w, "enter")
-	if w.review || !strings.Contains(w.View(), "private phrase") {
-		t.Fatal("empty phrase permitted")
+	if w.review || !strings.Contains(w.View(), "Set a shared password") || w.fields()[w.row].name != "Password" {
+		t.Fatal("empty password permitted")
 	}
 	if wizardKey(w, "m") == nil {
 		t.Fatal("no animation timer")
@@ -79,6 +77,113 @@ func TestSetupWizardPreview(t *testing.T) {
 	wizardKey(w, "right")
 	if w.plan().Preset != FolderSync {
 		t.Fatal("Next did not select Folder Sync")
+	}
+}
+
+func TestWizardCascadeReviewAndRoles(t *testing.T) {
+	// Exercise Apply with an inert callback. No host or LAN is started.
+	for _, tc := range []struct {
+		steps               int
+		mode, label, notice string
+	}{
+		{0, "automatic", "Send and receive automatically", "automatically accept files"},
+		{4, "", "Send only", "skips incoming jobs"},
+		{5, "manual", "Ask before receiving", "You approve each job"},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			calls := 0
+			w := newWizard(t.Context(), SetupOptions{Apply: func(_ context.Context, p SetupPlan) (SetupResult, error) {
+				calls++
+				if p.Preset != Cascade || p.Trust != OpenLAN || p.Receive != tc.mode || p.Identity != "" || p.Phrase != "" {
+					t.Fatal("wrong Cascade draft")
+				}
+				return SetupResult{}, nil
+			}}, false)
+			w.Update(tea.WindowSizeMsg{Width: 72, Height: 20})
+			if w.plan().Preset != Solo {
+				t.Fatal("setup must start on Solo")
+			}
+			wizardKey(w, "2")
+			for range tc.steps {
+				wizardKey(w, "down")
+			}
+			if w.plan().Receive != "automatic" || wizardKey(w, "a") != nil {
+				t.Fatal("moving focus changed the policy or applied without review")
+			}
+			if tc.steps != 0 {
+				wizardKey(w, " ")
+			}
+			wizardKey(w, "enter")
+			view := ansi.Strip(w.View())
+			for _, label := range []string{"Review setup", "Apply Open LAN", "trust every connected network", "Everyone on my LAN", tc.label, tc.notice, "No login"} {
+				if !strings.Contains(view, label) {
+					t.Fatalf("missing %s in review\n%s", label, view)
+				}
+			}
+			if strings.Contains(view, "after the terminal closes") != (tc.mode != "") || strings.Contains(view, "password") {
+				t.Fatal("wrong role or trust notice", view)
+			}
+			wizardKey(w, "enter")
+			wizardKey(w, "esc")
+			if calls != 0 || w.saving || w.review || w.plan().Receive != tc.mode {
+				t.Fatal("review/back changed the draft or started a service")
+			}
+			wizardKey(w, "enter")
+			cmd := wizardKey(w, "a")
+			if cmd == nil {
+				t.Fatal("Apply did not submit")
+			}
+			w.Update(cmd())
+			if calls != 1 || !w.done {
+				t.Fatal("Apply did not finish")
+			}
+		})
+	}
+}
+
+func TestWizardCascadeSwitchGroups(t *testing.T) {
+	w := newWizard(t.Context(), SetupOptions{}, false)
+	send := func(keys ...string) {
+		for _, key := range keys {
+			wizardKey(w, key)
+		}
+	}
+	send("2", "up", "up", " ", "2", "down", "enter")
+	if w.review || w.plan().Trust != NamedLAN || w.plan().Receive != "manual" {
+		t.Fatal("Enter on a new answer must select it before review")
+	}
+	send("down", "down", " ", "synthetic-password", "enter", "3", "2", "enter")
+	if !w.review || w.plan().Trust != NamedLAN || strings.Contains(w.View(), "synthetic-password") {
+		t.Fatal("lost private selection or revealed password after comparing presets")
+	}
+	send("esc", "down", " ", "down", " ")
+	if w.plan().Trust != JoinGroup || w.plan().Phrase != "" || w.plan().Receive != "manual" {
+		t.Fatal("stale secret or role change")
+	}
+	send("enter")
+	if w.review || w.problem == "" || w.fields()[w.row].name != "Invitation" {
+		t.Fatal("missing invitation accepted")
+	}
+	send(" ", "~/Invitation", "enter")
+	// Cover every layout breakpoint with the two extra fields visible.
+	for height := 20; height <= 28; height++ {
+		for _, width := range []int{72, 80, 95, 96, 112} {
+			w.Update(tea.WindowSizeMsg{Width: width, Height: height})
+			view := ansi.Strip(w.View())
+			for _, label := range []string{"Join a group", "~/Invitation", "● Ask before receiving", "Save to", "Each computer keeps a copy.", "Review"} {
+				if !strings.Contains(view, label) {
+					t.Fatalf("missing %s at %d × %d\n%s", label, width, height, view)
+				}
+			}
+		}
+	}
+	send("1", "2", " ", "enter")
+	if !w.review || w.plan().Trust != JoinGroup || !strings.Contains(w.View(), "~/Invitation") {
+		t.Fatal("reselecting invitations reset the join")
+	}
+	send("esc", "up", "up", " ", "enter")
+	if !w.review || w.plan().Trust != OpenLAN || w.plan().Identity != "" || w.plan().Receive != "manual" || strings.Contains(w.View(), "~/Invitation") {
+		t.Fatal("switching back to Open LAN retained private details or changed the role")
 	}
 }
 
@@ -95,7 +200,7 @@ func TestSetupWizardApplyBoundary(t *testing.T) {
 		return SetupResult{Selection: peerprofile.Selection{Profile: "/example/profile"}}, nil
 	}}
 	w := newWizard(t.Context(), opts, false)
-	for _, key := range []string{"2", "down", "down", " ", "synthetic-input", "enter", "enter", "enter", "esc", "1", "2", "enter"} {
+	for _, key := range []string{"2", "down", " ", "down", "down", " ", "synthetic-input", "enter", "enter", "enter", "esc", "1", "2", "enter"} {
 		wizardKey(w, key)
 		if strings.Contains(w.View(), "synthetic-input") {
 			t.Fatal("secret visible")

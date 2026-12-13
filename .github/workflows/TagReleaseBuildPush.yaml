@@ -1,81 +1,79 @@
-name: Tag merges and publish releases
+name: Publish main releases
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-# The target event also covers merged fork PRs. Only the metadata-only jobs get
-# write access; merged code is built separately with a read-only token.
+# Only the metadata-only jobs get write access. Build with a read-only token.
 permissions: {}
 
 concurrency:
-  group: merge-release-${{ github.event.pull_request.number }}
+  group: main-release-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   tag:
-    if: github.event.pull_request.merged == true
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !github.event.deleted))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: read
       contents: write
     outputs:
-      tag: ${{ steps.merge.outputs.tag }}
-      tagname: ${{ steps.merge.outputs.tagname }}
-      sha: ${{ steps.merge.outputs.sha }}
-      publish: ${{ steps.merge.outputs.publish }}
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
     steps:
-      - name: Tag the exact merged commit
-        id: merge
+      - name: Tag the exact main commit
+        id: version
         uses: actions/github-script@v7
         with:
           script: |
-            const pull = context.payload.pull_request;
-            if (context.payload.action !== 'closed' || pull?.merged !== true) {
-              core.setOutput('publish', 'false');
-              return;
+            const sha = context.sha;
+            const push = context.eventName === 'push' && context.payload.deleted === false &&
+              context.payload.ref === context.ref && context.payload.after === sha;
+            if (context.ref !== 'refs/heads/main' || (!push && context.eventName !== 'workflow_dispatch') ||
+                !/^[0-9a-f]{40}$/.test(sha) || /^0+$/.test(sha)) {
+              throw new Error('Expected a main push or manual run at a valid commit');
             }
-            const sha = pull.merge_commit_sha;
-            const mergedAt = Date.parse(pull.merged_at);
-            if (!/^[a-f0-9]{40}$/.test(sha) || !Number.isSafeInteger(pull.number) || pull.number < 1 ||
-                typeof pull.merged_at !== 'string' || !Number.isFinite(mergedAt) || mergedAt < 0) {
-              throw new Error('Missing or invalid merged PR identity');
+            // GitHub records a stable creation time across attempts. A local
+            // commit's date can precede the last release or be in the future.
+            const {data: run} = await github.rest.actions.getWorkflowRun({
+              ...context.repo, run_id: context.runId,
+            });
+            const started = Date.parse(run.created_at);
+            if (run.head_sha !== sha || run.head_branch !== 'main' ||
+                typeof run.created_at !== 'string' || !Number.isFinite(started) || started <= 0) {
+              throw new Error('Invalid main workflow run identity');
             }
-            // Keep the original SHA/hex-time format, using the merge event's
-            // timestamp so a delayed job or rerun reuses the same version.
-            const shortSha = sha.slice(0, 6);
-            const unixTime = Math.floor(mergedAt / 1000);
-            const date = new Date(mergedAt).toISOString().slice(0, 10).replaceAll('-', '');
-            const tag = `v_${shortSha}.${unixTime.toString(16)}`;
-            const tagname = `v_${shortSha}.${date}`;
-            let existing;
-            try {
-              existing = (await github.rest.git.getRef({...context.repo, ref: `tags/${tag}`})).data;
-            } catch (error) {
-              if (error.status !== 404) throw error;
-            }
-            if (existing) {
-              if (existing.object.type !== 'commit' || existing.object.sha !== sha) {
-                throw new Error(`Refusing to move existing tag ${tag}`);
-              }
-            } else {
-              await github.rest.git.createRef({...context.repo, ref: `refs/tags/${tag}`, sha});
+            // A fresh manual run has a different ID. Reuse this commit's
+            // original tag, even when recovering a partially uploaded draft.
+            const prefix = `v_${sha.slice(0, 6)}.`;
+            const {data: refs} = await github.rest.git.listMatchingRefs({
+              ...context.repo, ref: `tags/${prefix}`,
+            });
+            const matching = refs.filter(r => r.object.type === 'commit' && r.object.sha === sha &&
+              /^refs\/tags\/v_[0-9a-f]{6}\.[0-9a-f]{1,12}$/.test(r.ref));
+            if (matching.length > 1) throw new Error('Multiple release tags point to this commit');
+            const tag = matching.length ? matching[0].ref.slice('refs/tags/'.length) :
+              prefix + Math.floor(started / 1000).toString(16);
+            const ref = `refs/tags/${tag}`;
+            if (!matching.length) {
+              if (refs.some(r => r.ref === ref)) throw new Error(`Refusing to move existing tag ${tag}`);
+              await github.rest.git.createRef({...context.repo, ref, sha});
             }
             core.setOutput('tag', tag);
-            core.setOutput('tagname', tagname);
             core.setOutput('sha', sha);
-            core.setOutput('publish', pull.base.ref === context.payload.repository.default_branch ? 'true' : 'false');
-            core.notice(`Tagged merged PR #${pull.number}: ${tag} -> ${sha}`);
+            core.notice(`Main release: ${tag} -> ${sha}`);
 
   build:
     needs: tag
-    if: needs.tag.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - name: Check out the tagged merge, not a moving branch
+      - name: Check out the exact tagged commit
         uses: actions/checkout@v4
         with:
           ref: ${{ needs.tag.outputs.sha }}
@@ -114,7 +112,6 @@ jobs:
 
   desktop:
     needs: tag
-    if: needs.tag.outputs.publish == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -197,36 +194,32 @@ jobs:
           pattern: release-${{ needs.tag.outputs.tag }}-*
           merge-multiple: true
           path: dist
-      - name: Publish a complete release from the merge tag
+      - name: Publish a complete release from the main tag
         id: publish
         uses: actions/github-script@v7
         env:
           RELEASE_TAG: ${{ needs.tag.outputs.tag }}
-          RELEASE_NAME: ${{ needs.tag.outputs.tagname }}
           RELEASE_SHA: ${{ needs.tag.outputs.sha }}
         with:
           script: |
             const fs = require('node:fs');
             const crypto = require('node:crypto');
-            const pull = context.payload.pull_request;
             const tag = process.env.RELEASE_TAG;
-            const releaseName = process.env.RELEASE_NAME;
             const sha = process.env.RELEASE_SHA;
-            const mergedAt = Date.parse(pull?.merged_at);
-            if (context.payload.action !== 'closed' || pull?.merged !== true ||
-                pull.base.ref !== context.payload.repository.default_branch ||
-                !/^[a-f0-9]{40}$/.test(sha) || sha !== pull.merge_commit_sha ||
-                typeof pull.merged_at !== 'string' || !Number.isFinite(mergedAt) || mergedAt < 0 ||
-                tag !== `v_${sha.slice(0, 6)}.${Math.floor(mergedAt / 1000).toString(16)}`) {
-              throw new Error('Only the tagged default-branch merge can become a release');
+            const push = context.eventName === 'push' && context.payload.deleted === false &&
+              context.payload.ref === context.ref && context.payload.after === sha;
+            const version = /^v_([0-9a-f]{6})\.([0-9a-f]{1,12})$/.exec(tag);
+            if (context.ref !== 'refs/heads/main' || (!push && context.eventName !== 'workflow_dispatch') ||
+                !/^[0-9a-f]{40}$/.test(sha) || /^0+$/.test(sha) || sha !== context.sha ||
+                !version || version[1] !== sha.slice(0, 6)) {
+              throw new Error('Only the tagged main commit can become a release');
             }
-            const date = new Date(mergedAt).toISOString().slice(0, 10).replaceAll('-', '');
-            if (releaseName !== `v_${sha.slice(0, 6)}.${date}`) {
-              throw new Error('Release name does not match the merge SHA and UTC date');
-            }
+            const timestamp = parseInt(version[2], 16);
+            const date = new Date(timestamp * 1000).toISOString().slice(0, 10).replaceAll('-', '');
+            const releaseName = `v_${version[1]}.${date}`;
             const ref = (await github.rest.git.getRef({...context.repo, ref: `tags/${tag}`})).data;
             if (ref.object.type !== 'commit' || ref.object.sha !== sha) {
-              throw new Error(`Tag ${tag} no longer points to the expected merge`);
+              throw new Error(`Tag ${tag} no longer points to the expected commit`);
             }
             const binaries = [
               'gosync-darwin-amd64', 'gosync-darwin-arm64',
@@ -285,7 +278,7 @@ jobs:
                 ...context.repo, tag_name: tag, target_commitish: sha,
                 name: releaseName, draft: true, prerelease: false,
                 generate_release_notes: true,
-                body: `Automatic build of merged PR #${pull.number}.\n\n` +
+                body: `GoSync from main at ${sha}.\n\n` +
                   'Downloads cover Linux, macOS (darwin), and Windows on amd64 and arm64. ' +
                   'SHA256SUMS contains the download checksums. Linux has native runtime coverage; ' +
                   'Desktop packages include native-built macOS menu-bar apps and Ubuntu DEBs. ' +
@@ -328,7 +321,7 @@ jobs:
               const available = new Set((candidate.assets || [])
                 .filter(asset => asset.state === 'uploaded' && asset.size > 0).map(asset => asset.name));
               return !candidate.draft && !candidate.prerelease && match &&
-                parseInt(match[1], 16) > Math.floor(mergedAt / 1000) && names.every(name => available.has(name));
+                parseInt(match[1], 16) > timestamp && names.every(name => available.has(name));
             });
             const published = (await github.rest.repos.updateRelease({
               ...context.repo, release_id: release.id, draft: false, make_latest: newerComplete ? 'false' : 'true',

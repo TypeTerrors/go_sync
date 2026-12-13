@@ -7,45 +7,6 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-func (w *wizard) diagram() []string {
-	// Offsets show the verified prefixes available at successive hops.
-	progress := func(delay int) string {
-		count := max(0, min(12, w.frame-delay))
-		if w.static {
-			count = 12 - delay
-		}
-		return paint(mint, strings.Repeat("▰", count)) + paint(track, strings.Repeat("▱", 12-count))
-	}
-	pulse := func(delay int) string {
-		chars := []rune("──────")
-		if !w.static {
-			chars[(w.frame+6-delay)%6] = '●'
-		}
-		return paint(accent, string(chars)+"→")
-	}
-	switch w.plan().Preset {
-	case Solo:
-		return []string{strong(sky, "  Link or search result"), "", "     " + pulse(0) + "  " + progress(0), "",
-			strong(mint, "  This computer"), "  Local downloads", "", dim("  No GoSync sharing")}
-	case Cascade:
-		return []string{strong(sky, "  Origin for this download"), "  " + progress(0),
-			dim("  ├") + pulse(1) + strong(mint, " NAS → Movies"), "  " + dim("│") + "  " + progress(2),
-			dim("  │   └") + pulse(3) + strong(mint, " Mini → TV"), "  " + dim("│") + "      " + progress(5),
-			dim("  └") + pulse(1) + strong(sky, " Desk → Inbox"), "     " + progress(3),
-			"", dim("  Verified chunks can relay.")}
-	default:
-		action := []string{"Create", "Edit", "Rename", "Delete"}[w.frame/6]
-		if w.static {
-			action = "Edits"
-		}
-		return []string{strong(sky, "  Laptop") + "    " + hot(action),
-			"     ⇅       " + progress(0),
-			strong(mint, "  Desktop") + "   ⇄   " + strong(sky, "Server"),
-			"     " + progress(2),
-			"", dim("  Any device can edit."), dim("  Deletions sync too."), "", hot("  Keep a separate backup.")}
-	}
-}
-
 // Shorten the command on the saved screen without treating characters in
 // a configured directory as shell syntax, including spaces and quotes.
 func setupArgument(path string) string {
@@ -54,6 +15,33 @@ func setupArgument(path string) string {
 		prefix, path = `"$HOME"/`, short[2:]
 	}
 	return prefix + "'" + strings.ReplaceAll(path, "'", "'\\''") + "'"
+}
+
+func (f field) answer(compact bool) string {
+	switch f.name {
+	case participants:
+		switch f.value {
+		case OpenLAN:
+			return "Everyone on my LAN (automatic)"
+		case NamedLAN:
+			return "Computers with a shared password"
+		case CreateGroup:
+			if compact {
+				return "Private invitations (advanced)"
+			}
+			return "Individually invited computers (advanced)"
+		}
+	case behavior:
+		switch f.value {
+		case "automatic":
+			return "Send and receive automatically"
+		case "":
+			return "Send only"
+		case "manual":
+			return "Ask before receiving"
+		}
+	}
+	return f.value
 }
 
 func (w *wizard) summary() []string {
@@ -94,23 +82,48 @@ func (w *wizard) summary() []string {
 		return lines
 	}
 	add(hot("Review setup") + "   /   " + strong(text, p.Preset))
+	if p.Trust == OpenLAN {
+		add(hot("Open LAN   ·   Use only if you trust every connected network."))
+		add("Any reachable GoSync service on these LANs can get your downloads.")
+		switch p.Receive {
+		case "automatic":
+			add("You automatically accept files from anyone on these LANs.")
+		case "manual":
+			add("Anyone on these LANs can offer files. You approve each job.")
+		default:
+			add("This terminal skips incoming jobs.")
+		}
+	}
 	add("")
 	for _, f := range w.fields() {
-		add(dim(pad(f.name, 16)) + f.value)
+		if !f.selected(p) {
+			continue
+		}
+		name := f.name
+		switch name {
+		case participants:
+			name = "Participants"
+		case behavior:
+			name = "This device"
+		}
+		add(dim(pad(name, 16)) + f.answer(false))
 	}
 	add("")
 	switch p.Preset {
 	case Solo:
 		add("Local downloads only. GoSync discovery and receiving are off.")
 	case Cascade:
-		if p.Trust == NamedLAN {
-			add("Any device with this private phrase can join. Keep it secret.")
-		} else {
+		switch p.Trust {
+		case NamedLAN:
+			add("Named LAN accepts anyone with this shared password. Keep it secret.")
+		case CreateGroup, JoinGroup:
 			add("Only devices with an identity issued by this group can join.")
 		}
-		add("One origin per download. Completed copies remain independent.")
+		add("Devices relay verified chunks. Finished copies stay independent.")
 		if p.Receive != "" {
 			add(hot("Once started, receiving continues after the terminal closes."))
+		} else if p.Trust != OpenLAN {
+			add("This terminal skips incoming jobs.")
 		}
 	case FolderSync:
 		if p.Trust == CreateGroup {
@@ -133,6 +146,63 @@ func (w *wizard) summary() []string {
 	return lines
 }
 
+func (f field) line(p *SetupPlan, focused bool, width int) string {
+	mark := "  "
+	if focused {
+		mark = "› "
+	}
+	if f.choice() {
+		dot := "○ "
+		if f.selected(p) {
+			dot = "● "
+		}
+		row := mark + dot + f.answer(width < 45)
+		if !focused && f.selected(p) {
+			return strong(mint, row)
+		}
+		return selectLine(row, focused, width)
+	}
+	value := f.value
+	if value == "" {
+		value = "Choose…"
+	}
+	return selectLine(mark+pad(f.name, 12)+clean(value, width-14), focused, width)
+}
+
+// The smallest Cascade form needs one introduction, two questions and
+// up to nine rows (including both invitation fields) in twelve lines.
+func (w *wizard) form(rows []field, width, height int) []string {
+	descriptions := [...]string{
+		"Use this computer only. Download a file and keep it here.",
+		"Automatically share new downloads.",
+		"Create, edit, rename or delete a file. Changes sync across trusted computers.",
+	}
+	cascade := w.plan().Preset == Cascade
+	var lines []string
+	if height >= 14 {
+		lines = append(lines, "")
+	}
+	if !cascade || height >= 14 {
+		lines = append(lines, strong(text, presetNames[w.tab]))
+	}
+	lines = append(lines, strings.Split(ansi.Wordwrap(descriptions[w.tab], width-1, ""), "\n")...)
+	if !cascade {
+		lines = append(lines, "")
+	}
+	spread := !cascade && height-len(lines) >= 2*len(rows)
+	for i, f := range rows {
+		first := f.choice() && (i == 0 || rows[i-1].name != f.name)
+		if (spread && i > 0) || (cascade && height >= 17 && (first || f.name == "Save to")) {
+			lines = append(lines, "")
+		}
+		if first {
+			lines = append(lines, strong(sky, f.name))
+		}
+		lines = append(lines, f.line(w.plan(), w.row == i, width))
+	}
+	return lines
+}
+
 func (w *wizard) View() string {
 	width, height := w.width, w.height
 	if width < 72 || height < 20 {
@@ -149,7 +219,11 @@ func (w *wizard) View() string {
 		for i, s := range lines[offset:min(len(lines), offset+limit)] {
 			l[i+3] = "  " + s
 		}
-		l[height-1] = hints("  a", "Apply", "Esc", "Back", "q", "Cancel")
+		apply := "Apply"
+		if w.plan().Trust == OpenLAN {
+			apply = "Apply Open LAN"
+		}
+		l[height-1] = hints("  a", apply, "Esc", "Back", "q", "Cancel")
 
 		if w.saving {
 			l[height-1] = dim("  Saving this profile…")
@@ -167,6 +241,7 @@ func (w *wizard) View() string {
 	}
 	tabs := []string{}
 	for i, name := range presetNames {
+		name = string(rune('1'+i)) + " " + name
 		if w.tab == i {
 			tabs = append(tabs, label(accent, bg, " "+name+" "))
 		} else {
@@ -176,76 +251,58 @@ func (w *wizard) View() string {
 	l[2] = ends(hints("  ←", "Previous")+"  "+strings.Join(tabs, " "), hints("→", "Next  "), width)
 	l[3] = rule(width)
 	panel := (width - 7) / 2
+	if w.plan().Preset == Cascade {
+		// Leave at least 29 columns for the transfer diagram at 72 × 20.
+		panel = max(36, panel+1)
+	}
 	body := l[4 : height-4]
-	a, b := make([]string, len(body)), make([]string, len(body))
-	descriptions := [...]string{
-		"Use this computer only. Download a file and keep it here.",
-		"Any device can start a download. One or many receivers keep independent copies.",
-		"Create, edit, rename or delete a file. Trusted peers keep the folder in sync.",
-	}
-	gap := 0
-	if len(body) >= 14 {
-		gap = 1
-	}
-	a[gap] = strong(text, presetNames[w.tab])
-	b[gap] = dim("  HOW FILES MOVE   ·   Example")
-	desc := strings.Split(ansi.Wordwrap(descriptions[w.tab], panel-1, ""), "\n")
-	copy(a[gap+1:], desc)
+	a := make([]string, len(body))
 	rows := w.fields()
-	y := gap + len(desc) + 2
-	stride := 1
-	if len(body)-y >= 2*len(rows) {
-		stride = 2
-	}
-	for i, f := range rows {
-		current := w.row == i
-		mark := "  "
-		if current {
-			mark = "› "
-		}
-		value := f.value
-		if value == "" {
-			value = "Choose…"
-		}
-		pos := y + i*stride
-		if pos < len(a) {
-			a[pos] = selectLine(mark+pad(f.name, 12)+clean(value, panel-15), current, panel)
-		}
-	}
-	copy(b[gap+1:], w.diagram())
-	if len(body) >= 17 && len(body)-4 > y+(len(rows)-1)*stride {
+	used := copy(a, w.form(rows, panel, len(body)))
+	b := w.diagram(width-7-panel, len(body))
+	if len(body) >= 17 && used <= len(body)-4 {
 		i := len(body) - 4
-		a[i], b[i] = rule(panel-1), "  "+rule(panel-3)
-		switch w.tab {
-		case 0:
+		a[i] = rule(panel - 1)
+		switch w.plan().Preset {
+		case Solo:
 			a[i+1], a[i+2] = strong(mint, "Local only"), dim("GoSync discovery is off.")
-			b[i+1], b[i+2] = strong(sky, "  One copy"), dim("  Removing it deletes your copy.")
-		case 1:
-			a[i+1], a[i+2] = strong(mint, "Private group"), dim("Grant each folder on its receiver.")
-			b[i+1], b[i+2] = strong(sky, "  After verification"), dim("  Deleting here keeps their copies.")
-		case 2:
-			a[i+1], a[i+2] = strong(mint, "Trusted peers"), dim("One private identity per device.")
-			b[i+1], b[i+2] = strong(sky, "  Example"), dim("  Continue a project on any peer.")
+		case Cascade:
+			a[i+1], a[i+2] = strong(mint, "Start on any computer"), dim("Others can share verified parts.")
+		case FolderSync:
+			a[i+1], a[i+2] = strong(mint, "Trusted computers"), dim("One private identity per device.")
 		}
 	}
 	for i := range body {
-		body[i] = "  " + pad(a[i], panel) + " " + paint(lineColor, "│") + " " + b[i]
+		body[i] = "  " + pad(a[i], panel) + " " + paint(lineColor, "│") + "  " + b[i]
 	}
-	l[height-4] = dim("  " + rows[w.row].hint)
-	motion := "Pause motion"
+	active := rows[w.row]
+	l[height-4] = dim("  " + active.hint)
+	motion := "Stop motion"
 	if w.static {
 		motion = "Static · animate"
 	}
-	l[height-3] = dim("  "+catalog.Clean(rows[w.row].name)+"  ·  ") + clean(rows[w.row].value, width-19)
-	l[height-1] = hints("  ↑↓", "Field", "Space", "Edit", "Enter", "Review", "Esc", "Cancel", "m", motion)
+	l[height-3] = dim("  "+catalog.Clean(active.name)+"  ·  ") + clean(active.value, width-19)
+	edit := "Edit"
+	if active.choice() {
+		edit = "Select"
+		if active.selected(w.plan()) {
+			l[height-3] = strong(mint, "  ● Selected   ·   ") + active.answer(false)
+		} else {
+			l[height-3] = dim("  ○ Choose   ·   ") + active.answer(false)
+		}
+	}
 	if width < 77 {
-		l[height-1] = hints("  ↑↓", "Field", "Space", "Edit", "Enter", "Review", "Esc", "Cancel", "m", "Motion")
+		motion = "Motion"
+	}
+	l[height-1] = hints("  ↑↓", "Move", "Space", edit, "Enter", "Review", "Esc", "Cancel", "m", motion)
+	if !active.selected(w.plan()) {
+		l[height-1] = hints("  ↑↓", "Move", "Space/Enter", "Select", "Esc", "Cancel", "m", motion)
 	}
 	if w.problem != "" {
 		l[height-3] = hot("  " + clean(w.problem, width-4))
 	}
 	if w.edit != nil {
-		l[height-4] = hot("  "+rows[w.row].name) + "  " + dim("Ctrl+U clears")
+		l[height-4] = hot("  "+active.name) + "  " + dim("Ctrl+U clears")
 		l[height-3] = "  " + w.edit.View()
 		l[height-1] = hints("  Enter", "Keep edit", "Esc", "Discard edit", "Ctrl+C", "Cancel setup")
 	}

@@ -99,9 +99,9 @@ def startup(binary, topic, ready, screen):
     title = {"A05": "Start a send-only terminal",
              "A06": "Run in the background and attach to it",
              "A07": "Run under a foreground supervisor",
-             "A08": "Create a trusted group",
-             "A09": "Invite a device to your group",
-             "A10": "Join a group and discover its peers",
+             "A08": "Create an invitation-only group",
+             "A09": "Issue a private invitation",
+             "A10": "Join an invitation-only group",
              "A11": "Download on this computer only",
              "A12": "Choose an existing peer and keep its history",
              "A13": "Upgrade a legacy workspace deliberately",
@@ -212,11 +212,12 @@ def identity(lab, topic, title, ready, screen):
             c = Clip(lab.binary,topic,title,term,prerequisite="Use a new profile before choosing how to connect.")
             prompt(c,"gosync --setup","Open the optional wizard on a new profile.")
             c.press("Enter","Start with Solo. This is a preview.","Use this computer only")
-            c.press("→","Switch to Cascade.","NAS → Movies")
-            c.press("↓","Highlight Trust.","› Trust")
-            c.press("Space","Try a private invitation group.","Create a group")
-            c.press("Enter","Review the proposal. No settings have changed.","Review setup")
-            c.press("Esc","Go back to the draft.","Create a group")
+            c.press("→","Switch to Cascade. Open LAN needs no password or invite.","Desktop PC")
+            c.press("↓ × 5","Highlight Ask before receiving.","› ○ Ask before receiving",input="\x1b[B"*5)
+            c.press("Space","Require approval for incoming files. Sending stays automatic.","● Ask before receiving")
+            c.press("Enter","Review who can receive your downloads. Nothing has started.","Apply Open LAN",ms=3200)
+            assert "You approve each job" in term.text()
+            c.press("Esc","Go back to the draft.","● Ask before receiving")
             c.press("q","Cancel the whole wizard without applying.",lambda s:s.count("Atlas $")>=2)
             execute(c,"gosync peer status","The profile remains stopped.","Stopped")
             assert not (lab.profile("Atlas")/"group").exists()
@@ -227,7 +228,7 @@ def identity(lab, topic, title, ready, screen):
     if topic == "A09":
         lab.command("Atlas", "--mode=background", "--invite-only", "--name", "Atlas")
         with shell(lab) as term:
-            c = Clip(lab.binary, topic, title, term, prerequisite="Use the computer that created the group. Each new device needs its own invitation.")
+            c = Clip(lab.binary, topic, title, term, prerequisite="Only invitation groups need this step. Skip it for Open LAN or a shared password. Run on the computer that created the invitation group.")
             line(c,"gosync peer status","Check the issuing device and profile.", "Running  ·  PID")
             prompt(c,"gosync downloads invite --name Studio --out ./Invitation","Give the new device a name and use a new private directory.")
             c.press("Enter","Create a unique identity for Studio.", "Created peer Studio")
@@ -243,40 +244,48 @@ def identity(lab, topic, title, ready, screen):
         lab.run("Atlas","downloads","invite","--name","Studio","--out",invitation)
         source = lab.command("Atlas","--mode=background","--invite-only","--name","Atlas")
         with lab.terminal("Studio","--mode=terminal","--setup") as term:
-            c=Clip(lab.binary,topic,title,term,prerequisite="Transfer a private invitation to the second device. Confirm the issuing group over a trusted channel before using it.")
+            c=Clip(lab.binary,topic,title,term,prerequisite="Only for invitation groups. Transfer this computer’s invitation privately and confirm the issuer. Open LAN and shared passwords skip this step.")
             c.show("Start","Run gosync --setup on the device receiving the invitation.","Setup wizard")
-            c.press("2","Choose Cascade. This computer will start downloads.","Send only")
-            c.press("↓","Highlight Trust.","› Trust")
-            c.press("Space","Move past Named LAN.","Create a group")
+            c.press("2","Choose Cascade. Keep automatic sending and receiving.","Who can participate?")
+            c.press("↓ × 2","Highlight individually invited computers.","› ○ Individually",input="\x1b[B"*2)
+            c.press("Space","Select the advanced invitation option.","Create a group")
+            c.press("↓","Highlight Group.","› Group")
             c.press("Space","Choose Join a group.","Join a group")
-            c.press("↓","Choose Invitation.","› Invitation")
-            c.press("Space","Edit the directory path.","Ctrl+U clears")
+            c.press("↓ Space","Move to Invitation and edit the directory path.","Ctrl+U clears",input="\x1b[B ",ms=2400)
             c.paste("~/Invitation","Paste the path to the invitation directory.")
             c.press("Enter × 2","Keep the path and review the setup.","Review setup",input="\r\r")
-            c.press("a","Apply the settings and start the sender.","Search or paste")
+            assert "Only devices with an identity" in term.text()
+            c.press("a","Start this computer’s receiving service.","Connected to service")
             ready(lab, "Studio")
             c.press("Ctrl+P","Studio discovered Atlas automatically using mDNS.","Atlas")
             peer=lab.command("Studio","peer","status")
             assert source["group"]==peer["group"] and source["pid"]!=peer["pid"] and peer["discovery"]
+            assert peer["role"]=="service" and not peer.get("lan")
             assert source["downloads"]["device"]["id"]!=peer["downloads"]["device"]["id"]
             c.finish("Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.")
         return
     with lab.terminal("Atlas","--mode=terminal","--setup") as term:
-        c=Clip(lab.binary,topic,title,term, prerequisite="Run `gosync --setup` on a new profile.")
+        prerequisite = "Run `gosync --setup` on a new profile."
+        if topic=="A08":
+            prerequisite += " Use invitations only for individual device identities. Automatic LAN sharing and shared passwords skip this step."
+        c=Clip(lab.binary,topic,title,term, prerequisite=prerequisite)
         c.show("Start","Review the three choices for this device.","Use this computer only")
         if topic=="A08":
-            c.press("2","Choose Cascade for independent copies on other computers.","NAS → Movies")
-            c.press("↓","Highlight the trust method.","› Trust")
-            c.press("Space","Choose an invitation group instead of a shared phrase.","Create a group")
+            c.press("2","Choose Cascade for independent copies on other computers.","Desktop PC")
+            c.press("↓ × 2","Highlight individually invited computers.","› ○ Individually",input="\x1b[B"*2)
+            c.press("Space","Choose invitations. Keep Create a group on the first computer.","Create a group")
+            c.press("↓ × 3","Highlight Send only for this temporary sender.","› ○ Send only",input="\x1b[B"*3)
+            c.press("Space","Select Send only. Other computers can still receive files.","● Send only")
             c.press("Enter","Review the new private group and the local folder.","Review setup")
+            assert "Only devices with an identity" in term.text() and "Send only" in term.text()
             c.press("a","Apply and open this computer as a sender.", "Search or paste")
-            c.press("F2","Open the menu to find Settings.","Peers")
-            c.press("4","Open Settings on the send-only terminal.","› Search sources")
+            c.press("F2 4","Open the menu and choose Settings on the sender.","› Search sources",input="\x1bOQ4",ms=2400)
             c.press("↓","Highlight Connection details.","› Connection details")
             c.press("Enter","Check the security method and trust group.","Trust group")
             assert "Mutual TLS" in term.text()
             status=lab.command("Atlas","peer","status")
             assert status["group"] and status["discovery"] and not status["local_only"]
+            assert status["role"]=="interactive" and not status.get("lan")
             c.finish("Atlas now owns this group. Issue a separate invitation for each additional device.")
         elif topic=="A11":
             c.press("Enter","Review the Solo profile and its local folder.","Review setup")
@@ -289,7 +298,7 @@ def identity(lab, topic, title, ready, screen):
             c.press("3","Only the source appears in the transfer tree.","On this device")
             status=lab.command("Atlas","peer","status")
             assert status["local_only"] and not status["discovery"]
-            c.finish("The verified file is in the local inbox. This profile does not advertise or mirror downloads.")
+            c.finish("The verified file is in your download folder. This profile does not advertise or mirror downloads.")
 
 def profiles(lab, topic, title, ready, screen):
     from contextlib import contextmanager

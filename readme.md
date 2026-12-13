@@ -6,17 +6,34 @@
 
 ## Start here
 
-Run **`gosync`** to open Search right away. A fresh quick launch uses **Open LAN**. Nearby services can receive your new downloads automatically. Use it only on a network you trust.
+**Install on macOS 12+ or Ubuntu Desktop 24.04+** from the newest compatible [GitHub release](https://github.com/TypeTerrors/go_sync/releases). The installer verifies the package checksum and opens the app. A fresh profile starts sharing on **Open LAN**. To keep files local or choose a private group first, [install without launching](docs/INSTALLING.md#install-a-published-release) and run `gosync --setup` before opening the app.
 
-For control over sharing, start with **`gosync --setup`**. Choose a preset, review it and press **a** to apply. You can explore all three without starting a peer. Existing profiles keep their settings.
+```sh
+curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash
+```
+
+[Mac terminal setup](docs/INSTALLING.md#macos) · [Updates](docs/INSTALLING.md#updating-an-existing-installation) · [CLI downloads](https://github.com/TypeTerrors/go_sync/releases)
+
+**Want several computers to keep a copy as you download?** On fresh profiles, GoSync finds the other computers automatically. No wizard, password or invitation is required.
+
+**Use this shortcut only if you trust every connected LAN.** With **Open LAN**, any reachable GoSync service on those networks can receive your new downloads. Other participants can send files to your services.
+
+| Where | Run | What happens |
+| --- | --- | --- |
+| Each computer that should keep a copy | [`gosync --service`](docs/walkthroughs/startup.md#a06) | It stays in the background and receives automatically. |
+| The computer starting the download | [`gosync`](docs/walkthroughs/startup.md#a05) | Search opens. Start a download and GoSync sends verified chunks as they arrive. |
+
+The computer starting this download is its **origin**. A fresh terminal alone runs **Send only**. If a service is already running, `gosync` attaches to it and you can send and receive on the same computer. Existing profiles keep their settings.
+
+**Want to choose first?** In **`gosync --setup`**, compare the presets, press **Enter** to review and **a** to apply. Previewing starts no peer.
 
 | [Choose a preset](docs/SETUP.md) | What happens |
 | --- | --- |
 | [Solo](docs/walkthroughs/startup.md#a11) | Save downloads on this computer only. GoSync discovery and sharing stay off. |
-| [Cascade](docs/walkthroughs/startup.md#a40) | Send verified chunks to one or more private receivers while you download. Each keeps its finished copy. |
+| [Cascade](docs/SETUP.md#cascade) | Share downloads automatically on your LAN, with a shared password or by invitation. Each computer keeps its finished copy. |
 | [Folder Sync](docs/walkthroughs/startup.md#a37) | Keep a shared folder up to date across trusted devices. Later edits, renames and deletions travel too. |
 
-[![Actual GoSync setup wizard showing the Cascade choices and how each receiver saves a copy. Play the 20-second walkthrough.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
+[![Cascade sends Guide.pdf to a laptop and a desktop PC while this computer downloads it. Select to compare all three presets.](docs/media/walkthroughs/a36.png)](docs/media/walkthroughs/a36.gif)
 
 ### 1. Download a torrent here
 
@@ -34,16 +51,19 @@ Leave **Solo** selected, press **Enter** to review and **a** to apply. On a fres
 
 ### 2. Send a copy while the torrent downloads
 
-Choose [**Cascade**](docs/SETUP.md#cascade) on each computer. For a private group, use the same strong **Named LAN** phrase. Choose **Send only** on your laptop and **Receive automatically** on an always-on machine. On a headless receiver, use `gosync --service --network -`. Start either end first.
+To try the wizard’s example on a trusted LAN with fresh profiles, run `gosync --service` on a laptop and a desktop PC, then `gosync` on this computer. Start a download here. The laptop and desktop can receive verified parts of the file while it downloads and pass them on to each other. Each computer keeps an independent copy. You can start the next download on any of the three.
 
-The **origin** is whichever device starts this download. It fetches the torrent. GoSync finds matching receivers and sends verified chunks as they arrive. Receivers can forward chunks to others. The next download can start on another device.
+The [**Cascade wizard**](docs/SETUP.md#cascade) separates two choices.
+
+- **Who can participate?** Keep **Everyone on my LAN** for automatic discovery on trusted networks. To limit the group, choose [**Computers with a shared password**](docs/walkthroughs/startup.md#a40) and use the same strong password on each computer. Only the advanced [**Individually invited computers**](docs/DOWNLOADS.md#invitation-only-groups) option needs an invitation per device.
+- **How should this computer behave?** Keep **Send and receive automatically** to start a service, choose **Send only** for a temporary sender, or **Ask before receiving** to approve incoming files. All three can start downloads.
 
 [![A torrent downloading on Atlas while Studio receives chunks. Select to play.](docs/media/walkthroughs/a33.png)](docs/media/walkthroughs/a33.gif)
 
-- **Skip folder selection** to use each receiver’s inbox. To remember a folder for future jobs, press **Ctrl+P**, highlight the peer, press **→** and choose an approved label with **Enter**.
-- **Route one download** with **u**. Use **Space** to select devices and **→** to pick one folder on each. You can send the same file to [**Mini → Movies** and **Studio → Series**](docs/walkthroughs/receiving.md#d44). Check the rows before pressing **Enter** to start.
+- **Skip folder selection** to use each computer’s default download folder, called **Default inbox** in GoSync. To remember a folder for future jobs, press **Ctrl+P**, highlight the computer, press **→** and choose an approved label with **Enter**.
+- **Route one download** with **u**. Use **Space** to select computers and **→** to pick a folder on each. [Check the computers and folders](docs/walkthroughs/receiving.md#d44) before pressing **Enter** to start.
 - **Check before leaving.** Press **Esc**, then **3** to see each copy. Use **Ctrl+C** for a fresh check. **Safe to disconnect** requires a signed confirmation from each explicit receiver. An unrestricted automatic job needs one confirmed service copy. Check the intended receiver before removing your local file.
-- **Come back tomorrow.** Deleting a standalone download on the laptop leaves completed remote copies in place. A new **Send only** session skips other devices’ downloads. On the receiver, `gosync` attaches to the service and closing the terminal leaves it running.
+- **Come back tomorrow.** Deleting a standalone download here leaves completed copies on the other computers in place. A new **Send only** session skips other devices’ downloads. On the receiver, `gosync` attaches to the service and closing the terminal leaves it running.
 
 [Watch a receiver join mid-download](docs/walkthroughs/startup.md#a31) · [Linux Docker service](docs/DOCKER.md) · [Use Plex’s existing bind mounts](docs/DOCKER.md#use-your-plex-libraries) · [Pick a destination](docs/walkthroughs/receiving.md#d41)
 
@@ -66,7 +86,7 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 | Task | What happens to the files |
 | --- | --- |
 | Download | The local path is visible in Search. **D** on a result or **Ctrl+D** on a pasted link chooses a different local folder. |
-| Send a copy | A receiver verifies chunks in its inbox, then moves the finished copy to the approved location. [Reset to Default inbox](docs/walkthroughs/receiving.md#d42) or [change a running transfer](docs/walkthroughs/receiving.md#d16). |
+| Send a copy | The receiving computer checks each part, then moves the finished copy to the approved folder. [Reset to Default inbox](docs/walkthroughs/receiving.md#d42) or [change a running transfer](docs/walkthroughs/receiving.md#d16). |
 | Sync a project | Each peer has its own local path. Peers share supported files and folders that pass the exclusion rules. |
 | Recover | A fresh directory holds the recovered files for review. No peer starts automatically. |
 
@@ -82,6 +102,6 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 | [Send a folder once](docs/TRANSFER_SESSIONS.md) | Follow files written by another app and finish with **Finish and Verify**. |
 | [Use a saved default workspace](docs/GUIDE.md) | Bare `gosync` starts that workspace. Use `gosync --mode=terminal` for Downloads. |
 
-This development branch needs a [matching build](docs/INSTALLING.md#try-this-branch). With Go 1.25.1 or newer, run `go build -o gosync ./cmd/server` and use `./gosync` locally. Only download and share files you have permission to use.
+To [build the current source](docs/INSTALLING.md#try-this-branch) with Go 1.25.1 or newer, run `go build -o gosync ./cmd/server` and use `./gosync` locally. Only download and share files you have permission to use.
 
 [Download guide](docs/DOWNLOADS.md) · [Offline walkthroughs](docs/INSTALLING.md#read-the-guide-offline) · [Test results](docs/results/OVERNIGHT.md) · [Performance](docs/PERFORMANCE.md) · [Release process](docs/RELEASING.md) · [Apache 2.0](LICENSE)

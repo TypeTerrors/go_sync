@@ -10,6 +10,10 @@ Use a separate test account without a running service on the laptop for [the sol
 
 Set `CLI` to the absolute path of the CLI inside the test app. Use the [terminal test dependencies](session-requirements.txt).
 
+For a visual check, use a 96 × 28 terminal and run `"$CLI" --setup` in a disposable home. Press **1**, **2** and **3** in turn. Give each example about 11 seconds. In Solo only this computer gets `Guide.pdf`. In Cascade the laptop and desktop begin receiving it before this computer reaches 100%. In Folder Sync, watch the other computer edit `Notes.txt` and the local line count catch up. After the rename and deletion both folders should be empty. Press **m** for a still example. Resize to 72 × 20, check the arrows and labels, then press **q** to cancel.
+
+Run the automated setup and delivery checks separately.
+
 ```sh
 python3 -m unittest discover -s integration -p test_setup_wizard.py
 python3 integration/setup_wizard.py "$CLI" --loopback
@@ -17,7 +21,9 @@ python3 integration/selected_receivers.py "$CLI" --loopback
 python3 integration/peer_routes.py "$CLI" --loopback
 ```
 
-This drives the wizard in pseudo-terminals with temporary homes. Check preview and cancel, Solo, reopening a separate saved profile, a Cascade invitation and a private Folder Sync pair. The Cascade peers must verify two files from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
+These checks drive the wizard in pseudo-terminals with temporary homes. Review the automatic Open LAN choices and cancel without applying. Check Solo and reopen a separate saved profile. Save two private Cascade profiles with the same masked password and different roles. Verify that neither service starts during this step.
+
+The invited loopback pair tests **Ask before receiving**. The receiver must wait with zero verified bytes until approval. The peers must then verify both copies from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
 
 The Solo check interrupts a local HTTP download at 3 MiB with **Ctrl+C → Quit and resume later**. On reopening GoSync, it checks the paused job, resumes in Transfers and checks the requested offset and final SHA-256 after exit.
 

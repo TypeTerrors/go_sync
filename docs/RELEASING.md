@@ -1,46 +1,44 @@
-# Merge tags and GitHub releases
+# Publishing GoSync from main
 
 [← Back to GoSync](../readme.md)
 
-The [release workflow](../.github/workflows/TagReleaseBuildPush.yaml) tags merged
-GitHub pull requests. A merge into the repository's default branch also publishes
-downloadable binaries in [GitHub Releases](https://github.com/TypeTerrors/go_sync/releases).
-The default branch is currently `main`; the same rule applies if it is renamed to
-`master` later.
+The [release workflow](../.github/workflows/TagReleaseBuildPush.yaml) runs on
+pushes to `main`, including pull request merges. Follow the build in
+[Actions → Publish main releases](https://github.com/TypeTerrors/go_sync/actions/workflows/TagReleaseBuildPush.yaml).
+The [installer](INSTALLING.md#install-a-published-release) keeps serving the previous
+compatible package until the new [GitHub release](https://github.com/TypeTerrors/go_sync/releases)
+is public.
 
 | Event | Result |
 |:---|:---|
-| PR merged into any other branch | Tag at that PR's merged commit |
-| PR merged into the default branch | Tag, then tests, builds, and a release using that tag |
-| PR closed without merging | No tag or release |
-| Ordinary branch push | Regular regression CI; no automatic tag or release |
-| Rerun of the same merge workflow | Reuses the tag; resumes an unfinished draft or leaves a complete published release unchanged |
+| Direct push or PR merge to `main` | Tag the final pushed commit, run checks, build packages and publish |
+| Push containing several commits | One release for the tip of the push |
+| Push to any other branch or tag, deletion, or PR activity alone | No release or automatic tag |
+| **Run workflow** with `main` selected | Recover the current tip, reusing its tag if one exists |
+| Rerun of an earlier run | Retry the original commit without replacing public assets |
 
-Use GitHub PR merges to drive this workflow. A merge performed locally and pushed
-without a merged GitHub PR does not produce a PR-closed event. Existing commits
-and historical merges are not backfilled.
+The branch filter is explicit. If you rename `main`, update the workflow guards
+and the installer links too.
 
 ## Tags and exact source versions
 
 Tags use the project's original `v_<6-character SHA>.<hex Unix timestamp>` format.
-Release display names use `v_<6-character SHA>.<YYYYMMDD>`. For example, a merge
-of commit `1234567890ab…` at `2026-11-22T00:00:00Z` produces:
+Release display names use `v_<6-character SHA>.<YYYYMMDD>`. For example, a run
+created for commit `1234567890ab…` at `2026-11-22T00:00:00Z` produces
 
-- Tag: `v_123456.6b023080`
-- Release name: `v_123456.20261122`
+- Tag `v_123456.6b023080`
+- Release name `v_123456.20261122`
 
-The timestamp and UTC date come from the PR's recorded merge time, rather than
-the runner's current clock. Delayed builds and reruns therefore reuse the same
-tag and release name, including when retried on another day. These identify merge
-builds; they are not semantic-version stability promises. The merged PR's
-`merge_commit_sha` is used for both the tag and
-checkout, covering GitHub merge, squash, and rebase merges. Later pushes cannot
-change which source gets built.
+The tag uses the time GitHub created the workflow run. This keeps a local
+computer's clock or a delayed build from changing release order. The date in the
+release name is the UTC date from that tag. A manual run for the same full SHA
+reuses its existing tag, even on another day. An ambiguous or conflicting tag
+stops the workflow for investigation.
 
-The tag is created first, even if subsequent tests or builds fail. A failed build
-does not publish a release. An existing tag pointing elsewhere is an error; the
-workflow never moves it. Per-PR concurrency prevents overlapping reruns without
-cancelling unrelated merges. Previously published tags and releases are retained.
+Both build jobs check out the exact commit recorded for the event. Later pushes
+cannot change the source under a running build. Runs for the same SHA are
+serialized. The tag is created before testing, so a tag alone does not mean the
+release succeeded. The workflow never moves an existing tag.
 
 ### Identity inside the executable
 
@@ -57,7 +55,7 @@ compiling, the shared build helper validates the tag format, its six-character
 commit prefix, the full checked-out SHA, the local tag target, and a clean working
 tree. Tracked edits and untracked source files prevent release stamping; ignored
 build outputs such as `dist/` do not. Build checkouts fetch the full history and
-tags while continuing to select the exact merge SHA.
+tags while continuing to select the exact event SHA.
 
 Ordinary `go build`, `make dist`, and `make desktop` builds remain clearly marked
 `dev`, with the source revision and dirty indication when Go records them. They
@@ -105,7 +103,7 @@ that introduces it.
 
 ## Release contents and checks
 
-Default-branch merges run the release behavior tests, Go race tests, `go vet`, and
+Pushes to `main` run the release behavior tests, Go race tests, `go vet`, and
 the three-container mDNS/file regression suite before building all six binaries:
 
 | Platform | amd64 / Intel or AMD | arm64 / ARM or Apple Silicon |
@@ -136,7 +134,7 @@ Homebrew and Windows desktop installers remain separate future work.
 The publishing job verifies the expected files and their checksums, creates a
 draft with generated release notes, uploads all fifteen files, and only then makes
 the release public. A serialized publishing step marks it **Latest** only if no
-newer complete release exists, comparing the hexadecimal merge timestamps. An
+newer complete release exists, comparing the hexadecimal release timestamps. An
 older build finishing late cannot displace a newer release. Tag names stay in the
 original SHA/timestamp format.
 
@@ -146,13 +144,12 @@ Jobs use GitHub-hosted Ubuntu/macOS runners and the built-in `GITHUB_TOKEN`.
 No custom runner or `ACCESS_TOKEN` secret is required. Repository or organization
 policies must permit Actions and the declared `contents: write` permission.
 
-The workflow uses `pull_request_target: closed` with a merged-only condition so
-merged contributions from forks can be tagged too. GitHub loads this workflow from
-the default branch. Tagging and publishing use inline API calls and never check
-out or execute repository code. Tests and compilation run in a separate job with
-read-only contents permission, no persisted checkout credentials, and no Go cache.
-The publishing job downloads the current run's artifact; it treats the files as
-data and never executes them.
+The tag job reads the workflow run's creation time with `actions: read`.
+Only the tag and publish jobs have `contents: write`. They use inline API calls
+and never check out or execute repository code. Test and build jobs have
+read-only access to the source, no persisted checkout credentials and no Go
+cache. The publisher handles the current run's artifacts as data. No exception
+to GitHub's public repository event policy is required.
 
 GitHub suppresses most new workflow triggers from operations made with
 `GITHUB_TOKEN`, so publication deliberately happens in the same workflow as tag
@@ -160,8 +157,10 @@ creation. It does not depend on a second tag-push workflow firing.
 
 ## Recovering a failed run
 
-Open **Actions → Tag merges and publish releases**, choose the merge run, and
-rerun its failed jobs (or all jobs). The same event produces the same tag.
+Open **Actions → Publish main releases**, choose the failed run and rerun its
+failed jobs or all jobs. This retries the same commit even if `main` has advanced.
+If the push was missed, choose **Run workflow** and select **main**. This builds
+the tip at the time of dispatch. Other branches and tags are skipped.
 
 - A failed test or build leaves the tag and no public release.
 - An interrupted upload leaves a draft; a rerun replaces draft assets and
@@ -172,8 +171,8 @@ rerun its failed jobs (or all jobs). The same event produces the same tag.
 - Build artifacts expire after seven days. Rerun all jobs to rebuild them if
   retrying publication after that period.
 
-Once this workflow is on the default branch, future PR merges trigger it. Updating
-the workflow by a direct push does not itself create a release.
+Merging a change to this workflow into `main` triggers the updated workflow
+itself. No additional version bump or tag push is needed.
 
 ## Local validation
 
@@ -194,7 +193,7 @@ Build-identity tests create temporary Git repositories and test-only tags,
 exercise rejected source/tag combinations, and execute native linker fixtures.
 They never create tags or change release artifacts in the project repository.
 
-GitHub references: [merged PR events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_target),
+GitHub references: [push events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push),
 [token-trigger behavior](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow),
 and the [release API](https://docs.github.com/en/rest/releases/releases).
 
@@ -228,13 +227,15 @@ Keep `--no-cache` for the comparison. BuildKit caps newer layer timestamps at th
 
 ### Rehearse an Ubuntu upgrade
 
-On each target architecture use two trusted, locally built desktop packages in increasing version order. Use an unprivileged account with Python 3.10 or later and the desktop runtime dependencies already available.
+On each target architecture use two trusted desktop packages in increasing version order. For the previous package you can use the [installer](INSTALLING.md#options) with `--download-only DIR`. Use an unprivileged account with Python 3.10 or later and the desktop runtime dependencies already available.
 
 ```sh
 python3 scripts/test-deb-upgrade.py /path/to/previous.deb /path/to/candidate.deb
 ```
 
-The check installs both packages into one temporary directory with a separate dpkg database. It rejects maintainer scripts, checks the CLI and tray versions and packaged help after each install, and uses an invitation made by the earlier CLI with its replacement. It skips dependency resolution and triggers. No service starts. To check actual transfer state on an isolated Linux test machine, use the two extracted CLIs with the new build first. This second test uses Python dependencies from `docs/demo/session-requirements.txt`.
+The check installs both packages into one temporary directory with a separate dpkg database. It rejects maintainer scripts, checks the CLI and tray versions and packaged help after each install, and uses an invitation made by the earlier CLI with its replacement. For an older release that predates downloads and the HTML guide, it verifies that the new CLI can read the same private workspace with receiving still off. It skips dependency resolution and triggers. No service starts.
+
+To check actual transfer state on an isolated Linux test machine, use the two extracted CLIs with the new build first. This second test uses Python dependencies from `docs/demo/session-requirements.txt`.
 
 ```sh
 docs/demo/isolated.sh python3 integration/peer_upgrade.py /path/to/new/gosync /path/to/old/gosync
@@ -247,7 +248,7 @@ copy/paste command. Anonymous script and package downloads require a public
 repository. Private collaborators can use the authenticated method in the
 [installation guide](INSTALLING.md#private-repository-access).
 
-The installer selects the greatest hexadecimal merge timestamp from the most
+The installer selects the greatest hexadecimal release timestamp from the most
 recent 100 releases that have both the native desktop asset and its checksum.
 Drafts, prereleases and incomplete packages are excluded. This deliberately does
 not rely on GitHub's **Latest** badge, whose ordering can differ with these
