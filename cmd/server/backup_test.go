@@ -109,13 +109,16 @@ func TestBackupCheckVerifiesAgeAndStoredData(t *testing.T) {
 	}
 	now := time.Date(2026, 12, 13, 2, 15, 0, 0, time.UTC)
 	args := []string{"--archive", file, "--sha256", fmt.Sprintf("%x", sha256.Sum256(data)), "--captured-at", "2026-12-12T20:00:00-05:00", "--max-age", "75m"}
+	checkAt := func(args []string, at time.Time) error {
+		return backupCheck(args, func() time.Time { return at })
+	}
 	point := now.Add(-75 * time.Minute)
 	for _, limit := range []time.Duration{75 * time.Minute, 2 * time.Hour, 4 * time.Hour} {
 		check := append(args[:len(args)-1:len(args)-1], limit.String())
-		if err := backupCheck(check, point.Add(limit)); err != nil {
+		if err := checkAt(check, point.Add(limit)); err != nil {
 			t.Fatalf("at %s: %v", limit, err)
 		}
-		if err := backupCheck(check, point.Add(limit+time.Nanosecond)); err == nil || !strings.Contains(err.Error(), "overdue") {
+		if err := checkAt(check, point.Add(limit+time.Nanosecond)); err == nil || !strings.Contains(err.Error(), "overdue") {
 			t.Fatalf("past %s: %v", limit, err)
 		}
 	}
@@ -123,25 +126,61 @@ func TestBackupCheckVerifiesAgeAndStoredData(t *testing.T) {
 		delta time.Duration
 		want  string
 	}{{time.Second, "overdue"}, {-2 * time.Hour, "valid past"}} {
-		if err := backupCheck(args, now.Add(c.delta)); err == nil || !strings.Contains(err.Error(), c.want) {
+		if err := checkAt(args, now.Add(c.delta)); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Fatal(c, err)
 		}
 	}
 	for _, bad := range []string{"invalid", "0m", "-1s"} {
-		if err := backupCheck(append(args[:len(args)-1:len(args)-1], bad), now); err == nil {
+		if err := checkAt(append(args[:len(args)-1:len(args)-1], bad), now); err == nil {
 			t.Fatal("accepted invalid age", bad)
+		}
+	}
+	for _, stamp := range []string{"2026-12-13T01:00:00Z", "2026-12-13T01:00:00.000000001+00:00"} {
+		candidate := append([]string(nil), args...)
+		candidate[5] = stamp
+		if err := checkAt(candidate, now); err != nil {
+			t.Fatal(stamp, err)
+		}
+	}
+	for _, stamp := range []string{
+		"2026-12-13T01:00:00", "2026-12-14T01:00:00+24:00", "2026-12-13T02:00:00+00:60",
+		"2026-12-13T1:00:00Z", "2026-12-13T01:00:00,5Z",
+	} {
+		candidate := append([]string(nil), args...)
+		candidate[5] = stamp
+		if err := checkAt(candidate, now); err == nil || !strings.Contains(err.Error(), "valid past") {
+			t.Errorf("accepted invalid recovery point %q: %v", stamp, err)
+		}
+	}
+	// Reading the entire vault may take longer than the time left on the policy.
+	for _, tc := range []struct {
+		finish time.Time
+		want   string
+	}{
+		{now, ""},
+		{now.Add(time.Nanosecond), "overdue"},
+		{point.Add(-time.Nanosecond), "valid past"},
+	} {
+		at := now.Add(-time.Nanosecond)
+		err := backupCheck(args, func() time.Time {
+			read := at
+			at = tc.finish
+			return read
+		})
+		if tc.want == "" && err != nil || tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)) {
+			t.Errorf("verification finished at %s, expected %q, got %v", tc.finish, tc.want, err)
 		}
 	}
 	if err := os.WriteFile(file, []byte("different"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := backupCheck(args, now); err == nil || !strings.Contains(err.Error(), "mismatch") {
+	if err := checkAt(args, now); err == nil || !strings.Contains(err.Error(), "mismatch") {
 		t.Fatal(err)
 	}
 	if err := os.Remove(file); err != nil {
 		t.Fatal(err)
 	}
-	if err := backupCheck(args, now); err == nil || !strings.Contains(err.Error(), "backup check failed") {
+	if err := checkAt(args, now); err == nil || !strings.Contains(err.Error(), "backup check failed") {
 		t.Fatal("accepted missing archive")
 	}
 }

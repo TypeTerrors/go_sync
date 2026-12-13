@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"filippo.io/age"
 )
@@ -191,6 +193,40 @@ func TestBackupGuardsCaseInsensitiveProject(t *testing.T) {
 	}
 	_, err = e.Backup(filepath.Join(base, "safe.tar"))
 	checkBackup(t, err)
+}
+
+func TestBackupCheckRequiresStoredGeneration(t *testing.T) {
+	data := []byte("readable through the old handle")
+	digest := fmt.Sprintf("%x", sha256.Sum256(data))
+	for _, op := range []string{"removed", "replaced", "retouched"} {
+		t.Run(op, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "stored.age")
+			checkBackup(t, os.WriteFile(path, data, 0600))
+			f, err := os.Open(path)
+			checkBackup(t, err)
+			defer f.Close()
+			info, err := f.Stat()
+			checkBackup(t, err)
+			if op == "retouched" {
+				when := info.ModTime().Add(-time.Hour)
+				checkBackup(t, os.Chtimes(path, when, when))
+			} else {
+				if err := os.Rename(path, path+".previous"); err != nil {
+					if runtime.GOOS == "windows" && os.IsPermission(err) {
+						t.Skip("platform locks the open generation")
+					}
+					t.Fatal(err)
+				}
+				if op == "replaced" {
+					checkBackup(t, os.WriteFile(path, data, 0600))
+					checkBackup(t, os.Chtimes(path, info.ModTime(), info.ModTime()))
+				}
+			}
+			if err := verifyOpenedArchive(f, info, digest); err == nil || !strings.Contains(err.Error(), "verification") {
+				t.Fatalf("stale handle for %s archive: %v", op, err)
+			}
+		})
+	}
 }
 
 func TestEncryptedBackupAndRecovery(t *testing.T) {

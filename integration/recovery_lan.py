@@ -105,7 +105,8 @@ def capture(group, location, size):
 
 def refused(reason, *cmd):
     result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=60)
-    assert result.returncode and not result.stdout, result.stdout
+    assert result.returncode == 1 and not result.stdout, (result.returncode, result.stdout)
+    assert "AGE-SECRET-KEY-" not in result.stderr
     if reason:
         assert reason in result.stderr, result.stderr
     return result.returncode
@@ -120,8 +121,10 @@ def failures(cli, location):
     current = ["--captured-at", record["point"]]
     assert "SHA-256 matches" in invoke(*check, *current, "--archive", archive)
     stale = timestamp(datetime.now(UTC) - timedelta(hours=2))
+    future = timestamp(datetime.now(UTC) + timedelta(hours=1))
     alerts = {
         "missed": refused("backup overdue", *check, "--captured-at", stale, "--archive", archive),
+        "future": refused("valid past", *check, "--captured-at", future, "--archive", archive),
         "unavailable": refused("backup check failed", *check, *current, "--archive", unavailable),
     }
     altered = location / "damaged.tar.age"
@@ -134,9 +137,22 @@ def failures(cli, location):
         f.write(bytes([last[0] ^ 1]))
     alerts["damaged"] = refused("SHA-256 mismatch", *check, *current, "--archive", altered)
     target = location / "retry"
-    restore = [cli, "recover", "--out", target, "--sha256", record["sha256"]]
+    recover = [cli, "recover", "--out", target]
+    restore = [*recover, "--sha256", record["sha256"]]
     refused(None, *restore, "--archive", unavailable, "--age-identity", key)
+    refused("use --age-identity", *restore, "--archive", archive)
     refused("SHA-256 mismatch", *restore, "--archive", altered, "--age-identity", key)
+    # Deliberately supply a digest of damaged bytes to exercise age's final
+    # authentication tag independently of the trusted receipt check.
+    for damage in ("flipped", "truncated"):
+        if damage == "truncated":
+            with altered.open("r+b") as f:
+                f.truncate(record["bytes"] - 1)
+        refused(
+            "decrypt and authenticate",
+            *recover, "--sha256", digest(altered), "--archive", altered, "--age-identity", key,
+        )
+        assert not target.exists() and not list(location.glob(".gosync-local-recover-*"))
     invoke(cli, "backup", "keygen", "--out", location / "unrelated")
     refused(
         "decrypt backup",
@@ -148,7 +164,7 @@ def failures(cli, location):
     )
     assert not target.exists() and not unavailable.parent.exists()
     print(
-        "PASS · one-shot alerts for missed backup, unavailable media and corruption, wrong key rejected",
+        "PASS · four local failures, absent and wrong keys, damaged and truncated authentication tags rejected",
         flush=True,
     )
     # Wait for actual materialized bytes. Killing before the first digest
@@ -172,16 +188,21 @@ def failures(cli, location):
         proc.communicate(timeout=10)
     assert proc.returncode < 0 and not target.exists()
     assert 0 < part.stat().st_size < record["payload_bytes"]
+    assert not part.parent.stat().st_mode & 0o077
     invoke(*cmd)
     assert digest(target / PAYLOAD) == record["payload_sha256"]
     assert (target / GO).read_text() == PROJECT[GO]
+    restored = target.stat()
+    refused("choose a new recovery directory", *cmd)
+    assert os.path.samestat(restored, target.stat()) and digest(target / PAYLOAD) == record["payload_sha256"]
     print(
-        "PASS · interrupted extraction left the final name free, retry restored original bytes", flush=True
+        "PASS · interrupted extraction stayed private, retry restored original bytes, overwrite refused", flush=True
     )
     return alerts
 
 
 def restore(args, location, old):
+    assert all(not p.call("status")["running"] for p in old.peers)
     start = time.monotonic()
     record = json.loads((location / "receipt.json").read_text())
     point = datetime.fromisoformat(record["point"])
@@ -202,6 +223,7 @@ def restore(args, location, old):
         for p in fresh.peers:
             assert p.call("manifest") == record["manifest"]
         record["both_ready_seconds"] = seconds(start)
+        assert all(not p.call("status")["running"] for p in old.peers)
         record["file_count"] = sum(value != "directory" for value in record.pop("manifest").values())
         record["build"] = fresh.a.tools["cli"]
         return record

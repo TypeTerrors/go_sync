@@ -62,7 +62,9 @@ gosync backup check --archive "$archive" --sha256 "$digest" \
   --captured-at "$point" --max-age 75m
 ```
 
-Success means the recovery point is within the limit and the stored bytes match. Missing or unreadable storage, a changed archive, an overdue recovery point and an invalid or future time return a nonzero exit status. The command reads the whole file once. Use the captured time from the independent record. A fresh file modification time can hide an old backup. Run a full recovery drill to verify keys and usability.
+GoSync checks the age at the start and again after reading the whole archive once. A recovery point exactly at the limit passes. If the check finishes past the limit, the command reports an overdue backup. The path must still refer to the same file with the same size and modification time when verification finishes.
+
+Success requires a current recovery point and matching SHA-256. Missing or unreadable storage, a changed archive, a missed deadline and invalid or future times produce an error on standard error and exit code 1. The command runs once and sends no notifications. Record failures locally and keep the last trusted receipt. A fresh file modification time can hide an old backup. Run a full recovery drill to verify keys and usability.
 
 ## Recover on a clean computer
 

@@ -179,7 +179,9 @@ python3 integration/recovery_lan.py \
   --packages /path/to/trusted-build
 ```
 
-Omit `--packages` to build from the current checkout. The drill creates only test credentials and data. It starts with the sample project and a 64 MiB file. The controller retains an encrypted copy in a read-only directory, separately records hashes and the recovery point, then allows a deletion to propagate to both original replicas and stops them. The negative tests use a two-hour-old test timestamp, an absent archive, a modified copy and an unrelated key. A killed extraction must leave the final name free for retry.
+Omit `--packages` to build from the current checkout. The drill creates only test credentials and data. It starts with the sample project and a 64 MiB file. The controller retains an encrypted copy in a read-only directory, separately records hashes and the recovery point, then allows a deletion to propagate to both original replicas and stops their sync services.
+
+The controller checks for exit code 1 with no success output on overdue and future recovery points, missing storage and a damaged copy. Recovery must reject missing or incorrect keys. Even with a new checksum for the damaged bytes, a flipped or truncated authentication tag must prevent publication. A killed extraction must leave the final name free for retry, and a further attempt must preserve the recovered directory. The controller checks the original services are still stopped before and after recovering to the new pair.
 
 The second pair starts with fresh identities and no sync history. The first clean machine gets a temporary test identity for decryption and removes it before starting sync. The timer covers group provisioning on already booted hosts, archive transfer, recovery, validation, joining the second machine and application tests. The controller reports elapsed times and exit codes. Keep the report private until reviewed. Remove the private test folders and credentials after the run.
 

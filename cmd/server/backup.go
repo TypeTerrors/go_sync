@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"time"
 
 	"filippo.io/age"
@@ -18,7 +19,7 @@ func backupCommand(args []string) error {
 		case "keygen":
 			return backupKeygen(args[1:])
 		case "check":
-			return backupCheck(args[1:], time.Now())
+			return backupCheck(args[1:], time.Now)
 		}
 	}
 	flags := flag.NewFlagSet("backup", flag.ContinueOnError)
@@ -138,9 +139,13 @@ func writeKey(root *os.Root, name, value string) error {
 	return err
 }
 
+// time.Parse accepts single-digit hours, comma fractions and offsets like
+// +00:60. Such typos in a recovery record can shift a deadline by hours.
+var recoveryTime = regexp.MustCompile(`T\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$`)
+
 // Use the trusted recovery point, not the file's modification time. Copying
 // an old archive to new storage must never make a missed backup look current.
-func backupCheck(args []string, now time.Time) error {
+func backupCheck(args []string, clock func() time.Time) error {
 	flags := flag.NewFlagSet("backup check", flag.ContinueOnError)
 	archive := flags.String("archive", "", "Stored backup to read, including encrypted backups")
 	digest := flags.String("sha256", "", "Trusted SHA-256 from the backup run")
@@ -153,14 +158,25 @@ func backupCheck(args []string, now time.Time) error {
 		return fmt.Errorf("usage: gosync backup check --archive FILE --sha256 DIGEST --captured-at RFC3339 --max-age DURATION")
 	}
 	point, err := time.Parse(time.RFC3339, *captured)
-	if err != nil || point.After(now) {
-		return fmt.Errorf("expected a valid past recovery point with a time zone")
+	validStamp := err == nil && recoveryTime.MatchString(*captured)
+	fresh := func(now time.Time) error {
+		if !validStamp || point.After(now) {
+			return fmt.Errorf("expected a valid past recovery point with a time zone")
+		}
+		if point.Before(now.Add(-*maximum)) {
+			return fmt.Errorf("backup overdue: recovery point is older than %s", *maximum)
+		}
+		return nil
 	}
-	if now.Sub(point) > *maximum {
-		return fmt.Errorf("backup overdue: recovery point is older than %s", *maximum)
+	if err := fresh(clock()); err != nil {
+		return err
 	}
 	if err := servers.CheckBackup(*archive, *digest); err != nil {
 		return fmt.Errorf("backup check failed: %w", err)
+	}
+	// A slow read can cross the deadline. Report health at completion.
+	if err := fresh(clock()); err != nil {
+		return err
 	}
 	_, err = fmt.Println("Backup is current and SHA-256 matches.")
 	return err

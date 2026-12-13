@@ -172,20 +172,34 @@ func verifiedArchive(archive, digest string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if opened, err := f.Stat(); err != nil || !os.SameFile(info, opened) {
-		f.Close()
-		return nil, errors.New("archive changed while opening")
-	}
-	hash := sha256.New()
-	if _, err := io.Copy(hash, f); err != nil {
+	if err := verifyOpenedArchive(f, info, digest); err != nil {
 		f.Close()
 		return nil, err
 	}
-	if !strings.EqualFold(hex.EncodeToString(hash.Sum(nil)), digest) {
-		f.Close()
-		return nil, errors.New("archive SHA-256 mismatch")
-	}
 	return f, nil
+}
+
+func verifyOpenedArchive(f *os.File, info os.FileInfo, digest string) error {
+	if opened, err := f.Stat(); err != nil || !os.SameFile(info, opened) {
+		return errors.New("archive changed while opening")
+	}
+	hash := sha256.New()
+	if _, err := io.Copy(hash, f); err != nil {
+		return err
+	}
+	if !strings.EqualFold(hex.EncodeToString(hash.Sum(nil)), digest) {
+		return errors.New("archive SHA-256 mismatch")
+	}
+	// A valid open handle may outlive a replaced or detached vault.
+	// Confirm that the requested path still names the generation we read.
+	current, err := os.Stat(f.Name())
+	if err != nil {
+		return fmt.Errorf("archive unavailable after verification: %w", err)
+	}
+	if !os.SameFile(info, current) || current.Size() != info.Size() || !current.ModTime().Equal(info.ModTime()) {
+		return errors.New("archive changed during verification")
+	}
+	return nil
 }
 
 // Recover works on an entirely new machine without the original peer identity
