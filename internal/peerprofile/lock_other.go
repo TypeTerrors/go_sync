@@ -15,3 +15,7 @@ func Lock(context.Context, string) (*os.File, error) {
 func LockNew(ctx context.Context, dir string) (*os.File, error) {
 	return Lock(ctx, dir)
 }
+
+func LockExisting(ctx context.Context, dir string) (*os.File, error) {
+	return Lock(ctx, dir)
+}

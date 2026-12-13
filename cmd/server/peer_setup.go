@@ -44,12 +44,25 @@ func pickStartup(ctx context.Context, dir string) (peerprofile.Selection, error)
 	return s, peerprofile.Save(dir, s)
 }
 
-// Setup never edits a running peer. From Settings it only saves another
-// profile. A separate invocation can open it without promoting this terminal.
+// Saving is separate from opening a profile. Until the user explicitly
+// chooses to switch, even an applied draft leaves the current default alone.
 func setupOptions(dir string, existing bool) cascade.SetupOptions {
-	return cascade.SetupOptions{Existing: existing, Apply: func(ctx context.Context, p cascade.SetupPlan) (cascade.SetupResult, error) {
-		return applySetup(ctx, dir, p, existing)
-	}}
+	opts := cascade.SetupOptions{Existing: existing}
+	if existing {
+		opts.Profiles = func() ([]cascade.SavedProfile, error) { return savedDownloads(dir) }
+	}
+	opts.Apply = func(ctx context.Context, p cascade.SetupPlan) (cascade.SetupResult, error) {
+		s, err := applySetup(ctx, dir, p, existing)
+		if err == nil && existing && s.Profile != "" {
+			info, inspectErr := describeDownload(dir, s.Profile)
+			if inspectErr != nil {
+				return s, inspectErr
+			}
+			s.Saved = &info
+		}
+		return s, err
+	}
+	return opts
 }
 
 func runSetup(ctx context.Context) error {
@@ -74,16 +87,7 @@ func runSetup(ctx context.Context) error {
 	if s.Config != "" {
 		return runDaemon(s.Args(), false)
 	}
-	o := downloadOptions{profile: downloadProfile(s.Profile), explicit: true}
-	if service {
-		o.action = "background"
-		c, err := o.attach(ctx)
-		if err != nil {
-			return err
-		}
-		c.Close()
-		o.action = ""
-	}
+	o := downloadOptions{profile: downloadProfile(s.Profile), explicit: true, selecting: s.Saved, preferService: service}
 	return o.execute(ctx)
 }
 

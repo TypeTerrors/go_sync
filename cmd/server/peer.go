@@ -261,6 +261,7 @@ func (o *downloadOptions) resolve(ctx context.Context) error {
 			o.config = s.Config
 		} else {
 			o.profile = downloadProfile(s.Profile)
+			o.preferService = o.action == "" && s.Launch == peerprofile.Service
 		}
 	}
 	if o.config != "" || o.state != "" {
@@ -342,12 +343,37 @@ func (o downloadOptions) probe(ctx context.Context, c *control.Client) (peerStat
 func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	if o.state == "" && o.action != "stop" && o.action != "list" {
-		lock, err := peerprofile.Lock(ctx, string(o.profile))
+	var dir string
+	if o.selecting != nil {
+		var err error
+		dir, err = peerprofile.Dir()
+		if err != nil {
+			return nil, err
+		}
+		if o.action != "" || o.state != "" || o.selecting.Profile != string(o.profile) || filepath.Dir(string(o.profile)) != dir {
+			return nil, errors.New("invalid setup selection")
+		}
+		lock, err := peerprofile.Lock(ctx, dir)
 		if err != nil {
 			return nil, err
 		}
 		defer lock.Close()
+	}
+	if o.state == "" && o.action != "stop" && o.action != "list" {
+		acquire := peerprofile.Lock
+		if o.selecting != nil {
+			acquire = peerprofile.LockExisting
+		}
+		lock, err := acquire(ctx, string(o.profile))
+		if err != nil {
+			return nil, err
+		}
+		defer lock.Close()
+	}
+	if o.selecting != nil {
+		if err := checkDownload(dir, *o.selecting); err != nil {
+			return nil, err
+		}
 	}
 	c := control.NewClient(control.SocketPath(o.stateDir()))
 	s, err := o.probe(ctx, c)
@@ -371,12 +397,25 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 			}
 		}
 	}
+	if err == nil && o.selecting != nil {
+		err = checkSelectedHost(*o.selecting, s)
+	}
 	if err == nil && s.Role == peerprofile.Interactive {
 		switch o.action {
 		case "":
 			err = c.HoldTerminal(ctx)
 		case "attach", "background", "start":
 			err = c.StartService(ctx)
+		}
+	}
+	if err == nil && o.selecting != nil {
+		// Pin only after successful attachment. A failed write releases the
+		// temporary host without turning it into a background service.
+		err = peerprofile.Save(dir, o.selecting.Selection)
+		if err == nil && o.preferService && s.Role == peerprofile.Interactive {
+			if err = c.StartService(ctx); err != nil {
+				err = fmt.Errorf("default saved, but receiving could not start: %w", err)
+			}
 		}
 	}
 	if err != nil {
@@ -410,7 +449,9 @@ func (o downloadOptions) sameOptions() bool {
 }
 
 func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error {
-	explicit := o.action == "background" || o.action == "start"
+	// Only an explicit Restart confirmation can override a manual stop
+	// from setup. A remembered default alone never restarts a stopped peer.
+	explicit := o.action == "background" || o.action == "start" || o.selecting != nil && o.selecting.Stopped
 	if o.action == "stop" {
 		return errors.New("peer is already stopped")
 	}
@@ -461,7 +502,8 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	if o.link != nil {
 		o.hostFlags = append(o.hostFlags, "--lan-interface="+o.link.Name())
 	}
-	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, o.action == ""); err != nil {
+	temporary := o.action == "" && (!o.preferService || o.selecting != nil)
+	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, temporary); err != nil {
 		return err
 	}
 	status, err := o.probe(ctx, c)

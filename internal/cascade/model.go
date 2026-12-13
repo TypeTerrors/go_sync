@@ -35,6 +35,7 @@ type model struct {
 	exit         *exitPrompt
 	setupOptions SetupOptions
 	wizard       *wizard
+	switchTo     *SavedProfile
 	navigation
 	routing
 	ctx                                          context.Context
@@ -87,10 +88,11 @@ func newModel(ctx context.Context, client Client, settings catalog.Settings, sea
 }
 
 func Run(ctx context.Context, client Client, settings catalog.Settings, search Search) error {
-	return RunAt(ctx, client, settings, search, "", "", SetupOptions{})
+	_, err := RunAt(ctx, client, settings, search, "", "", SetupOptions{})
+	return err
 }
 
-func RunAt(ctx context.Context, client Client, settings catalog.Settings, search Search, jobID, deviceID string, setup SetupOptions) error {
+func RunAt(ctx context.Context, client Client, settings catalog.Settings, search Search, jobID, deviceID string, setup SetupOptions) (*SavedProfile, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	m := newModel(ctx, client, settings, search)
@@ -102,12 +104,15 @@ func RunAt(ctx context.Context, client Client, settings catalog.Settings, search
 	return runProgram(ctx, m)
 }
 
-func runProgram(ctx context.Context, m model) error {
-	_, err := tea.NewProgram(m, tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
+func runProgram(ctx context.Context, m model) (*SavedProfile, error) {
+	last, err := tea.NewProgram(m, tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
 	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
-		return ctx.Err()
+		return nil, ctx.Err()
 	}
-	return err
+	if err != nil {
+		return nil, err
+	}
+	return last.(model).switchTo, nil
 }
 
 type snapshotMsg struct {
@@ -400,6 +405,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.(type) {
 		case tea.KeyMsg, setupTick, setupSaved:
 			_, cmd := m.wizard.Update(msg)
+			if m.wizard.switchTo != nil {
+				// The launcher pins the new default only after the old
+				// terminal has passed its normal transfer safety check.
+				m.switchTo, m.wizard = m.wizard.switchTo, nil
+				cmd = m.requestExit()
+				return m, cmd
+			}
 			if m.wizard.canceled {
 				m.wizard = nil
 				return m, nil

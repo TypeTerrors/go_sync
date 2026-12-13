@@ -12,6 +12,30 @@ import (
 	"time"
 )
 
+func TestWizardSelectionRequiresExistingDirectoryAndValidRole(t *testing.T) {
+	dir := t.TempDir()
+	profile := filepath.Join(dir, "profile-1234")
+	if lock, err := LockExisting(t.Context(), profile); err == nil {
+		lock.Close()
+		t.Fatal("a removed profile was replaced")
+	}
+	if _, err := os.Lstat(profile); !os.IsNotExist(err) {
+		t.Fatal("missing profile was created", err)
+	}
+	if err := os.Symlink(dir, profile); err != nil {
+		t.Fatal(err)
+	}
+	if lock, err := LockExisting(t.Context(), profile); err == nil {
+		lock.Close()
+		t.Fatal("redirected profile locked")
+	}
+	for _, selection := range []Selection{{Config: "/workspace", Launch: Service}, {Profile: profile, Launch: "unexpected"}} {
+		if err := Save(dir, selection); err == nil {
+			t.Fatal("invalid launch preference accepted")
+		}
+	}
+}
+
 func TestSelectionMigrationAndUnavailableProfile(t *testing.T) {
 	dir := t.TempDir()
 	save := func(name string, val any) string {

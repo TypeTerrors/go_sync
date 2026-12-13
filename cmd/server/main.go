@@ -15,6 +15,7 @@ import (
 
 	"github.com/TypeTerrors/go_sync/conf"
 	"github.com/TypeTerrors/go_sync/internal/configfile"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/servers"
 	"github.com/TypeTerrors/go_sync/internal/version"
 	"github.com/charmbracelet/log"
@@ -36,8 +37,20 @@ func helpRequested(s string) bool {
 
 func run() error {
 	if len(os.Args) == 1 && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
-		// A saved sync workspace retains its original bare command.
+		// Keep the legacy workspace command unless the user explicitly
+		// chose a new terminal default in setup.
 		if _, err := startupArgs(nil); errors.Is(err, configfile.ErrNoWorkspace) {
+			return downloadsCommand(nil)
+		}
+		dir, err := peerprofile.Dir()
+		if err != nil {
+			return err
+		}
+		pin, err := peerprofile.Pinned(dir)
+		if err != nil {
+			return err
+		}
+		if pin.Launch != "" {
 			return downloadsCommand(nil)
 		}
 	}

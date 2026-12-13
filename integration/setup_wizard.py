@@ -112,10 +112,13 @@ def preview_and_solo(binary):
             press(ui, "\r", "Use this computer only")
             press(ui, "\r", "Save a separate profile")
             press(ui, "a", "previous profile")
+            assert "--profile" not in ui.text()
+            press(ui, "c", "Command for this profile")
             command = saved_command(ui.text(), lab.home(name))
             (extra,) = lab.profile(name).parent.glob("profile-*")
             assert command == ["gosync", "--mode=terminal", "--profile", str(extra)]
-            press(ui, "\r", "Settings   /   This device")
+            assert "Use now & make default" in ui.text()
+            press(ui, ESC, "Settings   /   This device")
             assert len(list(lab.profile(name).parent.glob("profile-*"))) == 1
             assert status(lab, name)["pid"] == first["pid"]
         stopped(lab, name)
@@ -294,6 +297,143 @@ def cascade(binary):
         )
 
 
+def standalone_switch(binary):
+    """A stop survives plain startup and requires an explicit restart."""
+    with Lab(binary) as lab, ExitStack() as cleanup:
+        name = "Studio"
+        fresh(lab, name)
+        parent = lab.profile(name).parent
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Use this computer only")
+            press(ui, "\ra", "Local downloads only")
+            initial = status(lab, name)
+            exit_sender(ui, initial)
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Saved profiles")
+            press(ui, "\ra", "Use now & make default")
+            press(ui, "o", "Local downloads only")
+            (extra,) = parent.glob("profile-*")
+            cleanup.callback(lab.run, name, "downloads", "stop",
+                             "--profile", extra, check=False)
+            once = lab.command(name, "--status", "--profile", extra, "--json")
+            assert once["running"] and not status(lab, name)["running"]
+            assert not (parent / "selected-peer.json").exists()
+            exit_sender(ui, once)
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Saved profiles")
+            press(ui, "p", "Choose a saved profile")
+            press(ui, DOWN + "\ra", "Local downloads only")
+            pinned = status(lab, name)
+            assert pinned["downloads"]["device"]["id"] == once["downloads"]["device"]["id"]
+            exit_sender(ui, pinned)
+        # An old workspace must not override an explicit terminal choice.
+        (parent / "default.json").write_text("{}")
+        with lab.terminal(name) as ui:
+            ui.wait("Local downloads only")
+            assert Path(status(lab, name)["profile"]) == extra
+            exit_sender(ui, status(lab, name))
+        lab.command(name, "--service", "--json")
+        lab.command(name, "peer", "stop", "--json")
+        assert status(lab, name)["manually_stopped"]
+        with lab.terminal(name) as ui:
+            assert ui.process.wait(timeout=5) != 0
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Saved profiles")
+            press(ui, "p", "Stopped")
+            press(ui, DOWN + "\r", "Restart & make default")
+            press(ui, ESC, "Choose a saved profile")
+            assert status(lab, name)["manually_stopped"]
+            press(ui, "\ra", "Local downloads only")
+            resumed = status(lab, name)
+            assert resumed["running"] and resumed["local_only"]
+            assert resumed["downloads"]["device"]["id"] == once["downloads"]["device"]["id"]
+            exit_sender(ui, resumed)
+        print("PASS · open once, pin from standalone setup, legacy workspace precedence and explicit restart")
+
+
+def switch_profiles(binary):
+    """Start on Solo, switch both roles in place, then reopen with no flags."""
+    with Lab(binary) as lab, ExitStack() as cleanup:
+        phrase = secrets.token_hex(28)
+        fresh(lab, "Origin", "Vault")
+        devices = {}
+        for name in ("Vault", "Origin"):
+            parent = lab.profile(name).parent
+            pin = parent / "selected-peer.json"
+            with lab.terminal(name, "--setup", cols=80, rows=24) as ui:
+                ui.wait("Use this computer only")
+                press(ui, "\ra", "Local downloads only")
+                solo = status(lab, name)
+                assert solo["local_only"] and not solo["discovery"]
+                press(ui, F2 + "4", "Saved profiles")
+                press(ui, UP + "\r", "Use this computer only")
+                named_draft(ui, phrase, sender=name == "Origin")
+                press(ui, "a", "Use now & make default")
+                (profile,) = parent.glob("profile-*")
+                cleanup.callback(lab.run, name, "downloads", "stop",
+                                 "--profile", profile, check=False)
+                assert not pin.exists() and not (profile / "state").exists()
+                assert status(lab, name)["pid"] == solo["pid"]
+                if name == "Origin":
+                    # Reuse a profile saved by the old workflow without
+                    # creating a third identity or pasting a profile path.
+                    press(ui, ESC, "Settings   /   This device")
+                    press(ui, "p", "Choose a saved profile")
+                    assert "Solo" in ui.text() and "Named LAN" in ui.text()
+                    press(ui, DOWN + "\r", "Open Cascade now")
+                    press(ui, ESC, "Choose a saved profile")
+                    assert status(lab, name)["pid"] == solo["pid"]
+                    assert not pin.exists() and not (profile / "state").exists()
+                    press(ui, "\ra", "Search or paste")
+                else:
+                    press(ui, "\r", "Ready to receive")
+                assert phrase.encode() not in ui.raw
+                peer = status(lab, name)
+                assert peer["lan"] == "named" and peer["discovery"] and not peer["local_only"]
+                assert peer["role"] == ("interactive" if name == "Origin" else "service")
+                assert Path(peer["profile"]) == profile and list(parent.glob("profile-*")) == [profile]
+                devices[name] = peer["downloads"]["device"]["id"]
+                assert devices[name] != solo["downloads"]["device"]["id"]
+                press(ui, F2 + "4" + UP * 2 + "\r", "Automatic · mDNS")
+                assert "Named LAN" in ui.text() and devices[name] in ui.text()
+                until("Solo closed", lambda: not os.path.lexists(solo["socket"]), 7)
+                if name == "Origin":
+                    exit_sender(ui, peer)
+                else:
+                    quit_terminal(ui)
+            if name == "Vault":
+                # A receiver must remain a receiver after a clean host exit.
+                assert status(lab, name)["pid"] == peer["pid"]
+                os.kill(peer["pid"], signal.SIGTERM)
+                until("receiver stopped", lambda: not os.path.lexists(peer["socket"]), 7)
+                with lab.terminal(name) as ui:
+                    ui.wait("Ready to receive")
+                    restarted = status(lab, name)
+                    assert restarted["downloads"]["device"]["id"] == devices[name]
+                    assert restarted["role"] == "service" and restarted["pid"] != peer["pid"]
+                    quit_terminal(ui)
+        with lab.terminal("Origin", cols=72, rows=20) as ui:
+            ui.wait("Automatic copies", 16)
+            current = status(lab, "Origin")
+            assert current["downloads"]["device"]["id"] == devices["Origin"]
+            assert current["role"] == "interactive"
+            press(ui, lab.feed.url("Switch") + "\r", "Switch.bin")
+            ui.wait("Safe to disconnect", 18)
+            for name in ("Origin", "Vault"):
+                (job,) = lab.command(name, "downloads", "list", "--json")["jobs"]
+                assert job["state"] == "complete"
+                assert sha256(Path(job["path"]).read_bytes()).hexdigest() == lab.feed.digest()
+            press(ui, F2 + "4", "Saved profiles")
+            press(ui, "p", "Choose a saved profile")
+            press(ui, "\r", "Open Solo now")
+            press(ui, "a", "Local downloads only")
+            restored = status(lab, "Origin")
+            assert restored["local_only"] and not restored["discovery"]
+            assert restored["downloads"]["device"]["id"] == solo["downloads"]["device"]["id"]
+            exit_sender(ui, restored)
+        print("PASS · Solo to Cascade in Settings, saved profile reuse, bare restarts, discovery, verified delivery and return to Solo")
+
+
 def loopback_cascade(binary):
     """Save private profiles without discovery, then exercise invited peers."""
     with Lab(binary) as lab:
@@ -338,6 +478,7 @@ def loopback_cascade(binary):
                 press(ui, "\r", "Create a separate profile")
                 assert "Only devices with an identity" in ui.text()
                 press(ui, "a", "previous profile")
+                press(ui, "c", "Command for this profile")
                 (profile,) = lab.profile(name).parent.glob("profile-*")
                 mode = "--service" if name == "Vault" else "--mode=terminal"
                 assert saved_command(ui.text(), lab.home(name)) == [
@@ -525,5 +666,8 @@ if __name__ == "__main__":
     os.umask(0o077)
     binary = args.binary.resolve(strict=True)
     preview_and_solo(binary)
+    standalone_switch(binary)
+    if not args.loopback:
+        switch_profiles(binary)
     (loopback_cascade if args.loopback else cascade)(binary)
     sync(binary, loopback=args.loopback)

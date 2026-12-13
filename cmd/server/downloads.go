@@ -26,6 +26,8 @@ import (
 
 type downloadOptions struct {
 	temporary, foreground                        bool
+	selecting                                    *cascade.SavedProfile
+	preferService                                bool
 	lifetime                                     *peerprofile.Lifetime
 	setup, inviteOnly                            bool
 	networkKey                                   []byte
@@ -278,6 +280,55 @@ func terminalExit(ctx context.Context, err error) error {
 	return err
 }
 
+// A switch always gets a new UI and client. Release the old terminal lease
+// first, and never carry a job, device filter or host flags to another peer.
+func (o downloadOptions) terminal(ctx context.Context) error {
+	for {
+		next, err := o.terminalSession(ctx)
+		if err != nil || next == nil {
+			return err
+		}
+		o = downloadOptions{profile: downloadProfile(next.Profile), explicit: true,
+			selecting: next, preferService: next.Launch == peerprofile.Service}
+	}
+}
+
+func (o downloadOptions) terminalSession(ctx context.Context) (*cascade.SavedProfile, error) {
+	settings, err := catalog.Load(string(o.profile))
+	if err != nil {
+		return nil, err
+	}
+	c, err := o.attach(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	if o.deviceID != "" && o.jobID == "" {
+		return nil, errors.New("--device needs --job")
+	}
+	if o.jobID != "" {
+		snap, err := c.DownloadView(ctx, o.jobID)
+		if err != nil {
+			return nil, err
+		}
+		found := false
+		for _, job := range snap.Jobs {
+			if job.ID == o.jobID && (o.deviceID == "" || job.Device(o.deviceID).ID != "") {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, errors.New("that download or device is no longer available")
+		}
+	}
+	dir, err := peerprofile.Dir()
+	if err != nil {
+		return nil, err
+	}
+	return cascade.RunAt(ctx, c, settings, catalog.Search, o.jobID, o.deviceID, setupOptions(dir, true))
+}
+
 func (o downloadOptions) execute(ctx context.Context) error {
 	if o.action == "desktop" {
 		return openDesktop(ctx, o)
@@ -291,7 +342,6 @@ func (o downloadOptions) execute(ctx context.Context) error {
 		}
 		return err
 	}
-	var settings catalog.Settings
 	var err error
 	switch o.action {
 	case "host":
@@ -331,64 +381,38 @@ func (o downloadOptions) execute(ctx context.Context) error {
 		}
 		fmt.Println("Enrolled. Run gosync downloads to connect.")
 		return nil
-	case "", "search":
-		settings, err = catalog.Load(string(o.profile))
-		if err != nil {
-			return err
-		}
-		if o.action == "search" {
-			var results []catalog.Result
-			for b := range catalog.Search(ctx, settings, o.arg) {
-				if b.Err != nil {
-					fmt.Fprintf(os.Stderr, "%s: %v\n", b.Provider, b.Err)
-				}
-				results = append(results, b.Results...)
-			}
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			results = catalog.Merge(results, catalog.BySeeds)
-			if !o.asJSON {
-				fmt.Print(searchSummary(results))
-				return nil
-			}
-			return json.NewEncoder(os.Stdout).Encode(results)
-		}
+	case "":
 		if !isatty.IsTerminal(os.Stdin.Fd()) || !isatty.IsTerminal(os.Stdout.Fd()) {
 			return errors.New("open downloads in a terminal, or use gosync downloads list")
 		}
+		return o.terminal(ctx)
+	case "search":
+		settings, err := catalog.Load(string(o.profile))
+		if err != nil {
+			return err
+		}
+		var results []catalog.Result
+		for b := range catalog.Search(ctx, settings, o.arg) {
+			if b.Err != nil {
+				fmt.Fprintf(os.Stderr, "%s: %v\n", b.Provider, b.Err)
+			}
+			results = append(results, b.Results...)
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		results = catalog.Merge(results, catalog.BySeeds)
+		if !o.asJSON {
+			fmt.Print(searchSummary(results))
+			return nil
+		}
+		return json.NewEncoder(os.Stdout).Encode(results)
 	}
 	c, err := o.attach(ctx)
 	if err != nil {
 		return err
 	}
 	defer c.Close()
-	if o.action == "" {
-		if o.deviceID != "" && o.jobID == "" {
-			return errors.New("--device needs --job")
-		}
-		if o.jobID != "" {
-			snap, err := c.DownloadView(ctx, o.jobID)
-			if err != nil {
-				return err
-			}
-			found := false
-			for _, job := range snap.Jobs {
-				if job.ID == o.jobID && (o.deviceID == "" || job.Device(o.deviceID).ID != "") {
-					found = true
-					break
-				}
-			}
-			if !found {
-				return errors.New("that download or device is no longer available")
-			}
-		}
-		dir, err := peerprofile.Dir()
-		if err != nil {
-			return err
-		}
-		return cascade.RunAt(ctx, c, settings, catalog.Search, o.jobID, o.deviceID, setupOptions(dir, true))
-	}
 
 	ctx, stop := context.WithTimeout(ctx, 30*time.Second)
 	defer stop()

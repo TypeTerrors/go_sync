@@ -114,7 +114,7 @@ func (m model) settingsView(body []string) string {
 		settingDestinations: {"Destinations", inbox, "Change your inbox or choose which folders a sender can request."},
 		settingSources:      {"Search sources", sources, "Choose which sites GoSync searches."},
 		settingConnection:   {"Connection details", m.connectionLabel(), "Check who can connect and view device information."},
-		settingSetup:        {"Setup wizard", "New profile", "Save a separate Solo, Cascade or Folder Sync profile."},
+		settingSetup:        {"Setup wizard", "New or saved profile", "Create a setup or switch to a saved Solo or Cascade profile."},
 	}
 	start := m.firstSetting()
 	if m.host.LocalOnly {
@@ -150,6 +150,9 @@ func (m model) settingsView(body []string) string {
 		body[14] = hot("  Open LAN · nearby GoSync peers can send and receive downloads.")
 	case m.hostError != nil:
 		body[14] = hot("  Connection details unavailable. Press r to retry.")
+	}
+	if m.setupOptions.Profiles != nil {
+		return hints("↑↓", "Choose", "Enter", "Open", "p", "Saved profiles", "Esc", "Back", "F2", "Menu")
 	}
 	return hints("↑↓", "Choose", "Enter", "Open", "Esc", "Back", "F2", "Menu")
 }

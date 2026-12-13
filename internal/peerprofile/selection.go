@@ -17,6 +17,9 @@ import (
 type Selection struct {
 	Profile string `json:"profile,omitempty"`
 	Config  string `json:"config,omitempty"`
+	// Launch is set only by the wizard's explicit "Use now & make default".
+	// It describes how to open a stopped downloads profile, never a live role.
+	Launch string `json:"launch,omitempty"`
 }
 
 func (s Selection) Path() string {
@@ -42,6 +45,9 @@ func Dir() (string, error) {
 }
 
 func (s Selection) validate() error {
+	if s.Launch != "" && (s.Profile == "" || s.Launch != Interactive && s.Launch != Service) {
+		return errors.New("invalid downloads startup preference")
+	}
 	if (s.Profile == "") == (s.Config == "") || !filepath.IsAbs(s.Path()) || strings.ContainsAny(s.Path(), "\x00\r\n") {
 		return errors.New("select one absolute GoSync configuration or profile path")
 	}
@@ -65,21 +71,30 @@ func Save(dir string, s Selection) error {
 	return statefile.Write(filepath.Join(dir, "selected-peer.json"), s)
 }
 
+// Pinned reads the explicit selection without searching for legacy peers.
+func Pinned(dir string) (Selection, error) {
+	var s Selection
+	b, err := os.ReadFile(filepath.Join(dir, "selected-peer.json"))
+	if os.IsNotExist(err) {
+		return s, nil
+	}
+	if err != nil {
+		return s, err
+	}
+	if err = json.Unmarshal(b, &s); err != nil {
+		return Selection{}, fmt.Errorf("read selected peer: %w", err)
+	}
+	return s, s.validate()
+}
+
 // Choices returns an empty slice on a fresh install. Before the first explicit
 // selection, preserve all distinct legacy candidates for a one-time decision.
 func Choices(dir string) ([]Selection, error) {
 	path := func(name string) string { return filepath.Join(dir, name) }
-	var s Selection
-	if b, err := os.ReadFile(path("selected-peer.json")); err == nil {
-		if err = json.Unmarshal(b, &s); err != nil {
-			return nil, fmt.Errorf("read selected peer: %w", err)
-		}
-		if err = s.validate(); err != nil {
-			return nil, err
-		}
-		return []Selection{s}, nil
-	} else if !os.IsNotExist(err) {
+	if s, err := Pinned(dir); err != nil {
 		return nil, err
+	} else if s.Path() != "" {
+		return []Selection{s}, nil
 	}
 	var list []Selection
 	add := func(item Selection) error {
