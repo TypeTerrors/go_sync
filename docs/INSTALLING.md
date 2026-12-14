@@ -54,7 +54,7 @@ For edits in both directions, [set up permanent project sync](PROJECTS.md). For 
 | `gosync --setup` or `gosync --mode=terminal --setup` | [Preview Solo, Cascade and Folder Sync](walkthroughs/startup.md#a36). Press **Enter** to review and **a** to apply. Existing profiles stay intact. |
 | `gosync --tray --setup` | Open the [native desktop choices](DESKTOP.md#first-launch) on a new profile. |
 | `gosync peer admin list` | Check [delegated permissions](PEER_SETTINGS.md) on a running receiver. This command never starts a service. |
-| `gosync` with a saved default permanent workspace, or `gosync --config FILE` | Run the existing foreground sync service. Use `gosync --mode=terminal` for the download interface. Bare non-interactive scripts retain the workspace startup path. |
+| `gosync` with a saved default permanent workspace, or `gosync --config FILE` | Run the existing foreground sync service. Choosing **Use now & make default** for Solo or Cascade changes future interactive launches. Explicit configuration paths and non-interactive workspace scripts retain their startup behavior. |
 
 The original commands still work. `downloads` and `--mode=terminal` open the terminal, `--mode=desktop` opens the tray, and `--mode=background` or `peer start` starts a service. `downloads host` runs in the foreground. `peer status` is read-only. `peer attach` can start a service.
 
@@ -62,7 +62,7 @@ The original commands still work. `downloads` and `--mode=terminal` open the ter
 
 A deliberate stop stays in effect when you reopen the tray or terminal. Use **Start GoSync** or `gosync --service` to restart a downloads profile. `gosync --status --json` reports `manually_stopped` after an explicit stop. [Closing a send-only terminal normally](walkthroughs/startup.md#a27) leaves no stop marker. A stopped permanent workspace needs **Start GoSync** or its original supervisor. Opening the terminal does not silently start syncing shared folders.
 
-If you have several saved setups, select one in the startup chooser. From a shell use `gosync peer select --profile DIR` for an initialized downloads profile or `gosync peer select --config FILE` for a workspace. A one-off `--state-dir DIR` connects to an existing daemon. Check the exact state path and process ID in `peer status` before changing a selection. Other running profiles keep their jobs.
+To [switch between saved Solo and Cascade setups](SETUP.md#existing-profiles-and-recovery), open **F2 → 4 Settings → p Saved profiles**. Review with **Enter** and confirm with **a**. From `gosync --setup`, press **p** to reach the same list, including **Restart & make default** for a manually stopped profile. Other running profiles keep their jobs. From a shell use `gosync peer select --profile DIR` for an initialized downloads profile or `gosync peer select --config FILE` for a workspace. A one-off `--state-dir DIR` connects to an existing daemon.
 
 ## What stays running?
 

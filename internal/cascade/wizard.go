@@ -39,11 +39,15 @@ type SetupPlan struct {
 type SetupResult struct {
 	peerprofile.Selection
 	Authority string
+	// Saved is available after creating an extra downloads profile. Configure
+	// returns it only when the user explicitly asks to make it the default.
+	Saved *SavedProfile
 }
 
 type SetupOptions struct {
 	Existing bool
 	Apply    func(context.Context, SetupPlan) (SetupResult, error)
+	Profiles func() ([]SavedProfile, error)
 }
 
 type field struct {
@@ -73,6 +77,11 @@ type wizard struct {
 	edit                                                      *textinput.Model
 	problem                                                   string
 	result                                                    SetupResult
+	profiles                                                  []SavedProfile
+	direct                                                    bool
+	choice                                                    int
+	switchTo                                                  *SavedProfile
+	showCommand                                               bool
 }
 
 type setupTick struct{ w *wizard }
@@ -222,7 +231,7 @@ func (w *wizard) saveField() {
 }
 
 func (w *wizard) Init() tea.Cmd {
-	if w.ticking || w.static || w.review || w.saving || w.done || w.canceled {
+	if w.ticking || w.static || w.review || w.saving || w.done || w.canceled || w.profiles != nil {
 		return nil
 	}
 	w.ticking = true
@@ -266,9 +275,26 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if w.saving {
 			return w, nil
 		}
+		if w.profiles != nil {
+			return w, w.profileKey(key)
+		}
 		if w.done {
-			if key == "enter" && (w.width < 72 || w.height < 20) {
+			if (key == "enter" || key == "o") && (w.width < 72 || w.height < 20) {
 				return w, nil
+			}
+			if w.result.Saved != nil {
+				if key == "c" {
+					w.showCommand = !w.showCommand
+					w.scroll = 0
+					return w, nil
+				}
+				if key == "enter" {
+					w.switchTo = w.result.Saved
+					return w, tea.Quit
+				}
+				if key == "o" && !w.embedded {
+					return w, tea.Quit
+				}
 			}
 			if key == "enter" || key == "esc" || key == "q" || key == "ctrl+c" {
 				w.canceled = w.embedded || key != "enter"
@@ -323,6 +349,8 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		w.problem = ""
 		switch key {
+		case "p":
+			w.openProfiles()
 		case "left", "right", "tab", "shift+tab", "1", "2", "3":
 			switch key {
 			case "left", "shift+tab":
@@ -375,17 +403,21 @@ func (w *wizard) scrollKey(key string) tea.Cmd {
 }
 
 // Configure runs before a profile is initialized or a peer is attached.
-func Configure(ctx context.Context, opts SetupOptions) (peerprofile.Selection, bool, error) {
+func Configure(ctx context.Context, opts SetupOptions) (SetupResult, bool, error) {
 	w := newWizard(ctx, opts, false)
 	_, err := tea.NewProgram(w, tea.WithAltScreen(), tea.WithoutSignalHandler(), tea.WithContext(ctx)).Run()
 	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
 		err = ctx.Err()
 	}
 	if err != nil {
-		return peerprofile.Selection{}, false, err
+		return SetupResult{}, false, err
+	}
+	if p := w.switchTo; p != nil {
+		return SetupResult{Selection: p.Selection, Saved: p}, p.Receive != "", nil
 	}
 	if !w.done || w.canceled {
-		return peerprofile.Selection{}, false, context.Canceled
+		return SetupResult{}, false, context.Canceled
 	}
-	return w.result.Selection, w.plan().Receive != "", nil
+	w.result.Saved = nil
+	return w.result, w.plan().Receive != "", nil
 }

@@ -56,6 +56,8 @@ The computer starting this download is its **origin**. A fresh terminal alone ru
 
 Run **`gosync --setup`** to compare the presets in the terminal. Press **Enter** to review and **a** to apply. Previewing starts no peer.
 
+**Already set up Cascade but still seeing “Local downloads only”?** Press **p** in **F2 → 4 Settings** or **Connection details**. Highlight Cascade on the same network as your receiver. Press **Enter** to review and **a** to open it now and make it your default. [Watch the switch](docs/walkthroughs/startup.md#a41).
+
 | [Choose a preset](docs/SETUP.md) | What happens |
 | --- | --- |
 | [Solo](docs/walkthroughs/startup.md#a11) | Save downloads on this computer only. GoSync discovery and sharing stay off. |
@@ -129,7 +131,7 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 | [Control receiving](docs/DOWNLOADS.md#receiving-and-final-locations) | Attach to the service and open **F2 → Settings** for Automatic, Manual or Off and approved destinations. |
 | [Manage a receiver](docs/PEER_SETTINGS.md) | Its owner can grant a trusted device limited access. In **Peers**, highlight the receiver and press **s** for **Settings**. Review and apply one change at a time. |
 | [Send a folder once](docs/TRANSFER_SESSIONS.md) | Follow files written by another app and finish with **Finish and Verify**. |
-| [Use a saved default workspace](docs/GUIDE.md) | Bare `gosync` starts that workspace. Use `gosync --mode=terminal` for Downloads. |
+| [Use a saved default workspace](docs/GUIDE.md) | Bare `gosync` starts that workspace until you [choose a new terminal default](docs/SETUP.md#existing-profiles-and-recovery). Use `gosync --config FILE` to open a specific workspace. |
 
 To [build the current source](docs/INSTALLING.md#try-this-branch) with Go 1.25.1 or newer, run `go build -o gosync ./cmd/server` and use `./gosync` locally. Only download and share files you have permission to use.
 

@@ -7,13 +7,15 @@ import secrets
 from clips import Clip
 from commands import prompt, shell
 from peer_lab import Lab
-from setup_wizard import fresh
+from setup_wizard import exit_sender, fresh, named_draft, press, status
 
 
 def wizard(binary, topic):
     if os.getenv("GOSYNC_PRIVATE_LAN") != "1" or os.uname().nodename != "Atlas":
         raise RuntimeError("Use docs/demo/isolated.sh")
     with Lab(binary) as lab:
+        if topic in ("A41", "A42", "A43"):
+            return switch_profile(lab, topic)
         if topic == "A39":
             lab.setup(["Atlas", "Studio"])
             return extra_profile(lab)
@@ -198,18 +200,86 @@ def extra_profile(lab):
         )
         c.press(
             "a",
-            "Save and note the command for opening this profile.",
+            "Save the profile. Enter would open it now and make it the default.",
             "previous profile",
         )
-        c.press("Enter", "Return to Settings on the original peer.", "› Setup wizard")
+        c.press("Esc", "Keep the original default and return to Settings.", "› Setup wizard")
         assert (
             status()["pid"] == initial["pid"]
             and status()["profile"] == initial["profile"]
         )
         c.finish(
-            "The existing peer and its default stayed unchanged. The saved screen gives the exact command to open the new profile.",
+            "The existing peer and its default stayed unchanged. Press **p** in Settings to review and switch to this saved profile later.",
             poster=8,
         )
+
+
+def switch_profile(lab, topic):
+    """Record only private discovery and local-only downloads."""
+    fresh(lab, "Atlas", "Studio")
+    phrase = secrets.token_hex(24)
+    with lab.terminal("Atlas", "--setup") as ui:
+        ui.wait("Use this computer only")
+        press(ui, "\ra", "Local downloads only")
+        original = status(lab, "Atlas")
+        exit_sender(ui, original)
+
+    if topic == "A43":
+        with lab.terminal("Atlas", "--setup") as ui:
+            ui.wait("Use this computer only")
+            c = Clip(lab.binary, topic, "Open a second profile once", ui,
+                     prerequisite="Open `gosync --setup` with an existing default. This example uses another Solo profile.")
+            c.press("Enter", "Review the separate setup.", "Review setup")
+            c.press("a", "Save it. The previous default is still selected.", "Use now & make default")
+            c.press("c", "Show the optional command for scripts.", "Command for this profile")
+            c.press("c", "Hide the command. You can open the profile from here.", "Show optional command")
+            c.press("o", "Open once and leave the default alone.", "Local downloads only")
+            (profile,) = lab.profile("Atlas").parent.glob("profile-*")
+            once = lab.command("Atlas", "--status", "--profile", profile, "--json")
+            assert once["running"] and not status(lab, "Atlas")["running"]
+            c.finish("The new profile opens for this session. **Esc** on the saved screen would have left it closed. The next ordinary launch uses the original default.", poster=1)
+            exit_sender(ui, once)
+        return
+
+    lab.run("Studio", "--service", "--network", "-", "--name", "Studio",
+            "--json", stdin=phrase + "\n")
+    with lab.terminal("Atlas", "--setup") as ui:
+        ui.wait("Use this computer only")
+        named_draft(ui, phrase, sender=True)
+        if topic == "A42":
+            c = Clip(lab.binary, topic, "Make a new Cascade setup the default", ui,
+                     prerequisite="In `gosync --setup`, choose Cascade, the same private password as Studio and **Send only**. Review with Enter.")
+            c.show("Review", "Check Named LAN, the role and the folder.", "Review setup")
+            c.press("a", "Save Cascade alongside Solo.", "Use now & make default")
+            c.press("Enter", "Open Cascade now and use it on future launches.", "Automatic copies")
+            assert "Studio" in ui.text() and phrase.encode() not in ui.raw
+            host = status(lab, "Atlas")
+            assert host["lan"] == "named" and host["role"] == "interactive"
+            c.finish("Studio appeared automatically. Plain `gosync` will open this Cascade profile. To keep Solo as the default, press **Esc** on the saved screen instead.", poster=1)
+            exit_sender(ui, host)
+            return
+        press(ui, "a", "Use now & make default")
+        ui.send("\x1b", 0)
+        assert ui.process.wait(timeout=5) == 0
+    with lab.terminal("Atlas") as ui:
+        ui.wait("Local downloads only")
+        c = Clip(lab.binary, topic, "Switch from Solo to a saved Cascade profile", ui,
+                 prerequisite="Cascade was saved earlier. GoSync still opens on Solo. Studio is receiving on the same private network as the saved profile.")
+        c.show("Solo", "Local downloads only means discovery is off.")
+        c.press("F2", "Open the menu.", "Settings")
+        c.press("4", "Open Settings.", "Saved profiles")
+        c.press("↑ × 2", "Highlight Connection details.", "› Connection details", input="\x1b[A" * 2)
+        c.press("Enter", "Check the active network. Discovery is off on Solo.", "Press p to switch")
+        c.press("p", "Open saved profiles here or directly from Settings.", "Choose a saved profile")
+        c.press("↓", "Highlight Cascade. Check its network and folder.", "› Cascade")
+        c.press("Enter", "Review the device and who can connect.", "Open Cascade now")
+        c.press("a", "Make Cascade the default and find Studio.", "Automatic copies")
+        assert "Studio" in ui.text() and phrase.encode() not in ui.raw
+        host = status(lab, "Atlas")
+        assert host["lan"] == "named" and host["discovery"]
+        assert len(list(lab.profile("Atlas").parent.glob("profile-*"))) == 1
+        c.finish("Studio appeared without re-entering a password or creating another profile. The wizard also opens this list with **p**. Use **↑↓** or **j/k** to select, **Esc**, **←** or **Backspace** to go back, and **q** or **Ctrl+C** to cancel. A manually stopped peer requires **Restart & make default**.", poster=6)
+        exit_sender(ui, host)
 
 
 def receiver(lab):

@@ -59,13 +59,23 @@ func (m *model) openSetting() tea.Cmd {
 		m.page = pageConnection
 		return m.readHost
 	case settingSetup:
-		if m.setupOptions.Apply != nil {
-			m.wizard = newWizard(m.ctx, m.setupOptions, true)
-			m.wizard.width, m.wizard.height = m.width, m.height
-			return m.wizard.Init()
-		}
+		return m.openWizard(false)
 	}
 	return nil
+}
+
+func (m *model) openWizard(saved bool) tea.Cmd {
+	if m.setupOptions.Apply == nil {
+		return nil
+	}
+	w := newWizard(m.ctx, m.setupOptions, true)
+	w.width, w.height = m.width, m.height
+	if saved {
+		w.openProfiles()
+		w.direct = w.profiles != nil
+	}
+	m.wizard = w
+	return w.Init()
 }
 
 func (m model) connectionLabel() string {
@@ -114,7 +124,7 @@ func (m model) settingsView(body []string) string {
 		settingDestinations: {"Destinations", inbox, "Change your inbox or choose which folders a sender can request."},
 		settingSources:      {"Search sources", sources, "Choose which sites GoSync searches."},
 		settingConnection:   {"Connection details", m.connectionLabel(), "Check who can connect and view device information."},
-		settingSetup:        {"Setup wizard", "New profile", "Save a separate Solo, Cascade or Folder Sync profile."},
+		settingSetup:        {"Setup wizard", "New or saved profile", "Create a setup or switch to a saved Solo or Cascade profile."},
 	}
 	start := m.firstSetting()
 	if m.host.LocalOnly {
@@ -151,6 +161,9 @@ func (m model) settingsView(body []string) string {
 	case m.hostError != nil:
 		body[14] = hot("  Connection details unavailable. Press r to retry.")
 	}
+	if m.setupOptions.Profiles != nil {
+		return hints("↑↓", "Choose", "Enter", "Open", "p", "Saved profiles", "Esc", "Back", "F2", "Menu")
+	}
 	return hints("↑↓", "Choose", "Enter", "Open", "Esc", "Back", "F2", "Menu")
 }
 
@@ -158,6 +171,9 @@ func (m model) connectionView(body []string) string {
 	w, p := m.width, m.host
 	body[0] = hot("  Settings   /   Connection details")
 	footer := hints("r", "Refresh", "Esc", "Settings", "F2", "Menu")
+	if m.setupOptions.Profiles != nil {
+		footer = hints("p", "Saved profiles", "r", "Refresh", "Esc", "Settings", "F2", "Menu")
+	}
 	if m.hostError != nil {
 		body[2] = hot("  " + clean(m.hostError.Error(), w-4))
 		return footer
@@ -195,6 +211,10 @@ func (m model) connectionView(body []string) string {
 		body[13] = dim("  Downloads stay on this computer.")
 	case p.LocalOnly:
 		body[12] = dim("  This computer can download files. Sharing is off.")
+		if m.setupOptions.Profiles != nil {
+			body[13] = strong(sky, "  Press p to switch to a saved Cascade profile.")
+			body[14] = dim("  To create one, open Settings → Setup wizard.")
+		}
 	case p.LAN == "open" && m.interactive():
 		body[12] = hot("  Nearby services can receive files you start here.")
 		body[13] = dim("  Set a shared phrase at startup to limit who can join.")

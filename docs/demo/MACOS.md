@@ -23,6 +23,8 @@ python3 integration/peer_routes.py "$CLI" --loopback
 
 These checks drive the wizard in pseudo-terminals with temporary homes. Review the automatic Open LAN choices and cancel without applying. Check Solo and reopen a separate saved profile. Save two private Cascade profiles with the same masked password and different roles. Verify that neither service starts during this step.
 
+The standalone test also opens a second Solo profile once, makes it the default from **p Saved profiles**, checks precedence over a legacy workspace and verifies that a manual stop requires a separate restart confirmation. On an isolated LAN, use [the switch walkthrough](../walkthroughs/startup.md#a41) to repeat the in-app Solo to Cascade transition and confirm **Automatic · mDNS** in Connection details after relaunch.
+
 The invited loopback pair tests **Ask before receiving**. The receiver must wait with zero verified bytes until approval. The peers must then verify both copies from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
 
 The Solo check interrupts a local HTTP download at 3 MiB with **Ctrl+C → Quit and resume later**. On reopening GoSync, it checks the paused job, resumes in Transfers and checks the requested offset and final SHA-256 after exit.

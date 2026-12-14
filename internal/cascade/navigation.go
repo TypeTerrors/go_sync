@@ -49,7 +49,8 @@ func RunFolders(ctx context.Context, c *control.Client, settings catalog.Setting
 	m.folders = tui.New(ctx, c, options)
 	m.showFolders = true
 	m.catalogError = loadErr
-	return runProgram(ctx, m)
+	_, err := runProgram(ctx, m)
+	return err
 }
 
 // Route asynchronous folder commands back to their own model even when the
@@ -155,6 +156,9 @@ func (m *model) navigate(k tea.KeyMsg) tea.Cmd {
 	}
 	if m.page == pageMain && m.showFolders {
 		return m.updateFolder(k)
+	}
+	if key == "p" && (m.page == pageSettings || m.page == pageConnection) && m.setupOptions.Profiles != nil {
+		return m.openWizard(true)
 	}
 	switch key {
 	case "esc":

@@ -68,7 +68,7 @@ func (m *model) exitKey(key string) tea.Cmd {
 	p := m.exit
 	if key == "esc" {
 		p.cancel()
-		m.exit = nil
+		m.exit, m.switchTo = nil, nil
 		return nil
 	}
 	if p.checking {
@@ -81,7 +81,7 @@ func (m *model) exitKey(key string) tea.Cmd {
 		if p.quit {
 			return tea.Quit
 		}
-		m.exit = nil
+		m.exit, m.switchTo = nil, nil
 	case "q":
 		if m.width < 72 || m.height < 20 {
 			return tea.Quit
@@ -125,6 +125,10 @@ func (m model) exitView() string {
 	l[y+6] = selectLine("  Keep running", !p.quit, m.width)
 	l[y+7] = selectLine("  Quit and resume later", p.quit, m.width)
 	l[y+9] = dim("  Reopen GoSync and use Transfers to resume or retry delivery.")
+	if m.switchTo != nil {
+		l[y+7] = selectLine("  Pause here and switch to "+m.switchTo.Preset, p.quit, m.width)
+		l[y+9] = dim("  Keep running cancels the switch and keeps your default.")
+	}
 	l[m.height-1] = hints("↑↓", "Choose", "Enter", "Select", "Esc", "Keep running")
 	return canvas(l, m.width)
 }

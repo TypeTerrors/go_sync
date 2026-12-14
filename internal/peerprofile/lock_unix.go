@@ -32,6 +32,12 @@ func LockNew(ctx context.Context, profile string) (*os.File, error) {
 	if err := os.Mkdir(profile, 0700); err != nil && !os.IsExist(err) {
 		return nil, err
 	}
+	return LockExisting(ctx, profile)
+}
+
+// LockExisting rejects links and never recreates a profile removed since
+// it was listed in setup.
+func LockExisting(ctx context.Context, profile string) (*os.File, error) {
 	fd, err := unix.Open(profile, unix.O_DIRECTORY|unix.O_RDONLY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
 	if err != nil {
 		return nil, fmt.Errorf("open private profile directory: %w", err)

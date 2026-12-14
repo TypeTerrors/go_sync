@@ -44,6 +44,17 @@ func (f field) answer(compact bool) string {
 	return f.value
 }
 
+func openLANNotice(receive string) string {
+	switch receive {
+	case "automatic":
+		return "You automatically accept files from anyone on these LANs."
+	case "manual":
+		return "Anyone on these LANs can offer files. You approve each job."
+	default:
+		return "This terminal skips incoming jobs."
+	}
+}
+
 func (w *wizard) summary() []string {
 	p := w.plan()
 	var lines []string
@@ -53,6 +64,24 @@ func (w *wizard) summary() []string {
 	if w.done {
 		add(strong(mint, "✓ Saved   ·   "+p.Preset))
 		add("")
+		if saved := w.result.Saved; saved != nil {
+			add(strong(text, "Use "+saved.Preset+" now and make it your default?"))
+			add(saved.Trust + "   ·   " + saved.role())
+			add(clean(homeFolder(saved.Folder), w.width-6))
+			if saved.Trust == OpenLAN {
+				add(hot("Use Open LAN only if you trust every connected network."))
+			}
+			add("")
+			add(strong(mint, "Enter   Open "+saved.Preset+" now and on future launches"))
+			add("Esc     Keep the previous profile as your default")
+			add(dim("Your other profiles, files and running services are preserved."))
+			add("")
+			if !w.showCommand {
+				add(hints("c", "Show optional command"))
+				return lines
+			}
+			add(hints("c", "Hide command"))
+		}
 		flags := w.result.Args()
 		command := "gosync --mode=terminal "
 		if w.result.Config != "" {
@@ -75,7 +104,7 @@ func (w *wizard) summary() []string {
 			add(strong(sky, "AUTHORITY="+setupArgument(w.result.Authority)))
 			add("Keep the signing key private. Join using folder ID " + p.FolderID + ".")
 		}
-		if w.options.Existing || w.embedded {
+		if (w.options.Existing || w.embedded) && w.result.Saved == nil {
 			add("")
 			add("Your previous profile and default are unchanged.")
 		}
@@ -85,14 +114,7 @@ func (w *wizard) summary() []string {
 	if p.Trust == OpenLAN {
 		add(hot("Open LAN   ·   Use only if you trust every connected network."))
 		add("Any reachable GoSync service on these LANs can get your downloads.")
-		switch p.Receive {
-		case "automatic":
-			add("You automatically accept files from anyone on these LANs.")
-		case "manual":
-			add("Anyone on these LANs can offer files. You approve each job.")
-		default:
-			add("This terminal skips incoming jobs.")
-		}
+		add(openLANNotice(p.Receive))
 	}
 	add("")
 	for _, f := range w.fields() {
@@ -135,6 +157,12 @@ func (w *wizard) summary() []string {
 	}
 	add("")
 	switch {
+	case w.options.Profiles != nil && p.Preset != FolderSync:
+		if w.embedded {
+			add("Save a separate profile, then choose whether to switch.")
+		} else {
+			add("Create a separate profile, then choose whether to switch.")
+		}
 	case w.embedded:
 		add("Save a separate profile. This terminal and its peer stay as they are.")
 	case w.options.Existing:
@@ -211,6 +239,12 @@ func (w *wizard) View() string {
 	l := make([]string, height)
 	l[0] = ends(hot("  ▞▞ GOSYNC")+strong(text, "   /   Setup wizard"), dim("Preview   ·   no changes yet  "), width)
 	l[1], l[height-2] = rule(width), rule(width)
+	if w.profiles != nil {
+		return w.profilesView(l)
+	}
+	if w.options.Profiles != nil {
+		l[0] = ends(hot("  ▞▞ GOSYNC")+strong(text, "   /   Setup wizard"), hints("p", "Saved profiles  "), width)
+	}
 	if w.review || w.done {
 		l[0] = hot("  ▞▞ GOSYNC") + strong(text, "   /   Setup wizard")
 		lines := w.summary()
@@ -232,6 +266,12 @@ func (w *wizard) View() string {
 			l[height-1] = hints("  Enter", "Start now", "Esc", "Close")
 			if w.embedded {
 				l[height-1] = hints("  Enter", "Back to Settings")
+			}
+			if w.result.Saved != nil {
+				l[height-1] = hints("  Enter", "Use now & make default", "Esc", "Keep current")
+				if !w.embedded {
+					l[height-1] += "  " + hints("o", "Open once")
+				}
 			}
 		}
 		if len(lines) > limit {

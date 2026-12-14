@@ -8,7 +8,7 @@
 
 Run [`gosync`](walkthroughs/startup.md#a32) in a terminal. Use `./gosync` for a local build. Search opens immediately. Paste a magnet link or info hash and press **Enter**, or type a title, press **Enter** and press **d** on a result. Press **f** to see the files. A fresh profile saves them in `~/Downloads/GoSync`.
 
-**Open LAN** can share new downloads automatically. Use it only if you trust every connected LAN. To choose first, run [`gosync --setup`](SETUP.md) before the first normal launch. Leave **Solo** selected for local downloads, choose **Cascade** for independent copies, or **Folder Sync** for ongoing changes. Cascade offers Open LAN first. Select a shared password or individual invitations for a private group. Review with **Enter** and apply with **a**. A saved default permanent workspace keeps its startup behavior. Use `gosync --mode=terminal` for Downloads.
+**Open LAN** can share new downloads automatically. Use it only if you trust every connected LAN. To choose first, run [`gosync --setup`](SETUP.md) before the first normal launch. Leave **Solo** selected for local downloads, choose **Cascade** for independent copies, or **Folder Sync** for ongoing changes. Cascade offers Open LAN first. Select a shared password or individual invitations for a private group. Review with **Enter** and apply with **a**. If you already have a profile, press **Enter** on the saved screen to make the new Solo or Cascade setup your default.
 
 Press [**F1**](walkthroughs/startup.md#a30) for an optional diagram of each workflow. Use **1–4** inside the tour to jump between downloads, copies, [project sync](PROJECTS.md) and [backup](RECOVERY.md). **Esc** returns to what you were doing.
 
@@ -31,8 +31,9 @@ On a receiver, open **Search & Download…** from the tray or run `gosync` to st
 | [Receiving](walkthroughs/receiving.md#d07) | On a service choose Automatic, Manual or Off for incoming jobs. |
 | [Destinations](walkthroughs/receiving.md#d04) | On a service set the inbox and approve named folders. |
 | [Search sources](walkthroughs/transfers.md#c24) | Select providers with **Space** and save with **Enter**. |
-| [Connection details](walkthroughs/transfers.md#c23) | Check your network, device identity and running process. Network access is set at startup. |
-| [Setup wizard](walkthroughs/startup.md#a39) | Save a separate profile while keeping the current peer and default unchanged. |
+| [Connection details](walkthroughs/transfers.md#c23) | Check your network, device identity and running process. Press **p** here to use a saved profile. |
+| [Setup wizard](walkthroughs/startup.md#a39) | Save another profile. Use **Enter** to switch to the new Solo or Cascade setup or **Esc** to keep the current one. |
+| [p Saved profiles](walkthroughs/startup.md#a41) | Select a saved Solo or Cascade profile, **Enter** to review, then **a** to switch and remember it. |
 
 To change settings on a different machine, open **Ctrl+P**, highlight the receiver and press **s** for **Settings**. The [receiver owner must grant access](PEER_SETTINGS.md) first. Normal downloads require no administrator privileges.
 
