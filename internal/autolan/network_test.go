@@ -170,9 +170,22 @@ func TestOriginProofSurvivesOnlyGenuineRelay(t *testing.T) {
 
 func TestHandshakeAndKeyConfirmation(t *testing.T) {
 	key := bytes.Repeat([]byte("k"), 32)
-	for _, tc := range []string{"matching", "wrong phrase", "copied client identity", "copied server identity", "replay", "reflection"} {
+	for _, tc := range []string{"matching", "YOLO", "YOLO to named", "named to YOLO", "wrong phrase", "copied client identity", "copied server identity", "replay", "reflection"} {
 		t.Run(tc, func(t *testing.T) {
 			a, b, c := node(t, key), node(t, key), node(t, key)
+			yolo := func(original *Network) *Network {
+				n, err := NewYOLO(original.pair, key, nil)
+				if err != nil || n.Mode() != YOLO || !slices.Equal(n.advertisement(), original.advertisement()) || bytes.Equal(n.key, original.key) {
+					t.Fatal("YOLO must use separate proofs and a generic private advertisement", err)
+				}
+				return n
+			}
+			if tc == "YOLO" || tc == "YOLO to named" {
+				a = yolo(a)
+			}
+			if tc == "YOLO" || tc == "named to YOLO" {
+				b = yolo(b)
+			}
 			var replayed []byte
 			for attempt := 0; attempt < 2; attempt++ {
 				a.observe(advert(b, endpointB), subnet)
@@ -241,7 +254,7 @@ func TestHandshakeAndKeyConfirmation(t *testing.T) {
 				if ctx.Err() != nil {
 					t.Fatal("handshake timed out")
 				}
-				if tc == "matching" || tc == "replay" || tc == "reflection" {
+				if tc == "matching" || tc == "YOLO" || tc == "replay" || tc == "reflection" {
 					if err != nil || peerErr != nil {
 						t.Fatal(err, peerErr)
 					}

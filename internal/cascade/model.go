@@ -32,6 +32,7 @@ type Client interface {
 type Search func(context.Context, catalog.Settings, string) <-chan catalog.Batch
 
 type model struct {
+	initial      tea.Cmd
 	exit         *exitPrompt
 	setupOptions SetupOptions
 	wizard       *wizard
@@ -88,18 +89,27 @@ func newModel(ctx context.Context, client Client, settings catalog.Settings, sea
 }
 
 func Run(ctx context.Context, client Client, settings catalog.Settings, search Search) error {
-	_, err := RunAt(ctx, client, settings, search, "", "", SetupOptions{})
+	_, err := RunAt(ctx, client, settings, search, Focus{}, SetupOptions{})
 	return err
 }
 
-func RunAt(ctx context.Context, client Client, settings catalog.Settings, search Search, jobID, deviceID string, setup SetupOptions) (*SavedProfile, error) {
+// Focus opens the exact Activity row selected in the desktop app.
+type Focus struct {
+	JobID, DeviceID string
+	Receiver        *dm.Peer
+}
+
+func RunAt(ctx context.Context, client Client, settings catalog.Settings, search Search, focus Focus, setup SetupOptions) (*SavedProfile, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	m := newModel(ctx, client, settings, search)
 	m.setupOptions = setup
-	if jobID != "" {
+	if focus.Receiver != nil {
 		m.input.Blur()
-		m.layout, m.transfer, m.jobID, m.deviceID = transferView, true, jobID, deviceID
+		m.initial = m.openPeerSettings(*focus.Receiver)
+	} else if focus.JobID != "" {
+		m.input.Blur()
+		m.layout, m.transfer, m.jobID, m.deviceID = transferView, true, focus.JobID, focus.DeviceID
 	}
 	return runProgram(ctx, m)
 }
@@ -141,9 +151,9 @@ func (m model) Init() tea.Cmd {
 	// The compact transfer snapshot doesn't include the host's local-only
 	// policy. Read it on launch, even if the user never opens Settings.
 	if m.folders != nil {
-		return tea.Batch(textinput.Blink, m.poll, m.readHost, folderCommand(m.folders.Init()))
+		return tea.Batch(textinput.Blink, m.poll, m.readHost, m.initial, folderCommand(m.folders.Init()))
 	}
-	return tea.Batch(textinput.Blink, m.poll, m.readHost)
+	return tea.Batch(textinput.Blink, m.poll, m.readHost, m.initial)
 }
 
 func (m model) job() dm.Job {

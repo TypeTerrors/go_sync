@@ -118,8 +118,8 @@ message DownloadChunk {
   bytes signature = 2;
 }
 
-// An empty edit is a read. Each write needs the revision from that read.
-// No physical paths, certificates or process options belong on this wire.
+// An empty request apart from receiver is a read. Browsing and writes require
+// the revision from that read. Only YOLO exchanges directory names and pins.
 message PeerSettingsRequest {
   string receiver = 1;
   string revision = 2;
@@ -128,7 +128,9 @@ message PeerSettingsRequest {
     string inbox = 4;
     PeerLabel rename = 5;
     PeerSenderRule sender_rule = 6;
+    PeerFolderChoice folder = 8;
   }
+  PeerFolderQuery browse = 7;
 }
 
 message PeerLabel {
@@ -161,4 +163,28 @@ message PeerSettingsReply {
   bool can_change_mode = 4;
   repeated PeerInbox inboxes = 5;
   repeated PeerDestination destinations = 6;
+  bool yolo = 7;
+  string inbox_path = 8;
+  PeerFolderPage folder = 9;
+}
+
+message PeerFolderQuery {
+  string path = 1;
+  string after = 2;
+}
+
+message PeerFolderChoice {
+  string path = 1;
+  string token = 2;
+  bool create = 3;
+}
+
+message PeerFolderPage {
+  string path = 1;
+  string parent = 2;
+  repeated string entries = 3;
+  string next = 4;
+  int64 free_bytes = 5;
+  string select_token = 6;
+  string create_token = 7;
 }

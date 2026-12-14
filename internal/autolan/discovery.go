@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
@@ -29,6 +30,10 @@ const service = "_gosync-lan._tcp"
 const protocol = "protocol=1"
 const lifetime = 2 * time.Minute
 
+// YOLO is a separate, mutually administered password group. Its membership
+// comes from the authenticated transport, never from an advertised capability.
+const YOLO = "yolo"
+
 type endpoint struct {
 	cert *x509.Certificate
 	seen time.Time
@@ -45,6 +50,7 @@ type Network struct {
 	pair  tls.Certificate
 	id    string
 	key   []byte
+	yolo  bool
 	link  *Link
 	mu    sync.RWMutex
 	peers map[netip.AddrPort]endpoint
@@ -52,6 +58,22 @@ type Network struct {
 
 func New(pair tls.Certificate, key []byte) (*Network, error) {
 	return NewOnLink(pair, key, nil)
+}
+
+// NewYOLO separates the TLS proofs even if two profiles were given the same
+// key material. On the wire both look like ordinary password-protected LANs.
+func NewYOLO(pair tls.Certificate, key []byte, link *Link) (*Network, error) {
+	if len(key) != 32 {
+		return nil, errors.New("YOLO requires a password")
+	}
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte("GoSync YOLO v1 transport"))
+	n, err := NewOnLink(pair, mac.Sum(nil), link)
+	if err != nil {
+		return nil, err
+	}
+	n.yolo = true
+	return n, nil
 }
 
 func NewOnLink(pair tls.Certificate, key []byte, link *Link) (*Network, error) {
@@ -96,6 +118,13 @@ func parseCertificate(der []byte) (*x509.Certificate, error) {
 }
 
 func (n *Network) Mode() string {
+	if n.yolo {
+		return YOLO
+	}
+	return n.discoveryMode()
+}
+
+func (n *Network) discoveryMode() string {
 	if len(n.key) != 0 {
 		return "named"
 	}
@@ -105,7 +134,7 @@ func (n *Network) Mode() string {
 func (n *Network) advertisement() []string {
 	// Only the public leaf is advertised. Never publish a network name, key,
 	// key hash or reusable challenge response. DNS TXT strings have a 255-byte limit.
-	txt := []string{protocol, "mode=" + n.Mode()}
+	txt := []string{protocol, "mode=" + n.discoveryMode()}
 	raw := base64.RawStdEncoding.EncodeToString(n.pair.Leaf.Raw)
 	for len(raw) > 0 {
 		end := min(220, len(raw))
@@ -117,7 +146,7 @@ func (n *Network) advertisement() []string {
 
 func (n *Network) observe(e *zeroconf.ServiceEntry, prefixes []netip.Prefix) {
 	if e == nil || e.TTL == 0 || e.Port <= 0 || e.Port > 65535 ||
-		len(e.Text) < 3 || len(e.Text) > 8 || e.Text[0] != protocol || e.Text[1] != "mode="+n.Mode() {
+		len(e.Text) < 3 || len(e.Text) > 8 || e.Text[0] != protocol || e.Text[1] != "mode="+n.discoveryMode() {
 		return
 	}
 	var b strings.Builder

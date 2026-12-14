@@ -41,6 +41,12 @@ func settingsWireRequest(req dm.SettingsRequest) (*pb.PeerSettingsRequest, error
 	switch {
 	case !validID(req.Peer):
 		return nil, errInvalidEdit
+	case req.Browse != nil:
+		b := req.Browse
+		if e != nil || !validID(req.Revision) || !validFolderQuery(b.Path, b.After) {
+			return nil, errInvalidEdit
+		}
+		q.Browse = &pb.PeerFolderQuery{Path: b.Path, After: b.After}
 	case e == nil && req.Revision == "":
 		return q, nil
 	case e == nil || !validID(req.Revision):
@@ -49,6 +55,8 @@ func settingsWireRequest(req dm.SettingsRequest) (*pb.PeerSettingsRequest, error
 		q.Edit = &pb.PeerSettingsRequest_Mode{Mode: e.Value}
 	case e.Kind == "inbox" && validID(e.ID) && e.Value == "":
 		q.Edit = &pb.PeerSettingsRequest_Inbox{Inbox: e.ID}
+	case (e.Kind == "folder" || e.Kind == "mkdir") && validID(e.ID) && validFolderPath(e.Value):
+		q.Edit = &pb.PeerSettingsRequest_Folder{Folder: &pb.PeerFolderChoice{Token: e.ID, Path: e.Value, Create: e.Kind == "mkdir"}}
 	case e.Kind == "rename" && validID(e.ID) && validLabel(e.Value):
 		q.Edit = &pb.PeerSettingsRequest_Rename{Rename: &pb.PeerLabel{Id: e.ID, Label: e.Value}}
 	case (e.Kind == "allow" || e.Kind == "revoke") && validID(e.ID) && validID(e.Value):
@@ -68,6 +76,9 @@ func (m *Manager) PeerSettings(ctx context.Context, req dm.SettingsRequest) (dm.
 	if err != nil {
 		return zero, err
 	}
+	if !m.yolo() && (q.Browse != nil || q.GetFolder() != nil) {
+		return zero, errors.New("remote folder browsing requires a YOLO group")
+	}
 	device, client, err := m.directLink(req.Peer)
 	if err != nil {
 		return zero, errSettingsOffline
@@ -82,7 +93,7 @@ func (m *Manager) PeerSettings(ctx context.Context, req dm.SettingsRequest) (dm.
 	if err != nil {
 		return zero, settingsFailure(err, req.Edit != nil)
 	}
-	if authenticated(ctx, &target, req.Peer) {
+	if authenticated(ctx, &target, req.Peer) && response.GetYolo() == m.yolo() {
 		if result, ok := readSettings(req, response); ok {
 			return result, nil
 		}
@@ -116,11 +127,26 @@ func settingsFailure(err error, writing bool) error {
 
 func readSettings(req dm.SettingsRequest, reply *pb.PeerSettingsReply) (dm.PeerSettings, bool) {
 	var zero dm.PeerSettings
-	if reply.GetReceiver() != req.Peer || !validID(reply.GetRevision()) || req.Revision == reply.Revision ||
+	if reply.GetReceiver() != req.Peer || !validID(reply.GetRevision()) || (req.Browse != nil) != (req.Revision == reply.Revision) ||
 		!validMode(reply.Mode) || len(reply.Destinations) > maxMembers || len(reply.Inboxes) > maxMembers {
 		return zero, false
 	}
 	out := dm.PeerSettings{Receiver: req.Peer, Revision: reply.Revision, Mode: reply.Mode, CanChangeMode: reply.CanChangeMode}
+	if (req.Browse != nil) != (reply.Folder != nil) || !reply.Yolo && (reply.InboxPath != "" || reply.Folder != nil) {
+		return zero, false
+	}
+	if reply.Yolo {
+		if !reply.CanChangeMode || reply.InboxPath != "" && !validFolderPath(reply.InboxPath) {
+			return zero, false
+		}
+		out.YOLO, out.InboxPath = true, reply.InboxPath
+		if req.Browse != nil {
+			out.Folder = readFolderPage(req.Browse, reply.Folder)
+			if out.Folder == nil {
+				return zero, false
+			}
+		}
+	}
 	seen := map[string]bool{}
 	valid := func(c *pb.PeerLabel) bool {
 		if !validID(c.GetId()) || !validLabel(c.Label) || seen[c.Id] {
@@ -164,6 +190,8 @@ func confirmsEdit(out dm.PeerSettings, edit *dm.PeerEdit) bool {
 	switch edit.Kind {
 	case "mode":
 		return out.CanChangeMode && out.Mode == edit.Value
+	case "folder", "mkdir":
+		return out.YOLO && out.InboxPath == edit.Value
 	case "inbox":
 		return slices.ContainsFunc(out.Inboxes, func(i dm.InboxOption) bool { return i.ID == edit.ID && i.Selected })
 	case "rename", "allow", "revoke":

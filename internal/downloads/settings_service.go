@@ -18,9 +18,8 @@ var (
 	errSettingsWrite    = status.Error(codes.Internal, "could not confirm saved settings")
 )
 
-// A sender's existing grants, a forwarded report and a shared network name
-// are never authority to manage the service. The caller is the TLS leaf,
-// never a device ID supplied in the request.
+// The caller is the TLS leaf. Only our own YOLO transport, which requires
+// a separate password proof, can substitute for a local settings grant.
 func (s *service) PeerSettings(ctx context.Context, q *pb.PeerSettingsRequest) (*pb.PeerSettingsReply, error) {
 	id, err := remoteID(ctx)
 	if err != nil {
@@ -36,7 +35,20 @@ func (s *service) PeerSettings(ctx context.Context, q *pb.PeerSettingsRequest) (
 	}
 	// Availability probes may block on an external volume. Build the
 	// response from one immutable snapshot outside the write lock.
-	return m.settingsReply(snapshot), nil
+	reply := m.settingsReply(snapshot)
+	if q.Browse != nil {
+		reply.Folder, err = m.browseFolders(ctx, snapshot, q.Browse)
+		if err != nil {
+			return nil, err
+		}
+		m.policyMu.RLock()
+		current := m.settingsRevision
+		m.policyMu.RUnlock()
+		if current != snapshot.revision {
+			return nil, status.Error(codes.Aborted, "settings changed, refresh before browsing")
+		}
+	}
+	return reply, nil
 }
 
 type settingsSnapshot struct {
@@ -53,16 +65,28 @@ func (m *Manager) authorizeSettings(ctx context.Context, id string, q *pb.PeerSe
 	}
 	p := m.currentLocked()
 	g, ok := p.adminGrant(id, m.cfg.Device.ID)
-	if !ok {
+	if m.yolo() {
+		// Never persist group access as an individual grant. Sender rules
+		// still need explicit delegation. Service mappings stay local.
+		g.Device, g.Mode, g.Inboxes, g.Rename = id, true, nil, nil
+		for _, i := range p.Admin.Inboxes {
+			g.Inboxes = append(g.Inboxes, i.ID)
+		}
+		for _, e := range p.Entries {
+			if e.ServiceGrant == "" {
+				g.Rename = append(g.Rename, e.ID)
+			}
+		}
+	} else if !ok || q.Browse != nil || q.GetFolder() != nil {
 		return settingsSnapshot{}, errSettingsDenied
 	}
-	if len(q.ProtoReflect().GetUnknown()) != 0 || q.Edit == nil && q.Revision != "" {
+	if len(q.ProtoReflect().GetUnknown()) != 0 || q.Edit != nil && q.Browse != nil || q.Edit == nil && q.Browse == nil && q.Revision != "" {
 		return settingsSnapshot{}, status.Error(codes.InvalidArgument, "unsupported settings request")
 	}
+	if (q.Edit != nil || q.Browse != nil) && (q.Revision == "" || q.Revision != m.settingsRevision) {
+		return settingsSnapshot{}, status.Error(codes.Aborted, "settings changed, refresh before editing")
+	}
 	if q.Edit != nil {
-		if q.Revision == "" || q.Revision != m.settingsRevision {
-			return settingsSnapshot{}, status.Error(codes.Aborted, "settings changed, refresh before editing")
-		}
 		if err := m.applyDelegated(ctx, p, g, q); err != nil {
 			return settingsSnapshot{}, err
 		}
@@ -98,6 +122,12 @@ func (m *Manager) approvedInbox(p receiving, i location) bool {
 func (m *Manager) settingsReply(s settingsSnapshot) *pb.PeerSettingsReply {
 	p, g, revision := s.policy, s.grant, s.revision
 	reply := &pb.PeerSettingsReply{Receiver: m.cfg.Device.ID, Revision: revision, Mode: p.Mode, CanChangeMode: g.Mode}
+	if m.yolo() {
+		reply.Yolo = true
+		if m.visibleFolder(p, p.Inbox.Folder) {
+			reply.InboxPath = p.Inbox.Folder
+		}
+	}
 	for _, i := range p.Admin.Inboxes {
 		if slices.Contains(g.Inboxes, i.ID) {
 			selected := sameInbox(p.Inbox.Folder, i.Folder) && (p.Inbox.Volume == (diskID{}) || p.Inbox.Volume == i.Volume)
@@ -121,11 +151,16 @@ func (m *Manager) settingsReply(s settingsSnapshot) *pb.PeerSettingsReply {
 	return reply
 }
 
-// The only protocol-to-local translations. No untrusted filesystem names,
-// shell input, generic settings keys or edits to the grant can cross here.
+// Only enumerated operations cross this boundary. Directory edits require
+// a fresh, receiver-issued proof for the exact caller and filesystem object.
 func (m *Manager) applyDelegated(ctx context.Context, p receiving, g dm.AdminGrant, q *pb.PeerSettingsRequest) error {
 	var req dm.DestinationRequest
 	switch change := q.Edit.(type) {
+	case *pb.PeerSettingsRequest_Folder:
+		if !m.yolo() {
+			return errSettingsDenied
+		}
+		return m.changeFolder(ctx, p, g.Device, change.Folder)
 	case *pb.PeerSettingsRequest_Mode:
 		if !g.Mode {
 			return errSettingsDenied

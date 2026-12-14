@@ -20,6 +20,7 @@ type peerSettingsPage struct {
 	problem, notice           string
 	draft                     *dm.PeerEdit
 	input                     *textinput.Model
+	browser                   *peerFolderBrowser
 }
 
 type peerSettingsResult struct {
@@ -37,6 +38,9 @@ type peerSetting struct {
 func (r peerSettingsPage) fields() []peerSetting {
 	p := r.settings
 	rows := []peerSetting{{kind: "mode", title: "Receiving mode", value: p.Mode, editable: p.CanChangeMode}}
+	if p.YOLO {
+		rows = append(rows, peerSetting{kind: "folder", title: "Default inbox", value: p.InboxPath, editable: true})
+	}
 	if len(p.Inboxes) > 0 {
 		name := "Receiver default"
 		for _, i := range p.Inboxes {
@@ -44,7 +48,11 @@ func (r peerSettingsPage) fields() []peerSetting {
 				name = i.Label
 			}
 		}
-		rows = append(rows, peerSetting{kind: "inbox", title: "Default inbox", value: name, editable: true})
+		title := "Default inbox"
+		if p.YOLO {
+			title = "Saved inboxes"
+		}
+		rows = append(rows, peerSetting{kind: "inbox", title: title, value: name, editable: true})
 	}
 	for _, d := range p.Destinations {
 		if d.Rename {
@@ -123,6 +131,16 @@ func (m *model) handlePeerSettings(msg peerSettingsResult) {
 	}
 	applying := r.applying
 	oldRev := r.settings.Revision
+	if b := r.browser; b != nil && !applying && msg.err == nil {
+		p := msg.settings
+		if p.YOLO && p.Receiver == r.peer.ID && p.Revision == oldRev && p.Folder != nil && p.Folder.Path == b.active().query.Path {
+			r.loading = false
+			b.page = p.Folder
+			b.active().row = min(b.active().row, max(0, len(b.page.Entries)-1))
+			return
+		}
+		msg.err = errors.New("Folder changed · refresh the receiver.")
+	}
 	*r = peerSettingsPage{seq: r.seq, peer: r.peer, row: r.row}
 	switch {
 	case msg.err != nil:
@@ -207,6 +225,9 @@ func (m *model) peerSettingsKey(k tea.KeyMsg) tea.Cmd {
 		return nil
 	}
 	r.notice = ""
+	if r.browser != nil {
+		return m.peerFolderKey(k)
+	}
 	if key == "esc" {
 		switch {
 		case r.review && r.draft.Kind != "allow" && r.draft.Kind != "revoke":
@@ -240,6 +261,10 @@ func (m *model) peerSettingsKey(k tea.KeyMsg) tea.Cmd {
 			n := len(r.fields())
 			r.row = (r.row + step(key) + n) % n
 		case "enter", "right":
+			if r.fields()[r.row].kind == "folder" {
+				r.browser = &peerFolderBrowser{}
+				return m.openPeerFolder(dm.FolderQuery{})
+			}
 			return r.startEdit(m.width)
 		}
 		return nil

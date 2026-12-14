@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/TypeTerrors/go_sync/internal/autolan"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 )
 
@@ -21,7 +22,11 @@ type adminPolicy struct {
 func newSettingsRevision() string { return fingerprint([]byte(rand.Text())) }
 
 func (m *Manager) privateGroup() bool {
-	return !m.cfg.Private && (m.cfg.LAN == nil || m.cfg.LAN.Mode() == "named")
+	return !m.cfg.Private && (m.cfg.LAN == nil || m.cfg.LAN.Mode() == "named" || m.yolo())
+}
+
+func (m *Manager) yolo() bool {
+	return !m.cfg.Private && m.cfg.LAN != nil && m.cfg.LAN.Mode() == autolan.YOLO
 }
 
 func (m *Manager) canDelegate() bool {
@@ -152,7 +157,7 @@ func (m *Manager) Admin(ctx context.Context, q dm.AdminRequest) (dm.AdminBook, e
 			return out, err
 		}
 	}
-	out.Receiver = m.cfg.Device.ID
+	out.Receiver, out.YOLO = m.cfg.Device.ID, m.yolo()
 	for _, g := range a.Grants {
 		out.Grants = append(out.Grants, cloneGrant(g))
 	}

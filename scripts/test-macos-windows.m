@@ -132,10 +132,26 @@ int main(void) {
             }
         }
         check([actions isEqualToArray:expectedActions],@"rendering windows dispatches no actions");
+        NSString *peerID = @"cccccccccccccccccccccccccccccccc";
+        NSString *peer = [@"peer-settings:" stringByAppendingString:peerID];
+        NSDictionary *online = @{@"name":@"Studio", @"id":peerID, @"action":peer};
+        NSDictionary *offline = @{@"name":@"Studio", @"id":@"dddddddddddddddddddddddddddddddd"};
+        data[@"peerRows"] = @[online,offline];
+        data[@"canManagePeer"] = @YES;
+        activity.tabs.selectedSegment = 0; [activity changeTab:nil];
+        [activity update:data];
+        [activity openTransferAtRow:0];
+        check([actions isEqualToArray:expectedActions],@"historical peer must not open settings");
+        data[@"fresh"] = @YES;
+        [activity update:data];
+        check([activity.footnote.stringValue containsString:@"YOLO"],@"live peer explains the settings shortcut");
+        [activity openTransferAtRow:1];
+        [activity openTransferAtRow:0];
+        check([actions isEqualToArray:[expectedActions arrayByAddingObject:peer]],@"only the exact live peer opens settings");
         NSArray<NSString *> *beforeClose = [actions copy];
         [settings.window close]; [activity.window close]; [dashboardWindow close];
         check([actions isEqualToArray:beforeClose],@"closing windows dispatches no actions");
-        puts("AppKit window checks passed: version footer, single status icon, empty, live, historical, incoming policy/actions, tables, light/dark rendering, window closure.");
+        puts("AppKit passed version, status icon, live and historical tables, receiving, YOLO peer settings, light/dark rendering and window closure.");
     }
     return 0;
 }

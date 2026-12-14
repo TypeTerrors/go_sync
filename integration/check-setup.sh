@@ -41,5 +41,6 @@ run_fixture isolated peer_navigation
 run_fixture isolated selected_receivers
 run_fixture isolated peer_routes
 run_fixture isolated peer_settings "${previous[@]}"
+run_fixture isolated peer_yolo --isolated
 run_fixture swarm routed_magnet
 run_fixture swarm peer_sources --solo-recovery

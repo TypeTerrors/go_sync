@@ -15,6 +15,9 @@ func (m model) peerSettingsView(body []string) string {
 	body[2], body[n-4] = rule(w), rule(w)
 	if r.loading {
 		body[5] = dim("  Reading allowed settings from the receiver…")
+		if r.browser != nil {
+			body[5] = dim("  Opening folders on the receiver…")
+		}
 		if r.applying {
 			body[5] = hot("  Applying on the receiver…")
 			return dim("Waiting for the receiver to confirm the change.")
@@ -25,6 +28,9 @@ func (m model) peerSettingsView(body []string) string {
 		body[4] = hot("  Settings unavailable")
 		copy(body[6:n-5], strings.Split(ansi.Wordwrap("  "+clean(r.problem, 220), w-4, ""), "\n"))
 		body[n-3] = dim("  The owner can check local grants with gosync peer admin list.")
+		if m.snap.LAN == "yolo" || m.host.LAN == "yolo" {
+			body[n-3] = dim("  Check the receiver and refresh before making another change.")
+		}
 		return hints("r", "Refresh", "Esc", "Back to Peers")
 	}
 	fields := r.fields()
@@ -34,6 +40,9 @@ func (m model) peerSettingsView(body []string) string {
 		if strings.HasPrefix(r.notice, "Applied on ") {
 			body[n-2] = strong(mint, "  ✓ "+clean(r.notice, w-6))
 		}
+	}
+	if r.browser != nil {
+		return m.peerFolderView(body)
 	}
 	if r.review {
 		// A label is limited to 40 characters, but can occupy 80 columns.
@@ -109,6 +118,9 @@ func (m model) peerSettingsView(body []string) string {
 		return hints("↑↓", "Choose", "Enter", "Review", "Esc", "Cancel")
 	}
 	body[3] = dim("  The receiver controls which settings you can change.")
+	if r.settings.YOLO {
+		body[3] = strong(mint, "  YOLO   ·   Everyone in this password group shares these controls.")
+	}
 	start := max(0, r.row-limit+1)
 	for i := start; i < min(len(fields), start+limit); i++ {
 		item := fields[i]
@@ -128,6 +140,11 @@ func (m model) peerSettingsView(body []string) string {
 	switch f.kind {
 	case "mode":
 		body[n-3] = dim("  Choose automatic, manual or off for future copies.")
+	case "folder":
+		body[n-3] = dim("  Enter to browse folders on " + clean(r.peer.Name, w-36) + " and choose an inbox.")
+		if r.notice == "" && f.value != "" {
+			body[n-2] = dim("  Current   ") + folderTail(f.value, w-15)
+		}
 	case "inbox":
 		body[n-3] = dim("  Choose an approved inbox for future downloads and copies.")
 	case "rename":

@@ -793,7 +793,7 @@ class ActivityWindow(DesktopWindow):
         if not self.data.get("fresh") or not 0 <= index < len(page.rows):
             return
         action = text(page.rows[index], "action")
-        if action.startswith(("download:", "session:")):
+        if action.startswith(("download:", "session:", "peer-settings:")):
             self.emit(action)
 
     def update_footer(self):
@@ -802,6 +802,8 @@ class ActivityWindow(DesktopWindow):
         value = "Locally idle does not mean every peer has finished syncing."
         if not data.get("fresh") and historical:
             value = "These are last-known values. " + ("Start GoSync to receive fresh measurements." if data.get("canStart") else "Fresh measurements are unavailable; check Attention for details.")
+        elif self.stack.get_visible_child_name() == "peers" and data.get("fresh") and data.get("canManagePeer"):
+            value = "Double-click an online YOLO peer to open its receiving settings in the terminal."
         elif self.stack.get_visible_child_name() == "transfers" and data.get("fresh"):
             value = "Double-click a download or folder transfer to open it in the terminal."
             if data.get("uploads"):

@@ -87,6 +87,29 @@ func TestCanceledExplicitSetupDoesNotStartDefaultPeerOnRetry(t *testing.T) {
 	}
 }
 
+func TestActivityYOLOPeerSettingsIdentity(t *testing.T) {
+	now := time.Now()
+	id := strings.Repeat("a", 32)
+	a := control.Activity{PID: 4, Updated: now, LAN: "yolo", Downloads: dm.Activity{
+		Peers: []dm.Peer{{Name: "Twin", ID: id, Online: true}, {Name: "Twin", ID: strings.Repeat("b", 32)}}}}
+	model := (status.Model{}).WithPeer(a, now)
+	check := func(want bool) {
+		t.Helper()
+		w := windowData("/studio", configfile.Description{}, model, status.Service{}, now)
+		peers := w["peerRows"].([]map[string]string)
+		if w["canManagePeer"] != want || (peers[0]["action"] == "peer-settings:"+id) != want || peers[1]["action"] != "" {
+			t.Fatal("incorrect receiver control", peers)
+		}
+	}
+	check(true)
+	model.Fresh = false
+	check(false)
+	model.Fresh, model.Peer.LAN = true, "named"
+	check(false)
+	model.Peer.LAN, model.Peer.Insecure = "yolo", true
+	check(false)
+}
+
 func TestActivityKeepsDuplicateNamesAndStableLinks(t *testing.T) {
 	a, b := strings.Repeat("a", 32), strings.Repeat("c", 32)
 	host := control.Activity{PID: 42, Updated: time.Now(), Downloads: dm.Activity{

@@ -27,7 +27,9 @@ func (m model) receiverSummary() (string, string) {
 	if m.snap.Role == peerprofile.Service {
 		switch m.snap.Device.Mode {
 		case "automatic":
-			return "Ready to receive", "Start a download on another computer to see its progress here."
+			if m.snap.LAN != "yolo" {
+				return "Ready to receive", "Start a download on another computer to see its progress here."
+			}
 		case "manual":
 			return "Ask before receiving", "You can approve incoming downloads here."
 		case "off":
@@ -66,6 +68,8 @@ func (m model) receiverSummary() (string, string) {
 		return "No receivers yet", "Run gosync --service on another computer to add it automatically."
 	case "named":
 		return "No receivers yet", "Start a service with the same private phrase on another computer."
+	case "yolo":
+		return "Ready to send and receive", "Run gosync --yolo on another computer with the same password."
 	}
 	return "No receivers online", "You can download without another computer."
 }
@@ -96,6 +100,8 @@ func (m model) startView(l []string, w int) {
 		l[i+4] = dim("  Send only means this computer skips other devices’ downloads.")
 	}
 	switch {
+	case m.snap.LAN == "yolo":
+		l[i+3] = dim("  YOLO stays on after you close this terminal. Ctrl+P → s for controls.")
 	case m.snap.Role == peerprofile.Service:
 		l[i+3] = dim("  Closing this terminal leaves the service running.")
 	case m.snap.LAN == "open":
@@ -172,6 +178,10 @@ func (m model) tourView(body []string) string {
 		if m.host.LocalOnly {
 			body[0] = "  Your local-only profile does not share downloads."
 			body[1] = "  This example shows how two services work on a shared network."
+		} else if m.snap.LAN == "yolo" {
+			body[0] = "  Run " + hot("gosync --yolo") + " on each new computer."
+			body[1] = "  Enter the same YOLO password to share receiving controls."
+			body[10] = "  Press Ctrl+P, select a peer, then s to change its inbox."
 		} else if m.snap.LAN == "named" {
 			body[0] = "  Run " + hot("gosync --service --network -") + " on a new receiver."
 			body[1] = "  Enter the same private phrase. Start either one first."

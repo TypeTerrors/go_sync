@@ -303,6 +303,20 @@ class WindowTests(unittest.TestCase):
         view.open_row(page.table, first, column, page)
         self.assertEqual(self.actions, [download, folder])
 
+    def test_yolo_peer_requires_a_live_row(self):
+        link = "peer-settings:" + "c" * 32
+        view = self.activity
+        page = view.pages["peers"]
+        first = dashboard.Gtk.TreePath.new_first()
+        column = page.table.get_column(0)
+        row = {"name": "Studio", "id": "c" * 32, "action": link}
+        for fresh in (True, False):
+            view.update({"fresh": fresh, "configPath": "/profile", "peerRows": [row], "canManagePeer": True})
+            view.stack.set_visible_child_name("peers")
+            self.assertEqual("YOLO" in view.footnote.get_text(), fresh)
+            page.table.row_activated(first, column)
+        self.assertEqual(self.actions, [link])
+
     def test_window_close_reopen_never_emits_stop_or_quit(self):
         windows = dashboard.Windows(self.actions.append)
         try:

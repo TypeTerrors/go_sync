@@ -70,6 +70,8 @@ func peerSummary(s peerStatus) string {
 		}
 	} else if s.LAN == "named" {
 		network = "Named LAN · shared phrase"
+	} else if s.LAN == "yolo" {
+		network = "YOLO · group members can browse folders and change receiving settings"
 	}
 	if s.LocalOnly {
 		network = "Local only"
@@ -133,6 +135,8 @@ func downloadSummary(s dm.Snapshot) string {
 		b.WriteString("Open LAN · nearby GoSync devices can send and receive downloads.\n")
 	} else if s.LAN == "named" {
 		b.WriteString("Named LAN · shared phrase required.\n")
+	} else if s.LAN == "yolo" {
+		b.WriteString("YOLO · group members can browse folders and change receiving settings.\n")
 	}
 	for _, p := range s.Peers {
 		state := p.Mode

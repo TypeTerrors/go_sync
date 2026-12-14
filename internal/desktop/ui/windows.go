@@ -17,6 +17,7 @@ import (
 	"github.com/TypeTerrors/go_sync/internal/desktop/platform"
 	"github.com/TypeTerrors/go_sync/internal/desktop/status"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 )
 
 // Window actions share the same configuration and lifecycle rules on both OSes.
@@ -34,6 +35,10 @@ func transferLink(action, prefix string) (string, bool) {
 }
 
 func (a *App) handleWindowAction(action string) bool {
+	if id, ok := transferLink(action, "peer-settings:"); ok {
+		a.action(func(ctx context.Context) error { return a.peerAction(ctx, "peer-settings", "", id) })
+		return true
+	}
 	if id, ok := downloadLink(action); ok {
 		a.action(func(ctx context.Context) error { return a.peerAction(ctx, "search", id, "") })
 		return true
@@ -287,6 +292,7 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 		issues = append(issues, map[string]string{"name": p, "detail": why})
 	}
 	downloadStatus := "Choose what syncs and when GoSync runs."
+	canManagePeer := false
 	if p := m.Peer; p != nil {
 		downloadStatus = fmt.Sprintf("%s   ·   Incoming downloads %s   ·   %s", p.Downloads.Device.Name, p.Downloads.Device.Mode, p.Owner)
 		for _, device := range p.Downloads.Peers {
@@ -294,7 +300,13 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 			if device.Online {
 				state, policy = "Online · "+device.Mode, "Online"
 			}
-			peers = append(peers, map[string]string{"id": device.ID, "name": device.Name, "state": state, "time": snapshotTime(device.LastSeen), "detail": fmt.Sprintf("Trusted download peer · %s\n%s · Receiving %s", device.ID, policy, device.Mode)})
+			row := map[string]string{"id": device.ID, "name": device.Name, "state": state, "time": snapshotTime(device.LastSeen), "detail": fmt.Sprintf("Trusted download peer · %s\n%s · Receiving %s", device.ID, policy, device.Mode)}
+			if m.Fresh && p.LAN == "yolo" && !p.LocalOnly && !p.Insecure && device.Online && device.Role != peerprofile.Interactive {
+				row["action"] = "peer-settings:" + device.ID
+				row["detail"] = fmt.Sprintf("YOLO · %s\nDouble-click to change the inbox or receiving mode in the terminal.", device.ID)
+				canManagePeer = true
+			}
+			peers = append(peers, row)
 		}
 		for _, row := range p.Downloads.Jobs {
 			size := "Resolving…"
@@ -321,7 +333,7 @@ func windowData(path string, cfg configfile.Description, m status.Model, service
 		"downloadStatus": downloadStatus, "canDestinations": m.Peer != nil && m.Peer.Downloads.Device.ID != "",
 		"standalone": cfg.Profile != "", "configPath": path, "statePath": cfg.StateDir, "group": cfg.FolderID,
 		"receiveFolder": cfg.ReceiveFolder, "receiveMode": cfg.ReceiveMode,
-		"peerRows": peers, "transferRows": transfers, "issueRows": issues,
+		"peerRows": peers, "transferRows": transfers, "issueRows": issues, "canManagePeer": canManagePeer,
 		"heartbeat": snapshotTime(m.Snapshot.Updated), "lastScan": snapshotTime(m.Snapshot.LastScan),
 		"uploads": m.Snapshot.ActiveUploads, "downloads": m.Snapshot.ActiveDownloads,
 		"canChangeFolder": service.State != status.Running && service.State != status.Starting && service.State != status.Unknown && !m.Fresh,

@@ -139,7 +139,10 @@ func peerAdminCommand(args []string) error {
 		return json.NewEncoder(os.Stdout).Encode(b)
 	}
 	fmt.Println("Receiver  " + b.Receiver)
-	if len(b.Grants) == 0 {
+	if b.YOLO {
+		fmt.Println("  YOLO · Every group member can browse folders and change inboxes, labels and receiving mode.")
+		fmt.Println("  Removing an individual grant leaves group access in place.")
+	} else if len(b.Grants) == 0 {
 		fmt.Println("  No administrators")
 	}
 	for _, g := range b.Grants {
