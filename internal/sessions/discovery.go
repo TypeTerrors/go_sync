@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/mdns"
 	"github.com/grandcat/zeroconf"
 )
 
@@ -25,15 +26,8 @@ func (m *Manager) Discover(parent context.Context) (func(), error) {
 		cancel()
 		return nil, err
 	}
-	resolver, err := zeroconf.NewResolver(nil)
+	entries, err := mdns.Browse(ctx, serviceType, nil)
 	if err != nil {
-		server.Shutdown()
-		stopManager()
-		cancel()
-		return nil, err
-	}
-	entries := make(chan *zeroconf.ServiceEntry, 32)
-	if err = resolver.Browse(ctx, serviceType, "local.", entries); err != nil {
 		server.Shutdown()
 		stopManager()
 		cancel()

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Real Git/linker fixtures; never creates or moves tags in the working project."""
 import os
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,12 @@ from package_notices import go_license
 
 
 class DesktopArchiveTests(unittest.TestCase):
+    def test_macos_declares_bonjour_services_for_all_peer_modes(self):
+        info = plistlib.loads((ROOT / "deploy/macos/Info.plist").read_bytes())
+        self.assertTrue(info["NSLocalNetworkUsageDescription"].strip())
+        for service in ("_gosync-v2._tcp", "_gosync-session._tcp", "_gosync-lan._tcp"):
+            self.assertIn(service, info["NSBonjourServices"])
+
     def test_ditto_times_and_order_vary_but_modes_and_forks_survive(self):
         files = [
             ("GoSync.app/", 0o40755, b""),

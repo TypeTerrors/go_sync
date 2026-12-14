@@ -75,12 +75,51 @@ def ask(device_id, address):
     return False
 
 
-def exercise(binary, previous, ipv6):
+def ipv4_only_origin(binary, receiver):
+    """One working multicast family must suffice, without --lan-interface."""
+    run("ip", "link", "set", "media0", "addrgenmode", "none")
+    run("ip", "-6", "addr", "flush", "dev", "media0")
+    run(*receiver, "ip", "-6", "addr", "add", "fd77:1::2/64", "dev", "remote", "nodad")
+    # Linux can join IPv6 groups even without an IPv6 address. Reserve just
+    # the origin namespace's IPv6 mDNS port so that bind fails deterministically.
+    with socket.socket(socket.AF_INET6, socket.SOCK_DGRAM) as busy, SourceLab(binary) as lab:
+        busy.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+        busy.bind(("::", 5353))
+        for name in ("Origin", "Vault"):
+            lab.setup([name])
+        with lab.terminal("Origin") as ui:
+            ui.wait("Send only")
+            ui.send("\x10")  # Ctrl+P from Search
+            ui.wait("No peers yet")
+            origin = status(lab, "Origin")
+            reply = run(
+                *receiver, binary, "--service", "--no-dht", "--network", "-", "--json",
+                "--profile", lab.profile("Vault"), env=lab.env("Vault"), cwd=lab.home("Vault"),
+                input=lab.phrase + "\n",
+            )
+            vault = json.loads(reply)
+            assert origin["role"] == "interactive" and vault["role"] == "service"
+            for peer in (origin, vault):
+                assert peer["lan"] == "named" and peer["discovery"] and not peer.get("lan_interface")
+            sender, target = (peer["downloads"]["device"]["id"] for peer in (origin, vault))
+            assert sender != target
+            until("authenticated receiver on IPv4", lambda: online(lab, "Origin") == {target})
+            until("authenticated sender on IPv4", lambda: online(lab, "Vault") == {sender})
+            ui.wait(lambda screen: target in screen and "Direct" in screen)
+            ui.send("\x1b")
+            quit_terminal(ui)
+        stopped(lab, "Origin")
+        print("PASS · IPv4-only sender and dual-stack receiver discovered each other on default Named LAN")
+
+
+def exercise(binary, previous, ipv6, ipv4_only=False):
     if {n for _, n in socket.if_nameindex()} != {"lo"} or os.getpid() != 1:
         raise RuntimeError("the interface trial requires a new network and PID namespace")
     run("ip", "link", "set", "lo", "up")
     with ExitStack() as stack:
         media = connect(stack, "media0", 1, ipv6)
+        if ipv4_only:
+            return ipv4_only_origin(binary, media)
         selected_ip = "fd77:1::1" if ipv6 else "10.77.1.1"
         extra = connect(stack, "other0", 2)
         for i in range(12):
@@ -259,7 +298,12 @@ if __name__ == "__main__":
         parser.add_argument("binary", type=Path)
         parser.add_argument("--previous", type=Path, help="Earlier trusted Named LAN CLI, for compatibility")
         parser.add_argument("--ipv6", action="store_true", help="Use an IPv6 ULA on the selected link")
+        parser.add_argument(
+            "--ipv4-only", action="store_true", help="Test default discovery with IPv6 mDNS unavailable on the sender"
+        )
         args = parser.parse_args()
+        if args.ipv4_only and (args.ipv6 or args.previous):
+            parser.error("--ipv4-only tests default discovery with one binary")
         if args.ipv6 and args.previous:
             parser.error("test compatibility over IPv4")
         if not os.getuid() and os.getpid() == 1:
@@ -267,6 +311,7 @@ if __name__ == "__main__":
                 args.binary.resolve(strict=True),
                 args.previous and args.previous.resolve(strict=True),
                 args.ipv6,
+                args.ipv4_only,
             )
         else:
             if not os.getuid():
