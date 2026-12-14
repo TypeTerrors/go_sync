@@ -61,7 +61,7 @@ Run **`gosync --setup`** to compare the presets in the terminal. Press **Enter**
 | [Choose a preset](docs/SETUP.md) | What happens |
 | --- | --- |
 | [Solo](docs/walkthroughs/startup.md#a11) | Save downloads on this computer only. GoSync discovery and sharing stay off. |
-| [Cascade](docs/SETUP.md#cascade) | Share downloads automatically on your LAN, with a shared password or by invitation. Each computer keeps its finished copy. |
+| [Cascade](docs/SETUP.md#cascade) | Share downloads on your LAN, with a shared password or by invitation. Choose [YOLO](#change-another-computers-inbox-with-yolo) to share receiving controls too. Each computer keeps its finished copy. |
 | [Folder Sync](docs/walkthroughs/startup.md#a37) | Keep a shared folder up to date across trusted devices. Later edits, renames and deletions travel too. |
 
 ![The setup wizard compares Solo, Cascade and Folder Sync. In Cascade, a laptop and desktop PC receive Guide.pdf as this computer downloads it.](docs/media/walkthroughs/a36.gif)
@@ -98,6 +98,18 @@ Once the computers are connected, you can choose where each copy goes.
 
 [Watch two computers](docs/media/walkthroughs/a33.gif) · [View the still](docs/media/walkthroughs/a33.png) · [Watch a receiver join mid-download](docs/walkthroughs/startup.md#a31) · [Linux Docker service](docs/DOCKER.md) · [Use Plex’s existing bind mounts](docs/DOCKER.md#use-your-plex-libraries) · [Pick a destination](docs/walkthroughs/receiving.md#d41)
 
+#### Change another computer’s inbox with YOLO
+
+On each computer you trust, run **`gosync --yolo`** on a fresh profile and enter the same long, unique password. The computers find each other on the LAN, send and receive automatically, and stay connected after the terminal closes. A new computer joins the same way. There are no invitations or per-device grants.
+
+Already using GoSync? Run [`gosync --setup`](docs/walkthroughs/startup.md#a44) and choose **Cascade → YOLO · password + peer controls** to save a separate profile. An ordinary password group stays separate even if you reuse the password.
+
+**Everyone in YOLO can see folder names and change how every member receives files.** On your laptop, press **Ctrl+P**, highlight the desktop, press **s** and open **Default inbox**. Open a folder, press **u** to use it or **n** to create a new one, then review and press **a**. Future downloads and incoming copies on the desktop use that inbox. Existing files stay where they are.
+
+![A laptop opens Desktop’s receiving settings, browses Desktop’s folders and chooses Projects as its new default inbox.](docs/media/walkthroughs/d52.gif)
+
+[Join from the terminal](docs/walkthroughs/startup.md#a45) · [View the still](docs/media/walkthroughs/d52.png) · [Create an inbox](docs/walkthroughs/receiving.md#d53) · [What members can change](docs/PEER_SETTINGS.md#yolo)
+
 ### 3. Continue a project on another computer
 
 Use [**Folder Sync**](docs/SETUP.md#folder-sync) to pick up work where you left it. Save a Go test on your laptop, wait for it to arrive on your desktop, then fix the code there. The fix travels back to the laptop. Any member can make the next edit.
@@ -129,7 +141,7 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 | [Keep a download running](docs/walkthroughs/startup.md#a26) | Run `gosync --service` in a second shell on the same computer. This also enables receiving according to its policy. |
 | [Use desktop controls](docs/DESKTOP.md) | Open GoSync from Applications or run `gosync --tray` with the macOS or Ubuntu desktop package. |
 | [Control receiving](docs/DOWNLOADS.md#receiving-and-final-locations) | Attach to the service and open **F2 → Settings** for Automatic, Manual or Off and approved destinations. |
-| [Manage a receiver](docs/PEER_SETTINGS.md) | Its owner can grant a trusted device limited access. In **Peers**, highlight the receiver and press **s** for **Settings**. Review and apply one change at a time. |
+| [Manage a receiver](docs/PEER_SETTINGS.md) | In **Peers**, highlight the receiver and press **s** for **Settings**. Choose YOLO for shared controls or grant one trusted device limited access. |
 | [Send a folder once](docs/TRANSFER_SESSIONS.md) | Follow files written by another app and finish with **Finish and Verify**. |
 | [Use a saved default workspace](docs/GUIDE.md) | Bare `gosync` starts that workspace until you [choose a new terminal default](docs/SETUP.md#existing-profiles-and-recovery). Use `gosync --config FILE` to open a specific workspace. |
 

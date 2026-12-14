@@ -60,6 +60,29 @@ test_peer peer status --json
 4. Require both jobs to finish. On Atlas require `delivery.holders` to contain just Studio’s ID and no missing receipt. Run `shasum -a 256` on the Mac and `sha256sum` on the Spark against the final paths. Both files must match the fixture’s digest. Close the fixture and require one upstream GET.
 5. On each host stop only the test profile with `test_peer peer stop` and check `test_peer peer status --json`. On interruption inspect any active job before stopping it. Once stopped, remove only the two newly created trial directories, including their derived keys. Keep the sanitized results. Use the [separate Plex trial](#native-origin-and-ubuntu-receiver) for indexing and final-name visibility.
 
+## YOLO receiving controls
+
+Use the [test environment](demo/README.md#recording-environment) and set `CLI` to the absolute path of the matching executable. The first command runs on macOS or Linux without joining a group. The second requires isolated Linux namespaces.
+
+```sh
+python3 integration/peer_yolo.py "$CLI"
+docs/demo/isolated.sh python3 integration/peer_yolo.py "$CLI" --isolated
+```
+
+The second check starts two YOLO services and joins a third from the terminal on `mirror0`. A different YOLO password and an ordinary Named LAN using the same password must both stay separate. Expect two reciprocal inbox changes, receiving-mode edits from the third computer, a restart and two independent synthetic downloads. Check the SHA-256 of each file on all three machines and zero deliveries to the other two services.
+
+For a hardware repeat use **new disposable accounts** with synthetic home folders, no personal files or mounted personal volumes, and an isolated private LAN. YOLO exposes directory names and permits inbox changes. Follow the [Mac-to-Spark preflight](#private-mac-to-spark-discovery) on each machine. Use a new trial directory and the `test_peer` helper above, replacing the service launch with the following commands on both.
+
+```sh
+mkdir "$trial/Inbox" "$trial/Projects"
+test_peer --service --yolo --lan-interface "$LINK" --no-dht --name "$LABEL" --folder "$trial/Inbox" --json
+test_peer peer status --json
+```
+
+Enter the same one-time generated password privately. Check `lan=yolo`, `role=service`, both interface addresses and exactly the intended device IDs. Do not supply peer addresses. On the Mac open `test_peer --mode=terminal`, press **Ctrl+P**, select the Spark and press **s**. Open **Default inbox**, open **Projects**, then use **u** and **a**. On the Spark repeat in reverse with **n** to create a folder inside the Mac’s **Projects**. Check each local inbox with `test_peer downloads list --json`. Require empty individual grant lists.
+
+Repeat the held transfer, receiver restart, rediscovery, signed receipt, digest and cleanup steps above with the new inboxes. Check that an ordinary password group stays separate. Stop both trial profiles before removing the disposable test data. Keep this trial separate from the Named LAN and Plex tests.
+
 ## Private interface check on Linux
 
 To verify that a bare terminal attaches and detaches without replacing a private service, use `docs/demo/isolated.sh python3 integration/named_session.py "$CLI" --interface mirror0 --isolated-lan`. See the [separate Mac terminal check](demo/MACOS.md#check-a-terminal-attached-to-a-private-service) for native attachment.

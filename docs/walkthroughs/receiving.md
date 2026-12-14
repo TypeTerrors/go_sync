@@ -58,6 +58,8 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Rename a destination label remotely](#d49)
 - [Allow and revoke one sender on a receiver](#d50)
 - [Refresh a stale peer settings draft](#d51)
+- [Choose a folder on a YOLO peer](#d52)
+- [Create a new inbox on a YOLO peer](#d53)
 
 <a id="d01"></a>
 
@@ -1304,3 +1306,52 @@ Mini gave Atlas a mode grant. Both are connected directly in a private group. Op
 11. **a** · Apply and wait for Mini to confirm.
 
 The stale draft never changed Mini. Refresh and review again after a rejection. If the connection drops during Apply, refresh before deciding whether to retry.
+
+<a id="d52"></a>
+
+## Choose a folder on a YOLO peer
+
+[Play 21 s GIF](../media/walkthroughs/d52.gif) · [Full-size still](../media/walkthroughs/d52.png)
+
+Both computers use the same YOLO password. On Laptop, open `gosync`. This changes Desktop’s default inbox for future downloads and incoming copies.
+
+[![Choose a folder on a YOLO peer](../media/walkthroughs/d52.png)](../media/walkthroughs/d52.gif)
+
+1. **Ctrl+P** · Select Desktop and check the device ID.
+2. **s** · Open Desktop’s receiving settings.
+3. **↓** · Highlight the current default inbox.
+4. **Enter** · Browse locations on Desktop.
+5. **Enter** · Open the home folder. Only folder names appear.
+6. **↓** · Highlight Projects.
+7. **Enter** · Open Projects and check its free space.
+8. **u** · Review the current and proposed paths on Desktop.
+9. **a** · Apply the choice and wait for Desktop to confirm.
+
+Desktop uses Projects for new downloads and copies. Existing jobs and files stay in place. Use **↑↓** to move, **Enter** or **→** to open, **←** or **Backspace** to go up, **PgUp/PgDn** for more folders and **Esc** to go back.
+
+<a id="d53"></a>
+
+## Create a new inbox on a YOLO peer
+
+[Play 21 s GIF](../media/walkthroughs/d53.gif) · [Full-size still](../media/walkthroughs/d53.png)
+
+Open an online YOLO receiver from **Activity → Peers** with a double-click. The equivalent command below uses `RECEIVER` set to the full ID shown in **Ctrl+P**.
+
+[![Create a new inbox on a YOLO peer](../media/walkthroughs/d53.png)](../media/walkthroughs/d53.gif)
+
+1. **Type** · Open the exact peer selected in Activity.
+
+   ```sh
+   gosync downloads --peer-settings "$RECEIVER"
+   ```
+
+2. **Enter** · Verify the receiver’s ID before editing.
+3. **↓ Enter** · Choose Default inbox.
+4. **Enter** · Open Desktop’s home folder.
+5. **↓ Enter** · Open Projects as the parent of the new inbox.
+6. **n** · Start a new folder inside Projects.
+7. **Paste** · Enter one new folder name.
+8. **Enter** · Review the full location before creating anything.
+9. **a** · Create the folder and set it as Desktop’s inbox.
+
+Desktop confirmed the new inbox. A name already in use is rejected. To cancel before applying, press **Esc**.

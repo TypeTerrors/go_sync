@@ -41,12 +41,15 @@ Choose the same option on the participating computers. You can start either end 
 | [Everyone on my LAN (automatic)](walkthroughs/startup.md#a23) | Open LAN discovers compatible peers automatically. Any reachable service can receive new downloads and anyone on those LANs can offer files to your services. A computer on multiple networks can relay between them. |
 | [Computers with a shared password](walkthroughs/startup.md#a40) | Named LAN uses one strong, random password on every computer. Select this answer, move to **Password** and press **Space**. Anyone with the password can join. GoSync masks it and stores a derived key. Protect the profile like a password. |
 | [Individually invited computers (advanced)](DOWNLOADS.md#invitation-only-groups) | Choose **Create a group** on one computer and **Join a group** on each additional one. Each gets its own private invitation directory. On small screens this option reads **Private invitations (advanced)**. |
+| [YOLO · password + peer controls](walkthroughs/startup.md#a44) | Select YOLO with **Space**, move to **Password** and press **Space**. Enter the same long, unique password on every computer. Every member can browse folder names, choose or create an inbox, edit labels and change how other members receive files. |
 
 For a private group from the shell, use `gosync --mode=terminal --network -` on a fresh sender and `gosync --service --network -` on each fresh receiver. The prompt calls the password a **shared network phrase**. Use [interface selection](DOWNLOADS.md#keep-a-private-group-on-one-interface) to restrict Named LAN to one adapter.
 
 ### How should this computer behave?
 
-Each computer can choose a different role. Any of these roles can start a download.
+[YOLO](PEER_SETTINGS.md#yolo) starts every computer in **Send and receive automatically**. On a fresh computer `gosync --yolo` starts the same setup from a password prompt. Use **Ctrl+P → s** to change receiving settings later. Ordinary password groups have separate membership and use individual grants for remote settings.
+
+For the other groups, each computer can choose a different role. Any of these roles can start a download.
 
 | Answer | After applying on a fresh profile |
 | --- | --- |

@@ -365,8 +365,8 @@
     "title": "Run under a foreground supervisor"
   },
   "a08": {
-    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
-    "bytes": 257452,
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 261954,
     "duration_ms": 24700,
     "frames": 11,
     "gif": "a08.gif",
@@ -376,10 +376,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "80de4743c8a98d5dec9f98876610a20c790a91a781b7e43ce8c58b8937aaebdc",
+    "poster_sha256": "9b18aa784cb87222824e7c0017ac96cb5cf98095b85b78c7993674839c12757f",
     "prerequisite": "Run `gosync --setup` on a new profile. Use invitations only for individual device identities. Automatic LAN sharing and shared passwords skip this step.",
     "result": "Atlas now owns this group. Issue a separate invitation for each additional device.",
-    "sha256": "c854c353173b6d59d8e1e7c465d435f24183860edadbfd8f266a68a91b0bc9e0",
+    "sha256": "e305e8ced471443e07c524ce6ee62c7b86cd5dfd848d5b8cdad6e4e1b55fb49b",
     "steps": [
       {
         "key": "Start",
@@ -398,7 +398,7 @@
         "text": "Choose invitations. Keep Create a group on the first computer."
       },
       {
-        "key": "↓ × 3",
+        "key": "↓ × 4",
         "text": "Highlight Send only for this temporary sender."
       },
       {
@@ -470,8 +470,8 @@
     "title": "Issue a private invitation"
   },
   "a10": {
-    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
-    "bytes": 256998,
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 260128,
     "duration_ms": 24700,
     "frames": 11,
     "gif": "a10.gif",
@@ -481,10 +481,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f45947f5fc51a04507eb85d983493d6fae047294fe84aecc4a693cd41d76ade5",
+    "poster_sha256": "67405764d1a2a0beac0c7e89306f0a85c875e353a3e841ca7239b92fd0faea7d",
     "prerequisite": "Only for invitation groups. Transfer this computer’s invitation privately and confirm the issuer. Open LAN and shared passwords skip this step.",
     "result": "Both peers discovered each other without a manual address. The certificates belong to one group and two distinct devices.",
-    "sha256": "136ddb08ab169de46781e8c5b83577773c795ceb55030709d65ad22138b5b136",
+    "sha256": "77300a157970e08a928ff3fd804f2023e365e33a566387ae164db9ac7ee83da2",
     "steps": [
       {
         "key": "Start",
@@ -503,7 +503,7 @@
         "text": "Select the advanced invitation option."
       },
       {
-        "key": "↓",
+        "key": "↓ × 2",
         "text": "Highlight Group."
       },
       {
@@ -1120,8 +1120,8 @@
     "title": "Check the Linux service across logout"
   },
   "a22": {
-    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
-    "bytes": 225008,
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 226110,
     "duration_ms": 21300,
     "frames": 9,
     "gif": "a22.gif",
@@ -1134,7 +1134,7 @@
     "poster_sha256": "83b30531813576cd207eb04c86086f0d0e52b92f165fc7703bdc816282a13cab",
     "prerequisite": "Use a new profile before choosing how to connect.",
     "result": "The wizard created no identity or profile. GoSync stayed stopped.",
-    "sha256": "6724c4502f9cecc0cb42e50ceed4933643d157ed47ca0dd3703b512fbc4bcfa4",
+    "sha256": "02262f426bee99c2327557ed47be8230a362fb870d26a65ab58a89da0ff9ec2a",
     "steps": [
       {
         "command": "gosync --setup",
@@ -1150,7 +1150,7 @@
         "text": "Switch to Cascade. Open LAN needs no password or invite."
       },
       {
-        "key": "↓ × 5",
+        "key": "↓ × 6",
         "text": "Highlight Ask before receiving."
       },
       {
@@ -1859,8 +1859,8 @@
     "title": "Resume a paused torrent from the same link"
   },
   "a36": {
-    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
-    "bytes": 256659,
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 259527,
     "duration_ms": 24900,
     "frames": 28,
     "gif": "a36.gif",
@@ -1870,10 +1870,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "8b37d3526aa3befeb1d89ad94ba50e43f7f08256908106bc5fcd452b00885497",
+    "poster_sha256": "ade305acea554c5ea27fe61cf12eaa34c0c7b5d18e67798beef57e73b73b522b",
     "prerequisite": "On fresh profiles, `gosync --service` receives new downloads from `gosync` on a trusted LAN. No invitation is required. Use the optional wizard to compare sharing options before starting.",
     "result": "Preview left the machine unchanged. Use **1**, **2**, **3**, **Tab** or **Shift+Tab** to choose a preset. **↑↓** or **j/k** move the cursor. **Space** or **e** selects an answer or edits a field. **Enter** on a selected answer opens review. **Esc** or **Backspace** returns to the draft. Only **a** on review applies it. Set `GOSYNC_REDUCED_MOTION=1` to start with static diagrams.",
-    "sha256": "110a6516ff47835ab42f1d6e741a5b4f26c1e0dd321a5115849f82c0d4d70045",
+    "sha256": "9ba90e6560656a39a29c97a8ded53fffa3c1d7f472348533a894993301e2648f",
     "steps": [
       {
         "command": "gosync --setup",
@@ -2092,8 +2092,8 @@
     "title": "Save a second profile from Settings"
   },
   "a40": {
-    "build": "GoSync dev-098b28 (commit 098b28eeb229879fb748abe37704bcade48aff7a)",
-    "bytes": 194032,
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 195347,
     "duration_ms": 21100,
     "frames": 9,
     "gif": "a40.gif",
@@ -2103,10 +2103,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "3df2e84eba34159b426dc6113c007b9f998513a15a8c27837de5c1ab160d69ce",
+    "poster_sha256": "2a37253b5e30887d491eb4011bd9b6dfb6e79cec616a50647c801d143ad0bcd6",
     "prerequisite": "Use `gosync --setup` on a fresh profile. For a private Named LAN, share one strong password with your computers. You can skip invitations.",
     "result": "The private service stays running when the terminal closes. Setup leaves login items unchanged. Choose **Send only** on a temporary sender and enter the same password. The shell prompt for `--network -` calls it a shared network phrase.",
-    "sha256": "6f71d1146c941b500dfe53b0f7728996b77899bff02f49969f15c6672eac30a8",
+    "sha256": "cbc171895ff7df3a912727fd3e03ae345bbd3308fe83eacba2a6dce386d802d7",
     "steps": [
       {
         "key": "2",
@@ -2121,7 +2121,7 @@
         "text": "Select it. Only computers with the same password can join."
       },
       {
-        "key": "↓ × 2",
+        "key": "↓ × 3",
         "text": "Highlight Password."
       },
       {
@@ -2278,6 +2278,101 @@
     ],
     "still": "a43.png",
     "title": "Open a second profile once"
+  },
+  "a44": {
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 191313,
+    "duration_ms": 19300,
+    "frames": 8,
+    "gif": "a44.gif",
+    "id": "A44",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "5ab55f2ccf7faa0ee36607ea9256e8dca0931a44728ba43d788ba3615911e1df",
+    "prerequisite": "Run `gosync --setup` on a fresh profile. Use a long, unique password. Everyone who knows it can join on the LAN and manage receiving settings on every member.",
+    "result": "The first computer is ready. On a fresh second computer, run `gosync --yolo` and enter the same password. Existing profiles can save a separate YOLO setup and choose whether to switch.",
+    "sha256": "0da8b0a823e3eea234292d0e1781aaf08b73f6df85ca1e166308bfcab5042c72",
+    "steps": [
+      {
+        "key": "2",
+        "text": "Choose Cascade for independent copies on several computers."
+      },
+      {
+        "key": "↓ × 3",
+        "text": "Highlight YOLO to share inbox and receiving controls."
+      },
+      {
+        "key": "Space",
+        "text": "Select YOLO. This computer will send and receive."
+      },
+      {
+        "key": "↓ Space",
+        "text": "Open the masked password field."
+      },
+      {
+        "key": "Paste",
+        "text": "Enter the password you will use on the other computers."
+      },
+      {
+        "key": "Enter",
+        "text": "Keep the password in this draft."
+      },
+      {
+        "key": "Enter",
+        "text": "Check who can browse folders and change this inbox."
+      },
+      {
+        "key": "a",
+        "text": "Start this peer. The terminal can now close."
+      }
+    ],
+    "still": "a44.png",
+    "title": "Set up a YOLO group with shared controls"
+  },
+  "a45": {
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 100885,
+    "duration_ms": 12400,
+    "frames": 5,
+    "gif": "a45.gif",
+    "id": "A45",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "4e852e6f427383519e0c960bf39b546a62592e7b4c1007c51b9905fb3d3c8ba1",
+    "prerequisite": "Desktop is already using YOLO. On Atlas, start with a fresh profile on the same trusted LAN. A regular Named LAN with the same password remains separate.",
+    "result": "Both computers can send, receive and manage each other’s inbox. For a background-only start, use `gosync --service --yolo`. Keep the password out of the command line.",
+    "sha256": "e3efac785fa3688871c759c92c2a32b0a0ae3b9c4e9f265823052c6a03937dd0",
+    "steps": [
+      {
+        "command": "gosync --yolo",
+        "key": "Type",
+        "text": "On the next computer, start YOLO."
+      },
+      {
+        "key": "Enter",
+        "text": "Read what the group can change on this computer."
+      },
+      {
+        "key": "Password",
+        "text": "Enter the same password privately. GoSync finds Desktop."
+      },
+      {
+        "key": "Ctrl+P",
+        "text": "Open Peers and check Desktop’s device ID."
+      },
+      {
+        "key": "s",
+        "text": "Open its settings without an individual grant."
+      }
+    ],
+    "still": "a45.png",
+    "title": "Join a YOLO group from the terminal"
   },
   "b01": {
     "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
@@ -7636,6 +7731,121 @@
     ],
     "still": "d51.png",
     "title": "Refresh a stale peer settings draft"
+  },
+  "d52": {
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 135377,
+    "duration_ms": 20800,
+    "frames": 9,
+    "gif": "d52.gif",
+    "id": "D52",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "b6c6c45840bb661006d3c644b2abcfbf95ede59eb6080db4c0d8f1b92d093da9",
+    "prerequisite": "Both computers use the same YOLO password. On Laptop, open `gosync`. This changes Desktop’s default inbox for future downloads and incoming copies.",
+    "result": "Desktop uses Projects for new downloads and copies. Existing jobs and files stay in place. Use **↑↓** to move, **Enter** or **→** to open, **←** or **Backspace** to go up, **PgUp/PgDn** for more folders and **Esc** to go back.",
+    "sha256": "9f1b9bb930a08e2a085c68d0ceb373620fba99b7533d380149d8aaf351dd32a4",
+    "steps": [
+      {
+        "key": "Ctrl+P",
+        "text": "Select Desktop and check the device ID."
+      },
+      {
+        "key": "s",
+        "text": "Open Desktop’s receiving settings."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight the current default inbox."
+      },
+      {
+        "key": "Enter",
+        "text": "Browse locations on Desktop."
+      },
+      {
+        "key": "Enter",
+        "text": "Open the home folder. Only folder names appear."
+      },
+      {
+        "key": "↓",
+        "text": "Highlight Projects."
+      },
+      {
+        "key": "Enter",
+        "text": "Open Projects and check its free space."
+      },
+      {
+        "key": "u",
+        "text": "Review the current and proposed paths on Desktop."
+      },
+      {
+        "key": "a",
+        "text": "Apply the choice and wait for Desktop to confirm."
+      }
+    ],
+    "still": "d52.png",
+    "title": "Choose a folder on a YOLO peer"
+  },
+  "d53": {
+    "build": "GoSync dev-efdd2a (commit efdd2a91a87d4aeacb43948f1af24266898721ac)",
+    "bytes": 122735,
+    "duration_ms": 20800,
+    "frames": 9,
+    "gif": "d53.gif",
+    "id": "D53",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "3376578154a03c222a204c5f86f557b1eef1e37b27338f8c3a62b428f652f816",
+    "prerequisite": "Open an online YOLO receiver from **Activity → Peers** with a double-click. The equivalent command below uses `RECEIVER` set to the full ID shown in **Ctrl+P**.",
+    "result": "Desktop confirmed the new inbox. A name already in use is rejected. To cancel before applying, press **Esc**.",
+    "sha256": "70836ffbb2f17004896038b5294c2eecbe8ec02fc763e89d5bcd699fd9fb57a4",
+    "steps": [
+      {
+        "command": "gosync downloads --peer-settings \"$RECEIVER\"",
+        "key": "Type",
+        "text": "Open the exact peer selected in Activity."
+      },
+      {
+        "key": "Enter",
+        "text": "Verify the receiver’s ID before editing."
+      },
+      {
+        "key": "↓ Enter",
+        "text": "Choose Default inbox."
+      },
+      {
+        "key": "Enter",
+        "text": "Open Desktop’s home folder."
+      },
+      {
+        "key": "↓ Enter",
+        "text": "Open Projects as the parent of the new inbox."
+      },
+      {
+        "key": "n",
+        "text": "Start a new folder inside Projects."
+      },
+      {
+        "key": "Paste",
+        "text": "Enter one new folder name."
+      },
+      {
+        "key": "Enter",
+        "text": "Review the full location before creating anything."
+      },
+      {
+        "key": "a",
+        "text": "Create the folder and set it as Desktop’s inbox."
+      }
+    ],
+    "still": "d53.png",
+    "title": "Create a new inbox on a YOLO peer"
   },
   "e01-macos": {
     "build": "GoSync dev-22618d (commit 22618d0fb18e8b85af3ff7822a04db84a147a78d)",

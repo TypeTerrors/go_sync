@@ -56,6 +56,8 @@ Opening the desktop app starts a receiving service on a fresh profile. The tray 
 
 No invitation is required for automatic sharing or a shared password. To restrict membership, run `gosync --tray --network -` in a terminal on each new device and enter the same strong password at the shared network phrase prompt. The profile remembers a derived key. Later you can launch from Applications.
 
+To let every computer manage the other members’ receiving settings, run **`gosync --tray --yolo`** from a terminal on each fresh profile. Enter the same unique password privately. You can also select [YOLO in the terminal wizard](walkthroughs/startup.md#a44) and open the tray on that profile. This starts a sending and receiving service. A regular password group stays separate.
+
 For the native choices below, run `gosync --tray --setup` on a new profile. Regular launches skip this dialog. The [terminal wizard](SETUP.md) at `gosync --setup` offers **Solo**, **Cascade** and **Folder Sync**. In [Cascade](SETUP.md#cascade) choose who can participate and whether to receive automatically, send only or ask before receiving. For remote settings use [Peers in the terminal](PEER_SETTINGS.md).
 
 | Choose | Result |
@@ -87,6 +89,7 @@ Existing users with more than one saved setup can [select a profile](walkthrough
 ### Activity
 
 - **[Peers](walkthroughs/desktop.md#e04-ubuntu)** shows discovered devices and recent folder connections. Select a row to inspect its identity. A recently successful sync is a historical observation.
+- In [YOLO](PEER_SETTINGS.md#yolo), double-click a live receiver in **Peers** to open its settings in Terminal. Check the ID, then choose **Default inbox** to [browse folders](walkthroughs/receiving.md#d52) or [create a new inbox](walkthroughs/receiving.md#d53). Offline and historical entries cannot open these controls.
 - **[Transfers](walkthroughs/desktop.md#e05-ubuntu)** shows locally verified download bytes and target sizes. Permanent folder rows count payload received on that attempt, excluding blocks reused from disk. Double-click a live download or [folder session](walkthroughs/desktop.md#e29-ubuntu) to open it by ID. Rows with the same name can be different jobs.
 - **[Attention](walkthroughs/desktop.md#e06-ubuntu)** collects pending offers, storage problems and peer or scan errors. Inspect the row for details. Historical snapshots are marked and cannot open a live job.
 

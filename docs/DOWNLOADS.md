@@ -35,7 +35,7 @@ On a receiver, open **Search & Download…** from the tray or run `gosync` to st
 | [Setup wizard](walkthroughs/startup.md#a39) | Save another profile. Use **Enter** to switch to the new Solo or Cascade setup or **Esc** to keep the current one. |
 | [p Saved profiles](walkthroughs/startup.md#a41) | Select a saved Solo or Cascade profile, **Enter** to review, then **a** to switch and remember it. |
 
-To change settings on a different machine, open **Ctrl+P**, highlight the receiver and press **s** for **Settings**. The [receiver owner must grant access](PEER_SETTINGS.md) first. Normal downloads require no administrator privileges.
+To change settings on a different machine, open **Ctrl+P**, highlight the receiver and press **s** for **Settings**. [YOLO](PEER_SETTINGS.md#yolo) shares these controls with all members. Regular private groups use [individual grants](PEER_SETTINGS.md#give-atlas-one-permission) from the receiver. Normal downloads require no administrator privileges.
 
 ### Start a download
 
@@ -62,6 +62,7 @@ The [Cascade wizard](SETUP.md#cascade) asks who can participate and how this com
 | --- | --- |
 | Compatible devices on a trusted private LAN | `gosync` on the laptop. `gosync --service` or `gosync --tray` on the receivers. |
 | Computers with a shared password | [`gosync --mode=terminal --network -`](walkthroughs/startup.md#a24) on the laptop. `gosync --service --network -` on the receivers. Enter the same strong password at each shared network phrase prompt. |
+| Computers that manage one another’s receiving settings | [`gosync --yolo`](walkthroughs/startup.md#a45) on each computer with the same unique password. Each runs a sending and receiving service. |
 | Only this computer | [`gosync --setup`](walkthroughs/startup.md#a11) and choose **Solo**, or `gosync --service --local-only`. |
 | Individually provisioned devices | [Create or join a group](#invitation-only-groups) before the first regular launch. |
 
@@ -69,7 +70,9 @@ The [Cascade wizard](SETUP.md#cascade) asks who can participate and how this com
 
 **Named LAN** adds proof of the shared phrase. Use a password manager to generate a long, unique secret. A Wi-Fi name, hostname or short nickname is easy to guess. `--network -` hides input in a terminal and accepts one line from a pipe. A literal `--network "phrase"` can appear in shell history and process lists. The profile saves a derived key in `group/lan.json`. Protect this file like the phrase itself. `--name` only changes the device label.
 
-Both modes use mDNS on directly connected private networks. Compatibility depends on the LAN protocol. Devices can run different compatible app versions and use Wi-Fi or Ethernet. Neither mode exposes your permanent sync directory or watched folders.
+**YOLO** is a separate password group. Members can [browse folder names, choose or create an inbox](walkthroughs/receiving.md#d52), edit local destination labels and set receiving to automatic, manual or off on one another’s computers. Use this option only with people you trust with these controls. Choose the same mode and password on each fresh profile.
+
+These groups use mDNS on directly connected private networks. Compatibility depends on the LAN protocol. Devices can run different compatible app versions and use Wi-Fi or Ethernet. Joining Cascade does not turn on Folder Sync.
 
 ### Keep a private group on one interface
 
@@ -86,11 +89,11 @@ gosync --service --network - --lan-interface eth0
 gosync --status
 ```
 
-Enter the same strong phrase privately. An existing Named LAN profile can omit `--network -`. The service saves the interface name. On restart it selects one address on that interface, preferring private IPv4, then a unique local IPv6 address, then link-local IPv4. Put both peers on the same subnet and address family. Verify **Interface** in `--status`, or `lan_interface` and `lan_address` in `--status --json`.
+Enter the same strong phrase privately. An existing Named LAN profile can omit `--network -`. For YOLO, use `gosync --yolo --lan-interface NAME` on both computers. The service saves the interface name. On restart it selects one address on that interface, preferring private IPv4, then a unique local IPv6 address, then link-local IPv4. Put both peers on the same subnet and address family. Verify **Interface** in `--status`, or `lan_interface` and `lan_address` in `--status --json`.
 
 The selection covers GoSync download discovery and both directions of peer traffic. Internet downloads, torrent traffic and separate folder-sync configurations keep their own network behavior. Without a selection, discovery keeps its normal automatic behavior.
 
-If the interface disappears or its address changes, the scoped host stops. Restore the link and restart, or start the stopped peer with a different `--lan-interface`. To resume automatic discovery on all eligible links, stop the host and remove only the `lan-interface` entry from that profile’s `host-options.json`. Keep `group/lan.json` private and intact. This option requires a Named LAN profile and cannot be combined with manual addresses, local-only or invitation-only operation.
+If the interface disappears or its address changes, the scoped host stops. Restore the link and restart, or start the stopped peer with a different `--lan-interface`. To resume automatic discovery on all eligible links, stop the host and remove only the `lan-interface` entry from that profile’s `host-options.json`. Keep `group/lan.json` private and intact. This option requires a Named LAN or YOLO profile and cannot be combined with manual addresses, local-only or invitation-only operation.
 
 ### Which files arrive later?
 
@@ -156,7 +159,7 @@ gosync --service
 
 On the **receiver**, open **F2 → 4 → d** or **Settings → Download Destinations…**. Use **a** to [add an existing folder](walkthroughs/receiving.md#d08), give it a name such as Media, then select that entry and press **Enter**. Highlight the trusted sender and press **Space** to grant access. A new entry is private until you grant access. Connect the sender directly for this step.
 
-The sender sees a label, availability and an opaque ID with a revision. It cannot browse your filesystem. **p** toggles an optional folder hint for approved senders. **n** renames an entry, **r** refreshes the list, and **x** removes the entry after confirmation. [Revoking a sender](walkthroughs/receiving.md#d13) or deleting a location leaves published files intact.
+The delivery menu shows a label, availability and an opaque ID with a revision. **p** toggles an optional folder hint for approved senders. **n** renames an entry, **r** refreshes the list, and **x** removes the entry after confirmation. [Revoking a sender](walkthroughs/receiving.md#d13) or deleting a location leaves published files intact. Browsing folder names requires the separate [YOLO settings screen](PEER_SETTINGS.md#choose-or-create-an-inbox).
 
 ### Pick or remember the final location
 

@@ -135,6 +135,20 @@
     "s": "D23 D25",
     "up": "D25"
   },
+  "cascade/peerFolderKey": {
+    "a": "D52 D53",
+    "backspace": "D52",
+    "down": "D52 D53",
+    "enter": "D52 D53",
+    "esc": "D52 D53",
+    "left": "D52",
+    "n": "D53",
+    "pgdown": "D52",
+    "pgup": "D52",
+    "right": "D52",
+    "u": "D52",
+    "up": "D52"
+  },
   "cascade/peerSettingsKey": {
     "a": "D47 D48 D49 D50 D51",
     "down": "D47 D48 D49 D50",
@@ -245,7 +259,7 @@
     "esc": "B22"
   },
   "cascade/welcome": {
-    "Cascade": "A08 A10 A22 A36 A40",
+    "Cascade": "A08 A10 A22 A36 A40 A44",
     "Create a group": "A08",
     "Folder Sync": "A36 A37 A38",
     "How should this computer behave?": "A08 A22 A36 A40",
@@ -253,11 +267,12 @@
     "Named LAN": "A40",
     "Open LAN": "A22 A36",
     "Solo": "A11 A36",
-    "Who can participate?": "A08 A10 A36 A40"
+    "Who can participate?": "A08 A10 A36 A40 A44",
+    "YOLO": "A44"
   },
   "cascade/wizard": {
     "1": "A11 A36",
-    "2": "A08 A10 A40",
+    "2": "A08 A10 A40 A44",
     "3": "A37 A38",
     "a": "A08 A10 A11 A37 A38 A39 A40 A42 A43",
     "backspace": "A36",
@@ -303,6 +318,7 @@
     "--status": "A06 A18 A25 A26 A27 C33 D39",
     "--tray": "A04 A16",
     "--version": "F68",
+    "--yolo": "A45",
     "-version": "F68",
     "backup": "F96 F98 F99",
     "complete": "F81",
@@ -421,6 +437,7 @@
     "out": "F69 F96 F97 F98 F99",
     "path": "F77",
     "peer": "F49",
+    "peer-settings": "D53",
     "peers": "A14",
     "port": "F87",
     "profile": "F61",
@@ -447,7 +464,8 @@
     "transfers": "F89",
     "upload-limit": "F89",
     "version": "F78",
-    "wait": "F74"
+    "wait": "F74",
+    "yolo": "A45"
   },
   "cli/help": {
     "--help": "F86 F68",
@@ -499,6 +517,7 @@
     "logs": "E20",
     "new-transfer": "E08",
     "open": "E10",
+    "peer-settings": "D53",
     "quit": "E23",
     "remove-service": "E24",
     "rescan": "E11",

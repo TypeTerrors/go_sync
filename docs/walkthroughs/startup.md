@@ -51,6 +51,8 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Switch from Solo to a saved Cascade profile](#a41)
 - [Make a new Cascade setup the default](#a42)
 - [Open a second profile once](#a43)
+- [Set up a YOLO group with shared controls](#a44)
+- [Join a YOLO group from the terminal](#a45)
 
 <a id="a01"></a>
 
@@ -281,7 +283,7 @@ Run `gosync --setup` on a new profile. Use invitations only for individual devic
 2. **2** · Choose Cascade for independent copies on other computers.
 3. **↓ × 2** · Highlight individually invited computers.
 4. **Space** · Choose invitations. Keep Create a group on the first computer.
-5. **↓ × 3** · Highlight Send only for this temporary sender.
+5. **↓ × 4** · Highlight Send only for this temporary sender.
 6. **Space** · Select Send only. Other computers can still receive files.
 7. **Enter** · Review the new private group and the local folder.
 8. **a** · Apply and open this computer as a sender.
@@ -337,7 +339,7 @@ Only for invitation groups. Transfer this computer’s invitation privately and 
 2. **2** · Choose Cascade. Keep automatic sending and receiving.
 3. **↓ × 2** · Highlight individually invited computers.
 4. **Space** · Select the advanced invitation option.
-5. **↓** · Highlight Group.
+5. **↓ × 2** · Highlight Group.
 6. **Space** · Choose Join a group.
 7. **↓ Space** · Move to Invitation and edit the directory path.
 8. **Paste** · Paste the path to the invitation directory.
@@ -728,7 +730,7 @@ Use a new profile before choosing how to connect.
 
 2. **Enter** · Start with Solo. This is a preview.
 3. **→** · Switch to Cascade. Open LAN needs no password or invite.
-4. **↓ × 5** · Highlight Ask before receiving.
+4. **↓ × 6** · Highlight Ask before receiving.
 5. **Space** · Require approval for incoming files. Sending stays automatic.
 6. **Enter** · Review who can receive your downloads. Nothing has started.
 7. **Esc** · Go back to the draft.
@@ -1227,7 +1229,7 @@ Use `gosync --setup` on a fresh profile. For a private Named LAN, share one stro
 1. **2** · Choose Cascade. Keep automatic sending and receiving.
 2. **↓** · Highlight the shared password option for a private group.
 3. **Space** · Select it. Only computers with the same password can join.
-4. **↓ × 2** · Highlight Password.
+4. **↓ × 3** · Highlight Password.
 5. **Space** · Open the masked input.
 6. **Paste** · Use the same strong password on each computer.
 7. **Enter** · Keep the password in the draft.
@@ -1291,3 +1293,47 @@ Open `gosync --setup` with an existing default. This example uses another Solo p
 5. **o** · Open once and leave the default alone.
 
 The new profile opens for this session. **Esc** on the saved screen would have left it closed. The next ordinary launch uses the original default.
+
+<a id="a44"></a>
+
+## Set up a YOLO group with shared controls
+
+[Play 19 s GIF](../media/walkthroughs/a44.gif) · [Full-size still](../media/walkthroughs/a44.png)
+
+Run `gosync --setup` on a fresh profile. Use a long, unique password. Everyone who knows it can join on the LAN and manage receiving settings on every member.
+
+[![Set up a YOLO group with shared controls](../media/walkthroughs/a44.png)](../media/walkthroughs/a44.gif)
+
+1. **2** · Choose Cascade for independent copies on several computers.
+2. **↓ × 3** · Highlight YOLO to share inbox and receiving controls.
+3. **Space** · Select YOLO. This computer will send and receive.
+4. **↓ Space** · Open the masked password field.
+5. **Paste** · Enter the password you will use on the other computers.
+6. **Enter** · Keep the password in this draft.
+7. **Enter** · Check who can browse folders and change this inbox.
+8. **a** · Start this peer. The terminal can now close.
+
+The first computer is ready. On a fresh second computer, run `gosync --yolo` and enter the same password. Existing profiles can save a separate YOLO setup and choose whether to switch.
+
+<a id="a45"></a>
+
+## Join a YOLO group from the terminal
+
+[Play 12 s GIF](../media/walkthroughs/a45.gif) · [Full-size still](../media/walkthroughs/a45.png)
+
+Desktop is already using YOLO. On Atlas, start with a fresh profile on the same trusted LAN. A regular Named LAN with the same password remains separate.
+
+[![Join a YOLO group from the terminal](../media/walkthroughs/a45.png)](../media/walkthroughs/a45.gif)
+
+1. **Type** · On the next computer, start YOLO.
+
+   ```sh
+   gosync --yolo
+   ```
+
+2. **Enter** · Read what the group can change on this computer.
+3. **Password** · Enter the same password privately. GoSync finds Desktop.
+4. **Ctrl+P** · Open Peers and check Desktop’s device ID.
+5. **s** · Open its settings without an individual grant.
+
+Both computers can send, receive and manage each other’s inbox. For a background-only start, use `gosync --service --yolo`. Keep the password out of the command line.
