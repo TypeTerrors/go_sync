@@ -324,6 +324,16 @@ func (a *App) peerAction(ctx context.Context, action, job, device string) error 
 		return fmt.Errorf("start this peer first: %w", err)
 	}
 	switch action {
+	case "peer-settings":
+		// A stale window may outlive the peer or a profile switch.
+		if p.LAN == "yolo" && !p.LocalOnly && !p.Insecure {
+			for _, receiver := range p.Downloads.Peers {
+				if receiver.ID == device && receiver.Online && receiver.Role != peerprofile.Interactive {
+					return a.native.OpenDownloads(ctx, cfg.StateDir, cfg.Profile, "", device)
+				}
+			}
+		}
+		return errors.New("this YOLO receiver is no longer available")
 	case "search":
 		return a.native.OpenDownloads(ctx, cfg.StateDir, cfg.Profile, job, device)
 	case "downloads-folder":

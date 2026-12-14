@@ -17,6 +17,8 @@ Run the automated setup and delivery checks separately.
 ```sh
 python3 -m unittest discover -s integration -p test_setup_wizard.py
 python3 integration/setup_wizard.py "$CLI" --loopback
+python3 integration/peer_yolo.py "$CLI"
+python3 integration/peer_settings.py "$CLI"
 python3 integration/selected_receivers.py "$CLI" --loopback
 python3 integration/peer_routes.py "$CLI" --loopback
 ```
@@ -26,6 +28,10 @@ These checks drive the wizard in pseudo-terminals with temporary homes. Review t
 The standalone test also opens a second Solo profile once, makes it the default from **p Saved profiles**, checks precedence over a legacy workspace and verifies that a manual stop requires a separate restart confirmation. On an isolated LAN, use [the switch walkthrough](../walkthroughs/startup.md#a41) to repeat the in-app Solo to Cascade transition and confirm **Automatic · mDNS** in Connection details after relaunch.
 
 The invited loopback pair tests **Ask before receiving**. The receiver must wait with zero verified bytes until approval. The peers must then verify both copies from one HTTP request and report the receiver’s signed receipt. Folder Sync must reject a populated join folder, accept an empty one and propagate edits, a rename and deletion.
+
+The Mac YOLO check saves a **second** profile at 72 × 20 and 98 × 28. Confirm the password stays masked, **Esc** keeps the old default, and neither draft starts a service. Applying a first profile starts a service immediately. Use only the [isolated group procedure](../LAN_TESTING.md#yolo-receiving-controls) for that test. The settings check exercises individual grants on a private loopback pair.
+
+Run `sh scripts/test-macos-windows.sh` to check the native receiver action. During an isolated hardware trial, double-click a live YOLO receiver in **Activity → Peers**. Check the selected device ID in Terminal and repeat [the inbox walkthrough](../walkthroughs/receiving.md#d52). A historical or offline row must never launch a settings editor.
 
 The Solo check interrupts a local HTTP download at 3 MiB with **Ctrl+C → Quit and resume later**. On reopening GoSync, it checks the paused job, resumes in Transfers and checks the requested offset and final SHA-256 after exit.
 

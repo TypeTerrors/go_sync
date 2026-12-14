@@ -86,6 +86,8 @@ func (m model) connectionLabel() string {
 		return "Open LAN"
 	case m.host.LAN == "named" || m.snap.LAN == "named":
 		return "Named LAN"
+	case m.host.LAN == "yolo" || m.snap.LAN == "yolo":
+		return YOLO + " · shared controls"
 	case m.hostError != nil:
 		return "Unavailable"
 	case m.host.PID == 0:
@@ -196,7 +198,7 @@ func (m model) connectionView(body []string) string {
 	} {
 		body[2+i] = dim(pad("  "+row[0], 18)) + clean(row[1], w-20)
 	}
-	if p.LAN == "named" && p.LANInterface != "" {
+	if (p.LAN == "named" || p.LAN == "yolo") && p.LANInterface != "" {
 		body[8] = dim(pad("  Interface", 18)) + clean(p.LANInterface+" · "+p.LANAddress, w-20)
 	} else if !p.LocalOnly && p.LAN == "" && p.Group != "" {
 		body[8] = dim(pad("  Trust group", 18)) + clean(p.Group, w-20)
@@ -223,6 +225,10 @@ func (m model) connectionView(body []string) string {
 		body[13] = dim("  Set a shared phrase at startup to limit who can join.")
 	case p.LAN == "named":
 		body[12] = dim("  Only peers with the same shared phrase can join.")
+	case p.LAN == "yolo":
+		body[12] = hot("  Everyone with the YOLO password can browse folder names,")
+		body[13] = hot("  change your inbox and change how you receive files.")
+		body[14] = dim("  Ctrl+P → s opens the selected computer’s settings.")
 	default:
 		body[12] = dim("  Peers must belong to the same trust group.")
 	}

@@ -30,6 +30,15 @@ func TestTransferArgumentsKeepUnusualPathsAsArguments(t *testing.T) {
 	if !reflect.DeepEqual(args, want) {
 		t.Fatalf("argv changed: %q", args)
 	}
+	peer := strings.Repeat("a", 32)
+	args, err = downloadArguments(binary, state, root, "", peer)
+	if err != nil || !reflect.DeepEqual(args, []string{binary, "downloads", "--profile", root, "--peer-settings", peer}) {
+		t.Fatalf("receiver argv changed: %q, %v", args, err)
+	}
+	args, err = downloadArguments(binary, state, "", "job", peer)
+	if err != nil || !reflect.DeepEqual(args, []string{binary, "downloads", "--state-dir", state, "--job", "job", "--device", peer}) {
+		t.Fatalf("job argv changed: %q, %v", args, err)
+	}
 	for _, bad := range []string{"", "relative", "/line\nbreak", "/nul\x00"} {
 		if _, err = transferArguments(binary, bad, false); err == nil {
 			t.Fatalf("accepted invalid state %q", bad)

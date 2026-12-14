@@ -85,7 +85,11 @@ func check(_ path: String, media: Bool, expected: [String: Entry]) {
     expect("!document.querySelector('nav a[hidden]')")
     let native = articles.filter { $0.hasSuffix("-macos") }
     let setup = ["a08", "a09", "a10", "a11", "a22", "a36", "a37", "a38", "a39", "a40"]
-    let visits = native + setup + ["a13", "d44", "d47"]
+    let yolo = ["a44", "a45", "d52", "d53"]
+    for key in yolo {
+        expect("document.querySelector('nav details:nth-child(2) a[href=\"#\(key)\"]') !== null")
+    }
+    let visits = native + setup + yolo + ["a13", "d44", "d47"]
     for key in visits {
         follow(key)
         if media {
@@ -95,14 +99,15 @@ func check(_ path: String, media: Bool, expected: [String: Entry]) {
     }
     window.setContentSize(NSSize(width: 390, height: 820))
     expect("innerWidth <= 400 && !document.getElementById('browse').open")
-    for key in ["a13", "e03-macos", "e08-macos", "e46-macos"] {
+    let phone = yolo + ["a13", "e03-macos", "e08-macos", "e46-macos"]
+    for key in phone {
         follow(key)
         if media { play(key) }
     }
     _ = js("history.back()")
     expect("location.hash === '#e08-macos' && !document.getElementById('e08-macos').hidden")
     expect("performance.getEntriesByType('resource').every(e => e.name.startsWith('file:') || e.name.startsWith('data:'))")
-    let playback = media ? ", \(visits.count + 4) GIF start/stop checks" : ""
+    let playback = media ? ", \(visits.count + phone.count) GIF start/stop checks" : ""
     print("PASS \(file.lastPathComponent) — \(articles.count) guides, \(native.count) Mac variants, search and history, two widths\(playback)")
 }
 

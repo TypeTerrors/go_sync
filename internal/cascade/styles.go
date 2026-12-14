@@ -157,6 +157,8 @@ func (m model) header(numbered bool) string {
 		mode := "Open LAN"
 		if m.snap.LAN == "named" {
 			mode = "Named LAN"
+		} else if m.snap.LAN == "yolo" {
+			mode = YOLO
 		}
 		online = mode + " · " + quantity(count, "peer")
 	}

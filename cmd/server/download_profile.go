@@ -170,7 +170,7 @@ func (p downloadProfile) run(o downloadOptions) error {
 	return runHost(cfg, "", o.port, srv, cli, downloadHost, o.name, &o)
 }
 
-func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []string, networkKey []byte, temporary bool) error {
+func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []string, networkKey []byte, temporary, yolo bool) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -193,7 +193,11 @@ func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []
 		cmd.Env = append(cmd.Env, "GOSYNC_HOST_OWNER=detached")
 	}
 	if len(networkKey) > 0 {
-		cmd.Env = append(cmd.Env, "GOSYNC_LAN_KEY_STDIN=1")
+		tag := "1"
+		if yolo {
+			tag = "yolo"
+		}
+		cmd.Env = append(cmd.Env, "GOSYNC_LAN_KEY_STDIN="+tag)
 		cmd.Stdin = bytes.NewReader(networkKey)
 	}
 	cmd.Stdout, cmd.Stderr = out, out

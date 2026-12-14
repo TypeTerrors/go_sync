@@ -64,6 +64,10 @@ func (m model) noPeers(body []string) {
 		body[5] = dim("  For a second copy, run this on another computer on your trusted LAN")
 		body[7] = strong(mint, "    gosync --service")
 		body[9] = dim("  GoSync finds it automatically. Leave this window open.")
+	case m.snap.LAN == "yolo" || m.host.LAN == "yolo":
+		body[5] = dim("  Run this on another computer and enter the same YOLO password")
+		body[7] = strong(mint, "    gosync --yolo")
+		body[9] = dim("  Each member can change the others’ inbox and receiving mode.")
 	case m.snap.LAN == "named" || m.host.LAN == "named":
 		body[5] = dim("  On another computer, run this and enter the same network phrase")
 		body[7] = strong(mint, "    gosync --service --network -")
@@ -142,6 +146,8 @@ func (m model) peersView(body []string) string {
 		body[n-2] = strong(mint, fmt.Sprintf("  Saved   ·   %s  →  %s", clean(p.Name, 20), clean(folder, w-41)))
 	case m.downloadOverlay():
 		body[n-2] = dim("  Return to Downloads to finish the open action first.")
+	case (m.snap.LAN == "yolo" || m.host.LAN == "yolo") && p.Online && p.Mode != "" && p.Role != peerprofile.Interactive:
+		body[n-2] = dim("  YOLO   ·   Press s to change this peer’s inbox or receiving mode.")
 	case whyDefault(p) != "":
 		body[n-2] = dim("  " + whyDefault(p))
 	default:

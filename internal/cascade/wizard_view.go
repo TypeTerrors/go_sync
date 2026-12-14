@@ -25,6 +25,8 @@ func (f field) answer(compact bool) string {
 			return "Everyone on my LAN (automatic)"
 		case NamedLAN:
 			return "Computers with a shared password"
+		case YOLO:
+			return "YOLO · password + peer controls"
 		case CreateGroup:
 			if compact {
 				return "Private invitations (advanced)"
@@ -138,6 +140,10 @@ func (w *wizard) summary() []string {
 		switch p.Trust {
 		case NamedLAN:
 			add("Named LAN accepts anyone with this shared password. Keep it secret.")
+		case YOLO:
+			add(hot("Everyone with the YOLO password can browse folder names,"))
+			add(hot("create or select an inbox, edit labels and change receiving mode."))
+			add("Use a unique password. Each member gets the same controls.")
 		case CreateGroup, JoinGroup:
 			add("Only devices with an identity issued by this group can join.")
 		}
@@ -197,8 +203,8 @@ func (f field) line(p *SetupPlan, focused bool, width int) string {
 	return selectLine(mark+pad(f.name, 12)+clean(value, width-14), focused, width)
 }
 
-// The smallest Cascade form needs one introduction, two questions and
-// up to nine rows (including both invitation fields) in twelve lines.
+// Keep both questions and every answer visible at 72 × 20, even when
+// joining an invitation group. Spend only the remaining space on headings.
 func (w *wizard) form(rows []field, width, height int) []string {
 	descriptions := [...]string{
 		"Use this computer only. Download a file and keep it here.",
@@ -207,20 +213,23 @@ func (w *wizard) form(rows []field, width, height int) []string {
 	}
 	cascade := w.plan().Preset == Cascade
 	var lines []string
-	if height >= 14 {
+	spare := height - len(rows) - 2
+	if height >= 14 && (!cascade || spare >= 3) {
 		lines = append(lines, "")
 	}
-	if !cascade || height >= 14 {
+	if !cascade || height >= 14 && spare >= 3 {
 		lines = append(lines, strong(text, presetNames[w.tab]))
 	}
-	lines = append(lines, strings.Split(ansi.Wordwrap(descriptions[w.tab], width-1, ""), "\n")...)
+	if !cascade || spare > 0 {
+		lines = append(lines, strings.Split(ansi.Wordwrap(descriptions[w.tab], width-1, ""), "\n")...)
+	}
 	if !cascade {
 		lines = append(lines, "")
 	}
 	spread := !cascade && height-len(lines) >= 2*len(rows)
 	for i, f := range rows {
 		first := f.choice() && (i == 0 || rows[i-1].name != f.name)
-		if (spread && i > 0) || (cascade && height >= 17 && (first || f.name == "Save to")) {
+		if (spread && i > 0) || (cascade && height >= 17 && spare >= 6 && (first || f.name == "Save to")) {
 			lines = append(lines, "")
 		}
 		if first {
@@ -256,6 +265,8 @@ func (w *wizard) View() string {
 		apply := "Apply"
 		if w.plan().Trust == OpenLAN {
 			apply = "Apply Open LAN"
+		} else if w.plan().Trust == YOLO {
+			apply = "Apply YOLO"
 		}
 		l[height-1] = hints("  a", apply, "Esc", "Back", "q", "Cancel")
 

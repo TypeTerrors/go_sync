@@ -300,7 +300,7 @@ def receiver(lab):
             "Select it. Only computers with the same password can join.",
             "● Computers with a shared password",
         )
-        c.press("↓ × 2", "Highlight Password.", "› Password", input="\x1b[B" * 2)
+        c.press("↓ × 3", "Highlight Password.", "› Password", input="\x1b[B" * 3)
         c.press("Space", "Open the masked input.", "Shared password")
         c.press(
             "Paste",

@@ -131,6 +131,22 @@ func TestPeerReceiversDoNotRerouteBlockedJob(t *testing.T) {
 	}
 }
 
+func TestYOLOSettingsHintRequiresLiveService(t *testing.T) {
+	m := reference(t)
+	m.page, m.snap.LAN, m.snap.Jobs = pagePeers, "yolo", nil
+	for _, peer := range []dm.Peer{
+		{ID: "offline", Role: peerprofile.Service, Mode: "automatic"},
+		{ID: "relayed", Online: true, Role: peerprofile.Service},
+		{ID: "temporary", Online: true, Role: peerprofile.Interactive, Mode: "off"},
+		{ID: "available", Online: true, Role: peerprofile.Service, Mode: "off"},
+	} {
+		m.snap.Peers = []dm.Peer{peer}
+		if strings.Contains(ansi.Strip(m.View()), "Press s to change") != (peer.ID == "available") {
+			t.Fatal(peer.ID, m.View())
+		}
+	}
+}
+
 func TestPeersOnlyOfferSupportedFolders(t *testing.T) {
 	m := reference(t)
 	m.page = pagePeers

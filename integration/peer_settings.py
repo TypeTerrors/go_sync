@@ -88,6 +88,7 @@ def exercise(binary):
             ui.wait("Search or paste")
             peers(ui, rid)
             ui.wait("access refused")
+            assert "peer admin list" in ui.text() and "Cascade → YOLO" in ui.text()
             admin(lab, "Mini", "grant", aid, "--read-only")
             key(ui, "r", "Read only")
             assert "Series" not in ui.text() and "Work" not in ui.text()

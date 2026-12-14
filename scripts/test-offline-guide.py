@@ -69,7 +69,10 @@ def test(page, screenshots):
         "f96": "Back up a project and test recovery",
     }
     first = [key for key in goals if key in articles]
-    setup = [key for key in ("a36", "a40", "a31", "d43", "d44", "d41", "d42", "d45", "d47", "a37", "a38", "a30", "a06") if key in articles]
+    setup = [key for key in (
+        "a36", "a06", "a23", "a40", "a44", "a45", "d52", "d53", "a31",
+        "d43", "d44", "d41", "d42", "d45", "d47", "a37", "a38", "a30",
+    ) if key in articles]
     assert js("document.querySelector('nav summary').textContent") == "Start here"
     assert first == js("Array.from(document.querySelectorAll('nav details:first-child a'), a => a.hash.slice(1))")
     if setup:
@@ -104,7 +107,7 @@ def test(page, screenshots):
         js(f"(location.hash='{key}',true)")
         expect(f"!document.getElementById('{key}').hidden")
         expect(f"document.querySelector('nav details[open] a[aria-current]').hash === '#{key}'")
-        if key in {"a36", "d44", "d47"}:
+        if key in {"a36", "a44", "a45", "d44", "d47", "d52", "d53"}:
             expect("document.documentElement.scrollWidth <= innerWidth")
             if media:
                 play(key)

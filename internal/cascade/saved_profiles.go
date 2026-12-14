@@ -19,6 +19,9 @@ func (p SavedProfile) role() string {
 	if p.Preset == Solo {
 		return "Local downloads only"
 	}
+	if p.Receive == "off" {
+		return "Receiving off · service running"
+	}
 	return (field{name: behavior, value: p.Receive}).answer(false)
 }
 
@@ -91,6 +94,9 @@ func (w *wizard) profilesView(l []string) string {
 			l[12] = hot("  Open LAN   ·   Trust everyone on every connected network.")
 			l[13] = "  Any reachable GoSync service can get your downloads."
 			l[14] = "  " + openLANNotice(p.Receive)
+		} else if p.Trust == YOLO {
+			l[12] = hot("  YOLO   ·   Everyone with the password can browse folder names,")
+			l[13] = hot("  change the inbox and change receiving mode on this computer.")
 		} else if p.Trust == NamedLAN {
 			l[12] = "  Only computers with the shared password can join."
 		}

@@ -398,7 +398,7 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
 - (void)openTransferAtRow:(NSInteger)row {
     if (![self.data[@"fresh"] boolValue] || row < 0 || row >= self.rows.count) return;
     NSString *action = GSString(self.rows[row], @"action");
-    if ([action hasPrefix:@"download:"] || [action hasPrefix:@"session:"]) GSDispatchWindowAction(action.UTF8String);
+    if ([action hasPrefix:@"download:"] || [action hasPrefix:@"session:"] || [action hasPrefix:@"peer-settings:"]) GSDispatchWindowAction(action.UTF8String);
 }
 - (void)openDownload:(id)sender {
     [self openTransferAtRow:_table.clickedRow];
@@ -472,6 +472,9 @@ static void GSSetPath(NSPathControl *control, NSString *path) {
     else if (!fresh && !historical) empty = @"Start GoSync to see live activity.";
     GSSetText(_empty,empty);
     NSString *footnote = @"Locally idle does not mean every peer has finished syncing.";
+    if (_tabs.selectedSegment == 0 && fresh && [data[@"canManagePeer"] boolValue]) {
+        footnote = @"Double-click an online YOLO peer to open its receiving settings in Terminal.";
+    }
     if (_tabs.selectedSegment == 1 && fresh) {
         footnote = @"Double-click a download or folder transfer to open it in the terminal.";
         NSInteger sending = [data[@"uploads"] isKindOfClass:NSNumber.class] ? [data[@"uploads"] integerValue] : 0;

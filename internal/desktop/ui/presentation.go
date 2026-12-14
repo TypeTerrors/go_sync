@@ -89,6 +89,8 @@ func (a *App) dashboardData(path string, m status.Model, cfg configfile.Descript
 			security = "Open LAN · TLS"
 		} else if p.LAN == "named" {
 			security = "Named LAN · TLS"
+		} else if p.LAN == "yolo" {
+			security = "YOLO · shared controls · TLS"
 		} else {
 			security = "Mutual TLS"
 		}

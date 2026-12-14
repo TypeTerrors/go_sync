@@ -36,7 +36,7 @@ func TestSetupWizardPreview(t *testing.T) {
 		}{
 			{"1", []string{"Use this computer only", "Save to", "Download link", "Guide.pdf", "This computer", "One local copy"}},
 			{"2", []string{"This computer", "Laptop", "Desktop PC", "Each computer keeps a copy.", "Guide.pdf",
-				"Who can participate?", "● Everyone on my LAN (automatic)", "○ Computers with a shared password", "(advanced)",
+				"Who can participate?", "● Everyone on my LAN (automatic)", "○ Computers with a shared password", "(advanced)", "○ YOLO · password + peer controls",
 				"How should this computer behave?", "● Send and receive automatically", "○ Send only", "○ Ask before receiving"}},
 			{"3", []string{"Folder ID", "Deletions sync too", "Sync folder", "Create a group", "Another computer", "Both ways"}},
 		} {
@@ -87,8 +87,8 @@ func TestWizardCascadeReviewAndRoles(t *testing.T) {
 		mode, label, notice string
 	}{
 		{0, "automatic", "Send and receive automatically", "automatically accept files"},
-		{4, "", "Send only", "skips incoming jobs"},
-		{5, "manual", "Ask before receiving", "You approve each job"},
+		{5, "", "Send only", "skips incoming jobs"},
+		{6, "manual", "Ask before receiving", "You approve each job"},
 	} {
 		t.Run(tc.label, func(t *testing.T) {
 			calls := 0
@@ -152,11 +152,11 @@ func TestWizardCascadeSwitchGroups(t *testing.T) {
 	if w.review || w.plan().Trust != NamedLAN || w.plan().Receive != "manual" {
 		t.Fatal("Enter on a new answer must select it before review")
 	}
-	send("down", "down", " ", "synthetic-password", "enter", "3", "2", "enter")
+	send("down", "down", "down", " ", "synthetic-password", "enter", "3", "2", "enter")
 	if !w.review || w.plan().Trust != NamedLAN || strings.Contains(w.View(), "synthetic-password") {
 		t.Fatal("lost private selection or revealed password after comparing presets")
 	}
-	send("esc", "down", " ", "down", " ")
+	send("esc", "down", " ", "down", "down", " ")
 	if w.plan().Trust != JoinGroup || w.plan().Phrase != "" || w.plan().Receive != "manual" {
 		t.Fatal("stale secret or role change")
 	}
@@ -200,7 +200,7 @@ func TestSetupWizardApplyBoundary(t *testing.T) {
 		return SetupResult{Selection: peerprofile.Selection{Profile: "/example/profile"}}, nil
 	}}
 	w := newWizard(t.Context(), opts, false)
-	for _, key := range []string{"2", "down", " ", "down", "down", " ", "synthetic-input", "enter", "enter", "enter", "esc", "1", "2", "enter"} {
+	for _, key := range []string{"2", "down", " ", "down", "down", "down", " ", "synthetic-input", "enter", "enter", "enter", "esc", "1", "2", "enter"} {
 		wizardKey(w, key)
 		if strings.Contains(w.View(), "synthetic-input") {
 			t.Fatal("secret visible")

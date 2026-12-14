@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/autolan"
 	"github.com/TypeTerrors/go_sync/internal/control"
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
@@ -22,12 +23,13 @@ import (
 const peerUsage = `gosync                       Send only, attach to a service or run a saved sync workspace
 gosync --service             Start or reuse a persistent download peer
 gosync --service --foreground  Run under Docker or a supervisor
+gosync --yolo                Send, receive and share receiving controls with a password group
 gosync --tray                Open native controls for a persistent peer
 gosync --status [--json]     Inspect the selected peer without starting it
 
 gosync --mode=terminal       Open search and transfers on this peer
 gosync --mode=terminal --network -    Set the shared LAN phrase privately
-    [--lan-interface NAME]            Use one interface for Named LAN discovery and transfers
+    [--lan-interface NAME]            Use one interface for Named LAN or YOLO
 gosync peer interfaces               List eligible interfaces without starting a peer
 gosync peer admin --help             Manage local grants for private receivers
 gosync --setup               Choose Solo, Cascade or Folder Sync in the terminal
@@ -173,7 +175,7 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 		return err
 	}
 	for k, v := range saved {
-		if flags.Lookup(k) == nil || k == "profile" || k == "network" || k == "foreground" || k == "json" || k == "state-dir" || k == "config" {
+		if flags.Lookup(k) == nil || k == "profile" || k == "network" || k == "yolo" || k == "foreground" || k == "json" || k == "state-dir" || k == "config" {
 			return fmt.Errorf("unknown saved peer option %q", k)
 		}
 		if !explicit[k] {
@@ -184,7 +186,7 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 	}
 	o.prefs = map[string]string{}
 	flags.Visit(func(f *flag.Flag) {
-		if f.Name != "profile" && f.Name != "network" && f.Name != "json" && f.Name != "foreground" {
+		if f.Name != "profile" && f.Name != "network" && f.Name != "yolo" && f.Name != "json" && f.Name != "foreground" {
 			o.prefs[f.Name] = f.Value.String()
 		}
 	})
@@ -201,6 +203,9 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 // Save only after obtaining exclusive state ownership and opening the host.
 // A second launcher or failed command must not overwrite the running settings.
 func (o downloadOptions) saveOptions() error {
+	if o.yolo {
+		o.prefs["receive-mode"] = o.mode
+	}
 	if _, ok := o.prefs["incoming-folder"]; ok {
 		o.prefs["incoming-folder"] = o.incoming
 	}
@@ -246,7 +251,7 @@ func (o *downloadOptions) resolve(ctx context.Context) error {
 			return err
 		}
 		var s peerprofile.Selection
-		if o.action == "" && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
+		if o.action == "" && o.peerSettingsID == "" && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
 			s, err = pickStartup(ctx, dir)
 		} else {
 			s, err = peerprofile.Resolve(dir)
@@ -359,7 +364,7 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 		}
 		defer lock.Close()
 	}
-	if o.state == "" && o.action != "stop" && o.action != "list" {
+	if o.state == "" && o.action != "stop" && o.action != "list" && o.peerSettingsID == "" {
 		acquire := peerprofile.Lock
 		if o.selecting != nil {
 			acquire = peerprofile.LockExisting
@@ -384,7 +389,7 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 		} else if err == nil && s.Downloads.Device.ID == "" {
 			err = errors.New("downloads are unavailable on this host, inspect its logs")
 		}
-	} else if err == nil && o.action == "list" {
+	} else if err == nil && (o.action == "list" || o.peerSettingsID != "") {
 		// Inspection must never turn a closed send-only laptop into a receiver.
 		// A peer can also disappear between a script's status and list calls.
 		err = errors.New("no peer is running, open GoSync or start its service before listing")
@@ -472,10 +477,12 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	if err != nil {
 		return err
 	}
+	saved, err := o.profile.networkSettings()
+	if err != nil {
+		return err
+	}
 	if len(o.networkKey) > 0 {
-		if saved, err := o.profile.networkSettings(); err != nil {
-			return err
-		} else if saved != nil && saved.Mode == "named" {
+		if saved != nil && (o.yolo || passwordLAN(saved.Mode)) {
 			if err = o.checkSavedNetwork(); err != nil {
 				return err
 			}
@@ -502,8 +509,9 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	if o.link != nil {
 		o.hostFlags = append(o.hostFlags, "--lan-interface="+o.link.Name())
 	}
-	temporary := o.action == "" && (!o.preferService || o.selecting != nil)
-	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, temporary); err != nil {
+	yolo := o.yolo || saved != nil && saved.Mode == autolan.YOLO
+	temporary := o.action == "" && (!(o.preferService || yolo) || o.selecting != nil)
+	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, temporary, yolo); err != nil {
 		return err
 	}
 	status, err := o.probe(ctx, c)

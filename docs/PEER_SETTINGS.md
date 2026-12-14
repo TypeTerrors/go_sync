@@ -4,9 +4,50 @@
 
 Use this when you want to change how another computer receives files. For ordinary downloads, skip this step. **Ctrl+P** then **→** saves a preferred folder on your own device. **Ctrl+P** then **s** opens **Settings** on the highlighted receiver.
 
-For example, Mini’s owner wants Atlas to switch Mini between automatic receiving and approval. Atlas needs one grant from Mini. Neither sending a file, sharing a network phrase, nor receiving an invitation creates a settings grant.
+Choose [YOLO](#yolo) if every computer in the group should manage every other member. For narrower access, use a regular password or invitation group and [give one device a permission](#give-atlas-one-permission).
+
+## YOLO
+
+Suppose you have a laptop, a desktop and an always-on computer. You want to send and receive on all three and change the desktop’s inbox from the laptop. A fourth computer can join later with the same password and get the same controls in both directions.
+
+### Join with one password
+
+1. On each fresh computer on the same trusted LAN, [run `gosync --yolo`](walkthroughs/startup.md#a45). Enter the same long, unique password privately at each prompt. For a background-only start, run `gosync --service --yolo`. To restrict discovery and peer traffic on a computer with several adapters, add [`--lan-interface NAME`](DOWNLOADS.md#keep-a-private-group-on-one-interface).
+2. If you already use another profile, [open `gosync --setup`](walkthroughs/startup.md#a44). Select **2 Cascade → YOLO · password + peer controls** with **Space**. Press **↓** then **Space** for **Password**. Enter the password, press **Enter** to keep it and **Enter** to review. Press **a** to save a separate profile, then choose whether to switch. The CLI also accepts `gosync --yolo --profile NEW_DIR` for a new, separate directory.
+3. Open **Ctrl+P**. Check the device names and IDs. A regular **Computers with a shared password** group has separate membership even if the password matches. Every device must choose YOLO. There is no invitation or grant step.
+
+The first setup starts a service immediately. Closing the terminal leaves it running. On the saved profile, `gosync` reopens the terminal without prompting again. To restart a manually stopped service, use `gosync --service` on that profile. **Protect the profile like the password.** GoSync saves a derived group key in `group/lan.json`. Anyone with that key or password can join and change the settings below.
+
+### Choose or create an inbox
+
+On the laptop, press **Ctrl+P**, highlight the desktop and press **s**. In the desktop app, double-click an online YOLO receiver in **Activity → Peers** to open the same controls in Terminal. Check the receiver ID and select **Default inbox**.
+
+| Task | Keys |
+| --- | --- |
+| Browse the other computer | **↑↓** move, **Enter** or **→** opens, **←** or **Backspace** goes up, **PgUp/PgDn** changes pages. |
+| [Choose an existing folder](walkthroughs/receiving.md#d52) | Open the folder and press **u** to review it. |
+| [Create a new folder](walkthroughs/receiving.md#d53) | Open its parent, press **n**, enter one folder name and press **Enter**. |
+| Confirm or cancel | Compare the full paths, scroll if needed, then press **a** to apply or **Esc** to go back. Wait for **Applied** on the intended receiver. |
+
+The desktop uses its new default for future local downloads and incoming copies from **all** senders that use the inbox. Existing files and active jobs stay in place. To change only where your laptop sends files, press **Ctrl+P**, highlight the desktop and press **→** to choose an approved destination.
+
+### What the group can change
+
+- **Receiving mode** can be automatic, manual or off. Off skips new offers. Other members can turn receiving back on.
+- **Default inbox** shows eligible folders under the receiver’s home, mounted storage and configured download locations. Members see folder names, paths and available space. They can choose a suitable writable folder, create one new inbox directory or select a locally approved alternative.
+- **Destination labels** on locally configured destinations can be renamed. The underlying directory stays in place. Sender-specific access still requires a separate owner grant. Service-managed mappings stay under local control.
+
+The picker omits files, hidden folders, symbolic links, private GoSync state and protected locations. It cannot read file contents, delete existing files, run commands or change passwords, startup, network settings or system permissions. The receiver rechecks the folder and settings when you apply. If someone else made a change, refresh and review again.
+
+### Leave a YOLO group
+
+Stop the YOLO peer with `gosync peer stop` on the selected profile, or use `gosync peer stop --profile DIR` for a specific one. [Choose a different profile](SETUP.md#existing-profiles-and-recovery) before launching again. Changing the default alone can leave the old service running. Check `gosync --status --profile DIR`.
+
+`gosync peer admin list` shows shared group access. Revoking a device grant cannot remove password-based access. To exclude a former member, stop the old services and create separate YOLO profiles with a new password on the remaining computers. Keep the old profiles stopped. Use individual grants below if you need to revoke one device independently.
 
 ## Give Atlas one permission
+
+For example, Mini’s owner wants Atlas to switch Mini between automatic receiving and approval. In a regular Named LAN or invitation group, Atlas needs one grant from Mini. Sending a file or joining that group grants no settings access.
 
 1. Connect the two devices directly using a [private Cascade group](SETUP.md#cascade). Mini must be a running standalone receiving service. Atlas can be a send-only terminal or a service. Use matching builds. Open LAN, Solo, relay-only paths and managed Folder Sync hosts cannot serve these remote edits.
 2. On Atlas, run `gosync --status --json` and find `downloads.device.id`. Compare all 32 hexadecimal characters with the highlighted device ID in Mini’s **Peers** screen. Verify the receiver ID in the other direction too. A device name or abbreviated ID is insufficient.
@@ -66,7 +107,7 @@ gosync peer admin grant "$ADMIN" --mode --inbox "$BOX" \
   --rename "$DEST" --access "$DEST=$SENDER"
 ```
 
-Repeat `--rename` and `--access` only for additional approved entries. Atlas cannot grant itself folder access, add remote paths, browse storage, create another administrator, run commands, or change identities, credentials, trust, network or startup settings. The settings protocol returns approved labels, opaque IDs and delegated permissions. Local filesystem paths stay on the receiver. The separate delivery menu retains its optional owner-controlled folder hint.
+Repeat `--rename` and `--access` only for additional approved entries. With individual grants alone, Atlas cannot grant itself folder access, add remote paths, browse storage, create another administrator, run commands, or change identities, credentials, trust, network or startup settings. The settings protocol returns approved labels, opaque IDs and delegated permissions. Local filesystem paths stay on the receiver. The separate delivery menu retains its optional owner-controlled folder hint.
 
 Container or service configuration owns folders declared through `GOSYNC_DESTINATIONS`. Change those mappings and grants on the host. A settings grant cannot override them. For Docker, run local owner commands inside the receiving container against the mounted profile. Keep the same private identity and profile when recreating it.
 
@@ -76,7 +117,7 @@ Container or service configuration owns folders declared through `GOSYNC_DESTINA
 | --- | --- |
 | **Applied on Mini** | The receiver authenticated the change and returned the updated value and a new revision. |
 | **Settings changed** | Another edit or a restart invalidated this draft. Press **r**, inspect the latest state and [review again](walkthroughs/receiving.md#d51). |
-| **Access refused** | Have the owner check the exact receiver, administrator ID and grant. Send permission alone is insufficient. |
+| **Access refused** | Check the exact receiver and group. Use YOLO on both computers or have the owner check the administrator ID and grant. |
 | **Rejected** or **Unavailable** | Check the local directory, permissions, sender or label. Restore a missing mount before selecting it. |
 | **Offline** | Reconnect the direct peer and press **r**. Edits are never queued for later delivery. |
 | **Result unknown** | A reply may have been lost after the write. Read the current value before deciding whether to retry. |
@@ -84,7 +125,7 @@ Container or service configuration owns folders declared through `GOSYNC_DESTINA
 
 ## Recover locally
 
-On Mini, revoke remote authority first. Restore only the settings you want to change. To pause new offers while checking the current policy, use
+For YOLO, [leave the group](#leave-a-yolo-group) first. For an individual grant on Mini, revoke remote authority and restore only the settings you want to change. To pause new offers while checking the current policy, use
 
 ```sh
 gosync peer admin revoke "$ADMIN"

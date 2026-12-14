@@ -77,7 +77,7 @@ def preview_and_solo(binary):
             assert "automatically accept files" in ui.text()
             no_peer(lab, name, ui)
             press(ui, ESC, "Who can participate?")
-            press(ui, DOWN * 5 + " \r", "You approve each job")
+            press(ui, DOWN * 6 + " \r", "You approve each job")
             no_peer(lab, name, ui)
             press(ui, ESC, "Ask before receiving")
             press(ui, "2" + DOWN + " \r", "Set a shared password")
@@ -208,7 +208,7 @@ def saved_command(screen, home):
 def named_draft(ui, phrase, *, sender):
     press(ui, "2", "Who can participate?")
     press(ui, DOWN + " ", "● Computers with a shared password")
-    press(ui, DOWN * 2 + " ", "Shared password")
+    press(ui, DOWN * 3 + " ", "Shared password")
     ui.send(phrase, 0.1)
     assert phrase.encode() not in ui.raw
     press(ui, "\r", "› Password")
@@ -484,11 +484,11 @@ def loopback_cascade(binary):
                 press(ui, "2", "Desktop PC")
                 press(ui, DOWN * 2 + " ", "Create a group")
                 if name == "Vault":
-                    press(ui, DOWN + " ", "Join a group")
+                    press(ui, DOWN * 2 + " ", "Join a group")
                     press(ui, DOWN + " ~/Invitation\r", "~/Invitation")
                     press(ui, DOWN * 3 + " ", "● Ask before receiving")
                 else:
-                    press(ui, DOWN * 3 + " ", "● Send only")
+                    press(ui, DOWN * 4 + " ", "● Send only")
                 press(ui, "\r", "Create a separate profile")
                 assert "Only devices with an identity" in ui.text()
                 press(ui, "a", "previous profile")

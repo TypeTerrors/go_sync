@@ -41,6 +41,14 @@ class OfflineTest(unittest.TestCase):
                         if anchor:
                             self.assertIn(anchor, anchors(target), f"{name} -> {link}")
 
+    def test_yolo_sharing_navigation(self):
+        for media in (True, False):
+            index = render(self.entries, media=media)
+            sharing = index.split("<summary>Set up sharing</summary>", 1)[1].split("</details>", 1)[0]
+            links = re.findall(r'<a href="#([^"]+)"', sharing)
+            start = links.index("a40")
+            self.assertEqual(links[start:start + 5], ["a40", "a44", "a45", "d52", "d53"])
+
     def test_safe_local_archive(self):
         entry = dict(self.entries["a01"], title="<script>hello</script>",
                      steps=[{"key": 'A & B', "text": '"Example"', "command": "if x < y"}])

@@ -1,0 +1,192 @@
+package cascade
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
+)
+
+type folderClient struct {
+	testClient
+	seen []dm.SettingsRequest
+}
+
+func (c *folderClient) PeerSettings(_ context.Context, q dm.SettingsRequest) (dm.PeerSettings, error) {
+	c.seen = append(c.seen, q)
+	out := dm.PeerSettings{Receiver: q.Peer, YOLO: true, Mode: "automatic", CanChangeMode: true,
+		Revision: "before", InboxPath: "/home/Studio/Downloads"}
+	switch {
+	case q.Browse != nil:
+		p := &dm.FolderPage{Path: q.Browse.Path, FreeBytes: -1}
+		out.Folder = p
+		switch p.Path {
+		case "":
+			p.Entries = []string{"/home/Studio", "/mnt"}
+		case "/home/Studio":
+			p.CreateToken = "parent"
+			p.Entries, p.Next = []string{"Art", "Books"}, "Books"
+			if q.Browse.After == p.Next {
+				p.Entries, p.Next = []string{"Work"}, ""
+			}
+		default:
+			p.SelectToken, p.CreateToken = "select", "child"
+		}
+	case q.Edit != nil:
+		out.Revision, out.InboxPath = "after", q.Edit.Value
+	}
+	return out, nil
+}
+
+func TestYOLOPeerFolders(t *testing.T) {
+	for _, size := range [][2]int{{72, 20}, {96, 28}} {
+		m := reference(t)
+		c := &folderClient{}
+		m.client, m.width, m.height = c, size[0], size[1]
+		m.snap.LAN = "yolo"
+		p := dm.Peer{ID: "desktop", Name: "Studio", Online: true}
+		receivingStep(&m, m.openPeerSettings(p)())
+		if !strings.Contains(ansi.Strip(m.View()), "YOLO") {
+			t.Fatal("group authority missing")
+		}
+		late := pressMenuKey(t, &m, tea.KeyDown, tea.KeyEnter)
+		pressMenuKey(t, &m, tea.KeyEsc)
+		receivingStep(&m, late())
+		if m.remote.browser != nil || m.remote.loading {
+			t.Fatal("late reply reopened the picker")
+		}
+		nav := func(k tea.KeyType, label string) {
+			t.Helper()
+			cmd := pressMenuKey(t, &m, k)
+			if cmd == nil {
+				t.Fatal("expected browser request", k)
+			}
+			receivingStep(&m, cmd())
+			if !strings.Contains(ansi.Strip(m.View()), label) {
+				t.Fatal("missing", label, m.View())
+			}
+		}
+		nav(tea.KeyEnter, "Starting places")
+		nav(tea.KeyRight, "Books/")
+		nav(tea.KeyPgDown, "Work/")
+		nav(tea.KeyPgUp, "Art/")
+		nav(tea.KeyPgDown, "Work/")
+		nav(tea.KeyEnter, "Use this folder")
+		nav(tea.KeyBackspace, "Work/")
+		nav(tea.KeyLeft, "Starting places")
+		nav(tea.KeyEnter, "Art/")
+		peerSettingRune(&m, "n")
+		peerSettingRune(&m, "../unsafe")
+		pressMenuKey(t, &m, tea.KeyEnter)
+		if m.remote.review || !strings.Contains(m.View(), "without slashes") {
+			t.Fatal("traversal reached review")
+		}
+		pressMenuKey(t, &m, tea.KeyCtrlU)
+		peerSettingRune(&m, "LaunchAgents")
+		pressMenuKey(t, &m, tea.KeyEnter)
+		if m.remote.review || !strings.Contains(m.View(), "unprotected") {
+			t.Fatal("protected name reached review")
+		}
+		pressMenuKey(t, &m, tea.KeyCtrlU)
+		peerSettingRune(&m, "Team  copies")
+		pressMenuKey(t, &m, tea.KeyEnter)
+		if !m.remote.review || !strings.Contains(m.View(), "/home/Studio/Team  copies") {
+			t.Fatal("review lost the exact name", m.View())
+		}
+		pressMenuKey(t, &m, tea.KeyEsc, tea.KeyEsc)
+		nav(tea.KeyEnter, "Use this folder")
+		peerSettingRune(&m, "u")
+		pressMenuKey(t, &m, tea.KeyEnter)
+		if !m.remote.review || m.remote.applying {
+			t.Fatal("review boundary ignored")
+		}
+		for _, request := range c.seen {
+			if request.Edit != nil || request.Browse != nil && request.Revision != "before" {
+				t.Fatal("browse changed the receiver or skipped a revision")
+			}
+		}
+		apply := peerSettingRune(&m, "a")
+		if apply == nil || peerSettingRune(&m, "a") != nil {
+			t.Fatal("expected a single write")
+		}
+		receivingStep(&m, apply())
+		q := c.seen[len(c.seen)-1]
+		if q.Edit.Kind != "folder" || q.Edit.ID != "select" || q.Edit.Value != "/home/Studio/Art" ||
+			q.Peer != p.ID || q.Revision != "before" || !strings.Contains(m.View(), "Applied on Studio") {
+			t.Fatal("incorrect folder confirmation", m.View())
+		}
+	}
+}
+
+func TestYOLOHiddenInboxAndUnavailableStorage(t *testing.T) {
+	m := reference(t)
+	m.width, m.height, m.page = 72, 20, pagePeerSettings
+	m.remote = peerSettingsPage{
+		peer: dm.Peer{ID: "studio", Name: "Studio"}, row: 1,
+		settings: dm.PeerSettings{YOLO: true, CanChangeMode: true, Revision: "one"},
+	}
+	if !strings.Contains(m.View(), "Path hidden by receiver") {
+		t.Fatal("missing current path was ambiguous", m.View())
+	}
+	m.remote.browser = &peerFolderBrowser{page: &dm.FolderPage{}, trail: []peerFolderPosition{{}}}
+	if !strings.Contains(m.View(), "No available locations") || peerSettingRune(&m, "u") != nil || m.remote.review {
+		t.Fatal("empty starting places allowed selection", m.View())
+	}
+	m.remote.browser.page = &dm.FolderPage{Path: "/home/Studio/Inbox", SelectToken: "token"}
+	peerSettingRune(&m, "u")
+	view := ansi.Strip(m.View())
+	if !strings.Contains(view, "Path hidden by receiver") || !strings.Contains(view, "/home/Studio/Inbox") {
+		t.Fatal("missing hidden path warning in review", view)
+	}
+}
+
+func TestYOLOLongPathsNeedFullReview(t *testing.T) {
+	m := reference(t)
+	m.width, m.height, m.page = 72, 20, pagePeerSettings
+	long := "/home/Studio/" + strings.Repeat("Pictures/長い名前/", 32) + "FINAL"
+	m.remote = peerSettingsPage{
+		peer: dm.Peer{ID: "studio", Name: "Studio"}, row: 1,
+		settings: dm.PeerSettings{YOLO: true, InboxPath: "/home/Studio/Inbox", Revision: "one"},
+		browser:  &peerFolderBrowser{page: &dm.FolderPage{Path: long, SelectToken: "token"}, trail: []peerFolderPosition{{}}},
+	}
+	peerSettingRune(&m, "u")
+	if peerSettingRune(&m, "a") != nil || !strings.Contains(m.View(), "Scroll to the end") {
+		t.Fatal("applied a clipped path")
+	}
+	_, end := m.folderReview()
+	for range end {
+		pressMenuKey(t, &m, tea.KeyDown)
+	}
+	if !strings.Contains(ansi.Strip(m.View()), "FINAL") || peerSettingRune(&m, "a") == nil {
+		t.Fatal("could not review the full path", m.View())
+	}
+}
+
+func TestYOLOWizardRequiresMaskedPassword(t *testing.T) {
+	w := newWizard(t.Context(), SetupOptions{}, false)
+	w.Update(tea.WindowSizeMsg{Width: 72, Height: 20})
+	for _, key := range []string{"2", "up", "up", " ", "2", "down", "down", "down", " ", "enter"} {
+		wizardKey(w, key)
+	}
+	if w.review || w.plan().Trust != YOLO || w.plan().Receive != "automatic" || w.fields()[w.row].name != "Password" {
+		t.Fatal("password was optional or send-only policy survived selection")
+	}
+	for _, key := range []string{" ", "secret-fixture", "enter", "enter"} {
+		wizardKey(w, key)
+		if strings.Contains(w.View(), "secret-fixture") {
+			t.Fatal("password displayed")
+		}
+	}
+	if !w.review || !strings.Contains(w.View(), "Apply YOLO") || !strings.Contains(w.View(), "browse folder names") {
+		t.Fatal("no consent to shared controls", w.View())
+	}
+	for _, key := range []string{"esc", "2", "up", "up", " "} {
+		wizardKey(w, key)
+	}
+	if w.plan().Trust != NamedLAN || w.plan().Phrase != "" {
+		t.Fatal("reused a password in a different group")
+	}
+}

@@ -68,16 +68,31 @@ func (o downloadOptions) checkLink() error {
 	if err != nil {
 		return err
 	}
-	if saved == nil || saved.Mode != "named" {
-		return errors.New("--lan-interface requires a Named LAN, use --network - with a shared phrase")
+	if saved == nil || !passwordLAN(saved.Mode) {
+		return errors.New("--lan-interface requires a Named LAN or YOLO group, use --network - or --yolo")
 	}
 	return nil
 }
 
-func readNetworkKey(s string) ([]byte, error) {
+func passwordLAN(mode string) bool { return mode == "named" || mode == autolan.YOLO }
+
+func passwordMode(yolo bool) string {
+	if yolo {
+		return autolan.YOLO
+	}
+	return "named"
+}
+
+func readPasswordKey(s string, yolo bool) ([]byte, error) {
 	if s == "-" {
 		if term.IsTerminal(os.Stdin.Fd()) {
-			fmt.Fprint(os.Stderr, "Shared network phrase: ")
+			if yolo {
+				fmt.Fprintln(os.Stderr, "Everyone with the YOLO password can browse folder names, create or select an inbox,")
+				fmt.Fprintln(os.Stderr, "edit destination labels and change how this computer receives files.")
+				fmt.Fprint(os.Stderr, "YOLO group password: ")
+			} else {
+				fmt.Fprint(os.Stderr, "Shared network phrase: ")
+			}
 			b, err := term.ReadPassword(os.Stdin.Fd())
 			fmt.Fprintln(os.Stderr)
 			if err != nil {
@@ -93,14 +108,18 @@ func readNetworkKey(s string) ([]byte, error) {
 			s = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
 		}
 	}
-	return deriveNetworkKey(s)
+	return derivePasswordKey(s, yolo)
 }
 
-func deriveNetworkKey(s string) ([]byte, error) {
+func derivePasswordKey(s string, yolo bool) ([]byte, error) {
 	if strings.TrimSpace(s) == "" || !utf8.ValidString(s) || len(s) > 1024 || strings.ContainsAny(s, "\r\n\x00") {
 		return nil, errors.New("use a nonempty single-line network phrase of at most 1024 bytes")
 	}
-	return argon2.IDKey([]byte(s), []byte("GoSync LAN v1 shared phrase"), 3, 64*1024, 4, 32), nil
+	salt := "GoSync LAN v1 shared phrase"
+	if yolo {
+		salt = "GoSync YOLO v1 shared password"
+	}
+	return argon2.IDKey([]byte(s), []byte(salt), 3, 64*1024, 4, 32), nil
 }
 
 func (p downloadProfile) networkSettings() (*lanSettings, error) {
@@ -112,7 +131,7 @@ func (p downloadProfile) networkSettings() (*lanSettings, error) {
 		return nil, err
 	}
 	var s lanSettings
-	if json.Unmarshal(b, &s) != nil || !(s.Mode == "open" && s.Key == nil || s.Mode == "named" && len(s.Key) == 32) {
+	if json.Unmarshal(b, &s) != nil || !(s.Mode == "open" && s.Key == nil || passwordLAN(s.Mode) && len(s.Key) == 32) {
 		return nil, errors.New("invalid LAN settings, refusing to share")
 	}
 	return &s, nil
@@ -123,20 +142,26 @@ func (o downloadOptions) checkSavedNetwork() error {
 	if err != nil {
 		return err
 	}
-	if s == nil || s.Mode != "named" || !hmac.Equal(o.networkKey, s.Key) {
+	if s != nil && (s.Mode == autolan.YOLO) != o.yolo {
+		return errors.New("YOLO needs its own profile, use --setup or a separate --profile")
+	}
+	if s == nil || s.Mode != passwordMode(o.yolo) || !hmac.Equal(o.networkKey, s.Key) {
 		return errors.New("network differs from this profile, check the phrase or choose a separate --profile")
 	}
 	return nil
 }
 
 func (o downloadOptions) checkRunningNetwork(s peerStatus) error {
-	if o.link != nil && (s.LAN != "named" || s.LANInterface != o.link.Name() || s.LANAddress != o.link.Address()) {
+	if o.link != nil && (!passwordLAN(s.LAN) || s.LANInterface != o.link.Name() || s.LANAddress != o.link.Address()) {
 		return errors.New("peer is running on a different LAN interface, stop it before changing --lan-interface")
 	}
 	if len(o.networkKey) == 0 {
 		return nil
 	}
-	if s.LAN != "named" {
+	if s.LAN != passwordMode(o.yolo) {
+		if s.LAN == autolan.YOLO || o.yolo {
+			return errors.New("this peer uses another group, choose --setup or a separate --profile for YOLO")
+		}
 		return errors.New("peer is already running in another mode, stop it before selecting a named network")
 	}
 	return o.checkSavedNetwork()
@@ -145,11 +170,18 @@ func (o downloadOptions) checkRunningNetwork(s peerStatus) error {
 func (o *downloadOptions) prepareNetwork() error {
 	// The detached child reads a fixed length derived key from its private
 	// stdin pipe. Neither its command line nor service settings carry secrets.
-	if os.Getenv("GOSYNC_LAN_KEY_STDIN") == "1" && o.owner == "detached" {
+	if tag := os.Getenv("GOSYNC_LAN_KEY_STDIN"); tag != "" && o.owner == "detached" {
+		if (tag != "1" && tag != autolan.YOLO) || len(o.networkKey) != 0 {
+			return errors.New("invalid network selection from launcher")
+		}
+		o.yolo = tag == autolan.YOLO
 		o.networkKey = make([]byte, 32)
 		if _, err := io.ReadFull(os.Stdin, o.networkKey); err != nil {
 			return errors.New("missing network key from launcher")
 		}
+	}
+	if o.yolo && len(o.networkKey) != 32 {
+		return errors.New("YOLO requires a password")
 	}
 	if len(o.networkKey) > 0 && (o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "") {
 		return errors.New("enable LAN discovery and remove manual peers before choosing a network")
@@ -163,7 +195,7 @@ func (o *downloadOptions) prepareNetwork() error {
 	if !o.localOnly && !o.inviteOnly && o.addresses == "" {
 		initial = &lanSettings{Mode: "open"}
 		if len(o.networkKey) > 0 {
-			initial = &lanSettings{Mode: "named", Key: o.networkKey}
+			initial = &lanSettings{Mode: passwordMode(o.yolo), Key: o.networkKey}
 		}
 	}
 	p := o.profile
@@ -184,7 +216,10 @@ func (o *downloadOptions) prepareNetwork() error {
 		return errors.New("use a separate invitation profile for a private group or manual addresses")
 	}
 	if len(o.networkKey) > 0 {
-		if s.Mode == "named" && !hmac.Equal(s.Key, o.networkKey) {
+		if (s.Mode == autolan.YOLO) != o.yolo {
+			return errors.New("YOLO needs its own profile, use --setup or a separate --profile")
+		}
+		if passwordLAN(s.Mode) && !hmac.Equal(s.Key, o.networkKey) {
 			return errors.New("different network phrase, check it or use a new --profile")
 		}
 		s = initial
@@ -197,7 +232,15 @@ func (o *downloadOptions) prepareNetwork() error {
 	if err != nil {
 		return err
 	}
-	o.lan, err = autolan.NewOnLink(pair, s.Key, o.link)
+	if s.Mode == autolan.YOLO {
+		if o.localOnly {
+			return errors.New("YOLO needs a persistent LAN peer, use --service with this profile")
+		}
+		o.yolo = true
+		o.lan, err = autolan.NewYOLO(pair, s.Key, o.link)
+	} else {
+		o.lan, err = autolan.NewOnLink(pair, s.Key, o.link)
+	}
 	return err
 }
 
@@ -205,7 +248,7 @@ func (o *downloadOptions) prepareNetwork() error {
 // second launch cannot change an active peer's membership.
 func (o downloadOptions) saveNetwork() error {
 	if len(o.networkKey) > 0 {
-		return statefile.Write(o.profile.path("group", "lan.json"), lanSettings{Mode: "named", Key: o.networkKey})
+		return statefile.Write(o.profile.path("group", "lan.json"), lanSettings{Mode: passwordMode(o.yolo), Key: o.networkKey})
 	}
 	return nil
 }

@@ -33,24 +33,34 @@ func (n *Native) OpenSession(ctx context.Context, state, id string) error {
 }
 
 func (n *Native) OpenDownloads(ctx context.Context, state, profile, job, device string) error {
-	args, err := transferArguments(n.Binary, state, false)
+	args, err := downloadArguments(n.Binary, state, profile, job, device)
 	if err != nil {
 		return err
+	}
+	return n.openTerminal(ctx, args)
+}
+
+func downloadArguments(binary, state, profile, job, device string) ([]string, error) {
+	args, err := transferArguments(binary, state, false)
+	if err != nil {
+		return nil, err
 	}
 	args[1] = "downloads"
 	if profile != "" {
 		if !filepath.IsAbs(profile) || strings.ContainsAny(profile, "\x00\r\n") {
-			return fmt.Errorf("invalid profile")
+			return nil, fmt.Errorf("invalid profile")
 		}
 		args[2], args[3] = "--profile", profile
 	}
 	if job != "" {
 		args = append(args, "--job", job)
+		if device != "" {
+			args = append(args, "--device", device)
+		}
+	} else if device != "" {
+		args = append(args, "--peer-settings", device)
 	}
-	if device != "" {
-		args = append(args, "--device", device)
-	}
-	return n.openTerminal(ctx, args)
+	return args, nil
 }
 
 func (n *Native) openTerminal(ctx context.Context, args []string) error {

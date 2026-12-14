@@ -42,6 +42,8 @@ A40,Set up a private Cascade receiver,shared
 A41,Switch from Solo to a saved Cascade profile,shared
 A42,Make a new Cascade setup the default,shared
 A43,Open another profile once,shared
+A44,Set up a YOLO group with shared controls,shared
+A45,Join a YOLO group from the terminal,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared
@@ -148,6 +150,8 @@ D48,Select a receiver-approved inbox,shared
 D49,Rename a destination label remotely,shared
 D50,Allow and revoke one sender on a receiver,shared
 D51,Refresh a stale peer settings draft,shared
+D52,Choose a folder on a YOLO peer,shared
+D53,Create a new inbox on a YOLO peer,shared
 E01,Open dashboard,macOS + Ubuntu
 E02,Search & Download,macOS + Ubuntu
 E03,Activity,macOS + Ubuntu

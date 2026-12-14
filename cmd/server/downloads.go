@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -29,7 +30,7 @@ type downloadOptions struct {
 	selecting                                    *cascade.SavedProfile
 	preferService                                bool
 	lifetime                                     *peerprofile.Lifetime
-	setup, inviteOnly                            bool
+	setup, inviteOnly, yolo                      bool
 	networkKey                                   []byte
 	lan                                          *autolan.Network
 	link                                         *autolan.Link
@@ -37,7 +38,7 @@ type downloadOptions struct {
 	routes                                       map[string]dm.Choice
 	incoming                                     string
 	resetMode, resetFolder, confirm              bool
-	jobID, deviceID                              string
+	jobID, deviceID, peerSettingsID              string
 	action, arg, state, config                   string
 	profile                                      downloadProfile
 	explicit                                     bool
@@ -63,7 +64,9 @@ gosync destinations --help             Manage receiving and named folders
 gosync downloads start|stop            Manage the standalone background host
 gosync downloads host                  Run the standalone host in the foreground
 gosync --mode=terminal --network -     Set a shared LAN phrase privately
-    [--lan-interface NAME]             Limit Named LAN to one local interface
+gosync --yolo                         Share receiving controls with a password group
+    [--lan-interface NAME]             Limit Named LAN or YOLO to one local interface
+gosync downloads --peer-settings ID    Open settings for one online receiver
 gosync --setup                         Solo, Cascade or Folder Sync
 gosync downloads invite --name NAME --out NEW_DIR
 gosync downloads join --identity DIR   Enroll a fresh profile with an invitation
@@ -98,6 +101,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	switch o.action {
 	case "", "host", "background", "start", "desktop":
 		flags.StringVar(&network, "network", "", "Shared LAN phrase for this profile (use - for hidden prompt or stdin)")
+		flags.BoolVar(&o.yolo, "yolo", false, "Prompt for a YOLO password to share receiving controls with the group")
 		flags.Var(lanInterfaceFlag{&o}, "lan-interface", "Exact local interface name for Named LAN (gosync peer interfaces)")
 	}
 	if o.action == "" || o.action == "desktop" {
@@ -137,6 +141,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		if o.action == "" {
 			flags.StringVar(&o.jobID, "job", "", "Open a download by ID")
 			flags.StringVar(&o.deviceID, "device", "", "Inspect a specific copy of --job")
+			flags.StringVar(&o.peerSettingsID, "peer-settings", "", "Open settings for a receiver by full device ID on a running peer")
 		}
 		if o.action == "shutdown" {
 			flags.BoolVar(&o.force, "force", false, "Confirm stopping active jobs")
@@ -151,6 +156,12 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		if o.action == "add" {
 			flags.Var(&o.peers, "peer", "Restrict mirroring to this device ID (repeatable)")
 			flags.Func("destination", "Request a named location as DEVICE=ID@REVISION (repeatable)", o.destination)
+		}
+	}
+	// A password must never be passed as a flag value or echoed in a parse error.
+	for _, arg := range args {
+		if strings.HasPrefix(arg, "--yolo=") || strings.HasPrefix(arg, "-yolo=") {
+			return o, errors.New("use --yolo without a value and enter the password at the prompt")
 		}
 	}
 	if err := flags.Parse(args); err != nil {
@@ -191,23 +202,38 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 			return o, err
 		}
 	}
-	givenNetwork := false
+	givenNetwork, givenSettings := false, false
 	flags.Visit(func(f *flag.Flag) {
 		if f.Name == "network" {
 			givenNetwork = true
 		}
+		if f.Name == "peer-settings" {
+			givenSettings = true
+		}
 	})
-	if o.setup && (o.explicit || o.config != "" || o.state != "" || givenNetwork || o.link != nil || o.jobID != "" || o.deviceID != "") {
+	if givenSettings {
+		_, invalid := hex.DecodeString(o.peerSettingsID)
+		if invalid != nil || len(o.peerSettingsID) != 32 || o.setup || o.yolo || givenNetwork || o.link != nil || o.jobID != "" || o.deviceID != "" {
+			return o, errors.New("--peer-settings needs one full device ID without a job, setup or network changes")
+		}
+	}
+	if o.setup && (o.explicit || o.config != "" || o.state != "" || o.yolo || givenNetwork || o.link != nil || o.jobID != "" || o.deviceID != "") {
 		return o, errors.New("--setup requires the default device, without --network or selectors")
 	}
 	if o.link != nil && (o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "" || o.config != "" || o.state != "") {
 		return o, errors.New("--lan-interface requires standalone Named LAN discovery without manual peers")
 	}
-	if givenNetwork {
+	if o.yolo && givenNetwork {
+		return o, errors.New("choose either --yolo or --network")
+	}
+	if givenNetwork || o.yolo {
 		if o.inviteOnly || o.localOnly || o.noMDNS || o.addresses != "" || o.config != "" || o.state != "" {
-			return o, errors.New("--network requires standalone LAN discovery without explicit peers")
+			return o, errors.New("--network or --yolo requires standalone LAN discovery without explicit peers")
 		}
-		if o.networkKey, err = readNetworkKey(network); err != nil {
+		if o.yolo {
+			network = "-"
+		}
+		if o.networkKey, err = readPasswordKey(network, o.yolo); err != nil {
 			return o, err
 		}
 	}
@@ -245,7 +271,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	}
 	if o.action == "start" || o.action == "background" {
 		flags.Visit(func(f *flag.Flag) {
-			if f.Name != "network" && f.Name != "lan-interface" && f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" && f.Name != "json" {
+			if f.Name != "network" && f.Name != "yolo" && f.Name != "lan-interface" && f.Name != "profile" && f.Name != "state-dir" && f.Name != "config" && f.Name != "json" {
 				o.hostFlags = append(o.hostFlags, "--"+f.Name+"="+f.Value.String())
 			}
 		})
@@ -306,6 +332,22 @@ func (o downloadOptions) terminalSession(ctx context.Context) (*cascade.SavedPro
 	if o.deviceID != "" && o.jobID == "" {
 		return nil, errors.New("--device needs --job")
 	}
+	focus := cascade.Focus{JobID: o.jobID, DeviceID: o.deviceID}
+	if o.peerSettingsID != "" {
+		snap, err := c.DownloadView(ctx, "")
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range snap.Peers {
+			if p.ID == o.peerSettingsID && p.Online && p.Role != peerprofile.Interactive {
+				focus.Receiver = &p
+				break
+			}
+		}
+		if focus.Receiver == nil {
+			return nil, errors.New("that receiver is no longer online")
+		}
+	}
 	if o.jobID != "" {
 		snap, err := c.DownloadView(ctx, o.jobID)
 		if err != nil {
@@ -326,7 +368,7 @@ func (o downloadOptions) terminalSession(ctx context.Context) (*cascade.SavedPro
 	if err != nil {
 		return nil, err
 	}
-	return cascade.RunAt(ctx, c, settings, catalog.Search, o.jobID, o.deviceID, setupOptions(dir, true))
+	return cascade.RunAt(ctx, c, settings, catalog.Search, focus, setupOptions(dir, true))
 }
 
 func (o downloadOptions) execute(ctx context.Context) error {
