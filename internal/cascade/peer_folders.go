@@ -74,7 +74,7 @@ func (m *model) peerFolderKey(k tea.KeyMsg) tea.Cmd {
 		if key == "enter" {
 			name := r.input.Value()
 			if !dm.ValidFolderName(name) || len(p.Path)+len(name)+1 > 4096 {
-				r.notice = "Use a visible folder name without slashes or surrounding spaces."
+				r.notice = "Use a visible, unprotected name without slashes or outer spaces."
 				return nil
 			}
 			r.draft = &dm.PeerEdit{Kind: "mkdir", ID: p.CreateToken, Value: path.Join(p.Path, name)}
@@ -149,7 +149,11 @@ func folderTail(name string, width int) string {
 func (m model) folderReview() ([]string, int) {
 	r := m.remote
 	lines := []string{dim("  Current inbox")}
-	for _, line := range strings.Split(ansi.Hardwrap(r.settings.InboxPath, m.width-6, true), "\n") {
+	current := r.settings.InboxPath
+	if current == "" {
+		current = "Path hidden by receiver"
+	}
+	for _, line := range strings.Split(ansi.Hardwrap(current, m.width-6, true), "\n") {
 		lines = append(lines, "    "+line)
 	}
 	action := "  Use this folder"
@@ -214,6 +218,9 @@ func (m model) peerFolderView(body []string) string {
 		body[5] = dim("  PgUp / PgDn   ·   More folders")
 	}
 	switch {
+	case p.Path == "" && len(p.Entries) == 0:
+		body[6] = dim("    No available locations")
+		body[n-3] = dim("  Check the home folder and mounted drives on the receiver.")
 	case p.Path == "":
 		body[n-3] = dim("  Open a location on the receiver. Only folder names are shown.")
 	case p.SelectToken != "":

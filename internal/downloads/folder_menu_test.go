@@ -206,7 +206,7 @@ func TestYOLOOnlySettings(t *testing.T) {
 	folderRead(t, m, ctx, view.Revision, "", "", codes.PermissionDenied)
 	remoteEdit(t, m, ctx, view.Revision, &dm.PeerEdit{Kind: "folder", ID: view.Revision, Value: "/Users/Example/Downloads"}, codes.PermissionDenied)
 	r := dm.SettingsRequest{Peer: id, Revision: view.Revision, Browse: &dm.FolderQuery{Path: "/demo"}}
-	for _, name := range []string{"", "..", "sibling/name", "bad\nname", ".hidden", "a\u202eb", strings.Repeat("a", 256)} {
+	for _, name := range []string{"", "..", "sibling/name", "bad\nname", ".hidden", "a\u202eb", "LIbrary", "Sample.APP", "LaunchAgents", strings.Repeat("a", 256)} {
 		if readFolderPage(r.Browse, &pb.PeerFolderPage{Path: "/demo", Entries: []string{name}}) != nil {
 			t.Fatal("unsafe folder accepted")
 		}

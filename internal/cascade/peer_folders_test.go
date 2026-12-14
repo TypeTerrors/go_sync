@@ -85,6 +85,12 @@ func TestYOLOPeerFolders(t *testing.T) {
 			t.Fatal("traversal reached review")
 		}
 		pressMenuKey(t, &m, tea.KeyCtrlU)
+		peerSettingRune(&m, "LaunchAgents")
+		pressMenuKey(t, &m, tea.KeyEnter)
+		if m.remote.review || !strings.Contains(m.View(), "unprotected") {
+			t.Fatal("protected name reached review")
+		}
+		pressMenuKey(t, &m, tea.KeyCtrlU)
 		peerSettingRune(&m, "Team  copies")
 		pressMenuKey(t, &m, tea.KeyEnter)
 		if !m.remote.review || !strings.Contains(m.View(), "/home/Studio/Team  copies") {
@@ -112,6 +118,28 @@ func TestYOLOPeerFolders(t *testing.T) {
 			q.Peer != p.ID || q.Revision != "before" || !strings.Contains(m.View(), "Applied on Studio") {
 			t.Fatal("incorrect folder confirmation", m.View())
 		}
+	}
+}
+
+func TestYOLOHiddenInboxAndUnavailableStorage(t *testing.T) {
+	m := reference(t)
+	m.width, m.height, m.page = 72, 20, pagePeerSettings
+	m.remote = peerSettingsPage{
+		peer: dm.Peer{ID: "studio", Name: "Studio"}, row: 1,
+		settings: dm.PeerSettings{YOLO: true, CanChangeMode: true, Revision: "one"},
+	}
+	if !strings.Contains(m.View(), "Path hidden by receiver") {
+		t.Fatal("missing current path was ambiguous", m.View())
+	}
+	m.remote.browser = &peerFolderBrowser{page: &dm.FolderPage{}, trail: []peerFolderPosition{{}}}
+	if !strings.Contains(m.View(), "No available locations") || peerSettingRune(&m, "u") != nil || m.remote.review {
+		t.Fatal("empty starting places allowed selection", m.View())
+	}
+	m.remote.browser.page = &dm.FolderPage{Path: "/home/Studio/Inbox", SelectToken: "token"}
+	peerSettingRune(&m, "u")
+	view := ansi.Strip(m.View())
+	if !strings.Contains(view, "Path hidden by receiver") || !strings.Contains(view, "/home/Studio/Inbox") {
+		t.Fatal("missing hidden path warning in review", view)
 	}
 }
 

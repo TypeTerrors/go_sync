@@ -84,22 +84,9 @@ func (m *Manager) places(p receiving) []string {
 	return places
 }
 
-func visibleFolderName(name string) bool {
-	switch strings.ToLower(name) {
-	case "library", "applications", "launchagents", "launchdaemons", "bin", "sbin", "autostart":
-		return false
-	}
-	return dm.ValidFolderName(name) && !strings.HasSuffix(strings.ToLower(name), ".app")
-}
-
 func (m *Manager) visibleFolder(p receiving, folder string) bool {
 	if !validFolderPath(folder) {
 		return false
-	}
-	for name := range strings.SplitSeq(folder[1:], "/") {
-		if !visibleFolderName(name) {
-			return false
-		}
 	}
 	// Protect the actual objects, including alternate spellings on APFS and
 	// Linux bind mounts. An inaccessible protected root is not a safe match.
@@ -202,7 +189,7 @@ func (m *Manager) browseFolders(ctx context.Context, s settingsSnapshot, q *pb.P
 		}
 		for _, e := range entries {
 			name := e.Name()
-			if !e.IsDir() || name <= q.After || !visibleFolderName(name) {
+			if !e.IsDir() || name <= q.After || !dm.ValidFolderName(name) {
 				continue
 			}
 			i, exists := slices.BinarySearch(page.Entries, name)
@@ -232,9 +219,6 @@ func (m *Manager) changeFolder(ctx context.Context, p receiving, caller string, 
 	folder := choice.Path
 	if choice.Create {
 		folder = filepath.Dir(folder)
-		if !visibleFolderName(filepath.Base(choice.Path)) {
-			return errSettingsRejected
-		}
 	}
 	dir, err := m.openPlace(p, m.places(p), folder)
 	if err != nil {

@@ -95,12 +95,19 @@ func TestPeerSettingsRefuseOpenLANAndIgnoreForeignReplies(t *testing.T) {
 	m := reference(t)
 	c := &settingsClient{}
 	m.client = c
+	m.width, m.height = 72, 20
 	p := dm.Peer{ID: "a", Name: "Shared", Mode: "manual", Online: true}
 	m.refresh(dm.Snapshot{LAN: "open", Peers: []dm.Peer{p}})
-	if m.openPeerSettings(p) != nil || !strings.Contains(m.View(), "private group") {
-		t.Fatal("read attempted on Open LAN")
+	if m.openPeerSettings(p) != nil || !strings.Contains(m.View(), "private group") || !strings.Contains(m.View(), "Cascade → YOLO") {
+		t.Fatal("Open LAN must explain how to opt in without requesting access", m.View())
 	}
 	m.snap.LAN = "named"
+	c.failure = errors.New("access refused · ask the receiver owner for a settings grant")
+	receivingStep(&m, m.openPeerSettings(p)())
+	if !strings.Contains(m.View(), "peer admin list") || !strings.Contains(m.View(), "Cascade → YOLO") {
+		t.Fatal("missing the two routes to remote settings", m.View())
+	}
+	c.failure = nil
 	bad := m.openPeerSettings(p)().(peerSettingsResult)
 	bad.settings.Receiver = "other"
 	receivingStep(&m, bad)

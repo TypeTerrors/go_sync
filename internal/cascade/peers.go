@@ -146,7 +146,7 @@ func (m model) peersView(body []string) string {
 		body[n-2] = strong(mint, fmt.Sprintf("  Saved   ·   %s  →  %s", clean(p.Name, 20), clean(folder, w-41)))
 	case m.downloadOverlay():
 		body[n-2] = dim("  Return to Downloads to finish the open action first.")
-	case m.snap.LAN == "yolo" || m.host.LAN == "yolo":
+	case (m.snap.LAN == "yolo" || m.host.LAN == "yolo") && p.Online && p.Mode != "" && p.Role != peerprofile.Interactive:
 		body[n-2] = dim("  YOLO   ·   Press s to change this peer’s inbox or receiving mode.")
 	case whyDefault(p) != "":
 		body[n-2] = dim("  " + whyDefault(p))

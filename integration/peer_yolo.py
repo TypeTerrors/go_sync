@@ -2,6 +2,7 @@
 """Password-group setup on native PTYs and reciprocal controls on an isolated LAN."""
 
 import argparse
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,8 @@ import socket
 
 from peer_automatic import connected, online
 from peer_lab import Lab, MIB, until
-from peer_roles import status
+from peer_navigation import F2, UP
+from peer_roles import quit_terminal, status
 from selected_receivers import DOWN, ESC, PEERS
 from setup_wizard import fresh, press
 
@@ -83,9 +85,54 @@ def start_group(lab, name, password, named=False):
     return service
 
 
+def switch_from_solo(binary):
+    """An existing user can join, detach and return without rewriting Solo."""
+    with Lab(binary) as lab, ExitStack() as cleanup:
+        name, other = "Laptop", "Desktop"
+        fresh(lab, name, other)
+        password = secrets.token_hex(24)
+        receiver = start_group(lab, other, password)["downloads"]["device"]["id"]
+        parent = lab.profile(name).parent
+        with lab.terminal(name, "--setup", cols=80, rows=24) as ui:
+            ui.wait("Use this computer only")
+            press(ui, "\ra", "Local downloads only")
+            solo = status(lab, name)
+            original = {f: f.read_bytes() for f in (lab.profile(name) / "group").rglob("*") if f.is_file()}
+            assert solo["local_only"] and original
+            press(ui, F2 + "4", "Saved profiles")
+            press(ui, UP + "\r", "Use this computer only")
+            draft(ui, password)
+            press(ui, "a", "Use now & make default")
+            (profile,) = parent.glob("profile-*")
+            cleanup.callback(lab.run, name, "peer", "stop", "--profile", profile, check=False)
+            press(ui, ESC, "Settings   /   This device")
+            press(ui, "p", "Choose a saved profile")
+            assert "YOLO" in ui.text() and "Solo" in ui.text()
+            press(ui, DOWN + "\r", "Open Cascade now")
+            assert "browse folder names" in ui.text()
+            assert status(lab, name)["pid"] == solo["pid"] and not (profile / "state").exists()
+            press(ui, "a", "Automatic copies")
+            peer = status(lab, name)
+            assert peer["role"] == "service" and peer["lan"] == "yolo" and Path(peer["profile"]) == profile
+            assert saved_key(profile, password) == saved_key(lab.profile(other), password)
+            assert password.encode() not in ui.raw
+            quit_terminal(ui)
+        with lab.terminal(name) as ui:
+            ui.wait("Automatic copies")
+            assert status(lab, name)["pid"] == peer["pid"]
+            open_settings(ui, receiver)
+            quit_terminal(ui)
+        assert all(f.read_bytes() == data for f, data in original.items())
+        lab.run(name, "peer", "stop", "--profile", profile)
+        stale = lab.run(name, "downloads", "--profile", profile, "--peer-settings", receiver, check=False)
+        assert stale.returncode and not status(lab, name)["running"]
+        print("PASS · Solo to YOLO, saved default, bare reattach, original identity unchanged, stale action stayed stopped")
+
+
 def isolated(binary):
     if os.environ.get("GOSYNC_PRIVATE_LAN") != "1" or {n for _, n in socket.if_nameindex()} != {"lo", "mirror0"}:
         raise RuntimeError("Use docs/demo/isolated.sh with an isolated Linux network namespace")
+    switch_from_solo(binary)
     with Lab(binary, size=8 * MIB + 379) as lab:
         group = ("Laptop", "Desktop", "Studio")
         outsiders = ("Wrong", "Named")
@@ -149,6 +196,8 @@ def isolated(binary):
         assert Path(lab.downloads("Laptop", "list")["folder"]) == second
         print("PASS · reciprocal inbox edits, one new directory and one existing directory, no grants")
 
+        directory = lab.home("Desktop") / "Shared"
+        entry = lab.command("Desktop", "destinations", "add", "Photos", directory, "--sender", ids["Laptop"])["entries"][0]
         with lab.terminal("Studio", "downloads", "--profile", lab.profile("Studio"),
                           "--peer-settings", ids["Desktop"]) as ui:
             ui.wait("shares these controls")
@@ -156,18 +205,33 @@ def isolated(binary):
             press(ui, "\r" + DOWN + "\r", "Review change")
             press(ui, "a", "Applied on Desktop")
             assert lab.downloads("Desktop", "list")["device"]["mode"] == "manual"
-            press(ui, "\r\x1b[A\r", "Review change")
+            press(ui, "\r" + DOWN + "\r", "Review change")
             press(ui, "a", "Applied on Desktop")
-        assert lab.downloads("Desktop", "list")["device"]["mode"] == "automatic"
+            press(ui, DOWN * 2 + "\r", "New destination label")
+            press(ui, "\x15Archive\r", "Review change")
+            press(ui, "a", "Applied on Desktop")
+            ui.wait("Archive")
+        renamed = lab.command("Desktop", "destinations", "list")["entries"][0]
+        assert renamed["label"] == "Archive" and renamed["id"] == entry["id"]
+        assert renamed["senders"] == entry["senders"] == [ids["Laptop"]] and renamed["path"] == entry["path"]
+        print("PASS · a group member renamed a destination without gaining sender access or moving the folder")
+        assert lab.downloads("Desktop", "list")["device"]["mode"] == "off"
         lab.run("Desktop", "peer", "stop")
         lab.run("Desktop", "--service")
         assert connected(lab, *group) == ids
-        assert Path(lab.downloads("Desktop", "list")["folder"]) == new
+        saved = lab.downloads("Desktop", "list")
+        assert saved["device"]["mode"] == "off" and Path(saved["folder"]) == new
         assert status(lab, "Desktop")["lan_interface"] == "mirror0"
+        with lab.terminal("Laptop", "downloads", "--peer-settings", ids["Desktop"]) as ui:
+            ui.wait("shares these controls")
+            press(ui, "\r", "Skip new offers")
+            press(ui, DOWN + "\r", "Review change")
+            press(ui, "a", "Applied on Desktop")
+        assert lab.downloads("Desktop", "list")["device"]["mode"] == "automatic"
         for name in group:
             book = lab.command(name, "peer", "admin", "list")
             assert book["yolo"] and not book["grants"]
-        print("PASS · third member manages receiving, saved password group, interface and inbox survive restart")
+        print("PASS · third member manages receiving, mode, interface and inbox survive restart, group restores automatic")
 
         for source, target in [("Studio", "Desktop"), ("Desktop", "Laptop")]:
             lab.feed.limit = 3 * MIB
@@ -176,11 +240,13 @@ def isolated(binary):
             assert part["state"] != "complete"
             lab.feed.limit = lab.feed.size
             lab.verify(job, *group)
+            expected = sorted(ids[name] for name in group if name != source)
+            until("both signed receipts", lambda: lab.job(source, job).get("delivery", {}).get("holders") == expected, 20)
             for name, directory in [("Desktop", new), ("Laptop", second)]:
                 assert Path(lab.job(name, job)["path"]).parent == directory
         for name in outsiders:
             assert not online(lab, name) and not lab.downloads(name, "list")["jobs"]
-        print("PASS · two origins, in-progress copying, SHA-256 on every peer, outsiders received nothing")
+        print("PASS · two origins, in-progress copying, signed receipts from both receivers, matching SHA-256, no outsiders")
 
 
 if __name__ == "__main__":

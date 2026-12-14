@@ -28,8 +28,14 @@ func (m model) peerSettingsView(body []string) string {
 		body[4] = hot("  Settings unavailable")
 		copy(body[6:n-5], strings.Split(ansi.Wordwrap("  "+clean(r.problem, 220), w-4, ""), "\n"))
 		body[n-3] = dim("  The owner can check local grants with gosync peer admin list.")
-		if m.snap.LAN == "yolo" || m.host.LAN == "yolo" {
+		switch {
+		case m.snap.LAN == "yolo" || m.host.LAN == "yolo":
 			body[n-3] = dim("  Check the receiver and refresh before making another change.")
+		case m.host.LocalOnly || m.host.Insecure || m.snap.LAN == "open" || m.host.LAN == "open":
+			body[n-3] = dim("  Use a private group for shared settings.")
+			fallthrough
+		case strings.HasPrefix(r.problem, "access refused"):
+			body[n-2] = dim("  For shared controls, use gosync --setup → Cascade → YOLO on both.")
 		}
 		return hints("r", "Refresh", "Esc", "Back to Peers")
 	}
@@ -129,6 +135,9 @@ func (m model) peerSettingsView(body []string) string {
 			prefix = "  › "
 		}
 		value := item.value
+		if item.kind == "folder" && value == "" {
+			value = "Path hidden by receiver"
+		}
 		if item.sender != "" {
 			value += "   ·   " + clean(item.sender, 12)
 		}
@@ -149,6 +158,9 @@ func (m model) peerSettingsView(body []string) string {
 		body[n-3] = dim("  Choose an approved inbox for future downloads and copies.")
 	case "rename":
 		body[n-3] = dim("  Change the label senders see. The path stays private.")
+		if r.settings.YOLO {
+			body[n-3] = dim("  Change the label senders see. Sender access stays the same.")
+		}
 	case "allow", "revoke":
 		body[n-3] = dim("  Sender   ") + clean(f.sender, w-14)
 		if r.notice == "" {

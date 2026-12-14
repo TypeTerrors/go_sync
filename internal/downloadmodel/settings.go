@@ -107,9 +107,18 @@ type SettingsHost interface {
 	PeerSettings(context.Context, SettingsRequest) (PeerSettings, error)
 }
 
-// ValidFolderName checks one visible directory component, without normalizing it.
+// ValidFolderName defines one visible YOLO directory component. Apply the
+// same exclusions to drafts, requests and replies before opening any path.
 func ValidFolderName(name string) bool {
-	return name != "" && len(name) <= 255 && name[0] != '.' &&
-		!strings.ContainsAny(name, "/\\") && strings.TrimSpace(name) == name &&
-		utf8.ValidString(name) && strings.IndexFunc(name, func(r rune) bool { return !unicode.IsPrint(r) }) < 0
+	if name == "" || len(name) > 255 || name[0] == '.' || strings.ContainsAny(name, "/\\") ||
+		strings.TrimSpace(name) != name || !utf8.ValidString(name) ||
+		strings.IndexFunc(name, func(r rune) bool { return !unicode.IsPrint(r) }) >= 0 {
+		return false
+	}
+	lower := strings.ToLower(name)
+	switch lower {
+	case "library", "applications", "launchagents", "launchdaemons", "bin", "sbin", "autostart":
+		return false
+	}
+	return !strings.HasSuffix(lower, ".app")
 }
