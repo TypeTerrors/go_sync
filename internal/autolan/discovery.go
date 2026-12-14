@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/TypeTerrors/go_sync/internal/mdns"
 	"github.com/grandcat/zeroconf"
 )
 
@@ -245,13 +246,9 @@ func (n *Network) browse(ctx context.Context, ifaces []net.Interface, prefixes [
 	check := time.NewTicker(5 * time.Second)
 	defer check.Stop()
 	for ctx.Err() == nil {
-		resolver, err := zeroconf.NewResolver(zeroconf.SelectIfaces(ifaces))
-		if err != nil {
-			return
-		}
 		round, cancel := context.WithTimeout(ctx, 40*time.Second)
-		records := make(chan *zeroconf.ServiceEntry, 32)
-		if err = resolver.Browse(round, service, "local.", records); err != nil {
+		records, err := mdns.Browse(round, service, ifaces)
+		if err != nil {
 			cancel()
 			return
 		}

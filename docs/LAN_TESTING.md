@@ -76,6 +76,10 @@ The last check pairs the new origin with a compatible earlier Named LAN receiver
 
 Each run uses the terminal and service, probes the excluded link, verifies a signed receipt and 8,388,925 bytes, removes carrier on the virtual pair and restarts with saved settings. The test then removes the selected address while the interface stays up. The peer must stop, refuse to start on another interface and use the replacement address after restart. A new transfer must get its own receipt. For the physical trial record [the selected interface](DOWNLOADS.md#keep-a-private-group-on-one-interface), build identities and restart results separately. Keep real identifiers and the shared phrase out of reports.
 
+## IPv4-only discovery
+
+Run `python3 integration/lan_interface.py "$CLI" --ipv4-only` with the Linux test dependencies above. This separate check starts a send-only terminal with no IPv6 address and reserves its IPv6 mDNS port inside the isolated namespace. The test opens **Peers** with **Ctrl+P** before starting a dual-stack receiver. Both devices must discover each other on the default interfaces and authenticate on Named LAN. The receiver must appear as **Direct** in the origin's peer list. This exercises automatic discovery without a manual address or interface selection.
+
 ## Two-host Linux LAN result
 
 On 2026-11-21, an ARM64 DGX Spark and an x86-64 Linux host passed all 20

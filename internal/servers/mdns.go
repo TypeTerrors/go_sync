@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/TypeTerrors/go_sync/internal/mdns"
 	"github.com/charmbracelet/log"
 	"github.com/grandcat/zeroconf"
 )
@@ -22,13 +23,8 @@ func Discover(ctx context.Context, wg *sync.WaitGroup, id string, port int, conn
 	if err != nil {
 		return nil, err
 	}
-	resolver, err := zeroconf.NewResolver(nil)
+	entries, err := mdns.Browse(ctx, serviceType, nil)
 	if err != nil {
-		server.Shutdown()
-		return nil, err
-	}
-	entries := make(chan *zeroconf.ServiceEntry, 32)
-	if err = resolver.Browse(ctx, serviceType, "local.", entries); err != nil {
 		server.Shutdown()
 		return nil, err
 	}

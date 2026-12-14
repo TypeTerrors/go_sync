@@ -18,6 +18,7 @@
   <array>
     <string>_gosync-v2._tcp</string>
     <string>_gosync-session._tcp</string>
+    <string>_gosync-lan._tcp</string>
   </array>
   <key>NSAppleEventsUsageDescription</key><string>GoSync opens its Transfer Manager in Terminal so you can choose folders and manage temporary transfers.</string>
 </dict>
