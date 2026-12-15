@@ -213,7 +213,7 @@ sender-only flow and its limits. The earlier [native qualification report](resul
 preserves the original manual-acceptance evidence; it is historical rather than
 evidence for the new default.
 
-Run the native functional harness with:
+Run the native functional harness from a Go checkout. A normal run builds a `gosynclab` executable to simulate separate computers on loopback. With `--binary`, the supplied CLI runs host A and the controls. B and C use the locally compiled companion. Use a machine without a running GoSync service for the packaged host.
 
 ```sh
 python3 integration/sessions.py

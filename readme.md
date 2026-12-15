@@ -100,11 +100,17 @@ Once the computers are connected, you can choose where each copy goes.
 
 #### Change another computer’s inbox with YOLO
 
-On each computer you trust, run **`gosync --yolo`** on a fresh profile and enter the same long, unique password. The computers find each other on the LAN, send and receive automatically, and stay connected after the terminal closes. A new computer joins the same way. There are no invitations or per-device grants.
+For a laptop that sends downloads to a server, open **F2 → 4 Settings → Setup wizard** on each computer, or start with `gosync --setup`. Choose **2 Cascade → YOLO · password + peer controls**. Use **Space** to select answers and enter the same long, unique password on both computers.
 
-Already using GoSync? Run [`gosync --setup`](docs/walkthroughs/startup.md#a44) and choose **Cascade → YOLO · password + peer controls** to save a separate profile. An ordinary password group stays separate even if you reuse the password.
+- **Laptop** · Choose [Send only](docs/walkthroughs/startup.md#a46). The laptop skips incoming copies. Closing the last terminal stops sharing.
+- **Server** · Choose [Send and receive automatically](docs/walkthroughs/startup.md#a44). The service keeps receiving after you close its terminal.
 
-**Everyone in YOLO can see folder names and change how every member receives files.** On your laptop, press **Ctrl+P**, highlight the desktop, press **s** and open **Default inbox**. Open a folder, press **u** to use it or **n** to create a new one, then review and press **a**. Future downloads and incoming copies on the desktop use that inbox. Existing files stay where they are.
+Review with **Enter** and apply with **a**. GoSync runs one peer per computer. If another service is active, review its ID before pressing **s** for [Stop & switch](docs/walkthroughs/startup.md#a47). For automatic receiving on both fresh computers, [`gosync --yolo`](docs/walkthroughs/startup.md#a45) starts a service on each. A regular password group has separate membership.
+
+**Everyone in YOLO can see folder names and manage each receiver.** A send-only terminal keeps its own folders private. Press **Ctrl+P** on the laptop and highlight the server.
+
+- To keep the server’s default inbox, press **→** and [choose an approved destination](docs/walkthroughs/receiving.md#d41) for your copies.
+- To change the server’s default for future downloads and incoming copies, press **s → Default inbox**. Highlight a folder and press **Space**, or open it and choose **Use this folder** even when it has subfolders. Press **n** to create a subfolder. Review the full path and press **a** to apply. Existing files stay where they are.
 
 ![A laptop opens Desktop’s receiving settings, browses Desktop’s folders and chooses Projects as its new default inbox.](docs/media/walkthroughs/d52.gif)
 

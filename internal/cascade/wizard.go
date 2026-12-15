@@ -110,13 +110,13 @@ func (w *wizard) fields() []field {
 	p := w.plan()
 	switch p.Preset {
 	case Solo:
-		return []field{{"Save to", p.Folder, "Choose a folder on this computer for your downloads."}}
+		return []field{{"Save to", p.Folder, "Local downloads only. To send to another device, choose 2 Cascade."}}
 	case Cascade:
 		rows := []field{
 			{participants, OpenLAN, "Open LAN needs no invitation. Trust every connected LAN."},
 			{participants, NamedLAN, "Named LAN uses the same strong password on each computer."},
 			{participants, CreateGroup, "Create a private group or join with your own invitation."},
-			{participants, YOLO, "Anyone with the YOLO password can change your inbox and receiving mode."},
+			{participants, YOLO, "Members can manage each receiver. Choose Send only for a laptop."},
 		}
 		switch p.Trust {
 		case NamedLAN, YOLO:
@@ -136,11 +136,6 @@ func (w *wizard) fields() []field {
 			}
 		}
 		saveHint := "Save downloads and incoming copies in this folder."
-		if p.Trust == YOLO {
-			return append(rows,
-				field{behavior, "automatic", "Every YOLO computer can send and receive in the background."},
-				field{"Save to", p.Folder, saveHint})
-		}
 		if p.Receive == "" {
 			saveHint = "Save downloads here. This computer skips incoming copies."
 		}
@@ -191,9 +186,6 @@ func (w *wizard) change() tea.Cmd {
 		if !f.selected(p) {
 			p.Trust = f.value
 			p.Phrase, p.Identity = "", ""
-			if p.Trust == YOLO {
-				p.Receive = "automatic"
-			}
 		}
 	case behavior:
 		p.Receive = f.value
@@ -293,7 +285,7 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return w, w.profileKey(key)
 		}
 		if w.done {
-			if (key == "enter" || key == "o") && (w.width < 72 || w.height < 20) {
+			if (key == "enter" || key == "o" || key == "s") && (w.width < 72 || w.height < 20) {
 				return w, nil
 			}
 			if w.result.Saved != nil {
@@ -302,8 +294,13 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					w.scroll = 0
 					return w, nil
 				}
-				if key == "enter" {
+				stop, note := w.result.Saved.handoff(w.embedded)
+				if note != "" && (key == "enter" || key == "o") {
+					return w, nil
+				}
+				if key == "enter" || key == "s" && stop {
 					w.switchTo = w.result.Saved
+					w.switchTo.StopCurrent = stop
 					return w, tea.Quit
 				}
 				if key == "o" && !w.embedded {

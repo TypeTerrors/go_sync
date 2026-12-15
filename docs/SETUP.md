@@ -16,7 +16,7 @@ Run `gosync --setup` in a terminal. It starts on **Solo**. You can compare the t
 2. Use **↑↓** or **j/k** to move the cursor. **●** marks the selected answer. Press **Space** or **e** to select an answer, switch **Group** between create and join, or edit a field. **Ctrl+U** clears an editor. **Enter** keeps the edit and **Esc** discards it.
 3. Press **Enter** to review. If the cursor is on an unselected answer, the first **Enter** selects it. Use **↑↓** to scroll through a long review. **Esc** or **Backspace** returns to the choices. **q** or **Ctrl+C** cancels from review.
 4. Check the participants, role and folder. Only **a** on the summary applies the draft. For open sharing the action reads **Apply Open LAN**. Setup never installs a system service or login item.
-5. If you already have a profile, saving Solo or Cascade offers **Enter → Use now & make default**. Choose **Esc** to keep using your previous profile. [Watch the choice](walkthroughs/startup.md#a42).
+5. On an existing installation, press **Enter** to [use the new profile now and make it the default](walkthroughs/startup.md#a42). If another service is running, review its ID and press **s** for [Stop & switch](#switch-away-from-a-running-service). **Esc** keeps your previous profile active.
 
 A 96 × 28 terminal shows the full layout. The minimum is 72 × 20. Press **m** to switch between still and animated examples. For a static preview from the beginning, run `GOSYNC_REDUCED_MOTION=1 gosync --setup`. **F1** in the main app still opens the read-only tour.
 
@@ -41,15 +41,15 @@ Choose the same option on the participating computers. You can start either end 
 | [Everyone on my LAN (automatic)](walkthroughs/startup.md#a23) | Open LAN discovers compatible peers automatically. Any reachable service can receive new downloads and anyone on those LANs can offer files to your services. A computer on multiple networks can relay between them. |
 | [Computers with a shared password](walkthroughs/startup.md#a40) | Named LAN uses one strong, random password on every computer. Select this answer, move to **Password** and press **Space**. Anyone with the password can join. GoSync masks it and stores a derived key. Protect the profile like a password. |
 | [Individually invited computers (advanced)](DOWNLOADS.md#invitation-only-groups) | Choose **Create a group** on one computer and **Join a group** on each additional one. Each gets its own private invitation directory. On small screens this option reads **Private invitations (advanced)**. |
-| [YOLO · password + peer controls](walkthroughs/startup.md#a44) | Select YOLO with **Space**, move to **Password** and press **Space**. Enter the same long, unique password on every computer. Every member can browse folder names, choose or create an inbox, edit labels and change how other members receive files. |
+| [YOLO · password + peer controls](walkthroughs/startup.md#a44) | Select YOLO with **Space**, move to **Password** and press **Space**. Enter the same long, unique password on every computer. Members can browse folder names, choose or create an inbox, edit labels and change the receiving mode on each receiving service. |
 
 For a private group from the shell, use `gosync --mode=terminal --network -` on a fresh sender and `gosync --service --network -` on each fresh receiver. The prompt calls the password a **shared network phrase**. Use [interface selection](DOWNLOADS.md#keep-a-private-group-on-one-interface) to restrict Named LAN to one adapter.
 
 ### How should this computer behave?
 
-[YOLO](PEER_SETTINGS.md#yolo) starts every computer in **Send and receive automatically**. On a fresh computer `gosync --yolo` starts the same setup from a password prompt. Use **Ctrl+P → s** to change receiving settings later. Ordinary password groups have separate membership and use individual grants for remote settings.
+Each computer can choose its own role, including in [YOLO](PEER_SETTINGS.md#yolo). Any role can start a download. For a laptop and a home server, choose **Cascade → YOLO** and set the same password on both. Choose [Send only](walkthroughs/startup.md#a46) on the laptop and [Send and receive automatically](walkthroughs/startup.md#a44) on the server. **Solo** keeps all GoSync sharing off.
 
-For the other groups, each computer can choose a different role. Any of these roles can start a download.
+On a fresh computer `gosync --yolo` starts an automatic receiver. A YOLO sender can use **Ctrl+P → s** to manage a receiver. Other members cannot browse that sender’s folders or turn on receiving. To use this computer as a receiver, choose a receiving profile in setup. Ordinary password groups have separate membership and use individual grants for remote settings.
 
 | Answer | After applying on a fresh profile |
 | --- | --- |
@@ -113,9 +113,17 @@ Edits can propagate while devices are online. Wait for convergence before switch
 
 ### Keep or reopen a separate profile
 
-**Esc** on the saved screen [keeps the current default](walkthroughs/startup.md#a39). From `gosync --setup`, **o** [opens the new profile once](walkthroughs/startup.md#a43) and **c** reveals the optional shell command. A receiving service you open can keep running after the terminal closes. **p** in the setup wizard also opens saved profiles. A deliberately stopped peer asks you to **Restart & make default** before it starts again.
+**Esc** on the saved screen [keeps the current default](walkthroughs/startup.md#a39). From `gosync --setup`, **o** [opens the new profile once](walkthroughs/startup.md#a43) when the computer is free. **c** shows the optional shell command. **p** in the setup wizard also opens saved profiles. A deliberately stopped peer asks you to **Restart & make default** before it starts again.
 
-Switching changes the default for future launches. It leaves existing services, other windows, login items, files and download histories alone. Use a separate folder for each profile. A terminal opened from an already running tray follows that tray’s peer. Reopen the tray to pick up a new default.
+### Switch away from a running service
+
+GoSync runs one peer on a computer. Multiple terminals and the tray can attach to it. A second profile cannot start a second service alongside it.
+
+1. In the attached terminal, open **F2 → 4 Settings → p Saved profiles**. Look for **Running** and compare the device IDs.
+2. Choose the profile you want and press **Enter**. If another service is running, check the service ID in the confirmation. Press **s** for [Stop & switch](walkthroughs/startup.md#a47), or **Esc** to leave it alone. The same choice appears after saving a new profile.
+3. If GoSync reports another window or active transfers, close that window or finish those transfers, then reopen the list. For a service run by Docker, a login manager or a foreground process, stop it through its owner first. A service from an older release may need a restart with the current version.
+
+The new default takes effect after a successful connection. Switching preserves both profiles, their files and their histories. Use a separate folder for each profile. Login items keep their existing settings. Reopen an already running tray to pick up the new default.
 
 The picker lists Solo and Cascade profiles saved by GoSync. Folder Sync keeps its separate setup and start controls. An explicit terminal default takes precedence over a saved workspace when you type `gosync` interactively. Use `gosync --config FILE` to start that workspace. Scripts can still use `gosync peer select --profile DIR` or `gosync peer select --config FILE` for other initialized paths. Stop unwanted hosts using their original supervisor or [peer controls](INSTALLING.md#start-a-peer). Never copy a live identity between devices.
 

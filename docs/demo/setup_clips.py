@@ -200,8 +200,8 @@ def extra_profile(lab):
         )
         c.press(
             "a",
-            "Save the profile. Enter would open it now and make it the default.",
-            "previous profile",
+            "Save the profile. The current service stays on until you switch.",
+            "Stop & switch",
         )
         c.press("Esc", "Keep the original default and return to Settings.", "› Setup wizard")
         assert (
@@ -209,7 +209,7 @@ def extra_profile(lab):
             and status()["profile"] == initial["profile"]
         )
         c.finish(
-            "The existing peer and its default stayed unchanged. Press **p** in Settings to review and switch to this saved profile later.",
+            "The existing peer and default stayed unchanged. **s** would have stopped the idle service and switched to Solo. Press **p** in Settings to review this profile later.",
             poster=8,
         )
 

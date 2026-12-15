@@ -44,6 +44,8 @@ A42,Make a new Cascade setup the default,shared
 A43,Open another profile once,shared
 A44,Set up a YOLO group with shared controls,shared
 A45,Join a YOLO group from the terminal,shared
+A46,Set up a send-only YOLO laptop,shared
+A47,Switch from a running service to a saved sender,shared
 B01,Browse,shared
 B02,Search,shared
 B03,Filter,shared

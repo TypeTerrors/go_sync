@@ -115,7 +115,7 @@ class StorageLab(Lab):
 
     def start(self, name, *others, **options):
         flags = self._host(name, others, **options)
-        result = super().run(name, "downloads", "start", *flags)
+        result = super().run(name, "downloads", "start", *flags, binary=self.host_binary(name))
         if not self.status(name)["running"]:
             raise RuntimeError("storage fixture failed to start")
         return json.loads(result.stdout)
@@ -128,8 +128,12 @@ class StorageLab(Lab):
 
     def foreground(self, name):
         flags = self._host(name, ())
-        return subprocess.Popen([self.binary, "downloads", "host", *flags], env=self.env(name),
+        return subprocess.Popen([self.host_binary(name), "downloads", "host", *flags], env=self.env(name),
                                 cwd=self.home(name), stdout=subprocess.DEVNULL)
+
+    def host_binary(self, name):
+        # check-storage.sh builds its own additional loopback hosts locally.
+        return self.binary if name == "Atlas" else os.getenv("GOSYNC_STORAGE_COMPANION", self.binary)
 
     def stop(self, name):
         self.downloads(name, "stop")

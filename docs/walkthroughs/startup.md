@@ -53,6 +53,8 @@ Desktop clips identify their operating system. See the [desktop guide](../DESKTO
 - [Open a second profile once](#a43)
 - [Set up a YOLO group with shared controls](#a44)
 - [Join a YOLO group from the terminal](#a45)
+- [Set up a send-only YOLO laptop](#a46)
+- [Switch from a running service to a saved sender](#a47)
 
 <a id="a01"></a>
 
@@ -1211,10 +1213,10 @@ Open the terminal on an existing profile. Use a separate local folder for the ne
 6. **Ctrl+U** · Clear the proposed folder.
 7. **Paste** · Use a separate download folder.
 8. **Enter × 2** · Finish editing and review the new profile.
-9. **a** · Save the profile. Enter would open it now and make it the default.
+9. **a** · Save the profile. The current service stays on until you switch.
 10. **Esc** · Keep the original default and return to Settings.
 
-The existing peer and its default stayed unchanged. Press **p** in Settings to review and switch to this saved profile later.
+The existing peer and default stayed unchanged. **s** would have stopped the idle service and switched to Solo. Press **p** in Settings to review this profile later.
 
 <a id="a40"></a>
 
@@ -1300,13 +1302,13 @@ The new profile opens for this session. **Esc** on the saved screen would have l
 
 [Play 19 s GIF](../media/walkthroughs/a44.gif) · [Full-size still](../media/walkthroughs/a44.png)
 
-Run `gosync --setup` on a fresh profile. Use a long, unique password. Everyone who knows it can join on the LAN and manage receiving settings on every member.
+Run `gosync --setup` on a fresh profile. Use a long, unique password. Everyone who knows it can join on the LAN and manage receiving settings on each receiver.
 
 [![Set up a YOLO group with shared controls](../media/walkthroughs/a44.png)](../media/walkthroughs/a44.gif)
 
 1. **2** · Choose Cascade for independent copies on several computers.
 2. **↓ × 3** · Highlight YOLO to share inbox and receiving controls.
-3. **Space** · Select YOLO. This computer will send and receive.
+3. **Space** · Select YOLO. Each computer can choose its own role.
 4. **↓ Space** · Open the masked password field.
 5. **Paste** · Enter the password you will use on the other computers.
 6. **Enter** · Keep the password in this draft.
@@ -1337,3 +1339,45 @@ Desktop is already using YOLO. On Atlas, start with a fresh profile on the same 
 5. **s** · Open its settings without an individual grant.
 
 Both computers can send, receive and manage each other’s inbox. For a background-only start, use `gosync --service --yolo`. Keep the password out of the command line.
+
+<a id="a46"></a>
+
+## Set up a send-only YOLO laptop
+
+[Play 24 s GIF](../media/walkthroughs/a46.gif) · [Full-size still](../media/walkthroughs/a46.png)
+
+Run `gosync --setup` on a fresh profile. Use a long, unique password. Everyone who knows it can join on the LAN and manage receiving settings on each receiver.
+
+[![Set up a send-only YOLO laptop](../media/walkthroughs/a46.png)](../media/walkthroughs/a46.gif)
+
+1. **2** · Choose Cascade for independent copies on several computers.
+2. **↓ × 3** · Highlight YOLO to share inbox and receiving controls.
+3. **Space** · Select YOLO. Each computer can choose its own role.
+4. **↓ Space** · Open the masked password field.
+5. **Paste** · Enter the password you will use on the other computers.
+6. **Enter** · Keep the password in this draft.
+7. **↓ × 2** · Highlight Send only on this laptop.
+8. **Space** · Select Send only. The laptop skips incoming copies.
+9. **Enter** · Review the private group and the local folder.
+10. **a** · Start the sender. Closing the last terminal ends sharing.
+
+On the server choose **Send and receive automatically** with the same YOLO password. The laptop can send downloads and manage receivers. It keeps its own folders private. Reopening `gosync` uses the same send-only profile.
+
+<a id="a47"></a>
+
+## Switch from a running service to a saved sender
+
+[Play 15 s GIF](../media/walkthroughs/a47.gif) · [Full-size still](../media/walkthroughs/a47.png)
+
+This laptop has an idle service and a saved **Send only** profile. You can also press **s** on the saved screen just after creating that profile. Close any other terminal attached to the service first.
+
+[![Switch from a running service to a saved sender](../media/walkthroughs/a47.png)](../media/walkthroughs/a47.gif)
+
+1. **F2** · Open the main menu on the current peer.
+2. **4** · Open this computer’s settings.
+3. **p** · Find the service marked Running. Check its device ID.
+4. **↓** · Highlight the profile marked Send only.
+5. **Enter** · Verify the old service ID and the new role before switching.
+6. **s** · Stop the idle service and open the saved sender.
+
+One peer is active. Both profiles and their files are preserved. **Esc** cancels before the switch. If the service is busy, finish its transfers and reopen Saved profiles. To go back, choose the old profile and confirm **Restart & make default**.

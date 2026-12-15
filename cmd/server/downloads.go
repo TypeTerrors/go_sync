@@ -26,7 +26,7 @@ import (
 )
 
 type downloadOptions struct {
-	temporary, foreground                        bool
+	temporary, foreground, sendOnly              bool
 	selecting                                    *cascade.SavedProfile
 	preferService                                bool
 	lifetime                                     *peerprofile.Lifetime

@@ -18,9 +18,9 @@ On fresh profiles, run `gosync --service` on the receivers and `gosync` on the s
 | I want to… | Start here |
 | --- | --- |
 | Set up this device | [Solo](startup.md#a11) · [Cascade](startup.md#a36) · [Folder Sync](startup.md#a37) · [Join Folder Sync](startup.md#a38) · [Add a profile](startup.md#a39) |
-| Switch profiles | [Use a saved Cascade profile](startup.md#a41) · [Make a new setup the default](startup.md#a42) · [Open once](startup.md#a43) |
+| Switch profiles | [Use saved Cascade](startup.md#a41) · [Set the default](startup.md#a42) · [Open once](startup.md#a43) · [Stop & switch](startup.md#a47) |
 | Deliver one job to two folders | [Choose receivers](receiving.md#d43) · [Review destination rows](receiving.md#d44) |
-| Share controls by password | [Set up YOLO](startup.md#a44) · [Join another computer](startup.md#a45) · [Browse a peer’s folders](receiving.md#d52) · [Create an inbox](receiving.md#d53) |
+| Share controls by password | [YOLO receiver](startup.md#a44) · [Send-only laptop](startup.md#a46) · [Join from Terminal](startup.md#a45) · [Choose a parent folder](receiving.md#d52) · [Create an inbox](receiving.md#d53) |
 | Give a device limited access | [Grant access](receiving.md#d45) · [Change receiving](receiving.md#d47) · [Choose an inbox](receiving.md#d48) · [Recover locally](../PEER_SETTINGS.md#recover-locally) |
 | Use the menu | [Start a download](transfers.md#c26) · [Change receiving](receiving.md#d07) · [Choose sources](transfers.md#c24) |
 | Send from a laptop | [First download](startup.md#a01) · [No receiver online](startup.md#a25) · [Return tomorrow](startup.md#a28) |

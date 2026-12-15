@@ -74,7 +74,7 @@ class Demo(Qualification):
         if reservation:
             reservation.close()
         peer = self.root / name
-        args = [str(self.binary), "--state-dir", str(peer / "state"), "--port", str(self.ports[name]),
+        args = [str(self.binary if name == "a" else self.companion), "--state-dir", str(peer / "state"), "--port", str(self.ports[name]),
                 "--receive-mode", self.receive_modes[name], "--receive-folder", str(self.receive_folders[name]),
                 "--device-name", NAMES[name], "--tls-ca", str(peer / "identity/ca.pem"),
                 "--tls-cert", str(peer / "identity/peer.pem"), "--tls-key", str(peer / "identity/peer-key.pem")]
@@ -87,7 +87,7 @@ class Demo(Qualification):
         if name == "a":
             args += ["--upload-limit", str(1024 * 1024)]
         with self.logs[name].open("ab") as log:
-            self.processes[name] = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log,
+            self.processes[name] = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, env=self.env(peer),
                                                     stderr=subprocess.STDOUT, start_new_session=True)
         self.check(NAMES[name] + " starts with its own private controller",
                    lambda: self.snapshot(name)["pid"] == self.processes[name].pid)

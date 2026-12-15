@@ -47,7 +47,7 @@ class OfflineTest(unittest.TestCase):
             sharing = index.split("<summary>Set up sharing</summary>", 1)[1].split("</details>", 1)[0]
             links = re.findall(r'<a href="#([^"]+)"', sharing)
             start = links.index("a40")
-            self.assertEqual(links[start:start + 5], ["a40", "a44", "a45", "d52", "d53"])
+            self.assertEqual(links[start:start + 7], ["a40", "a44", "a46", "a47", "a45", "d52", "d53"])
 
     def test_safe_local_archive(self):
         entry = dict(self.entries["a01"], title="<script>hello</script>",

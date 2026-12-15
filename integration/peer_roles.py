@@ -409,7 +409,13 @@ def retry_delivery(binary):
             job = lab.downloads(a, "add", lab.feed.url("Offered"), "--peer", ids[b])["id"]
             lab.verify(job, a)
             until("manual", lambda: lab.job(b, job, "offered"))
-            ui.wait("Service copy unconfirmed")
+            # Explicitly selected receivers show the exact missing count.
+            # The generic warning is exercised by the untargeted exit test.
+            ui.wait("1 awaiting confirmation")
+            ui.wait("1 pending")
+            pending = lab.job(a, job)["delivery"]
+            assert pending.get("missing") == pending.get("pending") == 1
+            assert not pending.get("holders") and "Safe to disconnect" not in ui.text()
             quit_terminal(ui, warn=True)
         stopped(lab, a)
         lab.downloads(b, "accept", job)

@@ -1311,7 +1311,7 @@ The stale draft never changed Mini. Refresh and review again after a rejection. 
 
 ## Choose a folder on a YOLO peer
 
-[Play 21 s GIF](../media/walkthroughs/d52.gif) · [Full-size still](../media/walkthroughs/d52.png)
+[Play 24 s GIF](../media/walkthroughs/d52.gif) · [Full-size still](../media/walkthroughs/d52.png)
 
 Both computers use the same YOLO password. On Laptop, open `gosync`. This changes Desktop’s default inbox for future downloads and incoming copies.
 
@@ -1323,11 +1323,12 @@ Both computers use the same YOLO password. On Laptop, open `gosync`. This change
 4. **Enter** · Browse locations on Desktop.
 5. **Enter** · Open the home folder. Only folder names appear.
 6. **↓** · Highlight Projects.
-7. **Enter** · Open Projects and check its free space.
-8. **u** · Review the current and proposed paths on Desktop.
-9. **a** · Apply the choice and wait for Desktop to confirm.
+7. **Space** · Review Projects without descending into Archive.
+8. **Esc** · Go back and see Archive inside Projects.
+9. **Enter** · Choose Use this folder. Check the full path ends in Projects.
+10. **a** · Apply the choice and wait for Desktop to confirm.
 
-Desktop uses Projects for new downloads and copies. Existing jobs and files stay in place. Use **↑↓** to move, **Enter** or **→** to open, **←** or **Backspace** to go up, **PgUp/PgDn** for more folders and **Esc** to go back.
+Desktop uses Projects for new downloads and copies. Archive and its files stay in place. **Space** reviews a highlighted folder. **Enter** opens a folder or selects **Use this folder**. **u** also reviews the open folder. Use **←** or **Backspace** to go up, **PgUp/PgDn** for more folders and **Esc** to go back.
 
 <a id="d53"></a>
 

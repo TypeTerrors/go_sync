@@ -18,6 +18,7 @@ import (
 
 	"github.com/TypeTerrors/go_sync/conf"
 	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
 )
 
@@ -136,6 +137,11 @@ func (p downloadProfile) initialize(identity string, lan *lanSettings) error {
 }
 
 func (p downloadProfile) run(o downloadOptions) error {
+	host, err := reserveHost()
+	if err != nil {
+		return err
+	}
+	defer host.Close()
 	if err := o.prepareNetwork(); err != nil {
 		return err
 	}
@@ -206,15 +212,19 @@ func (p downloadProfile) launch(ctx context.Context, c *control.Client, flags []
 		return err
 	}
 	// Reap the child if it exits while the terminal is still open.
-	exited := make(chan struct{})
-	go func() { _ = cmd.Wait(); close(exited) }()
+	exited := make(chan error, 1)
+	go func() { exited <- cmd.Wait() }()
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	tick := time.NewTicker(75 * time.Millisecond)
 	defer tick.Stop()
 	for {
 		select {
-		case <-exited:
+		case err := <-exited:
+			var exit *exec.ExitError
+			if errors.As(err, &exit) && exit.ExitCode() == exitHostRunning {
+				return peerprofile.ErrHostRunning
+			}
 			return fmt.Errorf("peer exited during startup, check %s", out.Name())
 		case <-ctx.Done():
 			return fmt.Errorf("unable to reach the downloads host, check %s: %w", out.Name(), ctx.Err())

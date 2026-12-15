@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -97,7 +98,7 @@ func TestYOLORequiresAnExplicitPassword(t *testing.T) {
 			t.Fatal("ambiguous launch or password echoed in error")
 		}
 	}
-	for _, mode := range []string{"", "manual"} {
+	for _, mode := range []string{"off", "invalid"} {
 		plan := cascade.SetupPlan{Preset: cascade.Cascade, Trust: cascade.YOLO, Receive: mode, Phrase: "unused"}
 		if _, err := setupTrust(plan, ""); err == nil {
 			t.Fatal("invalid wizard role")
@@ -110,6 +111,62 @@ func TestYOLORequiresAnExplicitPassword(t *testing.T) {
 	}
 	if _, err := os.Stat(string(p)); !os.IsNotExist(err) {
 		t.Fatal("missing password created a profile")
+	}
+}
+
+func TestYOLOSendOnlyIsATerminalPolicy(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	dir := filepath.Join(home, "profiles")
+	for _, mode := range []string{"", "manual", "automatic"} {
+		p := cascade.SetupPlan{Preset: cascade.Cascade, Trust: cascade.YOLO, Receive: mode,
+			Phrase: "synthetic test password", Folder: "~/Downloads"}
+		s, err := setupOptions(dir, true).Apply(t.Context(), p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s.Saved.Receive != mode || (s.Saved.Launch == peerprofile.Interactive) != (mode == "") {
+			t.Fatal("wrong saved role", s.Saved)
+		}
+		if mode != "" {
+			continue
+		}
+		for range 2 {
+			opts, err := parseDownloadOptions([]string{"host", "--profile", s.Profile})
+			if err != nil || !opts.sendOnly || opts.mode != "off" {
+				t.Fatal("sender reopened with receiving enabled", err)
+			}
+			if err := opts.prepareNetwork(); !errors.Is(err, errSendOnly) {
+				t.Fatal("persistent launch accepted", err)
+			}
+			opts.temporary = true
+			if err := opts.prepareNetwork(); err != nil || !opts.yolo || opts.lan.Mode() != autolan.YOLO {
+				t.Fatal("failed to start sender", err)
+			}
+			if err = opts.saveOptions(); err != nil {
+				t.Fatal(err)
+			}
+			if err = checkDownload(dir, *s.Saved); err != nil {
+				t.Fatal("relaunch changed selected role", err)
+			}
+		}
+		if _, err = parseDownloadOptions([]string{"host", "--profile", s.Profile, "--receive-mode", "automatic"}); !errors.Is(err, errSendOnly) {
+			t.Fatal("receiver override ignored sender policy", err)
+		}
+		if err = (&hostController{sendOnly: true}).StartService(); !errors.Is(err, errSendOnly) {
+			t.Fatal("implicit promotion of a sender", err)
+		}
+		if err = os.Remove(filepath.Join(s.Profile, "group", "lan.json")); err != nil {
+			t.Fatal(err)
+		}
+		opts, err := parseDownloadOptions([]string{"host", "--profile", s.Profile})
+		if err != nil {
+			t.Fatal(err)
+		}
+		opts.temporary = true
+		if !errors.Is(opts.prepareNetwork(), errSendOnly) || opts.lan != nil {
+			t.Fatal("broken YOLO sender started sharing")
+		}
 	}
 }
 

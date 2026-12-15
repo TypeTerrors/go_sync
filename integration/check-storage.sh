@@ -18,9 +18,13 @@ case "$(uname -s)" in
     *) echo "Use a disposable Linux or macOS account" >&2; exit 2 ;;
 esac
 "$cli" --version
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+echo "Using the supplied CLI on Atlas and for all controls, with gosynclab peers on loopback"
+go build -tags=gosynclab -o "$work/gosync-lab" ./cmd/server
 "$python" -m unittest discover -s integration -p test_storage_lab.py
 "$python" -O -m unittest discover -s integration -p test_storage_lab.py
 go test -race -count=1 -run '^Test(BlockedInbox|SystemInbox)' ./internal/downloads
 for suite in storage picker routes redirect; do
-    "${runner[@]}" "integration/peer_$suite.py" "$cli"
+    GOSYNC_STORAGE_COMPANION="$work/gosync-lab" "${runner[@]}" "integration/peer_$suite.py" "$cli"
 done

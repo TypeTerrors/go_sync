@@ -14,19 +14,25 @@ from peer_lab import Lab, MIB, until
 from peer_navigation import F2, UP
 from peer_roles import quit_terminal, status
 from selected_receivers import DOWN, ESC, PEERS
-from setup_wizard import fresh, press
+from setup_wizard import exit_sender, fresh, press
 
 
-def draft(ui, password):
+def draft(ui, password, sender=False):
     ui.wait("Setup wizard")
     press(ui, "2" + DOWN * 3 + " ", "● YOLO")
     press(ui, "\r", "Set a shared password")
     press(ui, " ", "Shared password")
     ui.send(password, 0.12)
     assert password.encode() not in ui.raw
-    press(ui, "\r\r", "Apply YOLO")
-    assert "browse folder names" in ui.text()
-    assert "Send and receive automatically" in ui.text()
+    press(ui, "\r", "› Password")
+    if sender:
+        press(ui, DOWN * 2 + " ", "● Send only")
+    press(ui, "\r", "Apply YOLO")
+    if sender:
+        assert "Send only" in ui.text() and "cannot browse" in ui.text()
+    else:
+        assert "browse folder names" in ui.text()
+        assert "Send and receive automatically" in ui.text()
     assert "Apply Open LAN" not in ui.text()
 
 
@@ -74,10 +80,10 @@ def open_settings(ui, receiver):
     assert receiver in ui.text() and "Default inbox" in ui.text()
 
 
-def start_group(lab, name, password, named=False):
+def start_group(lab, name, password, named=False, prefix=()):
     flag = ["--network", "-"] if named else ["--yolo"]
     result = lab.run(name, "--service", *flag, "--lan-interface", "mirror0",
-                     "--no-dht", "--name", name, stdin=password + "\n")
+                     "--no-dht", "--name", name, stdin=password + "\n", prefix=prefix)
     assert password not in result.stdout + result.stderr
     service = json.loads(result.stdout)
     assert service["lan"] == ("named" if named else "yolo")
@@ -129,10 +135,89 @@ def switch_from_solo(binary):
         print("PASS · Solo to YOLO, saved default, bare reattach, original identity unchanged, stale action stayed stopped")
 
 
+def send_only(binary, prefix=(), bind="127.0.0.1", mounted=None):
+    """A laptop can direct copies to the server but never imports its jobs."""
+    with Lab(binary, size=6 * MIB + 37, delay=.001, bind=bind) as lab:
+        fresh(lab, "Laptop", "Server")
+        password = secrets.token_hex(20)
+        server = start_group(lab, "Server", password, prefix=prefix)
+        movies = mounted or lab.home("Server") / "Movies"
+        (movies / "Archive").mkdir(parents=True)
+        keep = movies / "Archive" / "unchanged.txt"
+        keep.write_text("existing synthetic file")
+        prior = lab.downloads("Server", "list")["folder"]
+        with lab.terminal("Laptop", "--setup", cols=72, rows=20) as ui:
+            draft(ui, password, sender=True)
+            press(ui, "a", "Search or paste")
+            ui.wait("Send only")
+            ids = connected(lab, "Laptop", "Server")
+            sender = status(lab, "Laptop")
+            assert sender["role"] == "interactive" and sender["lan"] == "yolo"
+            assert sender["downloads"]["device"]["mode"] == "off"
+            assert server["downloads"]["device"]["mode"] == "automatic"
+            assert lab.run("Server", "downloads", "--peer-settings", ids["Laptop"],
+                           check=False).returncode
+            for flags in (["--service"], ["peer", "attach"]):
+                assert lab.run("Laptop", *flags, check=False).returncode
+                assert status(lab, "Laptop")["role"] == "interactive"
+            open_settings(ui, ids["Server"])
+            press(ui, DOWN + "\r", "Starting places")
+            if mounted:
+                for _ in range(6):
+                    if "› /mnt/" in ui.text():
+                        break
+                    ui.send(DOWN, .1)
+                ui.wait("› /mnt/")
+                press(ui, "\r", "Media-2/")
+                press(ui, " ", "Movies/")
+                assert "Browse only" in ui.text() and "Review default inbox" not in ui.text()
+                assert "Use this folder" not in ui.text()
+            else:
+                press(ui, "\r", "Movies/")
+            press(ui, " ", "Review default inbox")
+            assert str(movies) in ui.text()
+            press(ui, ESC, "Use this folder")
+            assert "Archive/" in ui.text() and "unchanged.txt" not in ui.text()
+            assert lab.downloads("Server", "list")["folder"] == prior
+            press(ui, "\r", "Review default inbox")
+            assert str(movies) in ui.text() and "Archive" not in ui.text()
+            press(ui, "a", "Applied on Server")
+            assert Path(lab.downloads("Server", "list")["folder"]) == movies
+            press(ui, ESC, "s Settings")
+            press(ui, ESC, "Search or paste")
+            upstream = lab.downloads("Server", "add", lab.feed.url("ServerJob"))["id"]
+            lab.verify(upstream, "Server")
+            lab.feed.limit = 3 * MIB
+            job = lab.downloads("Laptop", "add", lab.feed.url("LaptopJob"))["id"]
+            partial = until("partial on receiver", lambda: lab.job("Server", job, minimum=MIB))
+            assert partial["state"] != "complete" and not (movies / "LaptopJob.bin").exists()
+            lab.feed.limit = lab.feed.size
+            lab.verify(job, "Laptop", "Server")
+            assert Path(lab.job("Server", job)["path"]).parent == movies
+            assert keep.read_text() == "existing synthetic file"
+            if mounted:
+                print("PASS · browse-only drive, nonempty Movies, cancel, parent selection and verified delivery")
+            until("signed receipt", lambda: lab.job("Laptop", job).get("delivery", {}).get("holders") == [ids["Server"]])
+            assert not lab.job("Laptop", upstream)
+            assert password.encode() not in ui.raw
+            exit_sender(ui, sender)
+        assert not status(lab, "Laptop")["running"]
+        assert lab.run("Laptop", "--service", check=False).returncode
+        assert not status(lab, "Laptop")["running"]
+        with lab.terminal("Laptop") as ui:
+            ui.wait("Send only")
+            assert connected(lab, "Laptop", "Server") == ids
+            assert not lab.job("Laptop", upstream)
+            assert status(lab, "Server")["pid"] == server["pid"]
+            exit_sender(ui, status(lab, "Laptop"))
+        print("PASS · YOLO send-only setup, remote parent selection, one-way copy, signed receipt, exit and reopen")
+
+
 def isolated(binary):
     if os.environ.get("GOSYNC_PRIVATE_LAN") != "1" or {n for _, n in socket.if_nameindex()} != {"lo", "mirror0"}:
         raise RuntimeError("Use docs/demo/isolated.sh with an isolated Linux network namespace")
     switch_from_solo(binary)
+    send_only(binary)
     with Lab(binary, size=8 * MIB + 379) as lab:
         group = ("Laptop", "Desktop", "Studio")
         outsiders = ("Wrong", "Named")
@@ -184,17 +269,25 @@ def isolated(binary):
         assert status(lab, "Laptop")["running"]
         assert Path(lab.downloads("Desktop", "list")["folder"]) == new
 
-        second = lab.home("Laptop") / "Incoming"
-        second.mkdir()
+        second = lab.home("Laptop") / "Movies"
+        (second / "Archive").mkdir(parents=True)
+        (second / "Shows").mkdir()
+        existing = second / "Archive" / "existing.txt"
+        existing.write_text("preserve")
         with lab.terminal("Desktop", "--mode=terminal", cols=72, rows=20) as ui:
             open_settings(ui, ids["Laptop"])
             press(ui, DOWN + "\r", "Starting places")
-            press(ui, "\r", "Incoming/")
-            press(ui, "\r", "No visible subfolders")
-            press(ui, "u", "Review default inbox")
+            press(ui, "\r", "Movies/")
+            press(ui, " ", "Review default inbox")
+            assert str(second) in ui.text()
+            press(ui, ESC, "Use this folder")
+            assert "Archive/" in ui.text() and "Shows/" in ui.text()
+            assert Path(lab.downloads("Laptop", "list")["folder"]) != second
+            press(ui, "\r", "Review default inbox")
             press(ui, "a", "Applied on Laptop")
         assert Path(lab.downloads("Laptop", "list")["folder"]) == second
-        print("PASS · reciprocal inbox edits, one new directory and one existing directory, no grants")
+        assert existing.read_text() == "preserve"
+        print("PASS · reciprocal inbox edits, new folder and nonempty parent selected without changing its children")
 
         directory = lab.home("Desktop") / "Shared"
         entry = lab.command("Desktop", "destinations", "add", "Photos", directory, "--sender", ids["Laptop"])["entries"][0]

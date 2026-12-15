@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Check the production CLI's one-host rule in disposable Linux namespaces."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import secrets
+import signal
+import socket
+import subprocess
+from threading import Barrier
+
+from peer_lab import Lab, MIB, until
+from peer_link import child
+from peer_navigation import F2
+from peer_roles import quit_terminal, status
+from peer_yolo import draft, send_only, start_group
+from selected_receivers import DOWN, ESC
+from setup_wizard import exit_sender, fresh, press
+
+
+def rejected(result):
+    assert result.returncode != 0 and "already running on this computer" in result.stderr, (
+        result.returncode, result.stderr)
+
+
+def same_computer(binary, previous=None):
+    with Lab(binary) as lab:
+        name = "Server"
+        fresh(lab, name)
+        profile = lab.profile(name)
+        other = profile.parent / "profile-4321"
+        password = secrets.token_hex(24) + "\n"
+        original = lab.run(name, "--service", "--yolo", "--no-dht", stdin=password)
+        host = json.loads(original.stdout)
+        assert host["lan"] == "yolo" and host["role"] == "service"
+        identity = host["downloads"]["device"]["id"]
+        for args in (("--service", "--yolo", "--no-dht"),
+                     ("--service", "--foreground", "--local-only"),
+                     ("downloads", "host", "--local-only")):
+            refused = lab.run(name, *args, "--profile", other, stdin=password, check=False)
+            rejected(refused)
+            assert password.strip() not in refused.stderr
+            assert not (other / "group").exists() and not (other / "state").exists()
+            assert not (profile.parent / "selected-peer.json").exists()
+            assert status(lab, name)["pid"] == host["pid"]
+        rejected(lab.run(name, "--sessions-only", "--state-dir", lab.root / "state",
+                         "--no-mdns", "--insecure", "--port", "54501", check=False))
+        for args in (("--service",), ("peer", "attach")):
+            assert lab.command(name, *args, "--json")["pid"] == host["pid"]
+        with lab.terminal(name) as ui:
+            ui.wait("Search or paste")
+            assert status(lab, name)["pid"] == host["pid"]
+            quit_terminal(ui)
+        assert lab.command(name, "peer", "stop", "--json")["running"] is False
+        print("PASS · one YOLO service, repeated launches and tray/terminal attachment share its PID")
+
+        if previous:
+            # Simulate an update while a pre-guard host still owns its state.
+            old = subprocess.run([previous, "--service", "--profile", profile],
+                                 env=lab.env(name), cwd=lab.home(name), timeout=12,
+                                 text=True, check=True, capture_output=True)
+            old_id = json.loads(old.stdout)["downloads"]["device"]["id"]
+            assert old_id == identity
+            rejected(lab.run(name, "--service", "--local-only", "--profile", other, check=False))
+            assert status(lab, name)["downloads"]["device"]["id"] == identity
+            lab.command(name, "peer", "stop", "--json")
+            print("PASS · an older running wizard profile still blocks a second host on upgrade")
+
+
+def simultaneous(binary):
+    with Lab(binary) as lab:
+        names = ("Shell", "Desktop")
+        fresh(lab, *names)
+        ready = Barrier(len(names))
+
+        def launch(name):
+            ready.wait(timeout=5)
+            return lab.run(name, "--service", "--local-only", check=False)
+
+        with ThreadPoolExecutor(max_workers=len(names)) as pool:
+            results = dict(zip(names, pool.map(launch, names)))
+        winner, = (n for n in names if results[n].returncode == 0)
+        loser, = (n for n in names if n != winner)
+        rejected(results[loser])
+        assert not status(lab, loser)["running"]
+        host = status(lab, winner)
+        assert host["running"] and host["local_only"] and host["owner"] == "detached"
+        assert not (lab.profile(loser) / "group").exists()
+
+        # Kill only this synthetic host, in a fresh PID namespace. It has no
+        # work and keeps no stale PID file that can block another login.
+        pid = host["pid"]
+        assert pid > 1 and Path(f"/proc/{pid}/exe").samefile(lab.binary)
+        os.kill(pid, signal.SIGKILL)
+        until("test host exits", lambda: not status(lab, winner)["running"])
+        next_host = lab.command(loser, "--service", "--local-only")
+        assert next_host["running"] and next_host["pid"] != pid
+        rejected(lab.run(winner, "--service", check=False))
+        lab.command(loser, "peer", "stop", "--json")
+        again = lab.command(winner, "--service")
+        assert again["downloads"]["device"]["id"] == host["downloads"]["device"]["id"]
+        print("PASS · concurrent logins had one winner, crash released the lock, original identity recovered")
+
+
+def switch_roles(binary):
+    """An explicit local switch never leaves the old service advertising."""
+    with Lab(binary) as lab:
+        name = "Laptop"
+        fresh(lab, name)
+        profile = lab.profile(name)
+        password = secrets.token_hex(20)
+        host = start_group(lab, name, password)
+        device = host["downloads"]["device"]["id"]
+        pin = profile.parent / "selected-peer.json"
+
+        def original():
+            assert status(lab, name)["pid"] == host["pid"] and not pin.exists()
+
+        with lab.terminal(name, "--setup", cols=72, rows=20) as ui:
+            draft(ui, password, sender=True)
+            press(ui, "a", "Stop & switch")
+            assert device[:8] in ui.text()
+            press(ui, "\ro", "Stop & switch")
+            original()
+            ui.send(ESC, 0)
+            assert ui.process.wait(timeout=4) == 0
+        (extra,) = profile.parent.glob("profile-*")
+        assert not (extra / "state").exists()
+
+        with lab.terminal(name) as ui:
+            ui.wait("Search or paste")
+            with lab.terminal(name, "--setup") as other:
+                other.wait("Saved profiles")
+                press(other, "p" + DOWN + "\r", "Close the other GoSync terminal")
+                press(other, "as", "Close the other GoSync terminal")
+                original()
+            quit_terminal(ui)
+        until("detached", lambda: not status(lab, name).get("terminals"))
+
+        # Work can start after review, before the user presses s.
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Saved profiles")
+            press(ui, "p" + DOWN + "\r", "Stop & switch")
+            lab.feed.limit = 2 * MIB
+            job = lab.downloads(name, "add", lab.feed.url("Unfinished"))["id"]
+            until("active job", lambda: lab.job(name, job, minimum=MIB))
+            ui.send("s", 0)
+            assert ui.process.wait(timeout=5) != 0
+            original()
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Saved profiles")
+            press(ui, "p" + DOWN + "\r", "Finish active transfers")
+            press(ui, "s", "Finish active transfers")
+            original()
+        lab.feed.limit = lab.feed.size
+        lab.verify(job, name)
+
+        # Replacing a process with the same profile invalidates the review.
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Saved profiles")
+            press(ui, "p" + DOWN + "\r", "Stop & switch")
+            lab.command(name, "peer", "stop", "--json")
+            replacement = lab.command(name, "--service")
+            assert replacement["pid"] != host["pid"]
+            host = replacement
+            ui.send("s", 0)
+            assert ui.process.wait(timeout=5) != 0
+            original()
+        print("PASS · wrong key, cancel, other terminal, new transfer and stale PID kept the original service")
+
+        with lab.terminal(name, cols=72, rows=20) as ui:
+            ui.wait("Search or paste")
+            press(ui, F2 + "4", "Saved profiles")
+            press(ui, "p" + DOWN + "\r", "Stop & switch")
+            assert device[:8] in ui.text() and "Send only" in ui.text()
+            press(ui, "a", "Stop & switch")
+            original()
+            press(ui, "s", "Send only")
+            until("new default", pin.exists)
+            ui.wait("Search or paste")
+            selected = status(lab, name)
+            assert Path(selected["profile"]) == extra and selected["role"] == "interactive"
+            assert selected["downloads"]["device"]["mode"] == "off"
+            prior = lab.command(name, "--status", "--profile", profile)
+            assert prior["manually_stopped"] and not prior["running"]
+            exit_sender(ui, selected)
+        with lab.terminal(name, "--setup") as ui:
+            ui.wait("Saved profiles")
+            press(ui, "p\r", "Restart & make default")
+            press(ui, "a", "Search or paste")
+            resumed = status(lab, name)
+            assert resumed["downloads"]["device"]["id"] == device and resumed["role"] == "service"
+            lab.verify(job, name)
+            quit_terminal(ui)
+        print("PASS · explicit in-app switch to send only, return to original service, original file and ID intact")
+
+
+def private_drive():
+    # Never place a fixture in a real mount. This process must own the
+    # private PID and mount namespaces created by check-setup.sh.
+    outer = os.environ.get("GOSYNC_PARENT_MOUNT_NS")
+    root = Path("/mnt")
+    if (not outer or os.readlink("/proc/self/ns/mnt") == outer or
+            os.getpid() != 1 or root.resolve(strict=True) != root or
+            " shared:" in Path("/proc/self/mountinfo").read_text()):
+        raise RuntimeError("a private, unshared mount namespace is required")
+    previous = root.stat().st_dev
+    subprocess.run(["mount", "-t", "tmpfs", "-o", "size=64M,nodev,nosuid,noexec,mode=0755",
+                    "gosync-test", root], check=True, timeout=5)
+    if root.stat().st_dev == previous or not root.is_mount():
+        raise RuntimeError("the test filesystem did not mount")
+    # The private tmpfs disappears when this fixture's namespace exits.
+    disk = root / "Media-2"
+    movies = disk / "Movies"
+    movies.mkdir(parents=True)
+    disk.chmod(0o555)
+    return movies
+
+
+def two_hosts(binary):
+    """Two stock hosts, each in its own private Linux network stack."""
+    with child(["unshare", "--net", "--uts", "sleep", "140"]) as server:
+        for ns in ("net", "uts"):
+            until("private server " + ns, lambda: os.readlink(f"/proc/{server.pid}/ns/{ns}") !=
+                  os.readlink(f"/proc/self/ns/{ns}"))
+        remote = ["nsenter", "-n", "-u", "-t", str(server.pid)]
+
+        def ip(*args, prefix=()):
+            subprocess.run([*prefix, "ip", *args], check=True, timeout=5)
+
+        ip("link", "add", "laptop0", "type", "veth", "peer", "name", "server0")
+        ip("link", "set", "server0", "netns", str(server.pid))
+        ip("link", "set", "server0", "name", "mirror0", prefix=remote)
+        ip("link", "set", "lo", "up", prefix=remote)
+        for prefix, device, addr in (((), "laptop0", "10.73.0.1"), (remote, "mirror0", "10.73.0.2")):
+            ip("addr", "add", addr + "/24", "dev", device, prefix=prefix)
+            ip("link", "set", device, "multicast", "on", "up", prefix=prefix)
+        send_only(binary, prefix=remote, bind="10.73.0.1", mounted=private_drive())
+        print("PASS · independent network stacks, stock binaries, no shared host-lock override")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--previous", type=Path)
+    args = parser.parse_args()
+    if (os.environ.get("GOSYNC_PRIVATE_LAN") != "1" or os.getpid() != 1 or
+            {n for _, n in socket.if_nameindex()} != {"lo", "mirror0"}):
+        parser.error("run through integration/check-setup.sh with private LAN and PID namespaces")
+    same_computer(args.binary, args.previous)
+    simultaneous(args.binary)
+    switch_roles(args.binary)
+    two_hosts(args.binary)

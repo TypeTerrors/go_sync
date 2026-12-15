@@ -48,15 +48,16 @@ On Linux, run `make check-peer` to exercise [temporary senders, persistent servi
 
 ## Check setup and delivery on Linux
 
-Run these from the repository root with the recording environment above. The default target builds a temporary CLI. To check a package, point it at the extracted executable. Supply the optional previous version to exercise upgrade and an older receiver.
+Run these from the repository root with the recording environment above. The default target builds a temporary CLI. To check a package, point it at the extracted executable. The two optional compatibility fixtures need different builds. Use a pre-lock YOLO release for `HOST_PREVIOUS_BINARY` and a receiver from before remote settings (for example `12b0503`) for `SETUP_PREVIOUS_BINARY`.
 
 ```sh
 make check-setup
 PEER_BINARY="$PWD/current/usr/bin/gosync" \
-  SETUP_PREVIOUS_BINARY="$PWD/previous/usr/bin/gosync" make check-setup
+  HOST_PREVIOUS_BINARY="$PWD/previous/usr/bin/gosync" \
+  SETUP_PREVIOUS_BINARY="$PWD/pre-settings/usr/bin/gosync" make check-setup
 ```
 
-The nine fixtures drive the terminal, local commands and services in temporary homes. Each has its own Linux network and PID namespaces and a 150-second limit. The group uses private identities or a generated phrase. The [YOLO fixture](../LAN_TESTING.md#yolo-receiving-controls) verifies reciprocal control, password isolation and delivery on three computers. Solo runs without GoSync sharing. The torrent seeder and bootstrap run inside the test network. No public index, real downloads or desktop services are needed.
+The ten fixtures drive the terminal, local commands and services in temporary homes. Each has its own Linux network and PID namespaces and a 150-second limit. The shipping binary handles concurrent launches, crash recovery, profile switches, the two-stack [YOLO transfer](../LAN_TESTING.md#yolo-receiving-controls) and Solo torrent recovery. The remaining loopback fixtures build a separate `gosynclab` executable. Each disposable home represents a computer with its own host lock. No shipping build accepts a runtime override. `make check-peer` also uses the shipping CLI for its three independent network stacks. The torrent seeder and bootstrap run inside the test network.
 
 Check for two different receiver folders, independent signed confirmations, interruptions, revocation, an offline edit and recovery of a multi-file torrent. See the [acceptance checklist and evidence](../SETUP_PLAN.md).
 
@@ -65,21 +66,24 @@ Check for two different receiver folders, independent signed confirmations, inte
 Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The seven torrent examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
 
 ```sh
-go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
+go build -tags=gosynclab -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
   -o "$work/gosync" ./cmd/server
+go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
+  -o "$work/stock" ./cmd/server
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 C23 C24 C26 D07 D16 D23
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 A30 A31 C27 C28 C29 C30 C31 C32 C33 D39 D40 D41 D42
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" F94 F95 F96 F97
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A34
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A08 A09 A10 A11 A22 A36 A37 A38 A39 A40 A41 A42 A43
-docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A44 A45 D52 D53
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/stock" A44 A46 A47
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A45 D52 D53
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" D43 D44 D45 D46 D47 D48 D49 D50 D51
 docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" A32 A33 A35 B15 B16 B21 C07
 ```
 
 The setup clips use temporary homes. A22 and A36 review Open LAN and cancel without applying. A40 uses a masked shared password. A41 and A42 start on Solo and verify discovery of Studio on a private Named LAN. A43 opens a second Solo profile once. A08–A10 exercise the separate, optional invitation workflow with generated identities. D43 and D44 verify the files and two independent receipts before publishing the clips. D45–D51 exercise receiver grants and verify effects on the receiver, including recovery from a concurrent local edit. The CLI examples use full synthetic IDs.
 
-A44 creates a YOLO service and A45 joins one through the hidden password prompt. The fixtures check the terminal output for the generated password before publishing. D52 and D53 verify existing and new inboxes on the receiver itself. D53 uses the terminal command issued by Activity. Check the native double-click separately on each platform.
+A44 creates a YOLO service and A45 joins one through the hidden password prompt. A46 starts a send-only laptop and A47 checks a confirmed switch from a running service. The fixtures check the terminal output for the generated password before publishing. D52 selects a parent with a populated child, cancels a review and verifies the previous file after applying. D53 verifies a new inbox using the terminal command issued by Activity. Check the native double-click separately on each platform.
 
 To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The seven seeder topics always use `swarm.sh`.
 

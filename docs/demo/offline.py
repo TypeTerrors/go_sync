@@ -25,7 +25,7 @@ START_HERE = {
     "f96": "Back up a project and test recovery",
 }
 SHARING_SETUP = (
-    "a36", "a06", "a23", "a40", "a44", "a45", "d52", "d53", "a31",
+    "a36", "a06", "a23", "a40", "a44", "a46", "a47", "a45", "d52", "d53", "a31",
     "d43", "d44", "d41", "d42", "d45", "d47", "a37", "a38", "a30",
 )
 MANUALS = ("DESKTOP.md", "DESKTOP_DEPENDENCIES.md", "INSTALLING.md", "TRANSFER_SESSIONS.md",

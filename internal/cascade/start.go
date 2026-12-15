@@ -69,6 +69,9 @@ func (m model) receiverSummary() (string, string) {
 	case "named":
 		return "No receivers yet", "Start a service with the same private phrase on another computer."
 	case "yolo":
+		if m.interactive() {
+			return "No receivers yet", "Choose Cascade → YOLO on a second computer and enable receiving."
+		}
 		return "Ready to send and receive", "Run gosync --yolo on another computer with the same password."
 	}
 	return "No receivers online", "You can download without another computer."
@@ -100,6 +103,8 @@ func (m model) startView(l []string, w int) {
 		l[i+4] = dim("  Send only means this computer skips other devices’ downloads.")
 	}
 	switch {
+	case m.snap.LAN == "yolo" && m.interactive():
+		l[i+3] = dim("  YOLO · Ctrl+P → s to manage a receiver. Close the last terminal to stop.")
 	case m.snap.LAN == "yolo":
 		l[i+3] = dim("  YOLO stays on after you close this terminal. Ctrl+P → s for controls.")
 	case m.snap.Role == peerprofile.Service:

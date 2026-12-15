@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"os"
+	"path/filepath"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -62,7 +64,7 @@ func TestReservationExpiryBoundary(t *testing.T) {
 }
 
 func TestReservationOwnershipRetryAndExpiry(t *testing.T) {
-	for _, scenario := range []string{"expiry", "revoke", "success"} {
+	for _, scenario := range []string{"expiry", "revoke", "success", "complete"} {
 		t.Run(scenario, func(t *testing.T) {
 			cfg := testConfig(t)
 			m := openTest(t, cfg)
@@ -119,6 +121,14 @@ func TestReservationOwnershipRetryAndExpiry(t *testing.T) {
 				m = openTest(t, cfg)
 			case "revoke":
 				editBook(t, m, dm.DestinationRequest{Action: "revoke", ID: d.ID, Senders: []string{origin}})
+			case "complete":
+				// A signed empty file can finish through the real receiver
+				// and publication worker without a transport fixture.
+				sum := sha256.Sum256(nil)
+				h.Total, h.Digest = 0, sum[:]
+			}
+			if _, err := os.Stat(cfg.Folder); !os.IsNotExist(err) {
+				t.Fatal("created inbox before manifest admission", err)
 			}
 			h.Origin = origin
 			data, err := h.encode()
@@ -130,11 +140,22 @@ func TestReservationOwnershipRetryAndExpiry(t *testing.T) {
 				t.Fatal(err)
 			}
 			view := j.snapshot()
-			if scenario == "success" {
-				if view.Folder != testfs.RealDir(t, folder) || view.State == dm.NeedsFolder {
+			switch scenario {
+			case "success":
+				// Admission starts a worker that can already have created
+				// the private stage in the inbox by the time we inspect it.
+				if view.Folder != testfs.RealDir(t, folder) || view.StagingFolder == "" ||
+					view.Path != "" || view.State == dm.NeedsFolder || view.State == dm.Failed {
 					t.Fatal(view)
 				}
-			} else {
+			case "complete":
+				done := waitJob(t, m, j.id, finished)
+				want := filepath.Join(testfs.RealDir(t, folder), h.Name)
+				if done.Path != want || done.StagingFolder != "" {
+					t.Fatal("published outside the reserved destination", done)
+				}
+				checkFile(t, want, nil)
+			default:
 				if view.State != dm.NeedsFolder || view.Folder != "" || view.Error == "" {
 					t.Fatal("silent fallback", view)
 				}
@@ -146,8 +167,13 @@ func TestReservationOwnershipRetryAndExpiry(t *testing.T) {
 			if len(m.reservations) != 0 {
 				t.Fatal("binding should live in job record after admission")
 			}
-			if _, err := os.Stat(cfg.Folder); !os.IsNotExist(err) {
-				t.Fatal("created default after explicit request", err)
+			m.Close()
+			if scenario == "expiry" || scenario == "revoke" {
+				if _, err := os.Stat(cfg.Folder); !os.IsNotExist(err) {
+					t.Fatal("created inbox for an invalid reservation", err)
+				}
+			} else if _, err := os.Stat(filepath.Join(cfg.Folder, h.Name)); !os.IsNotExist(err) {
+				t.Fatal("published a reserved file in the default inbox", err)
 			}
 		})
 	}

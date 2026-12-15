@@ -163,8 +163,13 @@ func (p downloadProfile) savedOptions() (map[string]string, error) {
 	if err := json.Unmarshal(b, &saved); err != nil {
 		return nil, fmt.Errorf("read peer settings: %w", err)
 	}
+	if value, ok := saved["send-only"]; ok && (value != "true" || saved["receive-mode"] != "") {
+		return nil, errors.New("invalid send-only profile, review setup")
+	}
 	return saved, nil
 }
+
+var errSendOnly = errors.New("this YOLO profile is send only, open it in the terminal or choose a receiver in setup")
 
 func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 	explicit := map[string]bool{}
@@ -175,6 +180,12 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 		return err
 	}
 	for k, v := range saved {
+		if k == "send-only" {
+			// Only the reviewed setup can set this policy. It is not a host
+			// flag that a tray, background launcher or peer can override.
+			o.sendOnly = true
+			continue
+		}
 		if flags.Lookup(k) == nil || k == "profile" || k == "network" || k == "yolo" || k == "foreground" || k == "json" || k == "state-dir" || k == "config" {
 			return fmt.Errorf("unknown saved peer option %q", k)
 		}
@@ -190,6 +201,12 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 			o.prefs[f.Name] = f.Value.String()
 		}
 	})
+	if o.sendOnly {
+		if o.resetMode || o.localOnly || o.noMDNS || o.inviteOnly || o.addresses != "" {
+			return errSendOnly
+		}
+		o.prefs["send-only"], o.mode = "true", "off"
+	}
 	if o.localOnly {
 		if o.addresses != "" {
 			return errors.New("remove explicit peers before using local-only mode")
@@ -203,7 +220,7 @@ func (o *downloadOptions) loadOptions(flags *flag.FlagSet) error {
 // Save only after obtaining exclusive state ownership and opening the host.
 // A second launcher or failed command must not overwrite the running settings.
 func (o downloadOptions) saveOptions() error {
-	if o.yolo {
+	if o.yolo && !o.sendOnly {
 		o.prefs["receive-mode"] = o.mode
 	}
 	if _, ok := o.prefs["incoming-folder"]; ok {
@@ -405,6 +422,11 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 	if err == nil && o.selecting != nil {
 		err = checkSelectedHost(*o.selecting, s)
 	}
+	if err == nil && s.Role == peerprofile.Service && s.CanSwitch && o.action == "" {
+		// Count terminals on a persistent host without changing its lifetime.
+		// This protects another window during Stop & switch.
+		err = c.HoldTerminal(ctx)
+	}
 	if err == nil && s.Role == peerprofile.Interactive {
 		switch o.action {
 		case "":
@@ -490,14 +512,18 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 			return errors.New("this peer uses invitations, use a new --profile for a named network")
 		}
 	}
+	options, err := o.profile.savedOptions()
+	if err != nil {
+		return err
+	}
+	sendOnly := options["send-only"] == "true"
+	if sendOnly && (saved == nil || saved.Mode != autolan.YOLO || o.action != "") {
+		return errSendOnly
+	}
 	// Report a missing saved interface directly in the launching terminal.
 	// The child rechecks the link before binding its own sockets.
 	if o.link == nil {
-		saved, err := o.profile.savedOptions()
-		if err != nil {
-			return err
-		}
-		if name, ok := saved["lan-interface"]; ok {
+		if name, ok := options["lan-interface"]; ok {
 			if err := (lanInterfaceFlag{&o}).Set(name); err != nil {
 				return err
 			}
@@ -510,7 +536,12 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 		o.hostFlags = append(o.hostFlags, "--lan-interface="+o.link.Name())
 	}
 	yolo := o.yolo || saved != nil && saved.Mode == autolan.YOLO
-	temporary := o.action == "" && (!(o.preferService || yolo) || o.selecting != nil)
+	temporary := o.action == "" && (sendOnly || !(o.preferService || yolo) || o.selecting != nil)
+	if o.selecting != nil {
+		if err := stopPrevious(ctx, *o.selecting); err != nil {
+			return err
+		}
+	}
 	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, temporary, yolo); err != nil {
 		return err
 	}

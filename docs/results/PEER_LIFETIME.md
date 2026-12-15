@@ -20,16 +20,19 @@ The display used Xvfb, Openbox and a private session bus. The peers were separat
 
 ## Reproduce
 
-Use a temporary build directory. The Python terminal harness uses pyte from [the recording dependencies](../demo/session-requirements.txt). The optional Ubuntu check uses system Python, PyGObject, pyte, GTK 3, GNOME Terminal, Zenity, xwininfo and ss. Run it on a private display with a session bus. The test owns its processes and passes explicit profiles.
+Use a full checkout with Go dependencies cached, Linux user namespaces and iproute2. The Python terminal harness uses pyte from [the recording dependencies](../demo/session-requirements.txt). The optional Ubuntu check uses system Python, PyGObject, pyte, GTK 3, GNOME Terminal, Zenity, xwininfo, ss, Xvfb, xauth and dbus-run-session.
+
+The supplied CLI runs Atlas and controls both peers. The harness builds a test-only `gosynclab` companion for starting Studio on the same loopback network. The shipping CLI allows one host per computer. For checks with two shipping hosts in separate network namespaces, run [the setup suite](../demo/README.md).
 
 ```sh
 out=$(mktemp -d)
 go build -o "$out/gosync" ./cmd/server
-python3 integration/peer_lab.py "$out/gosync"
-python3 integration/peer_startup.py "$out/gosync"
-python3 integration/peer_lifetime.py "$out/gosync"
+docs/demo/isolated.sh python3 integration/peer_lab.py "$out/gosync"
+docs/demo/isolated.sh python3 integration/peer_startup.py "$out/gosync"
+docs/demo/isolated.sh python3 integration/peer_lifetime.py "$out/gosync"
 go build -tags desktop -o "$out/gosync-desktop" ./cmd/tray
-/usr/bin/python3 integration/peer_lifetime.py "$out/gosync" --ubuntu
+docs/demo/isolated.sh xvfb-run -a dbus-run-session -- \
+  /usr/bin/python3 integration/peer_lifetime.py "$out/gosync" --ubuntu
 ```
 
 The lifetime harness emits one JSON line per job with the test process, job and device IDs, byte thresholds, upstream request count and digest.

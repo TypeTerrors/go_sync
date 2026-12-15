@@ -26,6 +26,7 @@ type downloadController struct {
 	*downloads.Manager
 	stop  context.CancelFunc
 	state string
+	host  *hostController
 }
 
 // An offline laptop can still open files and inspect downloads. Start
@@ -57,11 +58,16 @@ func retryDiscovery(parent context.Context, host *sessions.Manager) func() {
 // Only a standalone downloads host accepts a local stop command. The
 // permanent sync daemon stays under the control of its own supervisor.
 func (d downloadController) Action(ctx context.Context, req dm.Request) (string, error) {
-	if req.Action != "stop" {
+	if req.Action != "stop" && req.Action != "stop-for-switch" {
 		return d.Manager.Action(ctx, req)
 	}
 	if d.stop == nil {
 		return "", fmt.Errorf("this is a managed GoSync daemon")
+	}
+	if req.Action == "stop-for-switch" {
+		if err := checkSwitch(d.host.Activity(), req); err != nil {
+			return "", err
+		}
 	}
 	if err := statefile.Write(filepath.Join(d.state, "stopped.json"), true); err != nil {
 		return "", err

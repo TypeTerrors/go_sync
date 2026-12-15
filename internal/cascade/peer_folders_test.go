@@ -26,6 +26,13 @@ func (c *folderClient) PeerSettings(_ context.Context, q dm.SettingsRequest) (dm
 		switch p.Path {
 		case "":
 			p.Entries = []string{"/home/Studio", "/mnt"}
+		case "/mnt":
+			p.Entries = []string{"Media"}
+		case "/mnt/Media":
+			p.Entries = []string{"Movies", "TV Shows"}
+		case "/mnt/Media/Movies":
+			p.Entries = []string{"Archive", "Upcoming"}
+			p.SelectToken, p.CreateToken = "movies", "inside-movies"
 		case "/home/Studio":
 			p.CreateToken = "parent"
 			p.Entries, p.Next = []string{"Art", "Books"}, "Books"
@@ -39,6 +46,111 @@ func (c *folderClient) PeerSettings(_ context.Context, q dm.SettingsRequest) (dm
 		out.Revision, out.InboxPath = "after", q.Edit.Value
 	}
 	return out, nil
+}
+
+func TestYOLOInboxWithSubfolders(t *testing.T) {
+	for _, key := range []tea.KeyType{tea.KeyEnter, tea.KeySpace} {
+		m := reference(t)
+		c := &folderClient{}
+		m.client, m.width, m.height = c, 72, 20
+		m.snap.LAN = "yolo"
+		p := dm.Peer{ID: "desktop", Name: "Studio", Online: true}
+		receivingStep(&m, m.openPeerSettings(p)())
+		browse := func(keys ...tea.KeyType) {
+			t.Helper()
+			cmd := pressMenuKey(t, &m, keys...)
+			if cmd == nil {
+				t.Fatal("missing folder request", m.View())
+			}
+			receivingStep(&m, cmd())
+		}
+		browse(tea.KeyDown, tea.KeyEnter)
+		browse(tea.KeyDown, tea.KeyEnter)
+		browse(tea.KeySpace)
+		if m.remote.review || !strings.Contains(m.View(), "Browse only") {
+			t.Fatal("unselectable mount offered for review")
+		}
+		browse(key)
+		if key == tea.KeyEnter {
+			screen := ansi.Strip(m.View())
+			for _, want := range []string{"› Use this folder", "Archive/", "Upcoming/", "Review folder"} {
+				if !strings.Contains(screen, want) {
+					t.Fatal("missing", want, screen)
+				}
+			}
+			browse(tea.KeyDown, tea.KeyEnter)
+			browse(tea.KeyLeft)
+			if !strings.Contains(ansi.Strip(m.View()), "› Archive/") {
+				t.Fatal("lost child selection on return", m.View())
+			}
+			pressMenuKey(t, &m, tea.KeyUp, tea.KeyEnter)
+		}
+		r := &m.remote
+		if !r.review || r.draft.ID != "movies" || r.draft.Value != "/mnt/Media/Movies" {
+			t.Fatal("selected a descendant or wrong token", m.View())
+		}
+		pressMenuKey(t, &m, tea.KeyEsc)
+		for _, q := range c.seen {
+			if q.Edit != nil {
+				t.Fatal("changed the remote inbox before confirmation")
+			}
+		}
+		peerSettingRune(&m, "u")
+		receivingStep(&m, peerSettingRune(&m, "a")())
+		q := c.seen[len(c.seen)-1]
+		if q.Peer != p.ID || q.Revision != "before" || q.Edit.ID != "movies" || q.Edit.Value != "/mnt/Media/Movies" {
+			t.Fatal("wrong parent or receiver", q)
+		}
+	}
+}
+
+func TestYOLOHighlightedFolderNeedsCurrentReceiverApproval(t *testing.T) {
+	const parent = "/mnt/Media"
+	for _, scenario := range []string{"canceled", "different peer", "stale revision", "other path", "no token", "current inbox"} {
+		t.Run(scenario, func(t *testing.T) {
+			m := reference(t)
+			c := &folderClient{}
+			m.client, m.width, m.height, m.page = c, 72, 20, pagePeerSettings
+			m.remote = peerSettingsPage{
+				peer:     dm.Peer{ID: "desktop", Name: "Studio", Online: true},
+				settings: dm.PeerSettings{YOLO: true, Revision: "before", InboxPath: "/home/Studio/Downloads"},
+				browser: &peerFolderBrowser{
+					trail: []peerFolderPosition{{query: dm.FolderQuery{Path: parent}}},
+					page:  &dm.FolderPage{Path: parent, Entries: []string{"Movies"}},
+				},
+			}
+			if scenario == "current inbox" {
+				m.remote.settings.InboxPath = parent + "/Movies"
+			}
+			read := pressMenuKey(t, &m, tea.KeySpace)
+			if read == nil || m.remote.review || peerSettingRune(&m, "a") != nil {
+				t.Fatal("offered to apply before receiving permission")
+			}
+			if scenario == "canceled" {
+				pressMenuKey(t, &m, tea.KeyEsc)
+			}
+			reply := read().(peerSettingsResult)
+			switch scenario {
+			case "different peer":
+				reply.settings.Receiver = "another-desktop"
+			case "stale revision":
+				reply.settings.Revision = "after"
+			case "other path":
+				reply.settings.Folder.Path += "/Archive"
+			case "no token":
+				reply.settings.Folder.SelectToken = ""
+			case "current inbox":
+				reply.settings.InboxPath = m.remote.settings.InboxPath
+			}
+			receivingStep(&m, reply)
+			if m.remote.review || m.remote.draft != nil || peerSettingRune(&m, "a") != nil {
+				t.Fatal("unsafe folder reached review or apply", m.View())
+			}
+			if len(c.seen) != 1 || c.seen[0].Edit != nil || c.seen[0].Browse == nil || c.seen[0].Browse.Path != parent+"/Movies" {
+				t.Fatal("expected one read for the highlighted folder", c.seen)
+			}
+		})
+	}
 }
 
 func TestYOLOPeerFolders(t *testing.T) {
@@ -168,11 +280,11 @@ func TestYOLOLongPathsNeedFullReview(t *testing.T) {
 func TestYOLOWizardRequiresMaskedPassword(t *testing.T) {
 	w := newWizard(t.Context(), SetupOptions{}, false)
 	w.Update(tea.WindowSizeMsg{Width: 72, Height: 20})
-	for _, key := range []string{"2", "up", "up", " ", "2", "down", "down", "down", " ", "enter"} {
+	for _, key := range []string{"2", "down", "down", "down", " ", "enter"} {
 		wizardKey(w, key)
 	}
 	if w.review || w.plan().Trust != YOLO || w.plan().Receive != "automatic" || w.fields()[w.row].name != "Password" {
-		t.Fatal("password was optional or send-only policy survived selection")
+		t.Fatal("password was optional or the default role changed")
 	}
 	for _, key := range []string{" ", "secret-fixture", "enter", "enter"} {
 		wizardKey(w, key)
@@ -188,5 +300,23 @@ func TestYOLOWizardRequiresMaskedPassword(t *testing.T) {
 	}
 	if w.plan().Trust != NamedLAN || w.plan().Phrase != "" {
 		t.Fatal("reused a password in a different group")
+	}
+}
+
+func TestYOLOSetupKeepsChosenRole(t *testing.T) {
+	w := newWizard(t.Context(), SetupOptions{}, false)
+	w.Update(tea.WindowSizeMsg{Width: 72, Height: 20})
+	for _, key := range []string{"2", "up", "up", "up", " ", "2", "down", "down", "down", " "} {
+		wizardKey(w, key)
+	}
+	if w.plan().Receive != "" || !strings.Contains(ansi.Strip(w.View()), "● Send only") {
+		t.Fatal("selecting YOLO changed sender into a service", w.View())
+	}
+	for _, key := range []string{"down", " ", "private fixture", "enter", "enter"} {
+		wizardKey(w, key)
+	}
+	v := ansi.Strip(w.View())
+	if !w.review || !strings.Contains(v, "Send only") || !strings.Contains(v, "cannot browse") || strings.Contains(v, "receiving continues") {
+		t.Fatal("misleading sender review", v)
 	}
 }

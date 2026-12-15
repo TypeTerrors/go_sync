@@ -70,7 +70,7 @@ The [Cascade wizard](SETUP.md#cascade) asks who can participate and how this com
 
 **Named LAN** adds proof of the shared phrase. Use a password manager to generate a long, unique secret. A Wi-Fi name, hostname or short nickname is easy to guess. `--network -` hides input in a terminal and accepts one line from a pipe. A literal `--network "phrase"` can appear in shell history and process lists. The profile saves a derived key in `group/lan.json`. Protect this file like the phrase itself. `--name` only changes the device label.
 
-**YOLO** is a separate password group. Members can [browse folder names, choose or create an inbox](walkthroughs/receiving.md#d52), edit local destination labels and set receiving to automatic, manual or off on one another’s computers. Use this option only with people you trust with these controls. Choose the same mode and password on each fresh profile.
+**YOLO** is a separate password group. Members can [browse folder names, choose or create an inbox](walkthroughs/receiving.md#d52), edit local destination labels and set receiving to automatic, manual or off on one another’s computers. Use this option only with people you trust with these controls. Choose YOLO and the same password on each computer. Each can choose its own role in **Setup → Cascade**. A **Send only** terminal can manage a receiver without exposing its own folders.
 
 These groups use mDNS on directly connected private networks. Compatibility depends on the LAN protocol. Devices can run different compatible app versions and use Wi-Fi or Ethernet. Joining Cascade does not turn on Folder Sync.
 
@@ -377,7 +377,7 @@ gosync --service --name Studio --folder "$HOME/Downloads/GoSync" --receive-mode 
 | --- | --- |
 | No devices appear | Run `gosync peer status` on both devices. Check local network permission, multicast, the LAN mode and the shared phrase or group. Guest Wi-Fi can isolate clients. A local-only peer cannot mirror. |
 | Multicast is blocked | Use an invitation-only group and [add a direct address](walkthroughs/startup.md#a14). |
-| My laptop is receiving old files | Check for **Connected to service**. The running service retains its policy. For separate send-only work use a fresh `gosync --mode=terminal --profile "$HOME/.gosync-laptop"` on a trusted LAN. Include `--network -` at first launch on a named network. |
+| My laptop is receiving old files | Check for **Connected to service**. For a laptop that only sends, choose **Cascade → Send only** on the same network in **Settings → Setup wizard**. If a receiving service is active, review its ID and use [Stop & switch](SETUP.md#switch-away-from-a-running-service). |
 | Receiving and Destinations are missing | This terminal is send only. Run `gosync` on the service you intend to configure, then **F2 → Settings**. |
 | I closed early | Reopen the same profile. Press **p** on the paused job or **r** on a retained file eligible for [Retry delivery](walkthroughs/transfers.md#c29). |
 | A peer appears but receives nothing | Check Receiving and the selected devices. Try a new download. Open LAN does not broadcast your entire history to new participants. |

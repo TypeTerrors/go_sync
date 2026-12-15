@@ -15,6 +15,7 @@ import (
 type Activity struct {
 	Role             string                    `json:"role,omitempty"`
 	Terminals        int                       `json:"terminals,omitempty"`
+	CanSwitch        bool                      `json:"can_switch,omitempty"`
 	TransferFolder   string                    `json:"transfer_folder,omitempty"`
 	TransferMode     string                    `json:"transfer_mode,omitempty"`
 	PID              int                       `json:"pid"`
@@ -47,6 +48,12 @@ type Transfer struct {
 
 func (a Activity) Busy() bool {
 	return a.ActiveTransfers > 0 || a.Downloads.Active > 0 || a.Downloads.Mirroring > 0 || a.Permanent != nil && a.Permanent.Running
+}
+
+// StateInUse checks the same kernel-held lock as Activity during shutdown.
+// A stale socket left by a crash does not count. No listener or file is created.
+func StateInUse(state string) (bool, error) {
+	return endpointOwned(SocketPath(state))
 }
 
 func (c *Client) Activity(ctx context.Context) (Activity, error) {

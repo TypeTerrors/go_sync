@@ -58,6 +58,7 @@ func setupOptions(dir string, existing bool) cascade.SetupOptions {
 			if inspectErr != nil {
 				return s, inspectErr
 			}
+			info.Current = runningDownload(ctx, dir)
 			s.Saved = &info
 		}
 		return s, err
@@ -163,9 +164,6 @@ func setupTrust(p cascade.SetupPlan, folder string) (*lanSettings, error) {
 			return &lanSettings{Mode: "open"}, nil
 		case cascade.NamedLAN, cascade.YOLO:
 			yolo := p.Trust == cascade.YOLO
-			if yolo && p.Receive != "automatic" {
-				return nil, errors.New("YOLO starts with automatic sending and receiving")
-			}
 			key, err := derivePasswordKey(p.Phrase, yolo)
 			if err != nil {
 				return nil, err
@@ -275,6 +273,10 @@ func applySetup(ctx context.Context, dir string, p cascade.SetupPlan, existing b
 	}
 	if p.Receive != "" {
 		options["receive-mode"] = p.Receive
+	} else if p.Trust == cascade.YOLO {
+		// Distinct from a service whose download mode is currently off:
+		// other YOLO members must never be able to turn this sender on.
+		options["send-only"] = "true"
 	}
 	if err = statefile.Write(draft.path("host-options.json"), options); err != nil {
 		return s, err

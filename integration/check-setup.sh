@@ -35,6 +35,20 @@ run_fixture() {
         "$python" -u "integration/$test.py" "$cli" "$@"
 }
 
+# Verify the shipping CLI first, across both separate OS network stacks
+# and multiple competing profiles on one computer.
+host_previous=()
+if [[ -n ${HOST_PREVIOUS_BINARY:-} ]]; then
+    host_previous=(--previous "$(realpath -e "$HOST_PREVIOUS_BINARY")")
+fi
+run_fixture isolated single_host "${host_previous[@]}"
+run_fixture swarm peer_sources --solo-recovery
+
+# Remaining simulations share a loopback interface. A test-only build gives
+# each disposable HOME its own machine slot, never a runtime production flag.
+echo "Using a gosynclab build for simulated computers on one loopback interface"
+cli=$work/gosync-lab
+go build -tags=gosynclab -o "$cli" ./cmd/server
 run_fixture isolated setup_wizard
 run_fixture isolated named_session --isolated-lan --interface mirror0
 run_fixture isolated peer_navigation
@@ -43,4 +57,3 @@ run_fixture isolated peer_routes
 run_fixture isolated peer_settings "${previous[@]}"
 run_fixture isolated peer_yolo --isolated
 run_fixture swarm routed_magnet
-run_fixture swarm peer_sources --solo-recovery

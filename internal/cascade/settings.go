@@ -225,6 +225,9 @@ func (m model) connectionView(body []string) string {
 		body[13] = dim("  Set a shared phrase at startup to limit who can join.")
 	case p.LAN == "named":
 		body[12] = dim("  Only peers with the same shared phrase can join.")
+	case p.LAN == "yolo" && m.interactive():
+		body[12] = dim("  Send only · YOLO peers cannot browse your folders or send here.")
+		body[13] = dim("  Ctrl+P → s opens a receiver’s settings.")
 	case p.LAN == "yolo":
 		body[12] = hot("  Everyone with the YOLO password can browse folder names,")
 		body[13] = hot("  change your inbox and change how you receive files.")

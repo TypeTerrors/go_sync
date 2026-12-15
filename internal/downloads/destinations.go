@@ -39,6 +39,34 @@ type entry struct {
 
 func (m *Manager) policyPath() string { return filepath.Join(m.cfg.StateDir, "receiving.json") }
 
+// SavedReceiving returns just the overrides that the host would apply over
+// its startup flags. Setup must not create a manager or probe any inboxes.
+func SavedReceiving(profile string) (mode, folder string, err error) {
+	root, err := os.OpenRoot(profile)
+	if err != nil {
+		return "", "", err
+	}
+	defer root.Close()
+	name := filepath.Join("state", "downloads", "receiving.json")
+	st, err := root.Lstat(name)
+	if os.IsNotExist(err) {
+		return "", "", nil
+	}
+	if err != nil || !st.Mode().IsRegular() {
+		return "", "", errors.New("unavailable download receiving policy")
+	}
+	b, err := root.ReadFile(name)
+	if err != nil {
+		return "", "", err
+	}
+	var p receiving
+	if json.Unmarshal(b, &p) != nil || p.Mode != "" && !validMode(p.Mode) ||
+		p.Inbox.Folder != "" && !filepath.IsAbs(p.Inbox.Folder) {
+		return "", "", errors.New("invalid download receiving policy")
+	}
+	return p.Mode, p.Inbox.Folder, nil
+}
+
 func (m *Manager) loadPolicy() error {
 	b, err := os.ReadFile(m.policyPath())
 	if os.IsNotExist(err) {

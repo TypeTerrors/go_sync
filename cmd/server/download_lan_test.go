@@ -47,13 +47,13 @@ func testDownloadsLAN(t *testing.T, mode string) {
 	}
 	t.Cleanup(func() { os.RemoveAll(root) })
 	exe := filepath.Join(root, "gosync")
-	if out, err := exec.CommandContext(t.Context(), "go", "build", "-o", exe, ".").CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(t.Context(), "go", "build", "-tags=gosynclab", "-o", exe, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
 	alternate := exe
 	if mode != "invited" {
 		alternate = filepath.Join(root, "gosync-other-build")
-		if out, err := exec.CommandContext(t.Context(), "go", "build", "-ldflags", "-X github.com/TypeTerrors/go_sync/internal/version.Tag=v0.0.0-compat-test", "-o", alternate, ".").CombinedOutput(); err != nil {
+		if out, err := exec.CommandContext(t.Context(), "go", "build", "-tags=gosynclab", "-ldflags", "-X github.com/TypeTerrors/go_sync/internal/version.Tag=v0.0.0-compat-test", "-o", alternate, ".").CombinedOutput(); err != nil {
 			t.Fatalf("alternate build: %v\n%s", err, out)
 		}
 		if out, err := exec.CommandContext(t.Context(), alternate, "--version").Output(); err != nil || !bytes.Contains(out, []byte("v0.0.0-compat-test")) {
@@ -71,6 +71,7 @@ func testDownloadsLAN(t *testing.T, mode string) {
 		}
 		cmd := exec.Command(binary, "downloads", "host", "--profile", profile,
 			"--folder", filepath.Join(root, fmt.Sprintf("inbox-%d", i)), "--no-dht")
+		cmd.Env = append(os.Environ(), "HOME="+profile)
 		if mode == "invited" {
 			cmd.Args = append(cmd.Args, "--name", fmt.Sprintf("Test-%d", i))
 		}

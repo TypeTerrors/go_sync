@@ -19,9 +19,31 @@ type peerFolderBrowser struct {
 	trail  []peerFolderPosition
 	page   *dm.FolderPage
 	scroll int
+	// A highlighted child needs its own receiver-issued token before review.
+	reviewChild bool
 }
 
 func (b *peerFolderBrowser) active() *peerFolderPosition { return &b.trail[len(b.trail)-1] }
+
+// The pinned first row selects the open folder, even when it has children.
+// Starting places, protected roots and the existing inbox remain browsable.
+func (r *peerSettingsPage) useFolderRow() bool {
+	p := r.browser.page
+	return p.Path != "" && p.SelectToken != "" && p.Path != r.settings.InboxPath
+}
+
+func (r *peerSettingsPage) reviewFolder() {
+	p := r.browser.page
+	switch {
+	case p.Path == "" || p.SelectToken == "":
+		r.notice = "Browse only · choose a writable folder owned by this peer."
+	case p.Path == r.settings.InboxPath:
+		r.notice = "Already the default inbox."
+	default:
+		r.draft = &dm.PeerEdit{Kind: "folder", ID: p.SelectToken, Value: p.Path}
+		r.review, r.browser.scroll = true, 0
+	}
+}
 
 func (m *model) openPeerFolder(q dm.FolderQuery) tea.Cmd {
 	b := m.remote.browser
@@ -85,14 +107,23 @@ func (m *model) peerFolderKey(k tea.KeyMsg) tea.Cmd {
 		*r.input, cmd = r.input.Update(k)
 		return cmd
 	}
+	first := 0
+	if r.useFolderRow() {
+		first = 1
+	}
 	switch key {
 	case "up", "down":
-		if n := len(p.Entries); n > 0 {
+		if n := len(p.Entries) + first; n > 0 {
 			pos.row = (pos.row + step(key) + n) % n
 		}
-	case "enter", "right":
-		if len(p.Entries) > 0 {
-			return m.openPeerFolder(dm.FolderQuery{Path: path.Join(p.Path, p.Entries[pos.row])})
+	case "enter", "right", " ":
+		if pos.row < first {
+			if key != "right" {
+				r.reviewFolder()
+			}
+		} else if i := pos.row - first; i < len(p.Entries) {
+			b.reviewChild = key == " "
+			return m.openPeerFolder(dm.FolderQuery{Path: path.Join(p.Path, p.Entries[i])})
 		}
 	case "left", "backspace":
 		if p.Path == "" {
@@ -113,15 +144,7 @@ func (m *model) peerFolderKey(k tea.KeyMsg) tea.Cmd {
 			return m.readPeerFolder()
 		}
 	case "u":
-		switch {
-		case p.SelectToken == "":
-			r.notice = "Open a dedicated, writable folder on the receiver first."
-		case p.Path == r.settings.InboxPath:
-			r.notice = "Already the default inbox."
-		default:
-			r.draft = &dm.PeerEdit{Kind: "folder", ID: p.SelectToken, Value: p.Path}
-			r.review, b.scroll = true, 0
-		}
+		r.reviewFolder()
 	case "n":
 		if p.CreateToken == "" {
 			r.notice = "Open a writable folder on the receiver first."
@@ -202,20 +225,30 @@ func (m model) peerFolderView(body []string) string {
 	}
 	body[3] = ends(strong(mint, title), free, w)
 	body[4] = strong(sky, "  "+location)
-	limit := n - 10
-	start := max(0, pos.row-limit+1)
-	for i := start; i < min(len(p.Entries), start+limit); i++ {
+	first := 0
+	if r.useFolderRow() {
+		first = 1
 		mark := "    "
-		if i == pos.row {
+		if pos.row == 0 {
 			mark = "  › "
 		}
-		body[6+i-start] = selectLine(mark+folderTail(p.Entries[i], w-9)+"/", i == pos.row, w)
+		body[5] = selectLine(mark+"Use this folder   ·   "+folderTail(path.Base(p.Path), w-30), pos.row == 0, w)
+	}
+	limit := n - 10
+	child := pos.row - first
+	start := max(0, child-limit+1)
+	for i := start; i < min(len(p.Entries), start+limit); i++ {
+		mark := "    "
+		if i == child {
+			mark = "  › "
+		}
+		body[6+i-start] = selectLine(mark+folderTail(p.Entries[i], w-9)+"/", i == child, w)
 	}
 	if len(p.Entries) == 0 {
 		body[6] = dim("    No visible subfolders")
 	}
 	if p.Next != "" || pos.query.After != "" {
-		body[5] = dim("  PgUp / PgDn   ·   More folders")
+		body[3] = ends(strong(mint, title), dim("PgUp / PgDn   ·   More folders  "), w)
 	}
 	switch {
 	case p.Path == "" && len(p.Entries) == 0:
@@ -223,12 +256,17 @@ func (m model) peerFolderView(body []string) string {
 		body[n-3] = dim("  Check the home folder and mounted drives on the receiver.")
 	case p.Path == "":
 		body[n-3] = dim("  Open a location on the receiver. Only folder names are shown.")
+	case p.Path == r.settings.InboxPath:
+		body[n-3] = dim("  Current inbox   ·   n New folder")
 	case p.SelectToken != "":
 		body[n-3] = hints("  u", "Use this folder", "n", "New inbox inside this folder")
 	case p.CreateToken != "":
 		body[n-3] = hints("  n", "Create a new inbox here or open a subfolder")
 	default:
-		body[n-3] = dim("  Open a writable subfolder to use it as the inbox.")
+		body[n-3] = dim("  Browse only · choose a writable folder owned by this peer.")
 	}
-	return hints("↑↓", "Move", "Enter", "Open", "←", "Up", "Esc", "Settings")
+	if child < 0 {
+		return hints("↑↓", "Move", "Enter", "Review folder", "←", "Up", "Esc", "Settings")
+	}
+	return hints("↑↓", "Move", "Enter", "Open", "Space", "Choose", "←", "Up", "Esc", "Settings")
 }
