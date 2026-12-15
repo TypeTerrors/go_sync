@@ -197,6 +197,28 @@ def switch_roles(binary):
         print("PASS · explicit in-app switch to send only, return to original service, original file and ID intact")
 
 
+def private_drive():
+    # Never place a fixture in a real mount. This process must own the
+    # private PID and mount namespaces created by check-setup.sh.
+    outer = os.environ.get("GOSYNC_PARENT_MOUNT_NS")
+    root = Path("/mnt")
+    if (not outer or os.readlink("/proc/self/ns/mnt") == outer or
+            os.getpid() != 1 or root.resolve(strict=True) != root or
+            " shared:" in Path("/proc/self/mountinfo").read_text()):
+        raise RuntimeError("a private, unshared mount namespace is required")
+    previous = root.stat().st_dev
+    subprocess.run(["mount", "-t", "tmpfs", "-o", "size=64M,nodev,nosuid,noexec,mode=0755",
+                    "gosync-test", root], check=True, timeout=5)
+    if root.stat().st_dev == previous or not root.is_mount():
+        raise RuntimeError("the test filesystem did not mount")
+    # The private tmpfs disappears when this fixture's namespace exits.
+    disk = root / "Media-2"
+    movies = disk / "Movies"
+    movies.mkdir(parents=True)
+    disk.chmod(0o555)
+    return movies
+
+
 def two_hosts(binary):
     """Two stock hosts, each in its own private Linux network stack."""
     with child(["unshare", "--net", "--uts", "sleep", "140"]) as server:
@@ -215,7 +237,7 @@ def two_hosts(binary):
         for prefix, device, addr in (((), "laptop0", "10.73.0.1"), (remote, "mirror0", "10.73.0.2")):
             ip("addr", "add", addr + "/24", "dev", device, prefix=prefix)
             ip("link", "set", device, "multicast", "on", "up", prefix=prefix)
-        send_only(binary, prefix=remote, bind="10.73.0.1")
+        send_only(binary, prefix=remote, bind="10.73.0.1", mounted=private_drive())
         print("PASS · independent network stacks, stock binaries, no shared host-lock override")
 
 

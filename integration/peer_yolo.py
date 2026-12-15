@@ -135,14 +135,17 @@ def switch_from_solo(binary):
         print("PASS · Solo to YOLO, saved default, bare reattach, original identity unchanged, stale action stayed stopped")
 
 
-def send_only(binary, prefix=(), bind="127.0.0.1"):
+def send_only(binary, prefix=(), bind="127.0.0.1", mounted=None):
     """A laptop can direct copies to the server but never imports its jobs."""
     with Lab(binary, size=6 * MIB + 37, delay=.001, bind=bind) as lab:
         fresh(lab, "Laptop", "Server")
         password = secrets.token_hex(20)
         server = start_group(lab, "Server", password, prefix=prefix)
-        movies = lab.home("Server") / "Movies"
+        movies = mounted or lab.home("Server") / "Movies"
         (movies / "Archive").mkdir(parents=True)
+        keep = movies / "Archive" / "unchanged.txt"
+        keep.write_text("existing synthetic file")
+        prior = lab.downloads("Server", "list")["folder"]
         with lab.terminal("Laptop", "--setup", cols=72, rows=20) as ui:
             draft(ui, password, sender=True)
             press(ui, "a", "Search or paste")
@@ -159,9 +162,25 @@ def send_only(binary, prefix=(), bind="127.0.0.1"):
                 assert status(lab, "Laptop")["role"] == "interactive"
             open_settings(ui, ids["Server"])
             press(ui, DOWN + "\r", "Starting places")
-            press(ui, "\r", "Movies/")
+            if mounted:
+                for _ in range(6):
+                    if "› /mnt/" in ui.text():
+                        break
+                    ui.send(DOWN, .1)
+                ui.wait("› /mnt/")
+                press(ui, "\r", "Media-2/")
+                press(ui, " ", "Movies/")
+                assert "Browse only" in ui.text() and "Review default inbox" not in ui.text()
+                assert "Use this folder" not in ui.text()
+            else:
+                press(ui, "\r", "Movies/")
             press(ui, " ", "Review default inbox")
             assert str(movies) in ui.text()
+            press(ui, ESC, "Use this folder")
+            assert "Archive/" in ui.text() and "unchanged.txt" not in ui.text()
+            assert lab.downloads("Server", "list")["folder"] == prior
+            press(ui, "\r", "Review default inbox")
+            assert str(movies) in ui.text() and "Archive" not in ui.text()
             press(ui, "a", "Applied on Server")
             assert Path(lab.downloads("Server", "list")["folder"]) == movies
             press(ui, ESC, "s Settings")
@@ -175,6 +194,9 @@ def send_only(binary, prefix=(), bind="127.0.0.1"):
             lab.feed.limit = lab.feed.size
             lab.verify(job, "Laptop", "Server")
             assert Path(lab.job("Server", job)["path"]).parent == movies
+            assert keep.read_text() == "existing synthetic file"
+            if mounted:
+                print("PASS · browse-only drive, nonempty Movies, cancel, parent selection and verified delivery")
             until("signed receipt", lambda: lab.job("Laptop", job).get("delivery", {}).get("holders") == [ids["Server"]])
             assert not lab.job("Laptop", upstream)
             assert password.encode() not in ui.raw
