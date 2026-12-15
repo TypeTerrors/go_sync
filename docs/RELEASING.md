@@ -268,8 +268,15 @@ shellcheck install.sh
 python3 scripts/test-installer.py
 bash install.sh --github-auth --download-only /tmp/gosync-packages
 python3 integration/install.py --packages /tmp/gosync-packages --tag RELEASE_TAG
+python3 integration/install.py --packages /tmp/gosync-packages --tag RELEASE_TAG --image ubuntu:22.04
+python3 integration/install.py --packages /tmp/gosync-packages --tag RELEASE_TAG --image debian:12-slim
+python3 integration/install.py --packages /tmp/gosync-packages --tag RELEASE_TAG --image ubuntu:20.04 --expect-unmet-libc
 ```
 
 Replace `RELEASE_TAG` with the exact tag printed by the download step. Omit
-`--github-auth` for public access. The Docker check runs a real native Ubuntu
-package installation with already downloaded assets and records a portable trace.
+`--github-auth` for public access. The Docker checks run the installer in disposable
+containers using the downloaded package and checksum. Ubuntu 24.04 is the default.
+Successful runs check both executable versions, GTK imports and absence of service
+activation. The Ubuntu 20.04 check expects the current glibc requirement to fail and
+verifies that APT leaves the package database unchanged. These tests do not exercise
+the graphical session or tray shell.
