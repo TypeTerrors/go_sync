@@ -104,6 +104,55 @@ func TestYOLOInboxWithSubfolders(t *testing.T) {
 	}
 }
 
+func TestYOLOHighlightedFolderNeedsCurrentReceiverApproval(t *testing.T) {
+	const parent = "/mnt/Media"
+	for _, scenario := range []string{"canceled", "different peer", "stale revision", "other path", "no token", "current inbox"} {
+		t.Run(scenario, func(t *testing.T) {
+			m := reference(t)
+			c := &folderClient{}
+			m.client, m.width, m.height, m.page = c, 72, 20, pagePeerSettings
+			m.remote = peerSettingsPage{
+				peer:     dm.Peer{ID: "desktop", Name: "Studio", Online: true},
+				settings: dm.PeerSettings{YOLO: true, Revision: "before", InboxPath: "/home/Studio/Downloads"},
+				browser: &peerFolderBrowser{
+					trail: []peerFolderPosition{{query: dm.FolderQuery{Path: parent}}},
+					page:  &dm.FolderPage{Path: parent, Entries: []string{"Movies"}},
+				},
+			}
+			if scenario == "current inbox" {
+				m.remote.settings.InboxPath = parent + "/Movies"
+			}
+			read := pressMenuKey(t, &m, tea.KeySpace)
+			if read == nil || m.remote.review || peerSettingRune(&m, "a") != nil {
+				t.Fatal("offered to apply before receiving permission")
+			}
+			if scenario == "canceled" {
+				pressMenuKey(t, &m, tea.KeyEsc)
+			}
+			reply := read().(peerSettingsResult)
+			switch scenario {
+			case "different peer":
+				reply.settings.Receiver = "another-desktop"
+			case "stale revision":
+				reply.settings.Revision = "after"
+			case "other path":
+				reply.settings.Folder.Path += "/Archive"
+			case "no token":
+				reply.settings.Folder.SelectToken = ""
+			case "current inbox":
+				reply.settings.InboxPath = m.remote.settings.InboxPath
+			}
+			receivingStep(&m, reply)
+			if m.remote.review || m.remote.draft != nil || peerSettingRune(&m, "a") != nil {
+				t.Fatal("unsafe folder reached review or apply", m.View())
+			}
+			if len(c.seen) != 1 || c.seen[0].Edit != nil || c.seen[0].Browse == nil || c.seen[0].Browse.Path != parent+"/Movies" {
+				t.Fatal("expected one read for the highlighted folder", c.seen)
+			}
+		})
+	}
+}
+
 func TestYOLOPeerFolders(t *testing.T) {
 	for _, size := range [][2]int{{72, 20}, {96, 28}} {
 		m := reference(t)
