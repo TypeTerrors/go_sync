@@ -44,6 +44,17 @@ if system == "linux":
     shutil.copy2("LICENSE", package / "usr/share/doc/gosync-desktop/copyright")
     copy_notices(package / "usr/share/doc/gosync-desktop/third-party")
     copy_build_info(package / "usr/share/doc/gosync-desktop")
+    # The CLI is static. Derive the tray's runtime ABI from its imported
+    # symbols on each native builder. GTK and the external tools below are
+    # invoked at runtime and therefore do not appear in the ELF dependencies.
+    (stage / "debian").mkdir(exist_ok=True)
+    (stage / "debian/control").write_text("Source: gosync\n\nPackage: gosync-desktop\nArchitecture: any\n")
+    shlibs = subprocess.check_output(
+        ["dpkg-shlibdeps", "-O", "package/usr/lib/gosync/gosync-desktop"], cwd=stage, text=True
+    ).strip()
+    key, _, libraries = shlibs.partition("=")
+    if key != "shlibs:Depends" or not libraries or "\n" in libraries:
+        raise SystemExit("Could not determine native library dependencies for gosync-desktop")
     version_prefix = "0.1.0" if build["release"] else "0.1.0~dev"
     (package / "DEBIAN/control").write_text(f"""Package: gosync-desktop
 Version: {version_prefix}+git{epoch}.{commit[:12]}
@@ -53,7 +64,7 @@ X-GoSync-Revision: {commit}
 Maintainer: TypeTerrors
 Section: net
 Priority: optional
-Depends: libc6 (>= 2.34), zenity, xdg-utils, systemd, python3, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, librsvg2-common
+Depends: {libraries}, zenity, xdg-utils, systemd, python3, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, librsvg2-common
 Recommends: gnome-shell-extension-appindicator, gnome-terminal | x-terminal-emulator
 Homepage: https://github.com/TypeTerrors/go_sync
 Description: GoSync desktop tray and synchronization daemon

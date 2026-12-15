@@ -6,7 +6,7 @@
 
 [Install the latest published package](#install-a-published-release) for everyday use. Check `gosync --version` on each device. If the controls in this checkout are newer than the published release, use a matching build from the same commit.
 
-- **Ubuntu Desktop 24.04+** · In the directory containing the native package, run `sudo apt install ./gosync-desktop-linux-$(dpkg --print-architecture).deb`. Open **GoSync** from Applications. [Watch the installation](walkthroughs/startup.md#a03-ubuntu).
+- **[Linux desktop](#linux-desktop)** · In the directory containing the native package, run `sudo apt-get install --no-remove ./gosync-desktop-linux-$(dpkg --print-architecture).deb`. Open **GoSync** from Applications. [Watch the Ubuntu installation](walkthroughs/startup.md#a03-ubuntu).
 - **macOS 12+** · [Open the matching desktop ZIP in Finder and move GoSync.app](walkthroughs/startup.md#a02-macos) to Applications. Follow the [Mac first-launch steps](#macos) to choose a profile before opening the app.
 - **CLI only** · From the checkout with Go 1.25.1 or newer, run `go build -o gosync ./cmd/server`. Use `./gosync` in place of `gosync` for the examples. A standalone CLI supports the terminal and background modes. Desktop mode needs the companion in the native package.
 
@@ -82,13 +82,13 @@ The two switches work independently. [Start only the peer](walkthroughs/desktop.
 
 ## Install a published release
 
-For a released version on macOS or Ubuntu Desktop, run as your normal desktop user.
+On macOS or a compatible Linux desktop, run as your normal desktop user.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash
 ```
 
-The installer selects a compatible published package, checks its SHA-256 digest and opens GoSync when a graphical session is available. Ubuntu asks for administrator access during package installation. macOS installs in `~/Applications/GoSync.app` by default. Review the options below before using this on a machine with an existing installation.
+The installer selects a published package for your architecture, checks its SHA-256 digest and opens GoSync when a graphical session is available. Linux asks for administrator access only after APT checks the dependencies. macOS installs in `~/Applications/GoSync.app` by default. Review the options below before using this on a machine with an existing installation.
 
 For a fresh profile, opening GoSync starts **Open LAN**. To choose Solo or a private group first, install without opening the app, then run `gosync --setup`. On a Mac, [add the bundled CLI to your terminal path](#macos) first.
 
@@ -106,14 +106,16 @@ Gatekeeper blocks the app, verify the source and use **System Settings → Priva
 The installer never disables Gatekeeper or removes quarantine attributes. The
 menu-bar icon has no Dock icon. Allow local-network access if prompted.
 
-**Ubuntu:** the `.deb` installs the GTK dashboard, dialog, and session-bus runtime
-dependencies through `apt`. Ubuntu's AppIndicator extension must be enabled to
-show the tray icon; standard Ubuntu Desktop normally includes it. If missing,
-install `gnome-shell-extension-appindicator` with the package manager and enable
-it in Extensions. The installer does not install recommended desktop extensions
-automatically. A graphical session and systemd user services are required to run
-the app; installation in a server/container does not create a desktop session.
-If `curl` is missing, install it with Ubuntu's package manager first.
+### Linux desktop
+
+The same installer works with Debian-family package tools. It uses `dpkg --print-architecture` to choose `amd64` or `arm64`, then checks the downloaded package name and architecture with `dpkg-deb`. APT simulates installation against your current package lists before asking for administrator access. Both the simulation and installation refuse to remove packages.
+
+Ubuntu 24.04 is the build and desktop test platform. Other distributions, including Pop!_OS, go through the same package checks. A successful dependency check alone cannot confirm tray support on your desktop. The Pop!_OS 22.04 graphical session has not been tested.
+
+- **Installer** · Use Bash, curl, SHA-256 tools, dpkg, APT, `pgrep` (procps) and sudo. Python 3 selects the latest release unless you pass an exact tag.
+- **Runtime** · Current packages require glibc 2.34 or newer. APT also checks for systemd, Zenity, xdg-utils, Python 3 with GTK 3, GObject and Cairo bindings, and librsvg. Read APT’s explanation if a dependency is missing. If your package lists are stale, run `sudo apt-get update` and retry.
+- **Tray** · Sign in to a graphical session with a D-Bus session bus, systemd user services and AppIndicator support. On GNOME, enable `gnome-shell-extension-appindicator` in Extensions if needed.
+- **Headless or terminal only** · Download `gosync-linux-amd64` or `gosync-linux-arm64` and `SHA256SUMS` from the [same release](https://github.com/TypeTerrors/go_sync/releases). Verify the binary against its checksum and make it executable. The standalone CLI can run `gosync --service` without the GTK desktop package.
 
 ## Updating an existing installation
 
@@ -167,14 +169,14 @@ the copy/paste command.
 | `--no-launch` | Install without opening the tray. Useful for managed deployment. |
 | `--version TAG` | Install an exact `v_<6-character SHA>.<hex timestamp>` release. |
 | `--app-dir /absolute/directory` | Choose the Mac directory containing `GoSync.app`. |
-| `--download-only DIR` | Save the verified native package and checksum; do not install. Existing output files are not overwritten. |
+| `--download-only DIR` | Save the verified native package and checksum without installing. On Linux this requires dpkg and dpkg-deb, skips APT and leaves running peers alone. Existing output files are preserved. |
 | `--github-auth` | Use the authenticated GitHub CLI for private repository access. |
 | `--help` | Show supported options. |
 
 The installer targets the native architecture, including Apple Silicon when the
-Terminal is running under Rosetta. Unsupported distributions and architectures
-stop before installation. Ubuntu root automation may use `--no-launch`; normal
-desktop users should run without `sudo` so the UI belongs to their own session.
+Terminal is running under Rosetta. Unsupported architectures stop before
+installation. Linux root automation may use `--no-launch`. Run without `sudo`
+on a desktop so the UI belongs to your own session.
 
 ### Private repository access
 
@@ -198,11 +200,10 @@ credentials are written to GoSync's configuration or copied to another computer.
 - **Checksum/signature failure:** installation stops. Retry the download; report
   a persistent mismatch rather than bypassing verification.
 - **GoSync is running:** stop the daemon and quit the tray before updating.
-- **Ubuntu package error:** read apt's explanation (permissions, network or package
-  locks), fix that condition and rerun. Configuration is not reset.
+- **Linux package error** · Check [desktop requirements](#linux-desktop) and the APT error. Resolve package locks, access or repository problems before retrying. Existing configuration is preserved.
 - **No icon after installation:** open GoSync from Applications; on GNOME check
   the AppIndicator extension. On macOS check Gatekeeper and privacy permissions.
 
-To uninstall, first stop any detached peer. Use **Settings → Remove Service…** if you installed login integration. Then remove the Ubuntu package with the graphical package manager
+To uninstall, first stop any detached peer. Use **Settings → Remove Service…** if you installed login integration. Then remove the Linux package with the graphical package manager
 or trash `GoSync.app`. Configuration, synchronized files, history and logs remain.
 [Service lifecycle and removal details](DESKTOP.md#background-lifecycle-and-removal).

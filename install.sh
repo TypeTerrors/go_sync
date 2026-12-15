@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GoSync desktop installer. Compatible with macOS's Bash 3.2 and Ubuntu Bash.
+# GoSync desktop installer. Compatible with macOS's Bash 3.2 and Linux Bash.
 # The final main call runs only after the script's functions have been received.
 
 say() { printf '  %s\n' "$*"; }
@@ -15,7 +15,7 @@ valid_tag() { printf '%s\n' "$1" | grep -Eq '^v_[0-9a-f]{6}\.[0-9a-f]{1,12}$'; }
 
 # GitHub's Latest badge can point to an old CLI-only release with our non-semver
 # tags. Select the greatest release timestamp with both desktop assets.
-# Ubuntu ships Python; macOS uses its built-in JavaScript interpreter instead.
+# Linux uses Python 3. macOS uses its built-in JavaScript interpreter.
 select_release() {
     if [ "$platform" = darwin ]; then
         osascript -l JavaScript - "$work/releases.json" "$asset" <<'JAVASCRIPT'
@@ -143,29 +143,43 @@ install_mac() {
     fi
 }
 
-install_ubuntu() {
-    need apt-get
-    need dpkg-deb
-    package=$(dpkg-deb --field "$work/$asset" Package) || die 'Invalid Ubuntu package.'
+linux_error() {
+    die "$1
+For terminal or headless use, download the standalone Linux CLI (gosync-linux-amd64 or gosync-linux-arm64)
+and verify it against SHA256SUMS from the same release at $repo/releases."
+}
+
+verify_deb() {
+    package=$(dpkg-deb --field "$work/$asset" Package) || die 'Invalid Debian package.'
     package_arch=$(dpkg-deb --field "$work/$asset" Architecture) || die 'Missing package architecture.'
     if [ "$package" != gosync-desktop ] || [ "$package_arch" != "$arch" ]; then die 'Downloaded package identity or architecture is wrong.'; fi
+}
+
+install_deb() {
+    # Let the native solver check this release's dependencies (including libc6)
+    # against the host's package indexes before requesting administrator access.
+    say 'Checking desktop dependencies with APT...'
+    if ! plan=$(apt-get --simulate --no-remove --no-install-recommends install "$work/$asset" 2>&1); then
+        printf '%s\n' "$plan" >&2
+        linux_error 'APT could not plan a safe desktop installation. Nothing was installed.
+Review the APT error above. If your package lists are stale, refresh them with sudo apt-get update and retry.'
+    fi
     if [ "$(id -u)" = 0 ]; then
         elevated=''
     else
         need sudo
-        say 'Ubuntu will request your normal administrator password if needed.'
-        sudo -v || die 'Administrator access is needed to install the Ubuntu package.'
+        say 'Your system will request your administrator password if needed.'
+        sudo -v || die 'Administrator access is needed to install the desktop package.'
         elevated=sudo
     fi
     # Let apt's unprivileged downloader read the already verified public package.
     chmod 755 "$work"
     chmod 644 "$work/$asset"
     say 'Installing the desktop package and its runtime dependencies...'
-    $elevated apt-get update || die 'Could not update Ubuntu package indexes.'
     check_stopped
-    $elevated apt-get install -y --no-install-recommends "$work/$asset" || die 'Ubuntu package installation failed.'
+    $elevated apt-get install -y --no-remove --no-install-recommends "$work/$asset" || die 'APT could not install GoSync. Review the package manager error above.'
     say 'Installed GoSync. Launch it from Applications.'
-    say 'On GNOME, enable Ubuntu AppIndicators if the tray icon is hidden.'
+    say 'On GNOME, enable an AppIndicator extension if the tray icon is hidden.'
     if [ "$launch" = true ]; then
         if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
             # Detach only the tray. Setup inside the app owns daemon activation.
@@ -196,11 +210,14 @@ main() {
             --no-launch) launch=false; shift ;;
             --github-auth) github_auth=true; shift ;;
             -h|--help)
-                printf '%s\n' 'GoSync desktop installer - macOS 12+ / Ubuntu 24.04+, Intel/AMD and ARM64' \
+                printf '%s\n' 'GoSync desktop installer - macOS 12+ or Linux with dpkg and APT (amd64/arm64)' \
                     'Usage: bash install.sh [--version TAG] [--no-launch]' \
                     '                       [--app-dir /absolute/mac/directory] [--download-only DIR]' \
                     '                       [--github-auth]' \
                     'Downloads a published desktop release and verifies its SHA-256 checksum.' \
+                    'Linux checks the .deb identity and simulates dependency resolution before installing.' \
+                    '--download-only saves the verified package without running APT or installing it.' \
+                    'For headless use, choose the standalone Linux CLI from GitHub Releases.' \
                     '--github-auth uses an authenticated GitHub CLI for a private repository.' \
                     'Existing configuration/history are preserved. Stop GoSync before updating.'
                 return ;;
@@ -220,32 +237,31 @@ main() {
             arch=$(uname -m)
             # A terminal under Rosetta reports x86_64 on an Apple Silicon Mac.
             if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" = 1 ]; then arch=arm64; fi
+            case "$arch" in x86_64|amd64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;; *) die "Unsupported architecture: $arch" ;; esac
             need shasum
             [ -n "$tag" ] || need osascript
             ;;
         Linux)
             platform=linux
-            [ -r /etc/os-release ] || die 'Cannot identify this Linux distribution.'
-            # Read data rather than sourcing an OS metadata file as shell code.
-            distro=$(sed -n 's/^ID=//p' /etc/os-release | tr -d '"')
-            version=$(sed -n 's/^VERSION_ID=//p' /etc/os-release | tr -d '"')
-            [ "$distro" = ubuntu ] || die 'This installer supports Ubuntu; use the manual packages for other distributions.'
-            case "$version" in [0-9][0-9].[0-9][0-9]) ;; *) die 'Cannot identify the Ubuntu version.' ;; esac
-            [ "${version%%.*}" -ge 24 ] || die 'GoSync Desktop packages require Ubuntu 24.04 or newer.'
-            need dpkg
-            arch=$(dpkg --print-architecture)
+            for command in dpkg dpkg-deb; do
+                command -v "$command" >/dev/null 2>&1 || linux_error "Missing $command. Linux desktop packages require dpkg and dpkg-deb."
+            done
+            arch=$(dpkg --print-architecture) || linux_error 'dpkg could not identify the native architecture.'
+            case "$arch" in amd64|arm64) ;; *) die "Unsupported Debian architecture: $arch (expected amd64 or arm64)." ;; esac
+            if [ -z "$download_dir" ]; then
+                command -v apt-get >/dev/null 2>&1 || linux_error 'Missing apt-get. Install with APT or use --download-only DIR to save the .deb.'
+            fi
             need sha256sum
             [ -n "$tag" ] || need python3
             [ -z "$app_dir" ] || die '--app-dir is for macOS only.'
             ;;
-        *) die 'Supported desktops are macOS and Ubuntu.' ;;
+        *) die 'Supported desktops are macOS and Linux with dpkg and APT.' ;;
     esac
-    case "$arch" in x86_64|amd64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;; *) die "Unsupported architecture: $arch" ;; esac
     asset="gosync-desktop-$platform-$arch"
     if [ "$platform" = darwin ]; then asset="$asset.zip"; else asset="$asset.deb"; fi
     if [ -z "$download_dir" ]; then
         if [ "$(id -u)" = 0 ] && { [ "$platform" = darwin ] || [ "$launch" = true ]; }; then
-            die 'Run as your normal desktop user, without sudo. Ubuntu requests administrator access only for package installation. Root automation can use --no-launch on Ubuntu.'
+            die 'Run as your normal desktop user, without sudo. Linux requests administrator access only for package installation. Root automation can use --no-launch on Linux.'
         fi
         check_stopped
     fi
@@ -278,6 +294,7 @@ main() {
     actual=${actual%% *}
     [ "$actual" = "$expected" ] || die 'SHA-256 verification failed. Nothing was installed.'
     say 'SHA-256 verified.'
+    if [ "$platform" = linux ]; then verify_deb; fi
     if [ -n "$download_dir" ]; then
         mkdir -p "$download_dir"
         if [ -e "$download_dir/$asset" ] || [ -L "$download_dir/$asset" ] || [ -e "$download_dir/$asset.sha256" ] || [ -L "$download_dir/$asset.sha256" ]; then die 'Download destination already contains these files; choose an empty directory.'; fi
@@ -285,7 +302,7 @@ main() {
         say "Saved verified package and checksum to $download_dir"
         return
     fi
-    if [ "$platform" = darwin ]; then install_mac; else install_ubuntu; fi
+    if [ "$platform" = darwin ]; then install_mac; else install_deb; fi
     printf '\n'
     say 'Next: open GoSync and choose a folder, or select your existing configuration.'
     say "Synchronization starts only through the app's setup/service controls."

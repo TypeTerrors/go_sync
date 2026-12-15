@@ -33,7 +33,7 @@ Renames and deletions travel too. Keep an [independent backup](#4-back-up-and-re
 
 ## Start here
 
-**Install on macOS 12+ or Ubuntu Desktop 24.04+** from the newest compatible [GitHub release](https://github.com/TypeTerrors/go_sync/releases). The installer verifies the package checksum and opens the app. A fresh profile starts sharing on **Open LAN**. To keep files local or choose a private group first, [install without launching](docs/INSTALLING.md#install-a-published-release) and run `gosync --setup` before opening the app.
+**Install on macOS 12+ or a [compatible Linux desktop](docs/INSTALLING.md#linux-desktop) with dpkg and APT.** The installer verifies the [release](https://github.com/TypeTerrors/go_sync/releases) checksum and opens the app. A fresh profile starts sharing on **Open LAN**. To keep files local or choose a private group first, [install without launching](docs/INSTALLING.md#install-a-published-release) and run `gosync --setup` before opening the app.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/TypeTerrors/go_sync/main/install.sh | bash
@@ -139,7 +139,7 @@ A synchronized deletion can reach every live replica. Keep an [independent encry
 | --- | --- |
 | [Check activity](docs/walkthroughs/startup.md#a18) | `gosync --status` checks the host without starting one. |
 | [Keep a download running](docs/walkthroughs/startup.md#a26) | Run `gosync --service` in a second shell on the same computer. This also enables receiving according to its policy. |
-| [Use desktop controls](docs/DESKTOP.md) | Open GoSync from Applications or run `gosync --tray` with the macOS or Ubuntu desktop package. |
+| [Use desktop controls](docs/DESKTOP.md) | Open GoSync from Applications or run `gosync --tray` with the macOS or Linux desktop package. |
 | [Control receiving](docs/DOWNLOADS.md#receiving-and-final-locations) | Attach to the service and open **F2 → Settings** for Automatic, Manual or Off and approved destinations. |
 | [Manage a receiver](docs/PEER_SETTINGS.md) | In **Peers**, highlight the receiver and press **s** for **Settings**. Choose YOLO for shared controls or grant one trusted device limited access. |
 | [Send a folder once](docs/TRANSFER_SESSIONS.md) | Follow files written by another app and finish with **Finish and Verify**. |

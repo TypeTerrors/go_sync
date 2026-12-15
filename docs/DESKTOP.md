@@ -20,8 +20,8 @@ The installer on the default branch retrieves the published release. For these d
 | --- | --- |
 | Apple Silicon Mac | `gosync-desktop-darwin-arm64.zip` |
 | Intel Mac | `gosync-desktop-darwin-amd64.zip` |
-| Ubuntu Intel/AMD | `gosync-desktop-linux-amd64.deb` |
-| Ubuntu ARM64 | `gosync-desktop-linux-arm64.deb` |
+| Linux with dpkg and APT, Intel/AMD | `gosync-desktop-linux-amd64.deb` |
+| Linux with dpkg and APT, ARM64 | `gosync-desktop-linux-arm64.deb` |
 
 ### macOS
 
@@ -44,7 +44,7 @@ With a GoSync window focused, **⌘1** opens Activity, **⌘,** opens [Settings]
 
 ### Ubuntu
 
-[Install the .deb](walkthroughs/startup.md#a03-ubuntu) using apt or a graphical package manager. The peer runs as your own user. Ubuntu Desktop 24.04+ needs a session bus, systemd user services, Zenity, xdg-utils and the packaged GTK/Python dependencies. On GNOME, enable **Ubuntu AppIndicators** or **AppIndicator and KStatusNotifierItem Support**. The package recommends `gnome-shell-extension-appindicator`.
+[Install the .deb](walkthroughs/startup.md#a03-ubuntu) using APT or a graphical package manager. These walkthroughs use Ubuntu Desktop 24.04. See [Linux desktop requirements](INSTALLING.md#linux-desktop) for other Debian-family systems. The peer runs as your own user. On GNOME, enable **Ubuntu AppIndicators** or **AppIndicator and KStatusNotifierItem Support**. The package recommends `gnome-shell-extension-appindicator`.
 
 Choose **[Open Dashboard](walkthroughs/desktop.md#e01-ubuntu)**. Some panels also open it when you click the indicator. The dashboard shows a graph, counters and quick actions. **Ctrl+O** opens the sync folder from the dashboard. **Ctrl+R** requests a rescan, **Ctrl+,** opens Settings and **Ctrl+Q** quits the tray. In Activity and Settings, **Ctrl+1** opens Activity and **Ctrl+W** or **Esc** closes the current window.
 
@@ -130,7 +130,7 @@ Check [startup and update issues](INSTALLING.md#troubleshooting-and-removal) and
 
 ## Building and validation
 
-Run `make desktop` on the target OS and architecture with Go 1.25.1+, a native C compiler and Python 3. Linux needs `dpkg-deb`. macOS needs Xcode Command Line Tools and the system packaging utilities. Native artifacts land in `dist/`.
+Run `make desktop` on the target OS and architecture with Go 1.25.1+, a native C compiler and Python 3. Linux needs `dpkg-deb` and `dpkg-shlibdeps` (from `dpkg-dev`). The packager reads the tray binary’s imported symbols to set its library dependencies. macOS needs Xcode Command Line Tools and the system packaging utilities. Native artifacts land in `dist/`.
 
 ```sh
 CGO_ENABLED=1 go test -race -tags desktop ./internal/desktop/... ./cmd/tray
