@@ -94,13 +94,18 @@ func (w *wizard) profilesView(l []string) string {
 			l[12] = hot("  Open LAN   ·   Trust everyone on every connected network.")
 			l[13] = "  Any reachable GoSync service can get your downloads."
 			l[14] = "  " + openLANNotice(p.Receive)
+		} else if p.Trust == YOLO && p.Receive == "" {
+			l[12] = "  You can manage YOLO receivers. They cannot browse this computer."
+			l[13] = "  Sharing ends when you close the last terminal."
 		} else if p.Trust == YOLO {
 			l[12] = hot("  YOLO   ·   Everyone with the password can browse folder names,")
 			l[13] = hot("  change the inbox and change receiving mode on this computer.")
 		} else if p.Trust == NamedLAN {
 			l[12] = "  Only computers with the shared password can join."
 		}
-		if p.Receive != "" {
+		if p.Receive == "off" {
+			l[16] = hot("  The service stays running with download receiving off.")
+		} else if p.Receive != "" {
 			l[16] = hot("  Receiving continues after this terminal closes.")
 		}
 		action := "Use now & make default"

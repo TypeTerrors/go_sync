@@ -83,7 +83,10 @@ func describeDownload(dir, path string) (cascade.SavedProfile, error) {
 	case lan != nil:
 		info.Trust = cascade.NamedLAN
 	}
-	if info.Preset == cascade.Cascade && (info.Trust == cascade.YOLO || o.prefs["receive-mode"] == "automatic" || o.prefs["receive-mode"] == "manual") {
+	if o.sendOnly && info.Trust != cascade.YOLO {
+		return info, unavailable
+	}
+	if info.Preset == cascade.Cascade && !o.sendOnly && (info.Trust == cascade.YOLO || o.prefs["receive-mode"] == "automatic" || o.prefs["receive-mode"] == "manual") {
 		info.Receive, info.Launch = o.mode, peerprofile.Service
 	}
 	return info, nil
@@ -134,6 +137,9 @@ func checkSelectedHost(p cascade.SavedProfile, host peerStatus) error {
 		match = match && !host.LocalOnly && host.LAN == "named" && host.Discovery
 	case p.Trust == cascade.YOLO:
 		match = match && !host.LocalOnly && host.LAN == "yolo" && host.Discovery
+		if p.Receive == "" {
+			match = match && host.Role == peerprofile.Interactive && host.Downloads.Device.Mode == "off"
+		}
 	default:
 		match = match && !host.LocalOnly && host.LAN == ""
 	}

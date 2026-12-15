@@ -141,9 +141,14 @@ func (w *wizard) summary() []string {
 		case NamedLAN:
 			add("Named LAN accepts anyone with this shared password. Keep it secret.")
 		case YOLO:
-			add(hot("Everyone with the YOLO password can browse folder names,"))
-			add(hot("create or select an inbox, edit labels and change receiving mode."))
-			add("Use a unique password. Each member gets the same controls.")
+			if p.Receive == "" {
+				add("You can manage YOLO receivers. They cannot browse this computer")
+				add("or switch on receiving. Closing the last terminal stops sharing.")
+			} else {
+				add(hot("Everyone with the YOLO password can browse folder names,"))
+				add(hot("create or select an inbox, edit labels and change receiving mode."))
+				add("Use a unique password. Share it only with people you trust.")
+			}
 		case CreateGroup, JoinGroup:
 			add("Only devices with an identity issued by this group can join.")
 		}

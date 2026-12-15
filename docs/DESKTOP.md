@@ -56,7 +56,7 @@ Opening the desktop app starts a receiving service on a fresh profile. The tray 
 
 No invitation is required for automatic sharing or a shared password. To restrict membership, run `gosync --tray --network -` in a terminal on each new device and enter the same strong password at the shared network phrase prompt. The profile remembers a derived key. Later you can launch from Applications.
 
-To let every computer manage the other members’ receiving settings, run **`gosync --tray --yolo`** from a terminal on each fresh profile. Enter the same unique password privately. You can also select [YOLO in the terminal wizard](walkthroughs/startup.md#a44) and open the tray on that profile. This starts a sending and receiving service. A regular password group stays separate.
+To let every computer manage the other members’ receiving settings, run **`gosync --tray --yolo`** from a terminal on each fresh profile. Enter the same unique password privately. You can also select [YOLO in the terminal wizard](walkthroughs/startup.md#a44) and open the tray on that profile. Choose a receiving role for the tray. A YOLO **Send only** profile runs in the terminal and cannot be promoted to a service by the tray. A regular password group stays separate.
 
 For the native choices below, run `gosync --tray --setup` on a new profile. Regular launches skip this dialog. The [terminal wizard](SETUP.md) at `gosync --setup` offers **Solo**, **Cascade** and **Folder Sync**. In [Cascade](SETUP.md#cascade) choose who can participate and whether to receive automatically, send only or ask before receiving. For remote settings use [Peers in the terminal](PEER_SETTINGS.md).
 

@@ -4,19 +4,19 @@
 
 Use this when you want to change how another computer receives files. For ordinary downloads, skip this step. **Ctrl+P** then **→** saves a preferred folder on your own device. **Ctrl+P** then **s** opens **Settings** on the highlighted receiver.
 
-Choose [YOLO](#yolo) if every computer in the group should manage every other member. For narrower access, use a regular password or invitation group and [give one device a permission](#give-atlas-one-permission).
+Choose [YOLO](#yolo) if every computer in the group should be able to manage each receiver. For narrower access, use a regular password or invitation group and [give one device a permission](#give-atlas-one-permission).
 
 ## YOLO
 
-Suppose you have a laptop, a desktop and an always-on computer. You want to send and receive on all three and change the desktop’s inbox from the laptop. A fourth computer can join later with the same password and get the same controls in both directions.
+For a laptop that sends downloads to a server, use **Setup → Cascade → YOLO** on both. Choose **Send only** on the laptop and **Send and receive automatically** on the server. You can still change the server’s inbox from the laptop. The laptop skips incoming copies, prevents remote changes to its settings and stops sharing when its last terminal closes.
 
 ### Join with one password
 
 1. On each fresh computer on the same trusted LAN, [run `gosync --yolo`](walkthroughs/startup.md#a45). Enter the same long, unique password privately at each prompt. For a background-only start, run `gosync --service --yolo`. To restrict discovery and peer traffic on a computer with several adapters, add [`--lan-interface NAME`](DOWNLOADS.md#keep-a-private-group-on-one-interface).
-2. If you already use another profile, [open `gosync --setup`](walkthroughs/startup.md#a44). Select **2 Cascade → YOLO · password + peer controls** with **Space**. Press **↓** then **Space** for **Password**. Enter the password, press **Enter** to keep it and **Enter** to review. Press **a** to save a separate profile, then choose whether to switch. The CLI also accepts `gosync --yolo --profile NEW_DIR` for a new, separate directory.
+2. If you already use another profile, [open `gosync --setup`](walkthroughs/startup.md#a44). Select **2 Cascade → YOLO · password + peer controls** with **Space**. Press **↓** then **Space** for **Password**. Enter the password, press **Enter** to keep it, then choose a role with **Space** and press **Enter** to review. Press **a** to save a separate profile, then choose whether to switch. The CLI also accepts `gosync --yolo --profile NEW_DIR` for a new, separate directory.
 3. Open **Ctrl+P**. Check the device names and IDs. A regular **Computers with a shared password** group has separate membership even if the password matches. Every device must choose YOLO. There is no invitation or grant step.
 
-The first setup starts a service immediately. Closing the terminal leaves it running. On the saved profile, `gosync` reopens the terminal without prompting again. To restart a manually stopped service, use `gosync --service` on that profile. **Protect the profile like the password.** GoSync saves a derived group key in `group/lan.json`. Anyone with that key or password can join and change the settings below.
+The automatic and manual receiving roles start a service. Closing the terminal leaves it running. On the saved profile, `gosync` reopens the terminal without prompting again. To restart a manually stopped service, use `gosync --service` on that profile. **Protect the profile like the password.** GoSync saves a derived group key in `group/lan.json`. Anyone with that key or password can join and change the settings below.
 
 ### Choose or create an inbox
 
@@ -35,7 +35,7 @@ The desktop uses its new default for future local downloads and incoming copies 
 
 ### What the group can change
 
-- **Receiving mode** can be automatic, manual or off. Off skips new offers. Other members can turn receiving back on.
+- **Receiving mode** can be automatic, manual or off. Off skips new offers. Other members can turn receiving back on for a service. Only a local user can switch from a **Send only** terminal to a receiving profile.
 - **Default inbox** shows eligible folders under the receiver’s home, mounted storage and configured download locations. Members see folder names, paths and available space. They can choose a suitable writable folder, create one new inbox directory or select a locally approved alternative.
 - **Destination labels** on locally configured destinations can be renamed. The underlying directory stays in place. Sender-specific access still requires a separate owner grant. Service-managed mappings stay under local control.
 

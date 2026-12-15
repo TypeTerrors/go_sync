@@ -47,9 +47,9 @@ For a private group from the shell, use `gosync --mode=terminal --network -` on 
 
 ### How should this computer behave?
 
-[YOLO](PEER_SETTINGS.md#yolo) starts every computer in **Send and receive automatically**. On a fresh computer `gosync --yolo` starts the same setup from a password prompt. Use **Ctrl+P → s** to change receiving settings later. Ordinary password groups have separate membership and use individual grants for remote settings.
+Each computer can choose its own role, including in [YOLO](PEER_SETTINGS.md#yolo). Any role can start a download. For a laptop and a home server, choose **Cascade → YOLO** and set the same password on both. Choose **Send only** on the laptop and **Send and receive automatically** on the server. **Solo** keeps all GoSync sharing off.
 
-For the other groups, each computer can choose a different role. Any of these roles can start a download.
+On a fresh computer `gosync --yolo` starts an automatic receiver. A YOLO sender can use **Ctrl+P → s** to manage a receiver. Other members cannot browse that sender’s folders or turn on receiving. To use this computer as a receiver, choose a receiving profile in setup. Ordinary password groups have separate membership and use individual grants for remote settings.
 
 | Answer | After applying on a fresh profile |
 | --- | --- |

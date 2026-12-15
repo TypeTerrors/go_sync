@@ -134,6 +134,7 @@ type hostController struct {
 	downloads *downloads.Manager
 	host      control.Activity
 	lifetime  *peerprofile.Lifetime
+	sendOnly  bool
 }
 
 func (h *hostController) AttachTerminal() (string, func(), error) {
@@ -141,6 +142,9 @@ func (h *hostController) AttachTerminal() (string, func(), error) {
 }
 
 func (h *hostController) StartService() error {
+	if h.sendOnly {
+		return errSendOnly
+	}
 	if h.host.Owner != "detached" {
 		return fmt.Errorf("this peer is externally managed")
 	}
@@ -376,7 +380,8 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 			hosts = append(hosts, downloadController{transfers, stop, cfg.StateDir})
 		}
 		lifetime.Arm()
-		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job, downloads: transfers, host: info, lifetime: lifetime}, job.set, hosts...)
+		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job, downloads: transfers,
+			host: info, lifetime: lifetime, sendOnly: profile != nil && profile.sendOnly}, job.set, hosts...)
 	}
 	log.Infof("GoSync listening on port %d; permanent synchronization=%t", port, job.engine != nil)
 	if job.engine != nil {

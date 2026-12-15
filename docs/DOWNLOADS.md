@@ -70,7 +70,7 @@ The [Cascade wizard](SETUP.md#cascade) asks who can participate and how this com
 
 **Named LAN** adds proof of the shared phrase. Use a password manager to generate a long, unique secret. A Wi-Fi name, hostname or short nickname is easy to guess. `--network -` hides input in a terminal and accepts one line from a pipe. A literal `--network "phrase"` can appear in shell history and process lists. The profile saves a derived key in `group/lan.json`. Protect this file like the phrase itself. `--name` only changes the device label.
 
-**YOLO** is a separate password group. Members can [browse folder names, choose or create an inbox](walkthroughs/receiving.md#d52), edit local destination labels and set receiving to automatic, manual or off on one another’s computers. Use this option only with people you trust with these controls. Choose the same mode and password on each fresh profile.
+**YOLO** is a separate password group. Members can [browse folder names, choose or create an inbox](walkthroughs/receiving.md#d52), edit local destination labels and set receiving to automatic, manual or off on one another’s computers. Use this option only with people you trust with these controls. Choose YOLO and the same password on each computer. Each can choose its own role in **Setup → Cascade**. A **Send only** terminal can manage a receiver without exposing its own folders.
 
 These groups use mDNS on directly connected private networks. Compatibility depends on the LAN protocol. Devices can run different compatible app versions and use Wi-Fi or Ethernet. Joining Cascade does not turn on Folder Sync.
 

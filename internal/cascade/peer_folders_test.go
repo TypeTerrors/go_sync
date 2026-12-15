@@ -231,11 +231,11 @@ func TestYOLOLongPathsNeedFullReview(t *testing.T) {
 func TestYOLOWizardRequiresMaskedPassword(t *testing.T) {
 	w := newWizard(t.Context(), SetupOptions{}, false)
 	w.Update(tea.WindowSizeMsg{Width: 72, Height: 20})
-	for _, key := range []string{"2", "up", "up", " ", "2", "down", "down", "down", " ", "enter"} {
+	for _, key := range []string{"2", "down", "down", "down", " ", "enter"} {
 		wizardKey(w, key)
 	}
 	if w.review || w.plan().Trust != YOLO || w.plan().Receive != "automatic" || w.fields()[w.row].name != "Password" {
-		t.Fatal("password was optional or send-only policy survived selection")
+		t.Fatal("password was optional or the default role changed")
 	}
 	for _, key := range []string{" ", "secret-fixture", "enter", "enter"} {
 		wizardKey(w, key)
@@ -251,5 +251,23 @@ func TestYOLOWizardRequiresMaskedPassword(t *testing.T) {
 	}
 	if w.plan().Trust != NamedLAN || w.plan().Phrase != "" {
 		t.Fatal("reused a password in a different group")
+	}
+}
+
+func TestYOLOSetupKeepsChosenRole(t *testing.T) {
+	w := newWizard(t.Context(), SetupOptions{}, false)
+	w.Update(tea.WindowSizeMsg{Width: 72, Height: 20})
+	for _, key := range []string{"2", "up", "up", "up", " ", "2", "down", "down", "down", " "} {
+		wizardKey(w, key)
+	}
+	if w.plan().Receive != "" || !strings.Contains(ansi.Strip(w.View()), "● Send only") {
+		t.Fatal("selecting YOLO changed sender into a service", w.View())
+	}
+	for _, key := range []string{"down", " ", "private fixture", "enter", "enter"} {
+		wizardKey(w, key)
+	}
+	v := ansi.Strip(w.View())
+	if !w.review || !strings.Contains(v, "Send only") || !strings.Contains(v, "cannot browse") || strings.Contains(v, "receiving continues") {
+		t.Fatal("misleading sender review", v)
 	}
 }

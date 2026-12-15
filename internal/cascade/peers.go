@@ -67,7 +67,7 @@ func (m model) noPeers(body []string) {
 	case m.snap.LAN == "yolo" || m.host.LAN == "yolo":
 		body[5] = dim("  Run this on another computer and enter the same YOLO password")
 		body[7] = strong(mint, "    gosync --yolo")
-		body[9] = dim("  Each member can change the others’ inbox and receiving mode.")
+		body[9] = dim("  Group members can change a receiver’s inbox and receiving mode.")
 	case m.snap.LAN == "named" || m.host.LAN == "named":
 		body[5] = dim("  On another computer, run this and enter the same network phrase")
 		body[7] = strong(mint, "    gosync --service --network -")

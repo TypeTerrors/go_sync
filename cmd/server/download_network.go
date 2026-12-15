@@ -168,6 +168,15 @@ func (o downloadOptions) checkRunningNetwork(s peerStatus) error {
 }
 
 func (o *downloadOptions) prepareNetwork() error {
+	if o.sendOnly {
+		saved, err := o.profile.networkSettings()
+		if err != nil {
+			return err
+		}
+		if !o.temporary || saved == nil || saved.Mode != autolan.YOLO {
+			return errSendOnly
+		}
+	}
 	// The detached child reads a fixed length derived key from its private
 	// stdin pipe. Neither its command line nor service settings carry secrets.
 	if tag := os.Getenv("GOSYNC_LAN_KEY_STDIN"); tag != "" && o.owner == "detached" {
@@ -234,7 +243,7 @@ func (o *downloadOptions) prepareNetwork() error {
 	}
 	if s.Mode == autolan.YOLO {
 		if o.localOnly {
-			return errors.New("YOLO needs a persistent LAN peer, use --service with this profile")
+			return errors.New("YOLO requires LAN discovery, use Solo for local downloads only")
 		}
 		o.yolo = true
 		o.lan, err = autolan.NewYOLO(pair, s.Key, o.link)
