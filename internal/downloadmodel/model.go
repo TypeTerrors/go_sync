@@ -26,6 +26,8 @@ const (
 )
 
 type Request struct {
+	// Local control socket only. A setup switch may only stop the reviewed process.
+	ExpectedPID int `json:"expected_pid,omitempty"`
 	// ReviewedRoutes freezes the peer-specific defaults shown at review.
 	// It never bypasses validation, permissions or reservation checks.
 	ReviewedRoutes bool              `json:"reviewed_routes,omitempty"`

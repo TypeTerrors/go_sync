@@ -43,7 +43,12 @@ previous=$(build_peer_fixture 6b206f4761882fcea26ede49d1509d3e552bd0d2 "${PREVIO
 "$previous" --version
 
 "$python" -m unittest discover -s integration -p 'test_*.py'
-for suite in lab startup roles automatic link lifetime navigation storage picker routes moves redirect compat upgrade; do
+echo "Checking independent network stacks with the shipping CLI"
+docs/demo/isolated.sh "$python" integration/peer_link.py "$cli"
+echo "Using a gosynclab build for simulated computers on one loopback interface"
+cli=$work/gosync-lab
+go build -tags=gosynclab -o "$cli" ./cmd/server
+for suite in lab startup roles automatic lifetime navigation storage picker routes moves redirect compat upgrade; do
     echo "Checking $suite"
     args=("$cli")
     case $suite in

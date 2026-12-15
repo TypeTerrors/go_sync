@@ -422,6 +422,11 @@ func (o downloadOptions) attach(ctx context.Context) (*control.Client, error) {
 	if err == nil && o.selecting != nil {
 		err = checkSelectedHost(*o.selecting, s)
 	}
+	if err == nil && s.Role == peerprofile.Service && s.CanSwitch && o.action == "" {
+		// Count terminals on a persistent host without changing its lifetime.
+		// This protects another window during Stop & switch.
+		err = c.HoldTerminal(ctx)
+	}
 	if err == nil && s.Role == peerprofile.Interactive {
 		switch o.action {
 		case "":
@@ -532,6 +537,11 @@ func (o downloadOptions) startPeer(ctx context.Context, c *control.Client) error
 	}
 	yolo := o.yolo || saved != nil && saved.Mode == autolan.YOLO
 	temporary := o.action == "" && (sendOnly || !(o.preferService || yolo) || o.selecting != nil)
+	if o.selecting != nil {
+		if err := stopPrevious(ctx, *o.selecting); err != nil {
+			return err
+		}
+	}
 	if err := o.profile.launch(ctx, c, o.hostFlags, o.networkKey, temporary, yolo); err != nil {
 		return err
 	}

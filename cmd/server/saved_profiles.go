@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"crypto/tls"
 	"errors"
@@ -10,6 +11,8 @@ import (
 	"strings"
 
 	"github.com/TypeTerrors/go_sync/internal/cascade"
+	"github.com/TypeTerrors/go_sync/internal/control"
+	"github.com/TypeTerrors/go_sync/internal/downloads"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 )
 
@@ -19,6 +22,53 @@ import (
 func downloadSlot(name string) bool {
 	suffix, ok := strings.CutPrefix(name, "profile-")
 	return name == "cascade" || ok && suffix != "" && strings.Trim(suffix, "0123456789") == ""
+}
+
+// Older releases take a state lock but no machine lock. Cover a still-running
+// downloads host during an upgrade without scanning arbitrary profile paths
+// or confusing the stale socket of a crashed host with another running peer.
+func runningSlots(dir string) ([]string, error) {
+	entries, err := os.ReadDir(dir)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var slots []string
+	for _, e := range entries {
+		if !e.IsDir() || !downloadSlot(e.Name()) {
+			continue
+		}
+		path := filepath.Join(dir, e.Name())
+		inUse, err := control.StateInUse(filepath.Join(path, "state"))
+		if err != nil {
+			return nil, err
+		}
+		if inUse {
+			slots = append(slots, path)
+		}
+	}
+	return slots, nil
+}
+
+func reserveHost() (*os.File, error) {
+	guard, err := peerprofile.HoldHost()
+	if err != nil {
+		return nil, err
+	}
+	// A headless daemon with an explicit config may have no home directory.
+	if dir, err := peerprofile.Dir(); err == nil {
+		running, err := runningSlots(dir)
+		if err != nil || len(running) != 0 {
+			guard.Close()
+			if err != nil {
+				return nil, fmt.Errorf("check existing GoSync service: %w", err)
+			}
+			return nil, peerprofile.ErrHostRunning
+		}
+	}
+	return guard, nil
 }
 
 func describeDownload(dir, path string) (cascade.SavedProfile, error) {
@@ -89,6 +139,16 @@ func describeDownload(dir, path string) (cascade.SavedProfile, error) {
 	if info.Preset == cascade.Cascade && !o.sendOnly && (info.Trust == cascade.YOLO || o.prefs["receive-mode"] == "automatic" || o.prefs["receive-mode"] == "manual") {
 		info.Receive, info.Launch = o.mode, peerprofile.Service
 	}
+	mode, folder, err := downloads.SavedReceiving(path)
+	if err != nil {
+		return info, unavailable
+	}
+	if mode != "" && info.Launch == peerprofile.Service {
+		info.Receive = mode
+	}
+	if folder != "" {
+		info.Folder = folder
+	}
 	return info, nil
 }
 
@@ -98,6 +158,7 @@ func savedDownloads(dir string) ([]cascade.SavedProfile, error) {
 		return nil, err
 	}
 	current, _ := peerprofile.Resolve(dir)
+	running := runningDownload(context.Background(), dir)
 	var list []cascade.SavedProfile
 	for _, e := range entries {
 		if !e.IsDir() || !downloadSlot(e.Name()) {
@@ -108,6 +169,7 @@ func savedDownloads(dir string) ([]cascade.SavedProfile, error) {
 			continue
 		}
 		info.Default = info.Profile == current.Profile
+		info.Current = running
 		list = append(list, info)
 	}
 	return list, nil
@@ -117,6 +179,8 @@ func savedDownloads(dir string) ([]cascade.SavedProfile, error) {
 // A stale confirmation must never enable another network or receiving mode.
 func checkDownload(dir string, picked cascade.SavedProfile) error {
 	picked.Default = false
+	picked.Current = cascade.RunningPeer{}
+	picked.StopCurrent = false
 	current, err := describeDownload(dir, picked.Profile)
 	if err != nil || current != picked {
 		return errors.New("saved profile changed or is unavailable, review it again in setup")

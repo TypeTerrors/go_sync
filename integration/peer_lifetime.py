@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A download outlives the terminal and (with --ubuntu) the real native tray.
 
-Use the same binary for the companion CLI and the private test hosts. Ubuntu
-tests need GNOME Terminal and an isolated display/session bus. No login or
+Use the supplied binary for the CLI and primary host. Ubuntu tests build a
+second test-only peer and need GNOME Terminal and an isolated display/session bus. No login or
 service integration is installed.
 """
 import argparse
@@ -204,7 +204,19 @@ def main():
     with Lab(args.binary) as lab:
         lab.setup(["Atlas", "Studio"])
         lab.start("Atlas")
-        lab.start("Studio", "Atlas")
+        if args.ubuntu:
+            # Keep the real tray, Terminal and Atlas on the packaged CLI.
+            # A second shipping service would correctly refuse this machine.
+            companion = lab.root / "gosync-lab"
+            subprocess.run(["go", "build", "-tags=gosynclab", "-o", companion, "./cmd/server"],
+                           cwd=Path(__file__).resolve().parents[1], check=True)
+            lab.binary = companion
+            try:
+                lab.start("Studio", "Atlas")
+            finally:
+                lab.binary = args.binary.resolve(strict=True)
+        else:
+            lab.start("Studio", "Atlas")
         exercise(lab, "Atlas", "Studio", "Coastline", args.ubuntu)
         exercise(lab, "Studio", "Atlas", "Evening", args.ubuntu)
     with Lab(args.binary) as lab:

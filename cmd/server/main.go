@@ -24,9 +24,16 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
+// A detached child logs startup errors privately. Return a distinct status
+// so the parent can explain a profile conflict without parsing the host log.
+const exitHostRunning = 73
+
 func main() {
 	if err := run(); err != nil && err != flag.ErrHelp {
 		log.Error(err)
+		if errors.Is(err, peerprofile.ErrHostRunning) {
+			os.Exit(exitHostRunning)
+		}
 		os.Exit(1)
 	}
 }

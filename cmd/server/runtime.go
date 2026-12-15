@@ -161,6 +161,7 @@ func (h *hostController) StartService() error {
 func (h *hostController) Activity() control.Activity {
 	a := h.host
 	a.Role, a.Terminals = h.lifetime.Role(), h.lifetime.Terminals()
+	a.CanSwitch = a.Owner == "detached" && h.downloads != nil
 	s := h.Snapshot()
 	if s.Receiving != nil {
 		a.TransferMode = s.Receiving.Mode
@@ -212,6 +213,15 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 	sessionsOnly := mode != folderHost
 	if sessionsOnly && !control.Supported() {
 		return fmt.Errorf("session-only mode currently requires macOS or Linux")
+	}
+	// Standalone downloads acquire this before initializing their identity.
+	// Managed sync and session daemons must reserve the very same slot.
+	if profile == nil && control.Supported() {
+		host, err := reserveHost()
+		if err != nil {
+			return err
+		}
+		defer host.Close()
 	}
 	if err := os.MkdirAll(cfg.StateDir, 0700); err != nil {
 		return err
@@ -376,12 +386,13 @@ func runHost(cfg conf.Config, folder string, port int, serverCreds, clientCreds 
 			stop = cancel
 		}
 		var hosts []control.DownloadHost
+		controller := &hostController{Manager: manager, permanent: job, downloads: transfers,
+			host: info, lifetime: lifetime, sendOnly: profile != nil && profile.sendOnly}
 		if transfers != nil {
-			hosts = append(hosts, downloadController{transfers, stop, cfg.StateDir})
+			hosts = append(hosts, downloadController{transfers, stop, cfg.StateDir, controller})
 		}
 		lifetime.Arm()
-		local = control.Serve(endpoint.Listener, &hostController{Manager: manager, permanent: job, downloads: transfers,
-			host: info, lifetime: lifetime, sendOnly: profile != nil && profile.sendOnly}, job.set, hosts...)
+		local = control.Serve(endpoint.Listener, controller, job.set, hosts...)
 	}
 	log.Infof("GoSync listening on port %d; permanent synchronization=%t", port, job.engine != nil)
 	if job.engine != nil {

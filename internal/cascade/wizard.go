@@ -285,7 +285,7 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return w, w.profileKey(key)
 		}
 		if w.done {
-			if (key == "enter" || key == "o") && (w.width < 72 || w.height < 20) {
+			if (key == "enter" || key == "o" || key == "s") && (w.width < 72 || w.height < 20) {
 				return w, nil
 			}
 			if w.result.Saved != nil {
@@ -294,8 +294,13 @@ func (w *wizard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					w.scroll = 0
 					return w, nil
 				}
-				if key == "enter" {
+				stop, note := w.result.Saved.handoff(w.embedded)
+				if note != "" && (key == "enter" || key == "o") {
+					return w, nil
+				}
+				if key == "enter" || key == "s" && stop {
 					w.switchTo = w.result.Saved
+					w.switchTo.StopCurrent = stop
 					return w, tea.Quit
 				}
 				if key == "o" && !w.embedded {

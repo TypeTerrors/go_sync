@@ -74,9 +74,17 @@ func (w *wizard) summary() []string {
 				add(hot("Use Open LAN only if you trust every connected network."))
 			}
 			add("")
-			add(strong(mint, "Enter   Open "+saved.Preset+" now and on future launches"))
+			stop, note := saved.handoff(w.embedded)
+			if note != "" {
+				add(hot(note))
+				if stop {
+					add(strong(mint, "s       Stop & switch to "+saved.Preset+" as your default"))
+				}
+			} else {
+				add(strong(mint, "Enter   Open "+saved.Preset+" now and on future launches"))
+			}
 			add("Esc     Keep the previous profile as your default")
-			add(dim("Your other profiles, files and running services are preserved."))
+			add(dim("Your other profiles and files are preserved."))
 			add("")
 			if !w.showCommand {
 				add(hints("c", "Show optional command"))
@@ -285,7 +293,11 @@ func (w *wizard) View() string {
 			}
 			if w.result.Saved != nil {
 				l[height-1] = hints("  Enter", "Use now & make default", "Esc", "Keep current")
-				if !w.embedded {
+				if stop, note := w.result.Saved.handoff(w.embedded); stop {
+					l[height-1] = hints("  s", "Stop & switch", "Esc", "Keep current")
+				} else if note != "" {
+					l[height-1] = hints("  Esc", "Keep current")
+				} else if !w.embedded {
 					l[height-1] += "  " + hints("o", "Open once")
 				}
 			}

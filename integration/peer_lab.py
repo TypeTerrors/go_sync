@@ -48,7 +48,7 @@ def until(label, probe, timeout=15):
 
 class Feed:
     """The writer stops at a caller-controlled byte boundary, even on fast hosts."""
-    def __init__(self, size=8*MIB, delay=0):
+    def __init__(self, size=8*MIB, delay=0, bind="127.0.0.1"):
         self.block = bytes(range(256)) * 256
         self.size = size
         self.delay = delay
@@ -118,8 +118,8 @@ class Feed:
                 except (BrokenPipeError, ConnectionResetError):
                     pass
 
-        self.http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.base = "http://127.0.0.1:" + str(self.http.server_port)
+        self.http = ThreadingHTTPServer((bind, 0), Handler)
+        self.base = f"http://{bind}:{self.http.server_port}"
         threading.Thread(target=self.http.serve_forever, args=(.05,), daemon=True).start()
 
     def url(self, name):
@@ -180,8 +180,8 @@ class Lab:
         base = "Library/Application Support" if sys.platform == "darwin" else ".config"
         return self.home(name) / base / "gosync/cascade"
 
-    def run(self, name, *args, check=True, stdin=None):
-        result = subprocess.run([self.binary, *args], env=self.env(name), cwd=self.home(name),
+    def run(self, name, *args, check=True, stdin=None, prefix=(), binary=None):
+        result = subprocess.run([*prefix, binary or self.binary, *args], env=self.env(name), cwd=self.home(name),
                                 capture_output=True, text=True, input=stdin, timeout=35)
         if check and result.returncode:
             raise AssertionError(f"{args[0]} failed on {name}: {result.stderr}")

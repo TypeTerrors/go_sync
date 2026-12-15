@@ -52,9 +52,11 @@ class Qualification:
         self.receive_folders = {name: self.root / name / "receive-inbox" for name in "abc"}
         self.started = time.monotonic()
         self.scope = "Three native loopback daemons with disposable mutual TLS; A/B permanent sync plus temporary sessions; C sessions-only. Not physical LAN or performance measurement."
-        if not binary:
-            subprocess.run(["go", "build", "-o", str(self.binary), "./cmd/server"],
-                           cwd=REPO, env=dict(os.environ, CGO_ENABLED="0"), check=True)
+        # A supplied package still owns the primary host and all CLI/TUI
+        # operations. Additional loopback hosts need separate virtual slots.
+        self.companion = self.root / "gosync-lab" if binary else self.binary
+        subprocess.run(["go", "build", "-tags=gosynclab", "-o", str(self.companion), "./cmd/server"],
+                       cwd=REPO, env=dict(os.environ, CGO_ENABLED="0"), check=True)
         for name in "abc":
             peer = self.root / name
             (peer / "permanent").mkdir(parents=True)
@@ -65,9 +67,14 @@ class Qualification:
             self.ports[name] = reservation.getsockname()[1]
             self.reservations[name] = reservation
 
-    def run(self, *args, ok=True, timeout=30):
-        result = subprocess.run([str(self.binary), *map(str, args)], capture_output=True,
-                                text=True, timeout=timeout)
+    @staticmethod
+    def env(home):
+        return dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+                    XDG_STATE_HOME=str(home / ".state"), XDG_CACHE_HOME=str(home / ".cache"))
+
+    def run(self, *args, ok=True, timeout=30, binary=None):
+        result = subprocess.run([str(binary or self.binary), *map(str, args)], capture_output=True,
+                                text=True, timeout=timeout, env=self.env(self.root))
         if ok and result.returncode:
             raise AssertionError(f"Command failed ({result.returncode}): {result.stderr.strip()}")
         return result
@@ -126,7 +133,7 @@ class Qualification:
         if reservation is not None:
             reservation.close()
         peer = self.root / name
-        args = [str(self.binary), "--state-dir", str(peer / "state"),
+        args = [str(self.binary if name == "a" else self.companion), "--state-dir", str(peer / "state"),
                 "--port", str(self.ports[name]), "--debug",
                 "--receive-folder", str(self.receive_folders[name]),
                 "--tls-ca", str(peer / "identity/ca.pem"),
@@ -149,7 +156,7 @@ class Qualification:
         if name == "a":
             args += ["--upload-limit", str(1024 * 1024)]
         with self.logs[name].open("ab") as log:
-            process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log,
+            process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, env=self.env(peer),
                                        stderr=subprocess.STDOUT, start_new_session=True)
         self.processes[name] = process
         self.check(f"{name}: local controller reports the owned daemon PID",
@@ -233,10 +240,12 @@ class Qualification:
         alias.symlink_to(self.root / "a/state", target_is_directory=True)
         duplicate = self.run("--sessions-only", "--state-dir", alias,
                              "--port", duplicate_port, "--no-mdns", "--insecure",
-                             "--receive-mode", "manual", "--receive-folder", self.receive_folders["a"], ok=False)
+                             "--receive-mode", "manual", "--receive-folder", self.receive_folders["a"],
+                             binary=self.companion, ok=False)
+        if duplicate.returncode == 0 or "owns this state" not in duplicate.stderr:
+            raise AssertionError(f"unexpected duplicate state response: {duplicate.stderr.strip()}")
         self.check("duplicate daemon cannot claim the same state through a symlink",
-                   lambda: duplicate.returncode != 0 and "owns this state" in duplicate.stderr
-                   and self.pids_unchanged(initial_pids))
+                   lambda: self.pids_unchanged(initial_pids))
         for name in "bc":
             peer = json.loads(self.command("a", "add-peer", f"127.0.0.1:{self.ports[name]}", "--json").stdout)
             self.peer_ids[name] = peer["id"]
@@ -623,6 +632,7 @@ class Qualification:
         report = {
             "environment": {"os": platform.system(), "architecture": platform.machine()},
             "scope": self.scope,
+            "companion_hosts": "gosynclab build for B and C" if self.binary != self.companion else "gosynclab throughout",
             "duration_seconds": round(time.monotonic() - self.started, 3),
             "checks": self.checks,
             "error": str(error) if error else None,
@@ -638,7 +648,7 @@ class Qualification:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", help="Use this already-built native gosync binary")
+    parser.add_argument("--binary", help="Use this binary for A and the controls. B and C use a local gosynclab build.")
     parser.add_argument("--discovery-only", action="store_true",
                         help="Test native mDNS using two isolated sessions-only daemons instead")
     parser.add_argument("--automatic-only", action="store_true",
@@ -654,10 +664,8 @@ def main():
                  ["exercise_capacity"] if args.capacity_only else
                  ["exercise_automatic", "exercise_capacity"] if args.automatic_only else
                  ["exercise"] if args.manual_only else ["exercise_automatic", "exercise_capacity", "exercise"])
-    binary = args.binary
     for scenario in scenarios:
-        qualification = Qualification(binary)
-        binary = qualification.binary
+        qualification = Qualification(args.binary)
         error = None
         try:
             getattr(qualification, scenario)()

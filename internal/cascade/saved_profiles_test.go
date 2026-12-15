@@ -128,3 +128,43 @@ func TestWizardSwitchChecksPendingTransfers(t *testing.T) {
 		}
 	}
 }
+
+func TestWizardOnlyExplicitlyStopsAnIdlePeer(t *testing.T) {
+	for _, embedded := range []bool{false, true} {
+		for _, saved := range []bool{false, true} {
+			w := newWizard(t.Context(), profileOptions(t), embedded)
+			w.width, w.height = 72, 20
+			previous := RunningPeer{ID: "ab12345678", Profile: "/local", PID: 45}
+			if saved {
+				w.openProfiles()
+				w.profiles[1].Current = previous
+				wizardKey(w, "down")
+				wizardKey(w, "enter")
+			} else {
+				wizardKey(w, "2")
+				wizardKey(w, "enter")
+				w.Update(wizardKey(w, "a")())
+				w.result.Saved.Current = previous
+			}
+			v := ansi.Strip(w.View())
+			if !strings.Contains(v, "Stop & switch") || !strings.Contains(v, previous.ID[:8]) ||
+				lip.Width(v) != w.width || lip.Height(v) != w.height {
+				t.Fatal("missing or clipped confirmation", v)
+			}
+			for _, key := range []string{"a", "enter", "o"} {
+				if wizardKey(w, key) != nil || w.switchTo != nil {
+					t.Fatal("switched without explicit stop confirmation", key)
+				}
+			}
+			w.Update(tea.WindowSizeMsg{Width: 65, Height: 16})
+			if wizardKey(w, "s") != nil || w.switchTo != nil {
+				t.Fatal("accepted invisible stop confirmation")
+			}
+			w.Update(tea.WindowSizeMsg{Width: 72, Height: 20})
+			expectQuit(t, wizardKey(w, "s"))
+			if w.switchTo == nil || !w.switchTo.StopCurrent || w.switchTo.Current != previous {
+				t.Fatal("missing reviewed process")
+			}
+		}
+	}
+}

@@ -80,10 +80,10 @@ def open_settings(ui, receiver):
     assert receiver in ui.text() and "Default inbox" in ui.text()
 
 
-def start_group(lab, name, password, named=False):
+def start_group(lab, name, password, named=False, prefix=()):
     flag = ["--network", "-"] if named else ["--yolo"]
     result = lab.run(name, "--service", *flag, "--lan-interface", "mirror0",
-                     "--no-dht", "--name", name, stdin=password + "\n")
+                     "--no-dht", "--name", name, stdin=password + "\n", prefix=prefix)
     assert password not in result.stdout + result.stderr
     service = json.loads(result.stdout)
     assert service["lan"] == ("named" if named else "yolo")
@@ -135,12 +135,12 @@ def switch_from_solo(binary):
         print("PASS · Solo to YOLO, saved default, bare reattach, original identity unchanged, stale action stayed stopped")
 
 
-def send_only(binary):
+def send_only(binary, prefix=(), bind="127.0.0.1"):
     """A laptop can direct copies to the server but never imports its jobs."""
-    with Lab(binary, size=6 * MIB + 37, delay=.001) as lab:
+    with Lab(binary, size=6 * MIB + 37, delay=.001, bind=bind) as lab:
         fresh(lab, "Laptop", "Server")
         password = secrets.token_hex(20)
-        server = start_group(lab, "Server", password)
+        server = start_group(lab, "Server", password, prefix=prefix)
         movies = lab.home("Server") / "Movies"
         (movies / "Archive").mkdir(parents=True)
         with lab.terminal("Laptop", "--setup", cols=72, rows=20) as ui:

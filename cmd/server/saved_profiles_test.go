@@ -10,9 +10,74 @@ import (
 	"testing"
 
 	"github.com/TypeTerrors/go_sync/internal/cascade"
+	"github.com/TypeTerrors/go_sync/internal/control"
+	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
 	"github.com/TypeTerrors/go_sync/internal/peerprofile"
 	"github.com/TypeTerrors/go_sync/internal/statefile"
 )
+
+func TestSavedProfileReviewsReceivingOverrides(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	dir := filepath.Join(home, "settings")
+	s, err := setupOptions(dir, true).Apply(t.Context(), cascade.SetupPlan{
+		Preset: cascade.Cascade, Trust: cascade.YOLO, Receive: "automatic",
+		Phrase: "a temporary synthetic password", Folder: "~/Original",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy := filepath.Join(s.Profile, "state", "downloads", "receiving.json")
+	folder := filepath.Join(home, "Remote choice")
+	if err = statefile.Write(policy, map[string]any{"Mode": "off", "Inbox": map[string]string{"Folder": folder}}); err != nil {
+		t.Fatal(err)
+	}
+	if err = checkDownload(dir, *s.Saved); err == nil {
+		t.Fatal("stale receiving review accepted")
+	}
+	updated, err := describeDownload(dir, s.Profile)
+	if err != nil || updated.Receive != "off" || updated.Launch != peerprofile.Service || updated.Folder != folder {
+		t.Fatalf("incorrect saved service: %+v %v", updated, err)
+	}
+	if _, err = os.Stat(folder); !os.IsNotExist(err) {
+		t.Fatal("preview created an inbox")
+	}
+	if err = statefile.Write(policy, map[string]string{"Mode": "unknown"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = describeDownload(dir, s.Profile); err == nil {
+		t.Fatal("invalid policy appeared as an automatic receiver")
+	}
+}
+
+func TestStopForSwitchRequiresIdleReviewedService(t *testing.T) {
+	host := control.Activity{Role: peerprofile.Service, Owner: "detached", PID: 41}
+	host.Downloads.Device.ID = "reviewed"
+	req := dm.Request{Action: "stop-for-switch", ID: "reviewed", ExpectedPID: 41}
+	if err := checkSwitch(host, req); err != nil {
+		t.Fatal(err)
+	}
+	for name, change := range map[string]func(*control.Activity){
+		"changed process": func(s *control.Activity) { s.PID++ },
+		"changed ID":      func(s *control.Activity) { s.Downloads.Device.ID = "another" },
+		"terminal":        func(s *control.Activity) { s.Terminals++ },
+		"temporary":       func(s *control.Activity) { s.Role = peerprofile.Interactive },
+		"managed":         func(s *control.Activity) { s.Owner = "service" },
+		"daemon":          func(s *control.Activity) { s.Owner = "daemon" },
+		"downloading":     func(s *control.Activity) { s.Downloads.Active++ },
+		"mirroring":       func(s *control.Activity) { s.Downloads.Mirroring++ },
+		"transferring":    func(s *control.Activity) { s.ActiveTransfers++ },
+		"pending":         func(s *control.Activity) { s.PendingTransfers++ },
+	} {
+		t.Run(name, func(t *testing.T) {
+			changed := host
+			change(&changed)
+			if err := checkSwitch(changed, req); err == nil {
+				t.Fatal("unsafe switch was accepted")
+			}
+		})
+	}
+}
 
 func TestWizardSavedDownloads(t *testing.T) {
 	home := t.TempDir()

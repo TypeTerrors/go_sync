@@ -8,6 +8,10 @@ import (
 	"os"
 )
 
+func tryHost(string) (*os.File, error) {
+	return nil, errors.New("local peer hosts require macOS or Linux")
+}
+
 func Lock(context.Context, string) (*os.File, error) {
 	return nil, errors.New("GoSync peers require macOS or Linux")
 }

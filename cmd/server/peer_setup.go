@@ -58,6 +58,7 @@ func setupOptions(dir string, existing bool) cascade.SetupOptions {
 			if inspectErr != nil {
 				return s, inspectErr
 			}
+			info.Current = runningDownload(ctx, dir)
 			s.Saved = &info
 		}
 		return s, err
