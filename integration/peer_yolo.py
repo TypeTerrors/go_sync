@@ -184,17 +184,25 @@ def isolated(binary):
         assert status(lab, "Laptop")["running"]
         assert Path(lab.downloads("Desktop", "list")["folder"]) == new
 
-        second = lab.home("Laptop") / "Incoming"
-        second.mkdir()
+        second = lab.home("Laptop") / "Movies"
+        (second / "Archive").mkdir(parents=True)
+        (second / "Shows").mkdir()
+        existing = second / "Archive" / "existing.txt"
+        existing.write_text("preserve")
         with lab.terminal("Desktop", "--mode=terminal", cols=72, rows=20) as ui:
             open_settings(ui, ids["Laptop"])
             press(ui, DOWN + "\r", "Starting places")
-            press(ui, "\r", "Incoming/")
-            press(ui, "\r", "No visible subfolders")
-            press(ui, "u", "Review default inbox")
+            press(ui, "\r", "Movies/")
+            press(ui, " ", "Review default inbox")
+            assert str(second) in ui.text()
+            press(ui, ESC, "Use this folder")
+            assert "Archive/" in ui.text() and "Shows/" in ui.text()
+            assert Path(lab.downloads("Laptop", "list")["folder"]) != second
+            press(ui, "\r", "Review default inbox")
             press(ui, "a", "Applied on Laptop")
         assert Path(lab.downloads("Laptop", "list")["folder"]) == second
-        print("PASS · reciprocal inbox edits, one new directory and one existing directory, no grants")
+        assert existing.read_text() == "preserve"
+        print("PASS · reciprocal inbox edits, new folder and nonempty parent selected without changing its children")
 
         directory = lab.home("Desktop") / "Shared"
         entry = lab.command("Desktop", "destinations", "add", "Photos", directory, "--sender", ids["Laptop"])["entries"][0]

@@ -25,9 +25,11 @@ On the laptop, press **Ctrl+P**, highlight the desktop and press **s**. In the d
 | Task | Keys |
 | --- | --- |
 | Browse the other computer | **↑↓** move, **Enter** or **→** opens, **←** or **Backspace** goes up, **PgUp/PgDn** changes pages. |
-| [Choose an existing folder](walkthroughs/receiving.md#d52) | Open the folder and press **u** to review it. |
+| [Choose an existing folder](walkthroughs/receiving.md#d52) | Highlight a folder and press **Space**, or open it and press **Enter** on **Use this folder**. **u** also reviews the open folder. |
 | [Create a new folder](walkthroughs/receiving.md#d53) | Open its parent, press **n**, enter one folder name and press **Enter**. |
 | Confirm or cancel | Compare the full paths, scroll if needed, then press **a** to apply or **Esc** to go back. Wait for **Applied** on the intended receiver. |
+
+For example, open **/mnt → Media**, highlight **Movies** and press **Space**. You can choose **Movies** even when it already contains subfolders. Check that the review says `/mnt/Media/Movies` before pressing **a**. If a location is marked **Browse only**, open a dedicated folder the receiving account owns and can write to. GoSync keeps the permission and storage checks in place.
 
 The desktop uses its new default for future local downloads and incoming copies from **all** senders that use the inbox. Existing files and active jobs stay in place. To change only where your laptop sends files, press **Ctrl+P**, highlight the desktop and press **→** to choose an approved destination.
 

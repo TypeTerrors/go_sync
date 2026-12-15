@@ -26,6 +26,13 @@ func (c *folderClient) PeerSettings(_ context.Context, q dm.SettingsRequest) (dm
 		switch p.Path {
 		case "":
 			p.Entries = []string{"/home/Studio", "/mnt"}
+		case "/mnt":
+			p.Entries = []string{"Media"}
+		case "/mnt/Media":
+			p.Entries = []string{"Movies", "TV Shows"}
+		case "/mnt/Media/Movies":
+			p.Entries = []string{"Archive", "Upcoming"}
+			p.SelectToken, p.CreateToken = "movies", "inside-movies"
 		case "/home/Studio":
 			p.CreateToken = "parent"
 			p.Entries, p.Next = []string{"Art", "Books"}, "Books"
@@ -39,6 +46,62 @@ func (c *folderClient) PeerSettings(_ context.Context, q dm.SettingsRequest) (dm
 		out.Revision, out.InboxPath = "after", q.Edit.Value
 	}
 	return out, nil
+}
+
+func TestYOLOInboxWithSubfolders(t *testing.T) {
+	for _, key := range []tea.KeyType{tea.KeyEnter, tea.KeySpace} {
+		m := reference(t)
+		c := &folderClient{}
+		m.client, m.width, m.height = c, 72, 20
+		m.snap.LAN = "yolo"
+		p := dm.Peer{ID: "desktop", Name: "Studio", Online: true}
+		receivingStep(&m, m.openPeerSettings(p)())
+		browse := func(keys ...tea.KeyType) {
+			t.Helper()
+			cmd := pressMenuKey(t, &m, keys...)
+			if cmd == nil {
+				t.Fatal("missing folder request", m.View())
+			}
+			receivingStep(&m, cmd())
+		}
+		browse(tea.KeyDown, tea.KeyEnter)
+		browse(tea.KeyDown, tea.KeyEnter)
+		browse(tea.KeySpace)
+		if m.remote.review || !strings.Contains(m.View(), "Browse only") {
+			t.Fatal("unselectable mount offered for review")
+		}
+		browse(key)
+		if key == tea.KeyEnter {
+			screen := ansi.Strip(m.View())
+			for _, want := range []string{"› Use this folder", "Archive/", "Upcoming/", "Review folder"} {
+				if !strings.Contains(screen, want) {
+					t.Fatal("missing", want, screen)
+				}
+			}
+			browse(tea.KeyDown, tea.KeyEnter)
+			browse(tea.KeyLeft)
+			if !strings.Contains(ansi.Strip(m.View()), "› Archive/") {
+				t.Fatal("lost child selection on return", m.View())
+			}
+			pressMenuKey(t, &m, tea.KeyUp, tea.KeyEnter)
+		}
+		r := &m.remote
+		if !r.review || r.draft.ID != "movies" || r.draft.Value != "/mnt/Media/Movies" {
+			t.Fatal("selected a descendant or wrong token", m.View())
+		}
+		pressMenuKey(t, &m, tea.KeyEsc)
+		for _, q := range c.seen {
+			if q.Edit != nil {
+				t.Fatal("changed the remote inbox before confirmation")
+			}
+		}
+		peerSettingRune(&m, "u")
+		receivingStep(&m, peerSettingRune(&m, "a")())
+		q := c.seen[len(c.seen)-1]
+		if q.Peer != p.ID || q.Revision != "before" || q.Edit.ID != "movies" || q.Edit.Value != "/mnt/Media/Movies" {
+			t.Fatal("wrong parent or receiver", q)
+		}
+	}
 }
 
 func TestYOLOPeerFolders(t *testing.T) {

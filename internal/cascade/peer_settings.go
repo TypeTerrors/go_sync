@@ -136,7 +136,15 @@ func (m *model) handlePeerSettings(msg peerSettingsResult) {
 		if p.YOLO && p.Receiver == r.peer.ID && p.Revision == oldRev && p.Folder != nil && p.Folder.Path == b.active().query.Path {
 			r.loading = false
 			b.page = p.Folder
-			b.active().row = min(b.active().row, max(0, len(b.page.Entries)-1))
+			count := len(b.page.Entries)
+			if r.useFolderRow() {
+				count++
+			}
+			b.active().row = min(b.active().row, max(0, count-1))
+			if b.reviewChild {
+				b.reviewChild = false
+				r.reviewFolder()
+			}
 			return
 		}
 		msg.err = errors.New("Folder changed · refresh the receiver.")
