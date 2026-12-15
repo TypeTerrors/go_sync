@@ -196,6 +196,19 @@ class Lab:
     def terminal(self, name, *args, **options):
         return Screen([self.binary, *args], self.home(name), env=self.env(name), **options)
 
+    @contextmanager
+    def companion(self):
+        """Use a separate host lock for a simulated computer on loopback."""
+        original = self.binary
+        binary = self.root / "gosync-lab"
+        subprocess.run(["go", "build", "-tags=gosynclab", "-o", binary, "./cmd/server"],
+                       cwd=Path(__file__).resolve().parents[1], check=True)
+        self.binary = binary
+        try:
+            yield
+        finally:
+            self.binary = original
+
     def start(self, name, *others, mode="automatic"):
         reservation = self.reservations.pop(name, None)
         if reservation:
@@ -236,7 +249,8 @@ def baseline(binary):
     with Lab(binary) as lab:
         lab.setup()
         lab.start("Atlas")
-        lab.start("Studio", "Atlas")
+        with lab.companion():
+            lab.start("Studio", "Atlas")
         lab.feed.limit = 3*MIB
         with lab.terminal("Atlas", "downloads", "--profile", lab.profile("Atlas")) as term:
             term.wait("Search or paste")

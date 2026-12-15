@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """A download outlives the terminal and (with --ubuntu) the real native tray.
 
-Use the supplied binary for the CLI and primary host. Ubuntu tests build a
-second test-only peer and need GNOME Terminal and an isolated display/session bus. No login or
-service integration is installed.
+Use the supplied binary for the CLI and primary host, building a test-only
+second peer on loopback. Ubuntu tests need GNOME Terminal and an isolated
+display/session bus. No login or service integration is installed.
 """
 import argparse
 from contextlib import contextmanager
@@ -67,6 +67,7 @@ def exercise(lab, name, other, label, native):
     before = status()
     assert before["running"] and not before["permanent"]["configured"]
     assert before["role"] == "service"
+    assert before["local_only"] == (other is None)
     hits = sum(lab.feed.hits.values())
     lab.feed.limit = 3*MIB
     with tray(lab, name, native) as menu:
@@ -74,7 +75,10 @@ def exercise(lab, name, other, label, native):
             check_terminal(lab, name, menu)
         with lab.terminal(name, "--mode=terminal", "--profile", lab.profile(name)) as ui:
             ui.wait("Search or paste")
-            ui.wait("Connected to service")
+            ui.wait("Connected to service" if other else "Service · Local only")
+            ui.wait("Ctrl+C Detach")
+            if not other:
+                ui.wait("Closing this terminal leaves the service running.")
             ui.send(lab.feed.url(label) + "\r")
             ui.wait(label + ".bin")
             job_id = until("job ID", lambda: next((j["id"] for j in status()["downloads"].get("jobs", [])
@@ -119,10 +123,13 @@ def check_order(binary):
     from concurrent.futures import ThreadPoolExecutor
     for order in ("tray", "terminal", "simultaneous", "background"):
         with Lab(binary) as lab, ExitStack() as stack:
-            lab.setup(["Atlas"])
+            # Create a complete private identity without starting a host. A
+            # policy file by itself represents an incomplete restore and
+            # must fail closed, even when the tray is the first launcher.
+            lab.setup(["Atlas", "Unused"])
             profile = lab.profile("Atlas")
             (profile / "host-options.json").write_text(json.dumps({
-                "name": "Atlas", "no-mdns": "true", "no-dht": "true"}))
+                "name": "Atlas", "local-only": "true", "no-mdns": "true", "no-dht": "true"}))
             status = lambda: lab.command("Atlas", "peer", "status", "--profile", profile)
 
             def launch_terminal():
@@ -138,9 +145,9 @@ def check_order(binary):
                 lab.command("Atlas", "--mode=background", "--profile", profile)
             if order == "terminal":
                 first_window = stack.enter_context(launch_terminal())
-                first_window.wait("Send only")
+                first_window.wait("Local downloads only")
                 original = status()
-                assert original["role"] == "interactive"
+                assert original["role"] == "interactive" and original["local_only"]
             with ThreadPoolExecutor(max_workers=1) as pool:
                 concurrent = pool.submit(launch_terminal) if order == "simultaneous" else None
                 stack.enter_context(tray(lab, "Atlas", True))
@@ -150,7 +157,8 @@ def check_order(binary):
             last = status()
             assert last["role"] == "service" and first["role"] == "service"
             if order == "terminal":
-                first_window.wait("Connected to service")
+                first_window.wait("Service · Local only")
+                assert last["local_only"]
                 assert original["pid"] == last["pid"]
                 assert original["downloads"]["device"]["id"] == last["downloads"]["device"]["id"]
             assert all(first[k] == last[k] for k in ("pid", "socket", "group"))
@@ -167,7 +175,8 @@ def fresh_tray(binary):
     with Lab(binary, size=8*MIB, delay=.002) as lab:
         for name in ["Atlas", "Studio"]:
             lab.setup([name])
-        lab.command("Studio", "--mode=background", "--name", "Studio")
+        with lab.companion():
+            lab.command("Studio", "--mode=background", "--name", "Studio")
         with tray(lab, "Atlas", True, default_launch=True) as menu:
             host = status(lab, "Atlas")
             assert host["lan"] == "open" and host["role"] == "service"
@@ -204,18 +213,7 @@ def main():
     with Lab(args.binary) as lab:
         lab.setup(["Atlas", "Studio"])
         lab.start("Atlas")
-        if args.ubuntu:
-            # Keep the real tray, Terminal and Atlas on the packaged CLI.
-            # A second shipping service would correctly refuse this machine.
-            companion = lab.root / "gosync-lab"
-            subprocess.run(["go", "build", "-tags=gosynclab", "-o", companion, "./cmd/server"],
-                           cwd=Path(__file__).resolve().parents[1], check=True)
-            lab.binary = companion
-            try:
-                lab.start("Studio", "Atlas")
-            finally:
-                lab.binary = args.binary.resolve(strict=True)
-        else:
+        with lab.companion():
             lab.start("Studio", "Atlas")
         exercise(lab, "Atlas", "Studio", "Coastline", args.ubuntu)
         exercise(lab, "Studio", "Atlas", "Evening", args.ubuntu)
