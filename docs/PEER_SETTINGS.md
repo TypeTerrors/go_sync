@@ -8,15 +8,15 @@ Choose [YOLO](#yolo) if every computer in the group should be able to manage eac
 
 ## YOLO
 
-For a laptop that sends downloads to a server, use **Setup → Cascade → YOLO** on both. Choose **Send only** on the laptop and **Send and receive automatically** on the server. You can still change the server’s inbox from the laptop. The laptop skips incoming copies, prevents remote changes to its settings and stops sharing when its last terminal closes.
+For a laptop that sends downloads to a server, use **Setup → Cascade → YOLO** on both. Choose [Send only](walkthroughs/startup.md#a46) on the laptop and [Send and receive automatically](walkthroughs/startup.md#a44) on the server. You can still change the server’s inbox from the laptop. The laptop skips incoming copies, prevents remote changes to its settings and stops sharing when its last terminal closes.
 
 ### Join with one password
 
-1. On each fresh computer on the same trusted LAN, [run `gosync --yolo`](walkthroughs/startup.md#a45). Enter the same long, unique password privately at each prompt. For a background-only start, run `gosync --service --yolo`. To restrict discovery and peer traffic on a computer with several adapters, add [`--lan-interface NAME`](DOWNLOADS.md#keep-a-private-group-on-one-interface).
-2. If you already use another profile, [open `gosync --setup`](walkthroughs/startup.md#a44). Select **2 Cascade → YOLO · password + peer controls** with **Space**. Press **↓** then **Space** for **Password**. Enter the password, press **Enter** to keep it, then choose a role with **Space** and press **Enter** to review. Press **a** to save a separate profile, then choose whether to switch. The CLI also accepts `gosync --yolo --profile NEW_DIR` for a new, separate directory.
+1. On each computer, [open `gosync --setup`](walkthroughs/startup.md#a44) or use **Settings → Setup wizard**. Choose **2 Cascade**. Highlight **YOLO · password + peer controls** and press **Space**. Press **↓** then **Space** for **Password**. Set the same long, unique password on both, press **Enter** to keep it, then choose a role with **Space**.
+2. Press **Enter** to review and **a** to apply. On an existing installation, this saves a separate profile. Choose whether to switch. If another service is active, review its ID and use [**s** for Stop & switch](walkthroughs/startup.md#a47). The previous profile and its downloads stay on disk.
 3. Open **Ctrl+P**. Check the device names and IDs. A regular **Computers with a shared password** group has separate membership even if the password matches. Every device must choose YOLO. There is no invitation or grant step.
 
-The automatic and manual receiving roles start a service. Closing the terminal leaves it running. On the saved profile, `gosync` reopens the terminal without prompting again. To restart a manually stopped service, use `gosync --service` on that profile. **Protect the profile like the password.** GoSync saves a derived group key in `group/lan.json`. Anyone with that key or password can join and change the settings below.
+For **automatic receiving** on a fresh profile, [run `gosync --yolo`](walkthroughs/startup.md#a45) or use `gosync --service --yolo` for a background-only start. Add [`--lan-interface NAME`](DOWNLOADS.md#keep-a-private-group-on-one-interface) to restrict peer traffic to one adapter. Both automatic and manual receiving services keep running after you close the terminal. On the saved profile, `gosync` reopens the terminal without prompting again. To restart a manually stopped service, use `gosync --service` on that profile. **Protect the profile like the password.** GoSync saves a derived group key in `group/lan.json`. Anyone with that key or password can join and change the settings below.
 
 ### Choose or create an inbox
 
@@ -43,7 +43,7 @@ The picker omits files, hidden folders, symbolic links, private GoSync state and
 
 ### Leave a YOLO group
 
-Stop the YOLO peer with `gosync peer stop` on the selected profile, or use `gosync peer stop --profile DIR` for a specific one. [Choose a different profile](SETUP.md#existing-profiles-and-recovery) before launching again. Changing the default alone can leave the old service running. Check `gosync --status --profile DIR`.
+To [switch from a running YOLO service](SETUP.md#switch-away-from-a-running-service), open **F2 → 4 Settings → p Saved profiles**. Review the other profile with **Enter**. Confirm the old service ID and press **s** for **Stop & switch**. To stop sharing without starting another profile, use **Stop GoSync** in the tray or `gosync peer stop` on the selected service. For a send-only profile, close the last terminal.
 
 `gosync peer admin list` shows shared group access. Revoking a device grant cannot remove password-based access. To exclude a former member, stop the old services and create separate YOLO profiles with a new password on the remaining computers. Keep the old profiles stopped. Use individual grants below if you need to revoke one device independently.
 

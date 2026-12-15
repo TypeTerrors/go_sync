@@ -2,7 +2,7 @@
 
 Use this on an always-on NAS or Plex server. Your laptop starts the download. The container receives verified chunks, saves a copy in its own inbox and can relay it to other services. You can close the laptop once **Safe to disconnect** appears and GoSync finishes its exit check. Deleting a laptop download leaves the server copy alone.
 
-Choose [one automatic inbox](#start-on-a-trusted-lan) or [your existing Plex libraries](#use-your-plex-libraries). Start **one** GoSync service per profile. Both options work if you opened GoSync on your laptop first.
+Choose [one automatic inbox](#start-on-a-trusted-lan) or [your existing Plex libraries](#use-your-plex-libraries). Run one GoSync service on the server. With host networking, a native peer and the container share the same host limit. Stop the existing peer before switching to Docker. Both options work if you opened GoSync on your laptop first.
 
 For a folder that must propagate later edits and deletions, see [permanent folder sync](GUIDE.md#run-in-the-background) and [its separate Compose file](../deploy/compose.yaml).
 

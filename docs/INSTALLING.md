@@ -62,7 +62,9 @@ The original commands still work. `downloads` and `--mode=terminal` open the ter
 
 A deliberate stop stays in effect when you reopen the tray or terminal. Use **Start GoSync** or `gosync --service` to restart a downloads profile. `gosync --status --json` reports `manually_stopped` after an explicit stop. [Closing a send-only terminal normally](walkthroughs/startup.md#a27) leaves no stop marker. A stopped permanent workspace needs **Start GoSync** or its original supervisor. Opening the terminal does not silently start syncing shared folders.
 
-To [switch between saved Solo and Cascade setups](SETUP.md#existing-profiles-and-recovery), open **F2 → 4 Settings → p Saved profiles**. Review with **Enter** and confirm with **a**. From `gosync --setup`, press **p** to reach the same list, including **Restart & make default** for a manually stopped profile. Other running profiles keep their jobs. From a shell use `gosync peer select --profile DIR` for an initialized downloads profile or `gosync peer select --config FILE` for a workspace. A one-off `--state-dir DIR` connects to an existing daemon.
+GoSync runs **one peer per computer**. Reopening the terminal or tray attaches to the selected peer. To [switch between saved Solo and Cascade setups](SETUP.md#existing-profiles-and-recovery), open **F2 → 4 Settings → p Saved profiles** or press **p** in `gosync --setup`. Review with **Enter**. Use **a** to confirm, or **s** for [Stop & switch](SETUP.md#switch-away-from-a-running-service) when a different idle service is running. A manually stopped profile asks for **Restart & make default**.
+
+On Linux, the limit applies across logins and profiles in the same network namespace, including host-network containers. Separate container networks and VMs are independent. On macOS it applies across logins on the machine. If an older release left multiple hosts, stop the extras through their original owners before switching. For scripts, `gosync peer select --profile DIR` and `gosync peer select --config FILE` save a default without stopping a running host. A one-off `--state-dir DIR` connects to an existing daemon.
 
 ## What stays running?
 

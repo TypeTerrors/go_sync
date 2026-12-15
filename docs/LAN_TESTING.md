@@ -1,5 +1,7 @@
 # Native LAN validation
 
+Use a free test computer, VM or isolated Linux network namespace per peer. Changing only the profile or home directory on a host with a running service will not free its slot. Keep production peers and their files outside the test.
+
 `integration/lan.py` runs two or three native GoSync processes on real hosts.
 It creates fresh private directories under each user's
 `~/.local/state/gosync-lan/<run-id>/<peer>/`, provisions a unique folder identity
@@ -62,14 +64,20 @@ test_peer peer status --json
 
 ## YOLO receiving controls
 
-Use the [test environment](demo/README.md#recording-environment) and set `CLI` to the absolute path of the matching executable. The first command runs on macOS or Linux without joining a group. The second requires isolated Linux namespaces.
+Use the [test environment](demo/README.md#recording-environment) and set `CLI` to the absolute path of the matching executable. The first command runs on macOS or Linux without joining a group. The other checks require isolated Linux namespaces.
 
 ```sh
 python3 integration/peer_yolo.py "$CLI"
-docs/demo/isolated.sh python3 integration/peer_yolo.py "$CLI" --isolated
+docs/demo/isolated.sh unshare --mount --pid --fork --kill-child --mount-proc \
+  python3 integration/single_host.py "$CLI"
+work=$(mktemp -d)
+go build -tags=gosynclab -o "$work/gosync-lab" ./cmd/server
+docs/demo/isolated.sh python3 integration/peer_yolo.py "$work/gosync-lab" --isolated
 ```
 
-The second check starts two YOLO services and joins a third from the terminal on `mirror0`. A different YOLO password and an ordinary Named LAN using the same password must both stay separate. Expect two reciprocal inbox changes, receiving-mode edits from the third computer, a restart and two independent synthetic downloads. Check the SHA-256 of each file on all three machines and zero deliveries to the other two services.
+The second check uses the shipping CLI. Competing logins and profiles must produce one host. A stale review, new work or another terminal must block a switch. After a confirmed switch the original profile must be recoverable. Two separate Linux network stacks then run the laptop and receiver. A temporary filesystem mounted over `/mnt` inside the private mount namespace supplies a browse-only drive with a writable Movies folder. The test selects Movies, preserves the existing Archive subfolder and checks the one-way download, signed receipt and restart. Use `--previous PATH` for an additional check with a YOLO build from before the one-peer limit.
+
+The final command simulates multiple computers on the same loopback interface. The test-only `gosynclab` build gives each disposable home its own host lock. Never use it for a release, installed service or hardware qualification. Two YOLO services start and a third joins from the terminal on `mirror0`. A different YOLO password and an ordinary Named LAN using the same password must both stay separate. Expect two reciprocal inbox changes, receiving-mode edits from the third computer, a restart and two independent synthetic downloads. Check the SHA-256 of each file on all three machines and zero deliveries to the other two services.
 
 For a hardware repeat use **new disposable accounts** with synthetic home folders, no personal files or mounted personal volumes, and an isolated private LAN. YOLO exposes directory names and permits inbox changes. Follow the [Mac-to-Spark preflight](#private-mac-to-spark-discovery) on each machine. Use a new trial directory and the `test_peer` helper above, replacing the service launch with the following commands on both.
 
