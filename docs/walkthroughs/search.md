@@ -26,6 +26,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Paste a local file path](#b20)
 - [Retry when metadata becomes available](#b21)
 - [Cancel the file picker without sharing](#b22)
+- [Turn SFW only on or off](#b23)
 
 <a id="b01"></a>
 
@@ -69,7 +70,7 @@ The query changed. Lighthouse kept its job ID and both copies match.
 
 ## Filter by category
 
-[Play 14 s GIF](../media/walkthroughs/b03.gif) · [Full-size still](../media/walkthroughs/b03.png)
+[Play 23 s GIF](../media/walkthroughs/b03.gif) · [Full-size still](../media/walkthroughs/b03.png)
 
 This example uses four local test feeds with different categories, sizes and seed counts.
 
@@ -81,8 +82,12 @@ This example uses four local test feeds with different categories, sizes and see
 4. **→** · Show TV only. Check the count at the right.
 5. **→** · Show Anime only. Check the count at the right.
 6. **→** · Return to All. The full result list is still here.
+7. **→** · Choose Games again before starting another search.
+8. **/** · Edit the search with Games selected.
+9. **Type** · Search for a title from the Movies feed.
+10. **Enter** · The new search starts on All and finds both matches.
 
-Filtering reused the existing results. Each source was queried once.
+Changing tabs reused the list. The next query searched all four sources.
 
 <a id="b04"></a>
 
@@ -462,3 +467,24 @@ Studio is paired and uses Automatic receiving.
 6. **j** · Check that no download was created.
 
 The file stayed on Atlas and the job lists on both devices remained empty.
+
+<a id="b23"></a>
+
+## Turn SFW only on or off
+
+[Play 18 s GIF](../media/walkthroughs/b23.gif) · [Full-size still](../media/walkthroughs/b23.png)
+
+A local test feed returns three fictional titles. One carries an NSFW label.
+
+[![Turn SFW only on or off](../media/walkthroughs/b23.png)](../media/walkthroughs/b23.gif)
+
+1. **Type** · Search the local feed.
+2. **Enter** · All three matches appear by default.
+3. **s** · Open Search sources. SFW only starts off.
+4. **f** · Turn on the title and tag check. It can miss adult content.
+5. **Enter** · Save for this profile. Two matches remain.
+6. **s** · Reopen Search sources to change it back.
+7. **f** · Turn SFW only off.
+8. **Enter** · Save and see the full list again.
+
+The terminal and shell both used the saved choice. No files were downloaded.

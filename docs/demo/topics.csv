@@ -68,6 +68,7 @@ B19,Open local file,shared
 B20,Paste local path,shared
 B21,Metadata timeout,shared
 B22,Cancel a local file selection,shared
+B23,Turn SFW only on or off,shared
 C01,Search view,shared
 C02,Split view,shared
 C03,Transfers view,shared

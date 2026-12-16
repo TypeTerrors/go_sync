@@ -78,6 +78,8 @@ gosync --setup
 
 Leave **Solo** selected, press **Enter** to review and **a** to apply. On a fresh install, Search opens and future `gosync` launches use Solo. Paste a magnet or hash and press **Enter**. To search by title, type a name, press **Enter**, highlight a result and press **d**. Press **f** to inspect the files. The default folder is `~/Downloads/GoSync`.
 
+Search starts on **All** so a missing or incorrect category won’t hide a match. Adult results can appear by default. To enable [SFW only](docs/DOWNLOADS.md#sfw-only), press **Esc → s → f → Enter** from the search field.
+
 [Watch the 19-second magnet download](docs/media/walkthroughs/a32.gif) · [View the still](docs/media/walkthroughs/a32.png) · [Search by title](docs/walkthroughs/startup.md#a25) · [Take the optional F1 tour](docs/walkthroughs/startup.md#a30)
 
 ### 2. Send a copy while the torrent downloads
