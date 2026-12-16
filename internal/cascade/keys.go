@@ -189,6 +189,7 @@ func (m *model) key(key string) tea.Cmd {
 }
 
 func (m *model) openSources() {
+	m.draftSFW = m.settings.SFWOnly
 	m.disabled = maps.Clone(m.settings.Disabled)
 	if m.disabled == nil {
 		m.disabled = map[string]bool{}
@@ -204,16 +205,18 @@ func (m *model) sourceKey(key string) tea.Cmd {
 		m.disabled[name] = !m.disabled[name]
 	case "a":
 		m.disabled = map[string]bool{}
+	case "f":
+		m.draftSFW = !m.draftSFW
 	case "enter":
 		// An omitted entry and an explicit false both mean enabled.
 		// Keep the current search and marked results if nothing changed.
-		if !slices.ContainsFunc(m.settings.Providers, func(p catalog.Provider) bool {
+		if m.draftSFW == m.settings.SFWOnly && !slices.ContainsFunc(m.settings.Providers, func(p catalog.Provider) bool {
 			return m.disabled[p.Name] != m.settings.Disabled[p.Name]
 		}) {
 			m.disabled = nil
 			return nil
 		}
-		if err := m.settings.Apply(m.disabled); err != nil {
+		if err := m.settings.Apply(m.disabled, m.draftSFW); err != nil {
 			m.notice = err.Error()
 			return nil
 		}

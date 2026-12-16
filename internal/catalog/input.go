@@ -14,6 +14,7 @@ type Batch struct {
 	Provider string
 	Results  []Result
 	Err      error
+	hidden   map[string]bool
 }
 
 func (s Settings) EnabledCount() int {

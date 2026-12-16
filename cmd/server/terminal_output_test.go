@@ -1,6 +1,12 @@
 package main
 
 import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -39,6 +45,67 @@ func TestJSONControlIsNeverAnInheritedHostFlag(t *testing.T) {
 		o, err := parseDownloadOptions([]string{action, "--json"})
 		if err != nil || !o.asJSON || len(o.hostFlags) != 0 {
 			t.Fatalf("%s: %v  %+v", action, err, o)
+		}
+	}
+}
+
+func TestSearchSFWIsAnOptionalPerQueryOverride(t *testing.T) {
+	feed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RawQuery != "q=coast" {
+			t.Error("unexpected request", r.URL)
+		}
+		fmt.Fprint(w, `<rss><channel>
+			<item><title>Coast</title><enclosure url="https://example.test/1"/></item>
+			<item><title>Coast NSFW</title><enclosure url="https://example.test/2"/></item>
+		</channel></rss>`)
+	}))
+	defer feed.Close()
+	dir := t.TempDir()
+	cfg, err := catalog.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	disabled := map[string]bool{}
+	for _, p := range cfg.Providers {
+		disabled[p.Name] = true
+	}
+	index := fmt.Sprintf(`{"indexers":[{"name":"Test","url":"%s?q={query}"}]}`, feed.URL)
+	if err := os.WriteFile(filepath.Join(dir, "indexers.json"), []byte(index), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check := func(want int, flags ...string) {
+		t.Helper()
+		args := append([]string{"search", "coast", "--json", "--profile", dir}, flags...)
+		o, err := parseDownloadOptions(args)
+		if err != nil || len(o.hostFlags) != 0 {
+			t.Fatal(args, err)
+		}
+		out, err := os.CreateTemp(dir, "json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		original := os.Stdout
+		os.Stdout = out
+		defer func() { os.Stdout = original; out.Close() }()
+		if err = o.execute(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		raw, err := os.ReadFile(out.Name())
+		var rows []catalog.Result
+		if err != nil || json.Unmarshal(raw, &rows) != nil || len(rows) != want || rows[0].Title != "Coast" {
+			t.Fatalf("search %v returned %s (%v)", flags, raw, err)
+		}
+	}
+	for _, sfw := range []bool{false, true} {
+		if err := cfg.Apply(disabled, sfw); err != nil {
+			t.Fatal(err)
+		}
+		check(1, "--sfw")
+		check(2, "--sfw=false")
+		if sfw {
+			check(1)
+		} else {
+			check(2)
 		}
 	}
 }

@@ -49,6 +49,7 @@ type feedEntry struct {
 	title, hash, magnet, link string
 	size                      int64
 	seeds                     int
+	adult                     bool
 }
 
 func (e *feedEntry) field(key, value string) {
@@ -56,6 +57,7 @@ func (e *feedEntry) field(key, value string) {
 	if value == "" {
 		return
 	}
+	e.adult = e.adult || adultField(key, value)
 	if e.magnet == "" && strings.Contains(strings.ToLower(value), "magnet:?") {
 		if m := magnetPattern.FindString(value); m != "" && len(m) <= 32<<10 {
 			e.magnet = html.UnescapeString(m)
@@ -77,6 +79,9 @@ func (e *feedEntry) element(el xml.StartElement, allowFiles bool) {
 	var name, value, link, kind, rel string
 	for _, a := range el.Attr {
 		e.field(a.Name.Local, a.Value)
+		if strings.EqualFold(el.Name.Local, "category") && (a.Name.Local == "term" || a.Name.Local == "label") {
+			e.field("category", a.Value)
+		}
 		switch strings.ToLower(a.Name.Local) {
 		case "name":
 			name = a.Value
@@ -147,11 +152,13 @@ func parseFeed(data []byte, allowFiles bool) ([]Result, int, error) {
 			}
 			items++
 			if len(entry.title) <= 4096 {
+				row := Result{Title: entry.title, Size: entry.size, Seeds: entry.seeds, adult: entry.adult}
 				switch {
 				case entry.magnet != "" || entry.hash != "":
-					addMagnet(&rows, entry.title, cmp.Or(entry.magnet, entry.hash), entry.size, entry.seeds)
+					addMagnet(&rows, cmp.Or(entry.magnet, entry.hash), row)
 				case entry.link != "" && len(entry.link) <= 32<<10:
-					rows = append(rows, Result{Title: Clean(cmp.Or(entry.title, "Download")), Link: entry.link, Seeds: entry.seeds, Size: entry.size})
+					row.Title, row.Link = Clean(cmp.Or(entry.title, "Download")), entry.link
+					rows = append(rows, row)
 				}
 			}
 			if len(rows) >= maxRows {

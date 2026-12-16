@@ -58,6 +58,7 @@ type model struct {
 	row, category, sourceRow, targetRow          int
 	marked                                       map[string]bool
 	disabled                                     map[string]bool
+	draftSFW                                     bool
 	targets                                      map[string]bool
 	sidebar, transfer, detail, selectPeers, help bool
 	files                                        bool
@@ -270,6 +271,7 @@ func (m *model) beginSearch() tea.Cmd {
 		m.cancelSearch()
 	}
 	m.generation++
+	m.category = 0
 	m.row = 0
 	m.results, m.filtered, m.failures = nil, nil, nil
 	m.sourceErrors = map[string]string{}
@@ -520,8 +522,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.sourceErrors[v.batch.Provider] = v.batch.Err.Error()
 		}
 		selected := m.selection().ID()
-		m.results = catalog.Merge(append(m.results, v.batch.Results...), m.order)
+		m.results = catalog.Merge(v.batch.AppendTo(m.results), m.order)
 		m.filter(selected)
+		if !m.transfer && m.detail && m.selection().ID() != selected {
+			m.detail = false
+		}
 		return m, m.nextBatch
 	case actionMsg:
 		m.queuedUntil = time.Time{}

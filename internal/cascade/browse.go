@@ -44,7 +44,11 @@ func (m model) searchBox(w int) []string {
 	}
 	stroke := paint(c, "│")
 	content := ends(" "+hot("❯")+" "+m.queryView(), dim(hint), w-2)
-	return []string{paint(c, "╭"+strings.Repeat("─", w-2)+"╮"), stroke + content + stroke, paint(c, "╰"+strings.Repeat("─", w-2)+"╯")}
+	top := "╭"
+	if m.settings.SFWOnly {
+		top += "─ SFW only "
+	}
+	return []string{paint(c, top+strings.Repeat("─", w-lip.Width(top)-1)+"╮"), stroke + content + stroke, paint(c, "╰"+strings.Repeat("─", w-2)+"╯")}
 }
 
 func (m model) list(output []string, w int) {
@@ -216,7 +220,10 @@ func (m model) sourceScreen(l []string) {
 		if m.disabled[p.Name] {
 			checkbox = "[ ]"
 		}
-		cats := clean(strings.Join(p.Categories, "  ·  "), 26)
+		cats := "All categories"
+		if len(p.Categories) > 0 {
+			cats = clean(strings.Join(p.Categories, "  ·  "), 26)
+		}
 		if msg := m.sourceErrors[p.Name]; msg != "" && !m.disabled[p.Name] {
 			cats = clean(msg, 26)
 		}
@@ -228,7 +235,11 @@ func (m model) sourceScreen(l []string) {
 		l[4+stride*i] = margin + row
 	}
 	l[len(l)-2] = margin + rule(width)
-	l[len(l)-1] = margin + dim("Enter saves these choices for future searches.")
+	state, note := dim("Off"), "Adult results may appear."
+	if m.draftSFW {
+		state, note = paint(mint, "On"), "Hides likely adult matches. Can miss some."
+	}
+	l[len(l)-1] = margin + hot("f") + " SFW only  " + state + "  " + dim(note)
 }
 
 // A peer reported through a relay may have no direct connection to us.
