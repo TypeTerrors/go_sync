@@ -62,9 +62,12 @@ func TestSourceContracts(t *testing.T) {
 			if !search.Has("cat") {
 				return 200, `[{"id":"0"}]`
 			}
+			if search.Get("cat") != "0" || search.Get("q") != "Nature & Sea" {
+				t.Error("expected an unrestricted search")
+			}
 			return 200, fmt.Sprintf(`[{"name":"Nature TV","category":"208","info_hash":"%s","seeders":"3","size":"790"},{"name":"wrong category","category":"400","info_hash":"%s"}]`, hash, b)
 		case "bittorrented.com":
-			if search.Get("type") != "video" || req.Header.Get("Cookie") != "account=test" {
+			if search.Has("type") || search.Get("q") != "Nature & Sea" || req.Header.Get("Cookie") != "account=test" {
 				t.Error("wrong index request")
 			}
 			return 200, fmt.Sprintf(`{"results":[{"torrent_name":"Nature Video","torrent_infohash":"%s","torrent_total_size":615,"torrent_seeders":null},{"torrent_infohash":"invalid"}]}`, hash)
@@ -90,7 +93,7 @@ func TestSourceContracts(t *testing.T) {
 	var all []Result
 	for b := range s.search(t.Context(), settings, " Nature & Sea ") {
 		expected := 1
-		if b.Provider == "EZTV" {
+		if b.Provider == "EZTV" || b.Provider == "The Pirate Bay" || b.Provider == "SubsPlease" {
 			expected = 2
 		}
 		if b.Err != nil || len(b.Results) != expected {
@@ -98,6 +101,9 @@ func TestSourceContracts(t *testing.T) {
 			continue
 		}
 		r := b.Results[0]
+		if b.Provider == "SubsPlease" && b.Results[1].Title != "Water - 02 [720p]" {
+			t.Error("distinct resolution missing", b.Results)
+		}
 		w, ok := want[b.Provider]
 		if !ok || r.Provider != b.Provider || r.Title != w.title || r.Seeds != w.seeds || r.Size != w.size || r.Hash != hash || InfoHash(r.Link) != hash {
 			t.Errorf("%s: %+v", b.Provider, r)
@@ -111,6 +117,57 @@ func TestSourceContracts(t *testing.T) {
 	merged := Merge(all, BySeeds)
 	if len(merged) != 2 || merged[0].Seeds != 12 || len(merged[0].Categories) != 4 {
 		t.Fatalf("did not deduplicate by hash: %+v", merged)
+	}
+}
+
+func TestUnrestrictedSearchAndBrowse(t *testing.T) {
+	settings, err := Load(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range settings.Providers {
+		settings.Disabled[p.Name] = p.Name != "The Pirate Bay"
+	}
+	s := searcher{client: &http.Client{Transport: fixture(func(r *http.Request) (int, string) {
+		switch r.URL.Path {
+		case "/q.php":
+			if r.URL.Query().Get("q") != "archive" || r.URL.Query().Has("cat") {
+				t.Error("search requested a category")
+			}
+		case "/precompiled/data_top100_all.json":
+		default:
+			t.Errorf("unexpected request %s", r.URL)
+		}
+		return 200, `[
+			{"id":1,"name":"Unknown","category":999,"info_hash":"1111111111111111111111111111111111111111"},
+			{"id":2,"name":"Missing","info_hash":"2222222222222222222222222222222222222222"},
+			{"id":3,"name":"Music","category":"101","info_hash":"3333333333333333333333333333333333333333"},
+			{"id":4,"name":"Game","category":"401","info_hash":"4444444444444444444444444444444444444444"},
+			{"id":5,"name":"Movie","category":207,"info_hash":"5555555555555555555555555555555555555555"},
+			{"id":6,"name":"TV show","category":"208","info_hash":"6666666666666666666666666666666666666666"},
+			{"id":7,"name":"Adult category","category":"501","info_hash":"7777777777777777777777777777777777777777"},
+			{"id":8,"name":"Invalid","category":"208","info_hash":"bad"},
+			{"id":"0","name":"No results","info_hash":"8888888888888888888888888888888888888888"}
+		]`
+	})}}
+	for _, query := range []string{"archive", ""} {
+		b := <-s.search(t.Context(), settings, query)
+		want := map[string]string{"Unknown": "", "Missing": "", "Music": "", "Game": "Games", "Movie": "Movies", "TV show": "TV", "Adult category": ""}
+		if b.Err != nil || len(b.Results) != len(want) {
+			t.Fatalf("query %q: %+v", query, b)
+		}
+		for _, row := range b.Results {
+			if label, ok := want[row.Title]; !ok || strings.Join(row.Categories, ",") != label {
+				t.Errorf("wrong label for %q: %v", row.Title, row.Categories)
+			}
+			delete(want, row.Title)
+		}
+		safe := settings
+		safe.SFWOnly = true
+		b = <-s.search(t.Context(), safe, query)
+		if b.Err != nil || len(b.Results) != 6 || slices.ContainsFunc(b.Results, func(r Result) bool { return r.Title == "Adult category" }) {
+			t.Fatalf("SFW only, query %q: %+v", query, b)
+		}
 	}
 }
 
@@ -128,7 +185,7 @@ func TestFeedPreferencesAndFailureIsolation(t *testing.T) {
 	for _, p := range builtins {
 		disabled[p.Name] = true
 	}
-	if err = cfg.Apply(disabled); err != nil {
+	if err = cfg.Apply(disabled, false); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err = Load(dir)

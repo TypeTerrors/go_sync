@@ -35,6 +35,7 @@ type downloadOptions struct {
 	lan                                          *autolan.Network
 	link                                         *autolan.Link
 	asJSON                                       bool
+	sfw                                          *bool
 	routes                                       map[string]dm.Choice
 	incoming                                     string
 	resetMode, resetFolder, confirm              bool
@@ -52,7 +53,7 @@ type downloadOptions struct {
 }
 
 const downloadsUsage = `gosync downloads [options]             Open search and live transfers
-gosync downloads search [QUERY]        Search enabled sources (empty to browse)
+gosync downloads search [QUERY] [--sfw]  Search all categories (empty to browse)
 gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info hash
     [--peer DEVICE] [--destination DEVICE=ID@REVISION|default]
 gosync downloads list                  Show the running peer's devices, files, jobs and ranges
@@ -98,6 +99,7 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	flags.Usage = func() { fmt.Fprint(flags.Output(), downloadsUsage); flags.PrintDefaults() }
 	profile := flags.String("profile", "", "Standalone profile directory (default: user config / gosync / cascade)")
 	var network string
+	var sfw bool
 	switch o.action {
 	case "", "host", "background", "start", "desktop":
 		flags.StringVar(&network, "network", "", "Shared LAN phrase for this profile (use - for hidden prompt or stdin)")
@@ -134,7 +136,9 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		flags.BoolVar(&o.noMDNS, "no-mdns", false, "Disable multicast discovery")
 		flags.BoolVar(&o.noDHT, "no-dht", false, "Disable DHT for magnet downloads")
 		flags.StringVar(&o.addresses, "peers", "", "Additional comma-separated host:port addresses")
-	case "stop", "search":
+	case "search":
+		flags.BoolVar(&sfw, "sfw", false, "Hide likely adult search results for this query (default: profile setting, --sfw=false to show all)")
+	case "stop":
 	default:
 		flags.StringVar(&o.state, "state-dir", "", "Attach to a running daemon by state directory")
 		flags.StringVar(&o.config, "config", "", "Attach to a running daemon by configuration")
@@ -204,6 +208,9 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 	}
 	givenNetwork, givenSettings := false, false
 	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "sfw" {
+			o.sfw = &sfw
+		}
 		if f.Name == "network" {
 			givenNetwork = true
 		}
@@ -433,12 +440,15 @@ func (o downloadOptions) execute(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		if o.sfw != nil {
+			settings.SFWOnly = *o.sfw
+		}
 		var results []catalog.Result
 		for b := range catalog.Search(ctx, settings, o.arg) {
 			if b.Err != nil {
 				fmt.Fprintf(os.Stderr, "%s: %v\n", b.Provider, b.Err)
 			}
-			results = append(results, b.Results...)
+			results = b.AppendTo(results)
 		}
 		if ctx.Err() != nil {
 			return ctx.Err()

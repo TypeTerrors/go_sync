@@ -42,6 +42,8 @@ def search(binary, topic, ready, screen):
         lab.start("Studio", "Atlas")
         ready(lab)
         lab.feed.limit = 8 * MIB
+        if topic == "B23":
+            return sfw(binary, lab, screen)
         if topic in ("B01", "B03", "B04", "B05"):
             return browse(binary, topic, lab, screen)
         if topic in ("B02", "B06", "B07", "B08"):
@@ -49,6 +51,30 @@ def search(binary, topic, ready, screen):
         if topic in ("B12", "B13", "B14"):
             return provider(binary, topic, lab, screen)
         return direct(binary, topic, lab, screen)
+
+
+def sfw(binary, lab, screen):
+    lab.feed.catalog.append("Coastline NSFW Sample")
+    with screen(lab) as ui:
+        c = Clip(
+            binary, "B23", "Turn SFW only on or off", ui,
+            prerequisite="A local test feed returns three fictional titles. One carries an NSFW label.",
+        )
+        c.type("coast", "Search the local feed.")
+        c.press("Enter", "All three matches appear by default.", "1 of 3")
+        assert "Coastline NSFW Sample" in ui.text()
+        c.press("s", "Open Search sources. SFW only starts off.", "f SFW only  Off")
+        c.press("f", "Turn on the title and tag check. It can miss adult content.", "f SFW only  On")
+        toggle_frame = len(c.frames) - 1
+        c.press("Enter", "Save for this profile. Two matches remain.", "1 of 2")
+        assert "SFW only" in ui.text() and "Coastline NSFW Sample" not in ui.text()
+        assert len(lab.downloads("Atlas", "search", "coast")) == 2
+        c.press("s", "Reopen Search sources to change it back.", "f SFW only  On")
+        c.press("f", "Turn SFW only off.", "f SFW only  Off")
+        c.press("Enter", "Save and see the full list again.", "1 of 3")
+        assert "Coastline NSFW Sample" in ui.text() and "SFW only" not in ui.text()
+        assert len(lab.downloads("Atlas", "search", "coast")) == 3 and not lab.feed.hits
+        c.finish("The terminal and shell both used the saved choice. No files were downloaded.", poster=toggle_frame)
 
 
 def browse(binary, topic, lab, screen):
@@ -90,8 +116,14 @@ def browse(binary, topic, lab, screen):
                     c.press("→", f"Show {category} only. Check the count at the right.", title)
                     assert f"1 of {count}" in ui.text()
                 c.press("→", "Return to All. The full result list is still here.", "1 of 10")
-                c.finish("Filtering reused the existing results. Each source was queried once.", poster=2)
                 assert sum(lab.feed.catalog_hits.values()) == 4
+                c.press("→", "Choose Games again before starting another search.", "1 of 2")
+                c.press("/", "Edit the search with Games selected.", "Enter ↵")
+                c.type("coast", "Search for a title from the Movies feed.")
+                c.press("Enter", "The new search starts on All and finds both matches.",
+                        lambda view: "Coastline After Dark" in view and "1 of 2" in view)
+                assert sum(lab.feed.catalog_hits.values()) == 8 and not lab.feed.hits
+                c.finish("Changing tabs reused the list. The next query searched all four sources.", poster=2)
             elif topic == "B04":
                 c.press("↓", "Highlight Daybreak S02 under the default seed order.", "› Daybreak")
                 c.press("o", "Sort by size, largest first.", "SIZE ↓")

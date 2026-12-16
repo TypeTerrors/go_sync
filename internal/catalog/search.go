@@ -47,8 +47,8 @@ var online = &searcher{client: &http.Client{
 	},
 }}
 
-// Search returns one independent batch per enabled source, fastest first.
-// Results never depend on a slow, blocked or malformed provider succeeding.
+// Search returns one batch per enabled source, fastest first. Use Batch.AppendTo
+// to apply late content labels to earlier matches for the same file.
 func Search(ctx context.Context, settings Settings, query string) <-chan Batch {
 	return online.search(ctx, settings, query)
 }
@@ -56,6 +56,8 @@ func Search(ctx context.Context, settings Settings, query string) <-chan Batch {
 func (s *searcher) search(ctx context.Context, settings Settings, query string) <-chan Batch {
 	out := make(chan Batch, settings.EnabledCount())
 	var wg sync.WaitGroup
+	var sfwMu sync.Mutex
+	hidden := make(map[string]bool)
 	for _, p := range settings.Providers {
 		if settings.Disabled[p.Name] {
 			continue
@@ -70,10 +72,21 @@ func (s *searcher) search(ctx context.Context, settings Settings, query string) 
 				if len(r.Categories) == 0 {
 					r.Categories = p.Categories
 				}
+				if settings.SFWOnly {
+					r.adult = r.adult || adultTitle(r.Title) || slices.ContainsFunc(r.Categories, adultLabel)
+				}
 			}
-			results = Merge(results, BySeeds)
+			batch := Batch{Provider: p.Name, Results: Merge(results, BySeeds), Err: err}
+			if settings.SFWOnly {
+				// Publish in the same order as updates to the per-query exclusion set.
+				// The channel has room for every provider, even after cancellation.
+				sfwMu.Lock()
+				defer sfwMu.Unlock()
+				batch.filterSFW(hidden)
+			}
 			if ctx.Err() == nil {
-				out <- Batch{Provider: p.Name, Results: results[:min(len(results), maxRows)], Err: err}
+				batch.Results = batch.Results[:min(len(batch.Results), maxRows)]
+				out <- batch
 			}
 		})
 	}
@@ -192,6 +205,9 @@ func (r *Result) setMagnet(input string) bool {
 		return false
 	}
 	r.Title = Clean(cmp.Or(r.Title, m.DisplayName, r.Hash))
+	if m.DisplayName != "" && m.DisplayName != r.Title {
+		r.adult = r.adult || adultTitle(m.DisplayName)
+	}
 	if r.Size == 0 {
 		r.Size = size(m.Params.Get("xl"))
 	}
@@ -202,12 +218,8 @@ func (r *Result) setMagnet(input string) bool {
 	return len(r.Link) <= 32<<10
 }
 
-func addMagnet(results *[]Result, title, input string, length int64, seeds int, categories ...string) {
-	if len(*results) >= 1000 || len(title) > 4096 {
-		return
-	}
-	r := Result{Title: title, Size: length, Seeds: seeds, Categories: categories}
-	if r.setMagnet(input) {
+func addMagnet(results *[]Result, input string, r Result) {
+	if len(*results) < 1000 && len(r.Title) <= 4096 && r.setMagnet(input) {
 		*results = append(*results, r)
 	}
 }

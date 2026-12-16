@@ -89,12 +89,13 @@ def basics(binary, topic):
         if topic in ("F14", "F15"):
             with shell(lab) as ui:
                 if topic == "F14":
+                    lab.feed.catalog.append("Coastline NSFW Sample")
                     c = Clip(
                         binary,
                         topic,
                         titles[topic],
                         ui,
-                        prerequisite="This example enables a local Studio Archive feed. The command reads the same choices saved in Sources.",
+                        prerequisite="A local Studio Archive feed contains three fictional titles matching coast. One carries an NSFW label.",
                     )
                     execute(
                         c,
@@ -102,7 +103,15 @@ def basics(binary, topic):
                         "Search the enabled providers. Compare size and source.",
                         "Coastline After Dark",
                     )
-                    assert "http" not in ui.text() and "Studio Archive" in ui.text()
+                    assert "http" not in ui.text() and "Coastline NSFW Sample" in ui.text()
+                    execute(
+                        c,
+                        "gosync downloads search coast --sfw",
+                        "Hide likely adult listings for this search. Two titles remain.",
+                        "Coastline After Dark",
+                    )
+                    assert ui.text().count("Coastline NSFW Sample") == 1
+                    assert ui.text().count("Coastline After Dark") == 2
                     execute(
                         c,
                         'gosync downloads search "spring tide"',
@@ -112,12 +121,12 @@ def basics(binary, topic):
                     assert lab.feed.catalog_hits["", "coast"] and lab.feed.catalog_hits["", "spring tide"]
                     execute(
                         c,
-                        'gosync downloads search "coastline after"',
-                        "The table omits the download URL.",
-                        "Coastline After Dark",
+                        "gosync downloads search coast --sfw=false",
+                        "Show every match for this search, even on an SFW profile.",
+                        "Coastline NSFW Sample",
                     )
-                    assert "http" not in ui.text()
-                    c.finish("The selected feed answered all three searches without printing a private link.")
+                    assert "http" not in ui.text() and len(lab.downloads("Atlas", "search", "coast")) == 3
+                    c.finish("Both overrides last for one command. The saved setting stays the same.")
                     return
                 c = Clip(
                     binary,

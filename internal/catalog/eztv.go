@@ -92,7 +92,9 @@ func (s *searcher) eztv(ctx context.Context, q string) ([]Result, error) {
 			if findIDs && len(ids) < 2 && ep.Series.size() > 0 && !slices.Contains(ids, ep.Series) {
 				ids = append(ids, ep.Series)
 			}
-			addMagnet(&rows, cmp.Or(ep.Title, ep.Filename), cmp.Or(ep.Magnet, ep.Hash), ep.Size.size(), ep.Seeds.count())
+			addMagnet(&rows, cmp.Or(ep.Magnet, ep.Hash), Result{
+				Title: cmp.Or(ep.Title, ep.Filename), Size: ep.Size.size(), Seeds: ep.Seeds.count(),
+			})
 		}
 	}
 	collect(recent, q != "")

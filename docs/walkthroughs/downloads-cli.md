@@ -29,7 +29,7 @@ These examples use Bash in disposable Linux home directories. Replace the sample
 
 [Play 12 s GIF](../media/walkthroughs/f14.gif) · [Full-size still](../media/walkthroughs/f14.png)
 
-This example enables a local Studio Archive feed. The command reads the same choices saved in Sources.
+A local Studio Archive feed contains three fictional titles matching coast. One carries an NSFW label.
 
 [![Search selected providers in the shell](../media/walkthroughs/f14.png)](../media/walkthroughs/f14.gif)
 
@@ -39,20 +39,26 @@ This example enables a local Studio Archive feed. The command reads the same cho
    gosync downloads search coast
    ```
 
-2. **Run** · Use quotes to narrow a multiword search.
+2. **Run** · Hide likely adult listings for this search. Two titles remain.
+
+   ```sh
+   gosync downloads search coast --sfw
+   ```
+
+3. **Run** · Use quotes to narrow a multiword search.
 
    ```sh
    gosync downloads search "spring tide"
    ```
 
-3. **Run** · The table omits the download URL.
+4. **Run** · Show every match for this search, even on an SFW profile.
 
    ```sh
-   gosync downloads search "coastline after"
+   gosync downloads search coast --sfw=false
    ```
 
 
-The selected feed answered all three searches without printing a private link.
+Both overrides last for one command. The saved setting stays the same.
 
 <a id="f15"></a>
 

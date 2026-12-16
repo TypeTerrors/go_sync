@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -27,8 +28,8 @@ type Provider struct {
 var builtins = []Provider{
 	{Name: "FitGirl", Categories: []string{"Games"}},
 	{Name: "YTS", Categories: []string{"Movies"}},
-	{Name: "The Pirate Bay", Categories: []string{"Movies", "TV"}},
-	{Name: "BitTorrented", Categories: []string{"Movies", "TV"}},
+	{Name: "The Pirate Bay", Categories: []string{}},
+	{Name: "BitTorrented", Categories: []string{}},
 	{Name: "EZTV", Categories: []string{"TV"}},
 	{Name: "Nyaa", Categories: []string{"Anime"}},
 	{Name: "SubsPlease", Categories: []string{"Anime"}},
@@ -37,8 +38,13 @@ var builtins = []Provider{
 type Settings struct {
 	Providers []Provider
 	Disabled  map[string]bool
+	SFWOnly   bool
 	path      string
 }
+
+// Keep sources.json readable by older clients. Clean strips control characters
+// from provider names, so this preference cannot collide with a real source.
+const sfwKey = "\x00sfw_only"
 
 // Separate preferences from user-authored feeds so toggling a source never
 // rewrites feed URLs or their private keys.
@@ -54,6 +60,8 @@ func Load(dir string) (Settings, error) {
 	if s.Disabled == nil {
 		s.Disabled = map[string]bool{}
 	}
+	s.SFWOnly = s.Disabled[sfwKey]
+	delete(s.Disabled, sfwKey)
 	data, err := os.ReadFile(filepath.Join(dir, "indexers.json"))
 	if errors.Is(err, os.ErrNotExist) {
 		return s, nil
@@ -79,23 +87,34 @@ func Load(dir string) (Settings, error) {
 		if p.Name == "" || len(p.Name) > 64 || slices.ContainsFunc(s.Providers, func(other Provider) bool { return strings.EqualFold(p.Name, other.Name) }) {
 			return s, fmt.Errorf("indexer %d requires a unique name up to 64 bytes", i+1)
 		}
-		for j, cat := range p.Categories {
-			k := slices.IndexFunc(Categories, func(name string) bool { return strings.EqualFold(name, cat) })
-			if k <= 0 {
-				return s, fmt.Errorf("unknown category for %s", p.Name)
+		// A feed's own labels need not match one of GoSync's tabs.
+		labels := p.Categories[:0]
+		for _, cat := range p.Categories {
+			cat = Clean(cat)
+			if cat == "" || strings.EqualFold(cat, "All") {
+				continue
 			}
-			p.Categories[j] = Categories[k]
+			if k := slices.IndexFunc(Categories, func(name string) bool { return strings.EqualFold(name, cat) }); k >= 0 {
+				cat = Categories[k]
+			}
+			labels = append(labels, cat)
 		}
+		p.Categories = labels
 		s.Providers = append(s.Providers, p)
 	}
 	return s, nil
 }
 
-func (s *Settings) Apply(disabled map[string]bool) error {
-	if err := statefile.Write(s.path, disabled); err != nil {
+func (s *Settings) Apply(disabled map[string]bool, sfwOnly bool) error {
+	record := make(map[string]bool, len(disabled)+1)
+	maps.Copy(record, disabled)
+	if sfwOnly {
+		record[sfwKey] = true
+	}
+	if err := statefile.Write(s.path, record); err != nil {
 		return err
 	}
-	s.Disabled = disabled
+	s.Disabled, s.SFWOnly = disabled, sfwOnly
 	return nil
 }
 
@@ -108,6 +127,7 @@ type Result struct {
 	// Negative means unknown. Zero is a reported count.
 	Seeds int    `json:"seeds"`
 	Hash  string `json:"info_hash,omitempty"`
+	adult bool
 }
 
 func (r Result) ID() string { return cmp.Or(r.Hash, r.Link) }
@@ -140,6 +160,7 @@ func Merge(results []Result, order Sort) []Result {
 				r, old = old, r
 			}
 			r.Categories = slices.Clone(r.Categories)
+			r.adult = r.adult || old.adult
 			for _, cat := range old.Categories {
 				if !slices.Contains(r.Categories, cat) {
 					r.Categories = append(r.Categories, cat)

@@ -70,7 +70,8 @@ go build -tags=gosynclab -ldflags "-X github.com/TypeTerrors/go_sync/internal/ve
   -o "$work/gosync" ./cmd/server
 go build -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
   -o "$work/stock" ./cmd/server
-docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 B09 C06 C23 C24 C26 D07 D16 D23
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A01 A23 A24 C06 C23 C26 D07 D16 D23
+docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" B03 B09 B10 B11 B12 B14 B23 C24 F14
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A25 A26 A27 A28 A29 A30 A31 C27 C28 C29 C30 C31 C32 C33 D39 D40 D41 D42
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" F94 F95 F96 F97
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A34

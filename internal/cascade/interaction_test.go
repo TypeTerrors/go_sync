@@ -240,6 +240,78 @@ func TestSearchKeepsStableIDsAcrossBatches(t *testing.T) {
 	}
 }
 
+func TestNewSearchResetsCategoryAndHonorsSavedSFW(t *testing.T) {
+	m := reference(t)
+	m.width, m.height = 72, 20
+	m.search = func(_ context.Context, cfg catalog.Settings, query string) <-chan catalog.Batch {
+		if query != "archive" {
+			t.Fatalf("wrong query: %q", query)
+		}
+		rows := []catalog.Result{{Title: "Archive untagged", Link: "a"}, {Title: "Archive game", Categories: []string{"Games"}, Link: "b"}}
+		if !cfg.SFWOnly {
+			rows = append(rows, catalog.Result{Title: "Archive NSFW", Link: "c"})
+		}
+		ch := make(chan catalog.Batch, 1)
+		ch <- catalog.Batch{Results: rows}
+		close(ch)
+		return ch
+	}
+	advance := func(cmd tea.Cmd) {
+		t.Helper()
+		for cmd != nil {
+			next, more := m.Update(cmd())
+			m, cmd = next.(model), more
+		}
+	}
+	m.key("right")
+	m.key("/")
+	m.input.SetValue("archive")
+	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = next.(model)
+	advance(cmd)
+	if m.category != 0 || len(m.filtered) != 3 {
+		t.Fatal("old tab hid fresh results")
+	}
+	m.key("right")
+	if len(m.filtered) != 1 || m.selection().Link != "b" {
+		t.Fatal("manual narrowing failed")
+	}
+	m.key("left")
+	m.key("s")
+	m.key("f")
+	m.key("esc")
+	if m.settings.SFWOnly || len(m.filtered) != 3 {
+		t.Fatal("canceled SFW change applied")
+	}
+	m.key("s")
+	if screen := ansi.Strip(m.View()); !strings.Contains(screen, "f SFW only  Off") || !strings.Contains(screen, "All categories") {
+		t.Fatalf("no default toggle in compact view\n%s", screen)
+	}
+	m.key("f")
+	m.key("a")
+	if screen := ansi.Strip(m.View()); !strings.Contains(screen, "f SFW only  On") {
+		t.Fatalf("enabling all providers changed the filter\n%s", screen)
+	}
+	m.marked["c"] = true
+	old := m.generation
+	advance(m.key("enter"))
+	if len(m.filtered) != 2 || len(m.marked) != 0 || !m.settings.SFWOnly || !strings.Contains(ansi.Strip(m.View()), "SFW only") {
+		t.Fatal("filter did not refresh existing results and marks")
+	}
+	next, _ = m.Update(batchMsg{generation: old, batch: catalog.Batch{Results: []catalog.Result{{Title: "Old", Link: "c"}}}})
+	m = next.(model)
+	if len(m.results) != 2 {
+		t.Fatal("old response restored a filtered result")
+	}
+	m.key("s")
+	m.key("f")
+	advance(m.key("enter"))
+	if m.settings.SFWOnly || len(m.results) != 3 || strings.Contains(ansi.Strip(m.View()), "SFW only") {
+		t.Fatal("disabling SFW did not restore the entire search")
+	}
+	m.cancelSearch()
+}
+
 func TestFileProgressCrossesChunkBoundaries(t *testing.T) {
 	p := dm.Progress{State: dm.Running}
 	p.Verified.Set(1)

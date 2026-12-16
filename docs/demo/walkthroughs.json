@@ -2571,10 +2571,10 @@
     "title": "Edit a search while a job is running"
   },
   "b03": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 86306,
-    "duration_ms": 13900,
-    "frames": 6,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 135284,
+    "duration_ms": 22600,
+    "frames": 14,
     "gif": "b03.gif",
     "id": "B03",
     "pixels": [
@@ -2582,10 +2582,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "aae1af52c381f9eb127a81a0bfe3708a4d3112d3ced6af43b1a05d196d437958",
+    "poster_sha256": "3c45113135fbd85805e5c26e765f4ae5122aeac664c386f5ed1df41d8137ff5b",
     "prerequisite": "This example uses four local test feeds with different categories, sizes and seed counts.",
-    "result": "Filtering reused the existing results. Each source was queried once.",
-    "sha256": "af24835871d161c16328174fc177af92734f4f306c052dca0c0a2b207b584ff8",
+    "result": "Changing tabs reused the list. The next query searched all four sources.",
+    "sha256": "c2e4b5cde4d7ddefbefc4b1dded2be180fc84642ac70e0e203c7664dd0cc704d",
     "steps": [
       {
         "key": "All",
@@ -2610,6 +2610,22 @@
       {
         "key": "→",
         "text": "Return to All. The full result list is still here."
+      },
+      {
+        "key": "→",
+        "text": "Choose Games again before starting another search."
+      },
+      {
+        "key": "/",
+        "text": "Edit the search with Games selected."
+      },
+      {
+        "key": "Type",
+        "text": "Search for a title from the Movies feed."
+      },
+      {
+        "key": "Enter",
+        "text": "The new search starts on All and finds both matches."
       }
     ],
     "still": "b03.png",
@@ -2853,8 +2869,8 @@
     "title": "Pick a local folder before downloading"
   },
   "b09": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 129768,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 131943,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b09.gif",
@@ -2864,10 +2880,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "f38ecc8c27cc276d60d035e3d6661c253480b05577720e456db4e2650b19e9f7",
+    "poster_sha256": "cc6d544229d9c549f0c2afce1abc00c3912e0debfa687ce9e3f6a3c967195a41",
     "prerequisite": "",
     "result": "The saved settings leave 6 of 7 built-in sources enabled.",
-    "sha256": "1936ef2eb1b114e26306eb13edac7d939b5f2369ccd40be42a4e739a88c2a093",
+    "sha256": "92676326831edcbe4a63a1e91570896b98dff82b1b86126c0e53990ca31a8501",
     "steps": [
       {
         "key": "Start",
@@ -2902,8 +2918,8 @@
     "title": "Choose search sources"
   },
   "b10": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 123099,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 125380,
     "duration_ms": 13900,
     "frames": 6,
     "gif": "b10.gif",
@@ -2913,10 +2929,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0f5d6458f01a10ed218701a1be4a764e83e18bf1739ef7f35611169373579b27",
+    "poster_sha256": "e9111f7c77e1dffc2d9d6a828265a737173470a04c990f5ee69701cc3076b05b",
     "prerequisite": "",
     "result": "The saved settings leave 7 of 7 built-in sources enabled.",
-    "sha256": "aab7de8ad3a86e7088ae53c8377191850cdee525e7129fc2ea3430ad5983894c",
+    "sha256": "8f3a567fbdea8457d066170c566db8a4a371cdfe7055b8c88de38e3592ffa6c1",
     "steps": [
       {
         "key": "Start",
@@ -2947,8 +2963,8 @@
     "title": "Enable every search source"
   },
   "b11": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 129998,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 131661,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b11.gif",
@@ -2958,10 +2974,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5a0758492bbbddf09a9e8a4eefd2982cd837ae1c9316d692fdadd8a9dd6db7ad",
+    "poster_sha256": "1aa2c6b542f9c69725d83d5a29a61efb594e0dbbe8fcafe61363c7faadf2bbf3",
     "prerequisite": "",
     "result": "The saved settings leave 7 of 7 built-in sources enabled.",
-    "sha256": "47f0cce80f81cd65c567f94d232243f973921ab6244e277dda2000f114cadeec",
+    "sha256": "0fd571759351acf67ec75756ecd5395ccae5f33a06a7eae26db993f7548d81a7",
     "steps": [
       {
         "key": "Start",
@@ -2996,8 +3012,8 @@
     "title": "Discard changes to search sources"
   },
   "b12": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 139985,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 139306,
     "duration_ms": 16000,
     "frames": 7,
     "gif": "b12.gif",
@@ -3007,10 +3023,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "99697b623676789fcb89ac818b9b7d07e3511e88b85daf4eccb388f037476642",
+    "poster_sha256": "2b9dc4b51270b39aa91ae3b3436cb171088f5b830342224aa257e1ac29727023",
     "prerequisite": "",
     "result": "The link worked with all providers disabled. Search is available again.",
-    "sha256": "9a7e55cb853041dd5e3bd6b2ffc658bf86047bd58255a81b8175bc8913164e86",
+    "sha256": "6f38fdde293bc8bf689f5781a77cf13d75dc15d19ea49d0bfee8567148cceb83",
     "steps": [
       {
         "key": "Start",
@@ -3093,8 +3109,8 @@
     "title": "Add a custom RSS or Atom feed"
   },
   "b14": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 128125,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 128771,
     "duration_ms": 14200,
     "frames": 10,
     "gif": "b14.gif",
@@ -3104,10 +3120,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "dcef0093808e932c07a55b0e29fca2b665a967349a766c3ede197dec4ae10b3f",
+    "poster_sha256": "e4f40875e1a2b6fbb5c8d5c2d0529ef81298d4e482406031c0d815c2a7e36329",
     "prerequisite": "A local example feed returns HTTP 404 while a second one answers normally.",
     "result": "Studio Archive still returned both matches. No provider credentials were displayed.",
-    "sha256": "36ad5e21de4acab159746da5bff4cd56db34f66df88aba3907b060b5a8d26580",
+    "sha256": "414eca048323d3be2d8ccb1f06ba901c5c626072c5698fcf28e6bb715a39e73a",
     "steps": [
       {
         "key": "Start",
@@ -3516,6 +3532,59 @@
     ],
     "still": "b22.png",
     "title": "Cancel the file picker without sharing"
+  },
+  "b23": {
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 140267,
+    "duration_ms": 18200,
+    "frames": 12,
+    "gif": "b23.gif",
+    "id": "B23",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "40b13fade997ba5154fd07e822b141df391f927b0f0130b5f7e470e123c8b469",
+    "prerequisite": "A local test feed returns three fictional titles. One carries an NSFW label.",
+    "result": "The terminal and shell both used the saved choice. No files were downloaded.",
+    "sha256": "1eae8eefdb3205579934b9cb6ca3fb1ea343cc99d71a10b30b9bc1619955f4d9",
+    "steps": [
+      {
+        "key": "Type",
+        "text": "Search the local feed."
+      },
+      {
+        "key": "Enter",
+        "text": "All three matches appear by default."
+      },
+      {
+        "key": "s",
+        "text": "Open Search sources. SFW only starts off."
+      },
+      {
+        "key": "f",
+        "text": "Turn on the title and tag check. It can miss adult content."
+      },
+      {
+        "key": "Enter",
+        "text": "Save for this profile. Two matches remain."
+      },
+      {
+        "key": "s",
+        "text": "Reopen Search sources to change it back."
+      },
+      {
+        "key": "f",
+        "text": "Turn SFW only off."
+      },
+      {
+        "key": "Enter",
+        "text": "Save and see the full list again."
+      }
+    ],
+    "still": "b23.png",
+    "title": "Turn SFW only on or off"
   },
   "c01": {
     "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
@@ -4582,8 +4651,8 @@
     "title": "Check which peer you are using"
   },
   "c24": {
-    "build": "GoSync dev-3f30fc (commit 3f30fc673dac6e90f4ea50b121deb4d148372915)",
-    "bytes": 175184,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 179905,
     "duration_ms": 20200,
     "frames": 9,
     "gif": "c24.gif",
@@ -4593,10 +4662,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "5409c9b53d35e81e5afec426d895f53daca4f2db245d9fb37d4dea66a83e7466",
+    "poster_sha256": "9162d1a17a99b20769eb936b27e28b6d41ccc1d7755a5e752388b4ba61aca7ba",
     "prerequisite": "",
     "result": "All seven built-in sources and the example feed are enabled.",
-    "sha256": "99d165fc19ebf2b6e197714b7fe91d23106c787ff1d65a65c38ca39c65a04199",
+    "sha256": "43a6f40dd565fefdfda1e815b1aeb7134b08dc2440e1f3ac6a297d87d3effae8",
     "steps": [
       {
         "key": "Start",
@@ -12412,10 +12481,10 @@
     "title": "Catch up after a peer goes offline"
   },
   "f14": {
-    "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
-    "bytes": 37991,
-    "duration_ms": 12010,
-    "frames": 3,
+    "build": "GoSync dev-add758 (commit add758c711ae55069ac51c91efad2826e82d4d18)",
+    "bytes": 57821,
+    "duration_ms": 12020,
+    "frames": 4,
     "gif": "f14.gif",
     "id": "F14",
     "pixels": [
@@ -12423,10 +12492,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "a8dd99e92ae426ad4de1bcf02463aefd455b060fc10230dc498d3d2a490436b4",
-    "prerequisite": "This example enables a local Studio Archive feed. The command reads the same choices saved in Sources.",
-    "result": "The selected feed answered all three searches without printing a private link.",
-    "sha256": "5fe8f35f5348d1bb5674947458f3f58db3d9fb7d92952504b8169af0ce8358d6",
+    "poster_sha256": "0b291409e1eb293f5f05f4759316e557ddb76f7a39cdfe021cbd7df40b3773e6",
+    "prerequisite": "A local Studio Archive feed contains three fictional titles matching coast. One carries an NSFW label.",
+    "result": "Both overrides last for one command. The saved setting stays the same.",
+    "sha256": "cb42f93d19e2768b2d2e34ef11c9fe11a180b1ff14f9928131ba927fa31180ee",
     "steps": [
       {
         "command": "gosync downloads search coast",
@@ -12435,16 +12504,22 @@
         "text": "Search the enabled providers. Compare size and source."
       },
       {
+        "command": "gosync downloads search coast --sfw",
+        "exit_code": 0,
+        "key": "Run",
+        "text": "Hide likely adult listings for this search. Two titles remain."
+      },
+      {
         "command": "gosync downloads search \"spring tide\"",
         "exit_code": 0,
         "key": "Run",
         "text": "Use quotes to narrow a multiword search."
       },
       {
-        "command": "gosync downloads search \"coastline after\"",
+        "command": "gosync downloads search coast --sfw=false",
         "exit_code": 0,
         "key": "Run",
-        "text": "The table omits the download URL."
+        "text": "Show every match for this search, even on an SFW profile."
       }
     ],
     "still": "f14.png",

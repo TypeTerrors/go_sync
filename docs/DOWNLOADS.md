@@ -277,13 +277,20 @@ Keep the inbox and final location outside [permanently synchronized folders](GUI
 
 ## Search sources
 
-All seven built-ins start enabled. Choose **F2 → Settings → Search sources** or press **s** in navigation mode. Then **Space** toggles
-one source, **a** enables all, **Enter** saves and **Esc** discards edits.
-Results appear as each source answers. Duplicate hashes merge and an em dash
-indicates an unknown value. Queries go to enabled providers. Pasting a valid
-direct input bypasses search.
+Every search starts on **All**, including an empty search for browsing.
+GoSync asks each enabled source for matches without restricting the category.
+Missing or incorrect labels still leave a match visible in **All**. Use **←/→**
+to [narrow the current list](walkthroughs/search.md#b03) without another request.
+The next search returns to **All**.
 
-![Source preferences with the seven built-in providers and one example feed](media/downloads/sources.png)
+All seven built-ins start enabled. Choose **F2 → Settings → Search sources**
+or press **Esc**, then **s** from the search field. **Space** toggles one
+source and **a** enables every source. **Enter** saves changes to this profile
+and repeats the current search. **Esc** discards edits.
+
+Results appear as each source answers. Duplicate hashes merge. Different
+versions with distinct hashes stay separate. An em dash indicates an unknown
+value. Each source has its own catalog, query support and result limits.
 
 The built-ins are FitGirl, YTS, The Pirate Bay, BitTorrented, EZTV, Nyaa and
 SubsPlease. Availability depends on the provider and network. BitTorrented
@@ -291,6 +298,28 @@ required sign-in during verification. The optional
 `GOSYNC_BITTORRENTED_COOKIE` environment variable is used only on the
 BitTorrented HTTPS search request. Treat it as a secret. A failing provider
 leaves other results usable.
+
+### SFW only
+
+**SFW only is off by default.** Search results can include adult content.
+In **Search sources**, press **f** to switch it on or off, then **Enter** to
+save. When enabled, **SFW only** appears above the search field. Enabling all
+sources leaves this choice unchanged.
+
+[![Toggle SFW only in Search sources](media/walkthroughs/b23.png)](media/walkthroughs/b23.gif)
+
+GoSync checks titles and tags locally. It can miss unmarked content or hide a
+harmless title. A later reply can remove a match if another source flags the
+same file. Your search terms still go to enabled providers. Direct links and
+existing downloads bypass this check.
+
+The [shell command](walkthroughs/downloads-cli.md#f14) uses the saved setting.
+Override it for a single search with either of these commands.
+
+```sh
+gosync downloads search "field recordings" --sfw
+gosync downloads search "field recordings" --sfw=false
+```
 
 ### Custom feeds
 
@@ -310,8 +339,10 @@ the URL. Entries can supply magnets, info hashes or direct HTTP(S) enclosures.
 }
 ```
 
-Use a unique name for each feed. Supported categories are Games, Movies, TV
-and Anime. The source menu stores disabled names separately in `sources.json`.
+Use a unique name for each feed. Categories are optional. Games, Movies, TV
+and Anime match the built-in tabs. Other labels and untagged feeds appear in
+**All**. GoSync stores source choices and SFW preferences in `sources.json`
+and leaves your feed URLs in `indexers.json`.
 Direct `.torrent` import is outside this workflow. File inputs and ordinary
 HTTP links are always treated as payloads.
 

@@ -218,6 +218,7 @@
     "down": "B09",
     "enter": "B09",
     "esc": "B11",
+    "f": "B23",
     "s": "B11",
     "space": "B09",
     "up": "B09"
@@ -453,6 +454,7 @@
     "session": "F59",
     "sessions-only": "F87",
     "setup": "A08 A10 A11 A22 A36",
+    "sfw": "F14",
     "sha256": "F96 F97 F99",
     "show-path": "F42",
     "source": "F49",
