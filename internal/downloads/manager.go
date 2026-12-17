@@ -40,6 +40,7 @@ type Config struct {
 	LAN                    *autolan.Network
 	ResetMode, ResetFolder bool
 	Private                bool
+	PriorJobs              PriorJobs
 	StateDir               string
 	Folder                 string
 	Reserved               []string
@@ -128,6 +129,13 @@ func Open(parent context.Context, cfg Config) (*Manager, error) {
 			if err != nil {
 				cancel()
 				return nil, fmt.Errorf("read download %s: %w", id, err)
+			}
+			// A stopped receiver may have an unfinished copy that another
+			// profile has since finished. Preserve the stage for an explicit
+			// resume, without restarting a second transfer automatically.
+			if cfg.PriorJobs[id] && len(j.rec.Key) == 0 && dm.Active(j.rec.State) && !j.rec.publishedMove() {
+				j.rec.State = dm.Paused
+				j.rec.Error = "Already handled in another profile. Resume to receive another copy."
 			}
 			if cfg.Lifetime.Temporary() {
 				if len(j.rec.Key) == 0 || j.rec.Header.Origin != cfg.Device.ID {

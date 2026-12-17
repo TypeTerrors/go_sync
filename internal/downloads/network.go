@@ -193,7 +193,7 @@ func (m *Manager) poll(parent context.Context, l *link) error {
 
 func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListing) error {
 	m.mu.Lock()
-	j, ignore := m.jobs[offer.Job], m.forgotten[offer.Job]
+	j, ignore := m.jobs[offer.Job], m.ignoreOffer(offer.Job)
 	m.mu.Unlock()
 	if m.cfg.Lifetime.Temporary() {
 		// Keep reports for our own active uploads, but never even request
@@ -236,13 +236,20 @@ func (m *Manager) process(ctx context.Context, l *link, offer *pb.DownloadListin
 	return nil
 }
 
+// Caller holds m.mu. A saved job in this profile still owns its original
+// progress, explicit resume, sharing and delivery confirmations.
+func (m *Manager) ignoreOffer(id string) bool {
+	return m.forgotten[id] || m.jobs[id] == nil && m.cfg.PriorJobs[id]
+}
+
 func (m *Manager) admit(h manifest, sig []byte, offer *pb.DownloadListing) (*job, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if existing := m.jobs[fingerprint(h.Key)]; existing != nil {
+	id := fingerprint(h.Key)
+	if existing := m.jobs[id]; existing != nil {
 		return existing, nil
 	}
-	if m.closed || m.forgotten[fingerprint(h.Key)] || len(m.jobs) >= maxJobs {
+	if m.closed || m.ignoreOffer(id) || len(m.jobs) >= maxJobs {
 		return nil, errors.New("cannot accept another download")
 	}
 	p := m.current()

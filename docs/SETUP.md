@@ -125,6 +125,10 @@ GoSync runs one peer on a computer. Multiple terminals and the tray can attach t
 
 The new default takes effect after a successful connection. Switching preserves both profiles, their files and their histories. Use a separate folder for each profile. Login items keep their existing settings. Reopen an already running tray to pick up the new default.
 
+**Finished downloads stay put.** When you switch Cascade profiles in the same group on this computer, GoSync checks the saved download IDs before accepting offers from the origin or a relay. If a file already finished, changing the inbox or receiving mode won’t fetch it again. New downloads and missed jobs can still arrive. Starting the same download again yourself creates a new job.
+
+To see the original transfer, share its copy or confirm delivery from that device ID, reopen the profile that received it. The new profile keeps its own history and permissions. If it had a partial copy that another profile finished, GoSync pauses it. Resume only if you want another copy.
+
 The picker lists Solo and Cascade profiles saved by GoSync. Folder Sync keeps its separate setup and start controls. An explicit terminal default takes precedence over a saved workspace when you type `gosync` interactively. Use `gosync --config FILE` to start that workspace. Scripts can still use `gosync peer select --profile DIR` or `gosync peer select --config FILE` for other initialized paths. Stop unwanted hosts using their original supervisor or [peer controls](INSTALLING.md#start-a-peer). Never copy a live identity between devices.
 
 If GoSync reports a saved profile is missing its group, leave the settings and data intact. Restore this device’s original `group` directory from a trusted backup while stopped, or run `gosync --setup` to save a separate profile. GoSync refuses to replace a missing group with a fresh identity.

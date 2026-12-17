@@ -244,6 +244,8 @@ range for the selected computer.
   published files and remembers the job ID to prevent automatic re-import.
   Forget the job on every device that should stop sharing it.
 
+When you [switch saved profiles](SETUP.md#switch-away-from-a-running-service) in the same group, GoSync skips jobs that already finished or were forgotten under another saved profile on this computer. This also applies if you moved or removed the file. Only the original profile can confirm its copy. A new download can use the same filename. GoSync adds a number if the name is taken and leaves existing files in place.
+
 The preferred fanout is two. If a [relay stops responding](walkthroughs/transfers.md#c19) or its data fails
 verification, a receiver can fetch missing chunks from another reachable
 holder. With **u** you can restrict the next job to specific known peers.

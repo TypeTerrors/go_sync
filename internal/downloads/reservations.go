@@ -129,7 +129,7 @@ func (s *service) Reserve(ctx context.Context, r *pb.DownloadReservation) (*pb.D
 	if err = ctx.Err(); err != nil {
 		return nil, err
 	}
-	if m.closed || m.forgotten[jobID] || m.jobs[jobID] != nil {
+	if m.closed || m.ignoreOffer(jobID) || m.jobs[jobID] != nil {
 		return nil, status.Error(codes.FailedPrecondition, "job already handled")
 	}
 	now := time.Now()

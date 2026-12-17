@@ -130,6 +130,10 @@ func (p downloadProfile) networkSettings() (*lanSettings, error) {
 	if err != nil {
 		return nil, err
 	}
+	return decodeLANSettings(b)
+}
+
+func decodeLANSettings(b []byte) (*lanSettings, error) {
 	var s lanSettings
 	if json.Unmarshal(b, &s) != nil || !(s.Mode == "open" && s.Key == nil || passwordLAN(s.Mode) && len(s.Key) == 32) {
 		return nil, errors.New("invalid LAN settings, refusing to share")

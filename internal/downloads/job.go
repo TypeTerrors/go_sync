@@ -114,6 +114,15 @@ func (j *job) saveLocked() error {
 	return statefile.Write(j.recordPath(), j.rec)
 }
 
+func (h manifest) validStoredSignature(signature []byte) bool {
+	data, err := h.encode()
+	return err == nil && ed25519.Verify(h.Key, data, signature)
+}
+
+func validOutputName(name string) bool {
+	return name != "." && filepath.IsLocal(name) && filepath.Base(name) == name
+}
+
 func (m *Manager) load(id string) (*job, error) {
 	var r record
 	b, err := os.ReadFile(filepath.Join(m.cfg.StateDir, id+".json"))
@@ -129,11 +138,8 @@ func (m *Manager) load(id string) (*job, error) {
 	if len(r.Key) > 0 && (len(r.Key) != ed25519.PrivateKeySize || !bytes.Equal(r.Key[32:], r.Header.Key)) {
 		return nil, errors.New("bad signing key")
 	}
-	if len(r.Signature) > 0 {
-		data, err := r.Header.encode()
-		if err != nil || !ed25519.Verify(r.Header.Key, data, r.Signature) {
-			return nil, errors.New("invalid stored manifest")
-		}
+	if len(r.Signature) > 0 && !r.Header.validStoredSignature(r.Signature) {
+		return nil, errors.New("invalid stored manifest")
 	}
 	if r.Assigned.Folder != "" && r.Folder != r.Assigned.Folder {
 		// Before pinning, older origins saved the raw default (e.g. /tmp)
@@ -150,7 +156,7 @@ func (m *Manager) load(id string) (*job, error) {
 		}
 		r.Assigned.Folder = folder
 	}
-	if r.FinalName != "" && (!filepath.IsLocal(r.FinalName) || filepath.Base(r.FinalName) != r.FinalName || r.FinalName == ".") {
+	if r.FinalName != "" && !validOutputName(r.FinalName) {
 		return nil, errors.New("invalid output name")
 	}
 	if r.Stage != "" && (!strings.HasPrefix(r.Stage, ".gosync-local-") || filepath.Base(r.Stage) != r.Stage) {

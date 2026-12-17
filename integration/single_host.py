@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Check the production CLI's one-host rule in disposable Linux namespaces."""
+"""Check one-host enforcement and profile switches in disposable Linux namespaces."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from pathlib import Path
 import secrets
 import signal
 import socket
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from hashlib import sha256
+from pathlib import Path
 from threading import Barrier
 
-from peer_lab import Lab, MIB, until
+from peer_lab import MIB, Lab, until
 from peer_link import child
-from peer_navigation import F2
-from peer_roles import quit_terminal, status
+from peer_navigation import F2, UP
+from peer_roles import confirmed, quit_terminal, status
 from peer_yolo import draft, send_only, start_group
 from selected_receivers import DOWN, ESC
 from setup_wizard import exit_sender, fresh, press
@@ -197,6 +199,68 @@ def switch_roles(binary):
         print("PASS · explicit in-app switch to send only, return to original service, original file and ID intact")
 
 
+def completed_before_setup(binary, remote):
+    """Reconfigure a receiver while the origin is still offering its finished job."""
+    with Lab(binary, bind="10.73.0.1", size=6 * MIB + 301) as lab, ExitStack() as cleanup:
+        origin, receiver = "Laptop", "Server"
+        fresh(lab, origin, receiver)
+        password = secrets.token_hex(20)
+        start_group(lab, origin, password, prefix=remote)
+        with lab.terminal(receiver, "--setup", cols=86, rows=24) as ui:
+            draft(ui, password)
+            press(ui, "a", "Search or paste")
+            first = status(lab, receiver)["downloads"]["device"]["id"]
+            lab.feed.limit = 3 * MIB
+            job = lab.downloads(origin, "add", lab.feed.url("Once"))["id"]
+            partial = until("live cascade", lambda: lab.job(receiver, job, minimum=MIB), 30)
+            assert partial["state"] != "complete"
+            lab.feed.limit = lab.feed.size
+            lab.verify(job, origin, receiver)
+            confirmed(lab, origin, job, first)
+            original = Path(lab.job(receiver, job)["path"])
+            stamp = original.stat()
+
+            press(ui, F2 + "4", "Saved profiles")
+            press(ui, UP + "\r", "Use this computer only")
+            draft(ui, password)
+            press(ui, "a", "Stop & switch")
+            press(ui, "s", "Search or paste")
+            selected = status(lab, receiver)
+            cleanup.callback(lab.run, receiver, "peer", "stop", "--profile", selected["profile"], check=False)
+            second = selected["downloads"]["device"]["id"]
+            assert second != first
+
+            # A different job with the same bytes must still transfer. Its
+            # receipt proves we polled the origin again after switching.
+            follow = lab.downloads(origin, "add", lab.feed.url("Next"))["id"]
+            confirmed(lab, origin, follow, second)
+            current = lab.command(receiver, "downloads", "list")
+            assert {j["id"] for j in current["jobs"]} == {follow}, "completed job admitted a second time"
+            copied = Path(current["jobs"][0]["path"])
+            assert copied.parent == original.parent and sha256(copied.read_bytes()).hexdigest() == lab.feed.digest()
+            assert set(original.parent.iterdir()) == {original, copied}
+            assert not list((Path(selected["profile"]) / "state/downloads").glob(job + "*"))
+            assert second not in (lab.job(origin, job)["delivery"].get("holders") or [])
+
+            # Return to the first saved profile. It owns the original and
+            # can confirm it again, but must not import the second job.
+            press(ui, F2 + "4", "Saved profiles")
+            press(ui, "p\r", "Stop & switch")
+            press(ui, "s", "Search or paste")
+            assert status(lab, receiver)["downloads"]["device"]["id"] == first
+            last = lab.downloads(origin, "add", lab.feed.url("Later"))["id"]
+            lab.verify(last, origin, receiver)
+            confirmed(lab, origin, last, first)
+            confirmed(lab, origin, job, first)
+            assert not lab.job(receiver, follow)
+            assert original.stat().st_ino == stamp.st_ino
+            assert original.stat().st_mtime_ns == stamp.st_mtime_ns
+            lab.verify(job, receiver)
+            assert {p.name for p in original.parent.iterdir()} == {"Once.bin", "Next.bin", "Later.bin"}
+            quit_terminal(ui)
+        print("PASS · completed copies survive setup and switching back without replay, new jobs still arrive")
+
+
 def private_drive():
     # Never place a fixture in a real mount. This process must own the
     # private PID and mount namespaces created by check-setup.sh.
@@ -223,7 +287,7 @@ def two_hosts(binary):
     """Two stock hosts, each in its own private Linux network stack."""
     with child(["unshare", "--net", "--uts", "sleep", "140"]) as server:
         for ns in ("net", "uts"):
-            until("private server " + ns, lambda: os.readlink(f"/proc/{server.pid}/ns/{ns}") !=
+            until("private server " + ns, lambda ns=ns: os.readlink(f"/proc/{server.pid}/ns/{ns}") !=
                   os.readlink(f"/proc/self/ns/{ns}"))
         remote = ["nsenter", "-n", "-u", "-t", str(server.pid)]
 
@@ -238,6 +302,7 @@ def two_hosts(binary):
             ip("addr", "add", addr + "/24", "dev", device, prefix=prefix)
             ip("link", "set", device, "multicast", "on", "up", prefix=prefix)
         send_only(binary, prefix=remote, bind="10.73.0.1", mounted=private_drive())
+        completed_before_setup(binary, remote)
         print("PASS · independent network stacks, stock binaries, no shared host-lock override")
 
 

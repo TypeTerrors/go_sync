@@ -113,6 +113,12 @@ func openDownloads(ctx context.Context, cfg conf.Config, host *sessions.Manager,
 		if cfg.LocalOnly {
 			return downloads.Open(ctx, opts)
 		}
+		if mode == downloadHost && profile != nil {
+			opts.PriorJobs, err = profile.priorJobs()
+			if err != nil {
+				return nil, fmt.Errorf("check earlier downloads: %w", err)
+			}
+		}
 		opts.Device.Mode = cfg.ReceiveMode
 		opts.Dial = []grpc.DialOption{grpc.WithTransportCredentials(creds)}
 		if profile != nil && profile.lan != nil {
