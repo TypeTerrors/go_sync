@@ -6,6 +6,7 @@
 package main
 
 import (
+	"archive/zip"
 	"bufio"
 	"bytes"
 	"context"
@@ -61,7 +62,18 @@ func main() {
 	defer os.RemoveAll(root)
 	album := filepath.Join(root, "Field Recordings")
 	limit := rate.Limit(2 << 20)
-	if len(os.Args) >= 2 && os.Args[1] == "--test-video" {
+	if len(os.Args) == 2 && os.Args[1] == "--test-zip" {
+		album = filepath.Join(root, "Samples.zip")
+		file, err := os.Create(album)
+		check(err)
+		z := zip.NewWriter(file)
+		w, err := z.Create("readme.txt")
+		check(err)
+		_, err = w.Write([]byte("Synthetic GoSync fixture"))
+		check(err)
+		check(z.Close())
+		check(file.Close())
+	} else if len(os.Args) >= 2 && os.Args[1] == "--test-video" {
 		// The private Plex fixture supplies a generated pattern, never a
 		// user library. A native origin uses a private temporary directory.
 		dir := "/fixture"
@@ -147,6 +159,10 @@ func main() {
 		case "serve":
 			close(store.enabled)
 		case "queries":
+		case "sent":
+			stats := t.Stats()
+			fmt.Println(stats.BytesWrittenData.Int64())
+			continue
 		case "finish":
 			cfg.UploadRateLimiter.SetLimit(2 << 20)
 		default:

@@ -47,7 +47,11 @@ func (m model) downloadActions() []menuAction {
 				add("Accept in inbox", "a", j.ID)
 				add("Choose a folder", "m", j.ID)
 			case dm.Paused:
-				add("Resume download", "p", j.ID)
+				if j.ReviewZIP {
+					add("Review ZIP", "p", j.ID)
+				} else {
+					add("Resume download", "p", j.ID)
+				}
 			case dm.Failed, dm.NeedsFolder:
 				add("Retry download", "r", j.ID)
 			case dm.NeedsDestination:

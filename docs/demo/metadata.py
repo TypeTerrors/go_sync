@@ -1,4 +1,4 @@
-"""Pasted inputs against a real, loopback-only DHT and Go torrent client."""
+"""Search and pasted inputs against a real, loopback-only DHT and Go torrent client."""
 import json
 import os
 from pathlib import Path
@@ -8,6 +8,25 @@ from clips import Clip
 from peer_lab import Lab, MIB, until
 
 
+def unexpected_zip(lab, ui, data, tell):
+    lab.feed.catalog = ["Orbit Studio"]
+    lab.feed.url = lambda _: "magnet:?xt=urn:btih:" + data["hash"] + "&dn=Orbit+Studio"
+    c = Clip(lab.binary, "B24", "Review an unexpected ZIP from search", ui,
+             prerequisite="This example uses a private catalog and a generated ZIP. The title shown by the catalog can differ from the file in a torrent.")
+    c.paste("Orbit", "Search for a title in the test catalog.")
+    c.press("Enter", "Check the title of the selected result.", "Orbit Studio")
+    c.press("d", "Start the metadata lookup.", "Finding metadata")
+    tell("serve")
+    ui.wait("Unexpected ZIP from search", 45)
+    c.press("3", "Check the paused transfer and the actual filename.", "Review ZIP")
+    c.press("p", "Review the ZIP before allowing any file data.", "Download this unexpected ZIP?", ms=3100)
+    c.press("Esc", "Keep the download paused if you did not expect this file.", "Review ZIP")
+    c.press("c", "Cancel the unexpected download.", "Cancel the local download")
+    c.press("y", "Confirm cancellation.", "Canceled")
+    assert not tell("sent") and not lab.downloads("Studio", "list")["jobs"]
+    c.finish("The test source sent no file data and Studio received no job. If you intentionally requested the archive and trust its source, **y** on the ZIP review screen approves only that job.", poster=4)
+
+
 def metadata(binary, topic, ready, screen):
     title = {"A32":"Download a torrent on this computer",
              "A33":"Send a torrent to another computer as it downloads",
@@ -15,11 +34,13 @@ def metadata(binary, topic, ready, screen):
              "B15":"Paste a magnet and see what it contains",
              "B16":"Resolve a bare info hash",
              "B21":"Retry when metadata becomes available",
+             "B24":"Review an unexpected ZIP from search",
              "C07":"Read file sizes and per-file verification"}[topic]
     seed=os.environ.get("GOSYNC_DEMO_SEED")
     if not seed or os.environ.get("GOSYNC_PRIVATE_LAN")!="1":
         raise RuntimeError("Run via docs/demo/swarm.sh")
-    with subprocess.Popen([seed], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as fixture:
+    args = [seed, "--test-zip"] if topic == "B24" else [seed]
+    with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as fixture:
         try:
             data = json.loads(fixture.stdout.readline())
             def tell(cmd):
@@ -46,6 +67,8 @@ def metadata(binary, topic, ready, screen):
                 if topic=="B15":
                     value="magnet:?xt=urn:btih:"+value
                 with screen(lab) as ui:
+                    if topic == "B24":
+                        return unexpected_zip(lab, ui, data, tell)
                     c=Clip(binary,topic,title,ui,prerequisite="This demonstration uses a private swarm and original test files. A live hash needs a reachable peer with metadata.")
                     if topic=="C07":
                         tell("serve")

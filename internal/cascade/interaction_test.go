@@ -104,7 +104,7 @@ func TestPasteAndHandleLateSnapshot(t *testing.T) {
 	}
 	next, _ = next.Update(cmd())
 	m = next.(model)
-	if len(c.requests) != 1 || c.requests[0].Source != link || len(c.requests[0].Peers) > 0 {
+	if len(c.requests) != 1 || c.requests[0].Source != link || c.requests[0].CheckZIP || len(c.requests[0].Peers) > 0 {
 		t.Fatal("incorrect paste request")
 	}
 	s := m.snap
@@ -132,6 +132,68 @@ func TestPasteAndHandleLateSnapshot(t *testing.T) {
 	m.key("esc")
 	if m.confirm != nil || len(c.requests) != 1 {
 		t.Fatal("esc did not preserve transfer")
+	}
+}
+
+func TestSearchZIPReviewPerSelection(t *testing.T) {
+	m := reference(t)
+	m.width, m.height = 80, 24
+	results := []catalog.Result{
+		{Title: "Orbit", Link: "magnet:?xt=urn:btih:" + strings.Repeat("1", 40) + "&dn=Samples.zip"},
+		{Title: "Samples.ZiP ", Link: strings.Repeat("2", 40)},
+		{Title: "Report", Link: "https://example.org/report"},
+	}
+	m.results, m.filtered, m.row = results, results, 0
+	m.key("D")
+	if len(m.pending) != 1 || !m.pending[0].CheckZIP {
+		t.Fatal("choosing a folder bypassed ZIP checks")
+	}
+	m.updatePicker(tea.KeyMsg{Type: tea.KeyEsc})
+	for _, r := range results {
+		m.marked[r.ID()] = true
+	}
+	m.key("d")
+	if m.review == nil || len(m.review.requests) != len(results) {
+		t.Fatal("missing batch review")
+	}
+	for i, r := range m.review.requests {
+		if r.CheckZIP != (i == 0) || r.Source != results[i].Link {
+			t.Errorf("wrong archive check for %q", results[i].Title)
+		}
+	}
+}
+
+func TestReviewZIPBeforeResume(t *testing.T) {
+	for _, key := range []string{"p", "r"} {
+		m := reference(t)
+		c := &testClient{}
+		m.client, m.width, m.height = c, 72, 20
+		j := &m.snap.Jobs[0]
+		j.Name, j.State, j.ReviewZIP = strings.Repeat("x", 240)+"actual.zip", dm.Paused, true
+		m.key("3")
+		if !strings.Contains(ansi.Strip(m.View()), "p Review ZIP") {
+			t.Fatal("missing review hint")
+		}
+		if key == "r" {
+			m.key("j")
+		}
+		m.key(key)
+		view := ansi.Strip(m.View())
+		if !strings.Contains(view, "Download this unexpected ZIP?") || !strings.Contains(view, "actual.zip") {
+			t.Fatal("missing warning or truncated filename", view)
+		}
+		m.key("esc")
+		if m.confirm != nil || len(c.requests) != 0 {
+			t.Fatal("escape approved a download")
+		}
+		m.key(key)
+		cmd := m.key("y")
+		if cmd == nil || cmd().(actionMsg).err != nil || len(c.requests) != 1 {
+			t.Fatal("missing confirmation")
+		}
+		if r := c.requests[0]; !r.Confirm || r.Action != "resume" || r.ID != j.ID {
+			t.Fatal("confirmation changed jobs", r)
+		}
 	}
 }
 

@@ -26,6 +26,8 @@ const (
 )
 
 type Request struct {
+	// CheckZIP is local to search results that did not advertise a ZIP.
+	CheckZIP bool `json:"check_zip,omitempty"`
 	// Local control socket only. A setup switch may only stop the reviewed process.
 	ExpectedPID int `json:"expected_pid,omitempty"`
 	// ReviewedRoutes freezes the peer-specific defaults shown at review.
@@ -111,6 +113,7 @@ type File struct {
 }
 
 type Job struct {
+	ReviewZIP       bool              `json:"review_zip,omitempty"`
 	CanResend       bool              `json:"can_resend,omitempty"`
 	Delivery        Delivery          `json:"delivery,omitzero"`
 	History         bool              `json:"history,omitempty"`

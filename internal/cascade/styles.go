@@ -282,7 +282,7 @@ func (m model) footer() string {
 			case dm.Canceled, dm.Removed, dm.Unavailable:
 				return left + "  " + hints("x", "Forget")
 			case dm.Paused:
-				left += "  " + hints("p", "Resume")
+				left += "  " + hints("p", resumeLabel(j))
 			case dm.Failed, dm.NeedsFolder, dm.NeedsDestination:
 				left += "  " + hints("r", "Retry")
 			default:
@@ -339,6 +339,9 @@ func (m model) footer() string {
 					parts = append(parts, "r", "Retry delivery")
 				}
 			case dm.Paused:
+				if j.ReviewZIP {
+					return hints("p", "Review ZIP", "c", "Cancel", "j", "Jobs", "Tab", "Search", "?", "Help")
+				}
 				parts = append(parts, "p", "Resume")
 			case dm.NeedsDestination:
 				return hints("u", "Correct destinations", "r", "Retry", "c", "Cancel", "j", "Jobs", "Tab", "Search", "?", "Help")
@@ -387,6 +390,11 @@ func (m model) screen() []string {
 			body[2] = hot("Forget this job and stop sharing it on this device?")
 			body[6] = dim("Finished files will stay on disk.")
 		}
+		if m.confirm.Action == "resume" {
+			body[2] = hot("Download this unexpected ZIP?")
+			body[9] = dim("The search title did not end in .zip.")
+			body[10] = dim("Confirm only if you trust this file. Sharing settings apply.")
+		}
 		if m.confirm.Action == "move" {
 			body[2] = hot("Move the finished copy on this device?")
 			body[6] = dim("Destination   ") + clean(m.confirm.Folder, m.width-15)
@@ -398,6 +406,12 @@ func (m model) screen() []string {
 					body[2] = hot("Decline this incoming offer?")
 				}
 				body[4] = strong(text, clean(j.Name, m.width))
+				if m.confirm.Action == "resume" {
+					// Show the full verified filename, including its suffix.
+					for i, line := range strings.Split(ansi.Hardwrap(catalog.Clean(j.Name), m.width-2, true), "\n") {
+						body[4+i] = strong(text, line)
+					}
+				}
 			}
 		}
 	case m.history:

@@ -333,15 +333,21 @@ func (m model) request(source string) dm.Request {
 	return req
 }
 
+func (m model) searchRequest(r catalog.Result) dm.Request {
+	req := m.request(r.Link)
+	req.CheckZIP = catalog.Kind(r.Link) == "Magnet" && !strings.HasSuffix(strings.ToLower(strings.TrimSpace(r.Title)), ".zip")
+	return req
+}
+
 func (m *model) queue(chooseFolder bool) tea.Cmd {
 	var reqs []dm.Request
 	for _, r := range m.results {
 		if m.marked[r.ID()] {
-			reqs = append(reqs, m.request(r.Link))
+			reqs = append(reqs, m.searchRequest(r))
 		}
 	}
 	if len(reqs) == 0 && m.selection().ID() != "" {
-		reqs = append(reqs, m.request(m.selection().Link))
+		reqs = append(reqs, m.searchRequest(m.selection()))
 	}
 	if len(reqs) == 0 {
 		m.notice = "Select a result first"
@@ -570,7 +576,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if j := m.job(); j.ID == v.id {
 					switch j.State {
 					case dm.Paused:
-						m.notice += " · p Resume"
+						m.notice += " · p " + resumeLabel(j)
 					case dm.Failed:
 						m.notice += " · r Retry"
 					}

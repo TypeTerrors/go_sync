@@ -58,6 +58,7 @@ gosync downloads add INPUT             File path, HTTP(S) URL, magnet or info ha
     [--peer DEVICE] [--destination DEVICE=ID@REVISION|default]
 gosync downloads list                  Show the running peer's devices, files, jobs and ranges
 gosync downloads pause|resume|retry|cancel|forget ID
+gosync downloads resume ID --confirm              Approve an unexpected ZIP from search
 gosync downloads accept ID [--folder DIR]
 gosync downloads move ID --folder DIR [--confirm]  Relocate this copy (confirm once complete)
 gosync downloads move ID --destination DEVICE=ID@REVISION|default  Request an active peer move
@@ -156,6 +157,9 @@ func parseDownloadOptions(args []string) (downloadOptions, error) {
 		if o.action == "move" {
 			flags.BoolVar(&o.confirm, "confirm", false, "Confirm moving a finished local copy")
 			flags.Func("destination", "Request DEVICE=ID@REVISION or DEVICE=default", o.destination)
+		}
+		if o.action == "resume" {
+			flags.BoolVar(&o.confirm, "confirm", false, "Approve an unexpected ZIP from search")
 		}
 		if o.action == "add" {
 			flags.Var(&o.peers, "peer", "Restrict mirroring to this device ID (repeatable)")

@@ -1,6 +1,7 @@
 package downloads
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -190,8 +191,14 @@ func seedAlbum(t *testing.T, slow bool) (string, map[string][]byte, int64) {
 			t.Fatal(err)
 		}
 	}
+	input, total := seedPath(t, album, slow)
+	return input, data, total
+}
+
+func seedPath(t *testing.T, path string, slow bool) (string, int64) {
+	t.Helper()
 	info := metainfo.Info{PieceLength: 256 << 10}
-	if err := info.BuildFromFilePath(album); err != nil {
+	if err := info.BuildFromFilePath(path); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := bencode.Marshal(info)
@@ -200,7 +207,7 @@ func seedAlbum(t *testing.T, slow bool) (string, map[string][]byte, int64) {
 	}
 	mi := metainfo.MetaInfo{InfoBytes: raw}
 	cfg := torrent.NewDefaultClientConfig()
-	cfg.DataDir = root
+	cfg.DataDir = filepath.Dir(path)
 	cfg.ListenHost = func(string) string { return "127.0.0.1" }
 	cfg.ListenPort = 0
 	cfg.NoDHT = true
@@ -231,7 +238,85 @@ func seedAlbum(t *testing.T, slow bool) (string, map[string][]byte, int64) {
 	}
 	// No dn or file metadata supplied. The test must retrieve it from a peer.
 	input := "magnet:?xt=urn:btih:" + mi.HashInfoBytes().HexString() + "&x.pe=" + url.QueryEscape(client.ListenAddrs()[0].String())
-	return input, data, info.TotalLength()
+	return input, info.TotalLength()
+}
+
+func TestUnexpectedSearchZIPNeedsApprovalAfterRestart(t *testing.T) {
+	// Local-only seeder, no trackers or public swarm. Give a real ZIP a
+	// misleading display name without changing the verified info dictionary.
+	var data bytes.Buffer
+	z := zip.NewWriter(&data)
+	w, err := z.Create("readme.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = w.Write([]byte("synthetic fixture")); err != nil {
+		t.Fatal(err)
+	}
+	if err = z.Close(); err != nil {
+		t.Fatal(err)
+	}
+	source := filepath.Join(t.TempDir(), "Example.ZiP")
+	if err = os.WriteFile(source, data.Bytes(), 0600); err != nil {
+		t.Fatal(err)
+	}
+	input, total := seedPath(t, source, false)
+	cfg := testConfig(t)
+	m := openTest(t, cfg)
+	add := func(title string) string {
+		t.Helper()
+		id, err := m.Action(t.Context(), dm.Request{Action: "add", Source: input + "&dn=" + title, CheckZIP: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	check := func(id string) {
+		t.Helper()
+		j := waitJob(t, m, id, func(j dm.Job) bool { return j.State == dm.Paused })
+		if !j.ReviewZIP || j.Name != filepath.Base(source) || j.Total != total ||
+			j.SwarmBytes != 0 || j.Device(cfg.Device.ID).Bytes != 0 || j.Path != "" {
+			t.Fatalf("unsafe review state: %+v", j)
+		}
+		saved, err := m.load(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(saved.rec.Signature) != 0 || !saved.rec.ReviewZIP || !saved.rec.CheckZIP {
+			t.Fatal("saved job signed or approval requirement lost")
+		}
+		if _, err := os.Stat(filepath.Join(saved.rec.Folder, saved.rec.Stage)); !os.IsNotExist(err) {
+			t.Fatal("payload storage opened before review")
+		}
+		if _, err := m.Action(t.Context(), dm.Request{Action: "resume", ID: id}); err == nil {
+			t.Fatal("ordinary resume approved an unexpected archive")
+		}
+	}
+	first := add("Orbit")
+	check(first)
+	m.Close()
+	m = openTest(t, cfg)
+	check(first)
+	if duplicate := add("Another"); duplicate != first {
+		t.Fatal("new label bypassed pending review")
+	}
+	if _, err := m.Action(t.Context(), dm.Request{Action: "resume", ID: first, Confirm: true}); err != nil {
+		t.Fatal(err)
+	}
+	done := waitJob(t, m, first, finished)
+	checkFile(t, done.Path, data.Bytes())
+	second := add("Another")
+	if second == first {
+		t.Fatal("a fresh job reused the approved ID")
+	}
+	check(second)
+	if _, err := m.Action(t.Context(), dm.Request{Action: "cancel", ID: second}); err != nil {
+		t.Fatal(err)
+	}
+	// A deliberate direct input remains possible even for the same hash.
+	again := waitJob(t, m, addTest(t, m, input), finished)
+	checkFile(t, again.Path, data.Bytes())
+	checkFile(t, done.Path, data.Bytes())
 }
 
 func TestMagnetMetadataAndMultiFile(t *testing.T) {

@@ -150,7 +150,7 @@ def record(binary, topic):
     elif topic in ("A01", "C06", "D14"):
         from first import first
         first(binary, topic, ready, screen)
-    elif topic in ("A32","A33","A35","B15","B16","B21","C07"):
+    elif topic in ("A32","A33","A35","B15","B16","B21","B24","C07"):
         from metadata import metadata
         metadata(binary, topic, ready, screen)
     elif topic.startswith("A"):
