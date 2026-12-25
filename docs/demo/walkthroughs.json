@@ -7908,8 +7908,8 @@
     "title": "Refresh a stale peer settings draft"
   },
   "d52": {
-    "build": "GoSync dev-f9791c (commit f9791c958c93e38a2a0886cd2e90aa88ed92a9d6)",
-    "bytes": 164066,
+    "build": "GoSync dev-7896b3 (commit 7896b3a6c9ced068dd110347e8c79712798e630d)",
+    "bytes": 165914,
     "duration_ms": 23900,
     "frames": 10,
     "gif": "d52.gif",
@@ -7919,10 +7919,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "b394a4dd26d5e41107963197a976668830b5f64b117a456e617df151cc4b107c",
+    "poster_sha256": "43d065ad0e013857c9ed7d177e7fec4fee100e6857420a9ad49761432a81b7b0",
     "prerequisite": "Both computers use the same YOLO password. On Laptop, open `gosync`. This changes Desktop’s default inbox for future downloads and incoming copies.",
     "result": "Desktop uses Projects for new downloads and copies. Archive and its files stay in place. **Space** reviews a highlighted folder. **Enter** opens a folder or selects **Use this folder**. **u** also reviews the open folder. Use **←** or **Backspace** to go up, **PgUp/PgDn** for more folders and **Esc** to go back.",
-    "sha256": "fb527270339fabeaf969aef61a956c785e59e60446d9b127eb61dcbfe124963b",
+    "sha256": "7c3db0ec0b48f2b4d0b0d247c4941c387cfbaa30997aa658bc7258f2259985df",
     "steps": [
       {
         "key": "Ctrl+P",
@@ -7969,10 +7969,10 @@
     "title": "Choose a folder on a YOLO peer"
   },
   "d53": {
-    "build": "GoSync dev-f9791c (commit f9791c958c93e38a2a0886cd2e90aa88ed92a9d6)",
-    "bytes": 128316,
-    "duration_ms": 20800,
-    "frames": 9,
+    "build": "GoSync dev-7896b3 (commit 7896b3a6c9ced068dd110347e8c79712798e630d)",
+    "bytes": 135574,
+    "duration_ms": 22900,
+    "frames": 10,
     "gif": "d53.gif",
     "id": "D53",
     "pixels": [
@@ -7980,10 +7980,10 @@
       664
     ],
     "platform": "shared",
-    "poster_sha256": "0b6be32a9117763eee9d4097b0875187cf3edc9986059daf68d62d30855a89d8",
+    "poster_sha256": "510106f9cf81d53203f1eb80a90965f6216f643e143d0e24f7d1b127564097f5",
     "prerequisite": "Open an online YOLO receiver from **Activity → Peers** with a double-click. The equivalent command below uses `RECEIVER` set to the full ID shown in **Ctrl+P**.",
-    "result": "Desktop confirmed the new inbox. A name already in use is rejected. To cancel before applying, press **Esc**.",
-    "sha256": "79c5da688cb1fbd388e0a670dbed3ec45ae2a19a6504e8800ff1ffbfbf8f2d07",
+    "result": "Desktop confirmed the new inbox. GoSync refreshed Projects and highlighted Team copies. Press **r** to check for later changes or **Esc** to return to settings.",
+    "sha256": "1b8b3fa1dc2094022c39b250420a05db51e811e4ae6096857847237d1a211637",
     "steps": [
       {
         "command": "gosync downloads --peer-settings \"$RECEIVER\"",
@@ -8021,6 +8021,10 @@
       {
         "key": "a",
         "text": "Create the folder and set it as Desktop’s inbox."
+      },
+      {
+        "key": "r",
+        "text": "Refresh the parent to see a folder added on Desktop."
       }
     ],
     "still": "d53.png",

@@ -1334,7 +1334,7 @@ Desktop uses Projects for new downloads and copies. Archive and its files stay i
 
 ## Create a new inbox on a YOLO peer
 
-[Play 21 s GIF](../media/walkthroughs/d53.gif) · [Full-size still](../media/walkthroughs/d53.png)
+[Play 23 s GIF](../media/walkthroughs/d53.gif) · [Full-size still](../media/walkthroughs/d53.png)
 
 Open an online YOLO receiver from **Activity → Peers** with a double-click. The equivalent command below uses `RECEIVER` set to the full ID shown in **Ctrl+P**.
 
@@ -1354,5 +1354,6 @@ Open an online YOLO receiver from **Activity → Peers** with a double-click. Th
 7. **Paste** · Enter one new folder name.
 8. **Enter** · Review the full location before creating anything.
 9. **a** · Create the folder and set it as Desktop’s inbox.
+10. **r** · Refresh the parent to see a folder added on Desktop.
 
-Desktop confirmed the new inbox. A name already in use is rejected. To cancel before applying, press **Esc**.
+Desktop confirmed the new inbox. GoSync refreshed Projects and highlighted Team copies. Press **r** to check for later changes or **Esc** to return to settings.
