@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import secrets
+import shutil
 import signal
 import socket
 import subprocess
@@ -12,7 +13,9 @@ from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
 from threading import Barrier
+from zipfile import ZipFile, ZipInfo
 
+from peer_automatic import connected
 from peer_lab import MIB, Lab, until
 from peer_link import child
 from peer_navigation import F2, UP
@@ -261,6 +264,90 @@ def completed_before_setup(binary, remote):
         print("PASS · completed copies survive setup and switching back without replay, new jobs still arrive")
 
 
+def forgotten_before_setup(binary, remote):
+    """Forget a sent and a received ZIP while the other service keeps both."""
+    with Lab(binary, bind="10.73.0.1", size=2 * MIB + 17) as lab, ExitStack() as cleanup:
+        laptop, server = "Laptop", "Server"
+        fresh(lab, laptop, server)
+        password = secrets.token_hex(20)
+        start_group(lab, server, password, prefix=remote)
+        outgoing, incoming = lab.root / "Sent.zip", lab.root / "Received.zip"
+        for path in (outgoing, incoming):
+            with ZipFile(path, "w") as archive:
+                archive.writestr(ZipInfo("sample.txt"), path.name.encode() * 8192)
+        state = lab.profile(laptop) / "state/downloads"
+        originals = {}
+        with lab.terminal(laptop, "--setup") as ui:
+            draft(ui, password)
+            press(ui, "a", "Search or paste")
+            ids = connected(lab, laptop, server)
+            press(ui, str(outgoing) + "\r", "Queued 1")
+            sent = lab.downloads(laptop, "list")["jobs"][0]["id"]
+            confirmed(lab, laptop, sent, ids[server])
+            received = lab.downloads(server, "add", incoming)["id"]
+            confirmed(lab, server, received, ids[laptop])
+            for job, path in ((sent, outgoing), (received, incoming)):
+                for name in (laptop, server):
+                    copy = Path(lab.job(name, job, "complete")["path"])
+                    assert copy.read_bytes() == path.read_bytes()
+                    originals[copy] = (copy.stat(), path)
+            press(ui, "j", "x Forget")
+            ui.wait("2 jobs")
+            for job, path in ((received, incoming), (sent, outgoing)):
+                press(ui, "\x1b[H", "› " + path.name)
+                press(ui, "x", "Forget this job")
+                assert path.name in ui.text()
+                press(ui, "y", "No downloads yet" if job == sent else "1 job")
+                assert json.loads((state / "forgotten.json").read_text())[job]
+                assert not list(state.glob(job + "*")) and lab.job(server, job, "complete")
+            quit_terminal(ui)
+
+        # Replace only the disposable executable, keeping both identities.
+        # A successful new transfer proves the original holder reconnected.
+        for name in (laptop, server):
+            lab.command(name, "peer", "stop")
+        lab.binary = Path(shutil.copy2(lab.binary, lab.root / "reinstalled"))
+        lab.command(laptop, "--service")
+        start_group(lab, server, password, prefix=remote)
+        assert connected(lab, laptop, server) == ids
+        follow = lab.downloads(server, "add", lab.feed.url("Next"))["id"]
+        confirmed(lab, server, follow, ids[laptop])
+        assert [j["id"] for j in lab.downloads(laptop, "list")["jobs"]] == [follow]
+        lab.command(server, "peer", "stop")
+        with lab.terminal(laptop) as ui:
+            ui.wait("Search or paste")
+            press(ui, F2 + "4", "Saved profiles")
+            press(ui, UP + "\r", "Use this computer only")
+            draft(ui, password)
+            press(ui, "a", "Stop & switch")
+            press(ui, "s", "Search or paste")
+            selected = status(lab, laptop)
+            cleanup.callback(lab.run, laptop, "peer", "stop", "--profile", selected["profile"], check=False)
+            second = selected["downloads"]["device"]["id"]
+            assert second != ids[laptop]
+            press(ui, lab.feed.url("Today") + "\r", "Queued 1")
+            today = lab.command(laptop, "downloads", "list")["jobs"][0]["id"]
+            start_group(lab, server, password, prefix=remote)
+            lab.verify(today, server)
+            # Same source, filename and bytes, but an intentional new job.
+            again = lab.downloads(server, "add", incoming)["id"]
+            assert again != received
+            confirmed(lab, server, again, second)
+            jobs = {j["id"]: j for j in lab.command(laptop, "downloads", "list")["jobs"]}
+            assert set(jobs) == {today, again}, "forgotten job returned after peer rejoined"
+            copied = Path(jobs[again]["path"])
+            assert copied.name == "Received (1).zip" and copied.read_bytes() == incoming.read_bytes()
+            new_state = Path(selected["profile"]) / "state/downloads"
+            for old in (sent, received, follow):
+                assert not list(new_state.glob(old + "*")) and lab.job(server, old, "complete")
+            assert not (new_state / "forgotten.json").exists()
+            for path, (stamp, source) in originals.items():
+                assert (path.stat().st_ino, path.stat().st_mtime_ns) == (stamp.st_ino, stamp.st_mtime_ns)
+                assert path.read_bytes() == source.read_bytes()
+            quit_terminal(ui)
+        print("PASS · Forget survives reinstall, profile switch and rejoin from origin and relay, fresh ZIP received")
+
+
 def private_drive():
     # Never place a fixture in a real mount. This process must own the
     # private PID and mount namespaces created by check-setup.sh.
@@ -303,6 +390,7 @@ def two_hosts(binary):
             ip("link", "set", device, "multicast", "on", "up", prefix=prefix)
         send_only(binary, prefix=remote, bind="10.73.0.1", mounted=private_drive())
         completed_before_setup(binary, remote)
+        forgotten_before_setup(binary, remote)
         print("PASS · independent network stacks, stock binaries, no shared host-lock override")
 
 
