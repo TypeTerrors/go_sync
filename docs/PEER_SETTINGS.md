@@ -24,10 +24,13 @@ On the laptop, press **Ctrl+P**, highlight the desktop and press **s**. In the d
 
 | Task | Keys |
 | --- | --- |
-| Browse the other computer | **↑↓** move, **Enter** or **→** opens, **←** or **Backspace** goes up, **PgUp/PgDn** changes pages. |
+| Browse the other computer | **↑↓** move across rows and pages, **Enter** or **→** opens a folder, **←** or **Backspace** goes up. **PgUp/PgDn** jumps between pages. On a Mac laptop use **Fn + ↑/↓**. |
+| Refresh the open folder | Press **r**. Opening a folder, returning to its parent and changing pages also request a new listing from the receiver. |
 | [Choose an existing folder](walkthroughs/receiving.md#d52) | Highlight a folder and press **Space**, or open it and press **Enter** on **Use this folder**. **u** also reviews the open folder. |
 | [Create a new folder](walkthroughs/receiving.md#d53) | Open its parent, press **n**, enter one folder name and press **Enter**. |
 | Confirm or cancel | Compare the full paths, scroll if needed, then press **a** to apply or **Esc** to go back. Wait for **Applied** on the intended receiver. |
+
+Each page contains up to 40 folders. Sorting is case-sensitive, so lowercase names can appear after the uppercase names on a later page. Once the receiver confirms a new inbox, GoSync refreshes the parent and highlights the folder on its page. If that refresh fails, reconnect and check **Default inbox** before trying to create anything again.
 
 For example, open **/mnt → Media**, highlight **Movies** and press **Space**. You can choose **Movies** even when it already contains subfolders. Check that the review says `/mnt/Media/Movies` before pressing **a**. If a location is marked **Browse only**, open a dedicated folder the receiving account owns and can write to. GoSync keeps the permission and storage checks in place.
 

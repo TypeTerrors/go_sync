@@ -157,4 +157,8 @@ def create(lab, receiver, folder):
         assert not inbox.exists()
         c.press("a", "Create the folder and set it as Desktop’s inbox.", "Applied on Desktop")
         assert inbox.is_dir() and Path(lab.downloads("Desktop", "list")["folder"]) == inbox
-        c.finish("Desktop confirmed the new inbox. A name already in use is rejected. To cancel before applying, press **Esc**.", poster=7)
+        assert "› Team copies/" in ui.text()
+        (folder / "Reports").mkdir()
+        c.press("r", "Refresh the parent to see a folder added on Desktop.", "Reports/")
+        assert "› Team copies/" in ui.text()
+        c.finish("Desktop confirmed the new inbox. GoSync refreshed Projects and highlighted Team copies. Press **r** to check for later changes or **Esc** to return to settings.", poster=8)

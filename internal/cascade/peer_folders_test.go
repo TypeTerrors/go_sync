@@ -2,6 +2,7 @@ package cascade
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -230,6 +231,113 @@ func TestYOLOPeerFolders(t *testing.T) {
 			q.Peer != p.ID || q.Revision != "before" || !strings.Contains(m.View(), "Applied on Studio") {
 			t.Fatal("incorrect folder confirmation", m.View())
 		}
+	}
+}
+
+func TestYOLOCreateRefreshesOnlyTheConfirmedParent(t *testing.T) {
+	const parent, child = "/home/Studio", "Team"
+	for _, scenario := range []string{"found", "earlier page", "offline", "revoked", "stale", "different peer", "wrong path", "lost confirmation", "removed", "cancel"} {
+		t.Run(scenario, func(t *testing.T) {
+			m := reference(t)
+			c := &folderClient{}
+			m.client, m.width, m.height = c, 72, 20
+			m.snap.LAN = "yolo"
+			peer := dm.Peer{ID: "desktop", Name: "Studio", Online: true}
+			receivingStep(&m, m.openPeerSettings(peer)())
+			for _, keys := range [][]tea.KeyType{{tea.KeyDown, tea.KeyEnter}, {tea.KeyEnter}, {tea.KeyPgDown}} {
+				receivingStep(&m, pressMenuKey(t, &m, keys...)())
+			}
+			// Start on the second page. The new name can sort on either side
+			// of the current cursor, and the receiver will issue a new revision.
+			name := child
+			if scenario == "earlier page" {
+				name = "Atlas"
+			}
+			peerSettingRune(&m, "n")
+			peerSettingRune(&m, name)
+			pressMenuKey(t, &m, tea.KeyEnter)
+			write := peerSettingRune(&m, "a")().(peerSettingsResult)
+			if scenario == "lost confirmation" {
+				write.err = errors.New("result unknown")
+			}
+			read := receivingStep(&m, write)
+			if scenario == "lost confirmation" {
+				if read != nil || m.remote.browser != nil || !strings.Contains(m.View(), "result unknown") {
+					t.Fatal("unconfirmed creation triggered a listing", m.View())
+				}
+				return
+			}
+			if read == nil || m.remote.draft != nil || m.remote.applying || strings.Contains(m.View(), "Work/") {
+				t.Fatal("did not return to a fresh parent read", m.View())
+			}
+			fetch := func(cmd tea.Cmd, after string) peerSettingsResult {
+				t.Helper()
+				result := cmd().(peerSettingsResult)
+				q := c.seen[len(c.seen)-1]
+				if q.Peer != peer.ID || q.Edit != nil || q.Revision != "after" ||
+					q.Browse == nil || q.Browse.Path != parent || q.Browse.After != after {
+					t.Fatal("refresh used a different path, revision, peer or write", q)
+				}
+				result.settings.Revision = "after"
+				result.settings.InboxPath = parent + "/" + name
+				return result
+			}
+			first := fetch(read, "")
+			switch scenario {
+			case "offline":
+				first.err = errors.New("offline")
+			case "revoked":
+				first.settings.YOLO = false
+			case "stale":
+				first.settings.Revision = "before"
+			case "different peer":
+				first.settings.Receiver = "another"
+			case "wrong path":
+				first.settings.Folder.Path += "/child"
+			case "cancel":
+				pressMenuKey(t, &m, tea.KeyEsc)
+			case "earlier page":
+				first.settings.Folder.Entries = []string{"Art", name, "Books"}
+			}
+			next := receivingStep(&m, first)
+			switch scenario {
+			case "found", "removed":
+				if next == nil || !m.remote.loading {
+					t.Fatal("did not follow the same parent's next cursor")
+				}
+				last := fetch(next, "Books")
+				last.settings.Folder.SelectToken = "parent-token"
+				if scenario == "found" {
+					last.settings.Folder.Entries = []string{name, "Work"}
+				}
+				if receivingStep(&m, last) != nil {
+					t.Fatal("unexpected extra read")
+				}
+			case "earlier page":
+				if next != nil {
+					t.Fatal("enumerated past the new folder")
+				}
+			case "cancel":
+				if next != nil || m.remote.browser != nil || m.remote.loading {
+					t.Fatal("late response reopened the picker")
+				}
+				return
+			default:
+				if next != nil || m.remote.browser != nil || !strings.Contains(m.View(), "Folder refresh failed") ||
+					strings.Contains(m.View(), "Work/") || peerSettingRune(&m, "a") != nil {
+					t.Fatal("unverified listing shown or write repeated", m.View())
+				}
+				return
+			}
+			view := ansi.Strip(m.View())
+			if scenario == "removed" {
+				if !strings.Contains(view, "no longer listed") || strings.Contains(view, name+"/") {
+					t.Fatal("invented a row after removal", view)
+				}
+			} else if !strings.Contains(view, "› "+name+"/") || !strings.Contains(view, "Applied on Studio") {
+				t.Fatal("missing confirmed folder or highlight", view)
+			}
+		})
 	}
 }
 

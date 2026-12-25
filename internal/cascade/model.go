@@ -452,8 +452,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.savedPreference(v)
 		return m, nil
 	case peerSettingsResult:
-		m.handlePeerSettings(v)
-		return m, nil
+		cmd := m.handlePeerSettings(v)
+		return m, cmd
 	case optionsResult:
 		m.receivedOptions(v)
 		return m, nil

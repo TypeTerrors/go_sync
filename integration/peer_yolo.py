@@ -209,8 +209,77 @@ def send_only(binary, prefix=(), bind="127.0.0.1", mounted=None):
             assert connected(lab, "Laptop", "Server") == ids
             assert not lab.job("Laptop", upstream)
             assert status(lab, "Server")["pid"] == server["pid"]
+            if mounted:
+                live_inbox_folders(lab, ui, ids["Server"], mounted)
             exit_sender(ui, status(lab, "Laptop"))
         print("PASS · YOLO send-only setup, remote parent selection, one-way copy, signed receipt, exit and reopen")
+
+
+def live_inbox_folders(lab, ui, receiver, mounted):
+    """The mounted tree is a private tmpfs in the single-host test."""
+    shows = mounted / "Shows"
+    shows.mkdir()
+    # The lower-case child is the fourth item on the second 40-entry page.
+    for prefix, count in (("Project", 43), ("zulu", 12)):
+        for i in range(count):
+            (shows / f"{prefix}{i:02d}").mkdir()
+    (shows / ".hidden").mkdir()
+    (shows / "Alias").symlink_to(mounted)
+    (shows / "File").write_text("synthetic")
+    target = shows / "harbor"
+    open_settings(ui, receiver)
+
+    def open_shows():
+        press(ui, "\r", "Starting places")
+        for _ in range(6):
+            if "› /mnt/" in ui.text():
+                break
+            ui.send(DOWN, .1)
+        ui.wait("› /mnt/")
+        press(ui, "\r", "Media-2/")
+        press(ui, "\r", "Movies/")
+        press(ui, "\r", "Archive/")
+        if "› Use this folder" in ui.text():
+            press(ui, DOWN, "› Archive/")
+        press(ui, DOWN + "\r", "Project00/")
+        assert "Alias/" not in ui.text() and ".hidden/" not in ui.text() and "File/" not in ui.text()
+
+    press(ui, DOWN, "Default inbox")
+    open_shows()
+    press(ui, "n", "New inbox folder")
+    press(ui, target.name + "\r", "Create and use")
+    assert str(target) in ui.text() and not target.exists()
+    press(ui, "a", "Applied on Server")
+    assert target.is_dir() and Path(lab.downloads("Server", "list")["folder"]) == target
+    ui.wait("› harbor/")
+    assert str(shows) in ui.text() and "Page 2" in ui.text()
+    assert "Project42/" in ui.text() and "PgUp Prev" in ui.text()
+    assert "PgDn Next" not in ui.text()
+
+    # Names can change without a settings revision. Neither a refresh nor
+    # returning to the parent should redisplay an old listing.
+    (shows / "fresh").mkdir()
+    press(ui, "r", "fresh/")
+    press(ui, "\x1b[5~", "Project00/")
+    ui.send(DOWN * 40, .25)
+    ui.wait("› Project39/")
+    press(ui, DOWN, "› Project40/")
+    assert "harbor/" in ui.text()
+    press(ui, UP + UP, "› Project39/")
+    press(ui, "\x1b[6~", "harbor/")
+    press(ui, "\x1b[D", "› Shows/")
+    (shows / "Added").mkdir()
+    press(ui, "\r", "Added/")
+    press(ui, ESC, "Default inbox")
+    (shows / "Another").mkdir()
+    open_shows()
+    assert "Another/" in ui.text() and "Page 1" in ui.text()
+    assert "PgDn Next" in ui.text()
+    assert Path(lab.downloads("Server", "list")["folder"]) == target
+    lab.command("Server", "peer", "stop")
+    press(ui, "r", "Settings unavailable")
+    assert "offline" in ui.text().lower() and "Another/" not in ui.text()
+    print("PASS · refreshed mounted inbox, highlighted a new page-two folder, live changes and offline response")
 
 
 def isolated(binary):

@@ -1,7 +1,9 @@
 package cascade
 
 import (
+	"fmt"
 	"path"
+	"slices"
 	"strings"
 
 	dm "github.com/TypeTerrors/go_sync/internal/downloadmodel"
@@ -12,18 +14,28 @@ import (
 
 type peerFolderPosition struct {
 	query dm.FolderQuery
-	row   int
+	row   int    // -1 selects the last row when crossing back to a previous page.
+	child string // Re-select by name when the pinned inbox row or contents change.
 }
 
 type peerFolderBrowser struct {
-	trail  []peerFolderPosition
-	page   *dm.FolderPage
-	scroll int
+	trail   []peerFolderPosition
+	page    *dm.FolderPage
+	scroll  int
+	created string // Confirmed child to find in a fresh listing of its parent.
 	// A highlighted child needs its own receiver-issued token before review.
 	reviewChild bool
 }
 
 func (b *peerFolderBrowser) active() *peerFolderPosition { return &b.trail[len(b.trail)-1] }
+
+func (b *peerFolderBrowser) pageNumber() int {
+	n := 1
+	for i := len(b.trail) - 1; i > 0 && b.trail[i].query.After != ""; i-- {
+		n++
+	}
+	return n
+}
 
 // The pinned first row selects the open folder, even when it has children.
 // Starting places, protected roots and the existing inbox remain browsable.
@@ -54,7 +66,52 @@ func (m *model) openPeerFolder(q dm.FolderQuery) tea.Cmd {
 func (m *model) readPeerFolder() tea.Cmd {
 	r := &m.remote
 	q := r.browser.active().query
+	r.browser.page = nil // Never present the previous page as a live response.
 	return m.sendPeerSettings(dm.SettingsRequest{Peer: r.peer.ID, Revision: r.settings.Revision, Browse: &q})
+}
+
+// Creation changes the receiver's settings revision. Keep the navigation
+// trail, drop old page cursors and ask the same peer for the parent again.
+func (m *model) refreshAfterCreate(b *peerFolderBrowser) tea.Cmd {
+	r := &m.remote
+	r.browser = b
+	b.created = path.Base(r.settings.InboxPath)
+	b.trail = b.trail[:len(b.trail)-b.pageNumber()+1]
+	b.active().row = 0
+	return m.readPeerFolder()
+}
+
+func (m *model) showPeerFolder() tea.Cmd {
+	r := &m.remote
+	b := r.browser
+	pos, p := b.active(), b.page
+	// Only follow the receiver's sorted cursors in this directory. Never
+	// open a child or repeat the write while looking for the new name.
+	if b.created != "" && p.Next > pos.query.After && p.Next < b.created {
+		return m.openPeerFolder(dm.FolderQuery{Path: p.Path, After: p.Next})
+	}
+	first := 0
+	if r.useFolderRow() {
+		first = 1
+	}
+	if n := len(p.Entries) + first; pos.row < 0 || pos.row >= n {
+		pos.row = max(0, n-1)
+	}
+	if b.created != "" {
+		pos.child = b.created
+		r.notice = "Applied on " + r.peer.Name
+	}
+	if i := slices.Index(p.Entries, pos.child); i >= 0 {
+		pos.row = i + first
+	} else if b.created != "" {
+		r.notice = "Inbox created but no longer listed. Press r to refresh."
+	}
+	pos.child, b.created = "", ""
+	if b.reviewChild {
+		b.reviewChild = false
+		r.reviewFolder()
+	}
+	return nil
 }
 
 func (m *model) peerFolderKey(k tea.KeyMsg) tea.Cmd {
@@ -67,6 +124,9 @@ func (m *model) peerFolderKey(k tea.KeyMsg) tea.Cmd {
 		case r.input != nil:
 			r.input = nil
 		default:
+			if b.created != "" {
+				r.notice = "Applied on " + r.peer.Name
+			}
 			r.seq++ // Ignore any outstanding read.
 			r.browser, r.loading = nil, false
 		}
@@ -112,8 +172,23 @@ func (m *model) peerFolderKey(k tea.KeyMsg) tea.Cmd {
 		first = 1
 	}
 	switch key {
+	case "r":
+		if i := pos.row - first; i >= 0 && i < len(p.Entries) {
+			pos.child = p.Entries[i]
+		}
+		return m.readPeerFolder()
 	case "up", "down":
-		if n := len(p.Entries) + first; n > 0 {
+		n := len(p.Entries) + first
+		switch {
+		case key == "down" && pos.row == n-1 && p.Next != "":
+			cmd := m.openPeerFolder(dm.FolderQuery{Path: p.Path, After: p.Next})
+			b.active().row = first
+			return cmd
+		case key == "up" && pos.row == 0 && pos.query.After != "" && len(b.trail) > 1:
+			b.trail = b.trail[:len(b.trail)-1]
+			b.active().row = -1
+			return m.readPeerFolder()
+		case n > 0:
 			pos.row = (pos.row + step(key) + n) % n
 		}
 	case "enter", "right", " ":
@@ -122,6 +197,7 @@ func (m *model) peerFolderKey(k tea.KeyMsg) tea.Cmd {
 				r.reviewFolder()
 			}
 		} else if i := pos.row - first; i < len(p.Entries) {
+			pos.child = p.Entries[i]
 			b.reviewChild = key == " "
 			return m.openPeerFolder(dm.FolderQuery{Path: path.Join(p.Path, p.Entries[i])})
 		}
@@ -248,7 +324,17 @@ func (m model) peerFolderView(body []string) string {
 		body[6] = dim("    No visible subfolders")
 	}
 	if p.Next != "" || pos.query.After != "" {
-		body[3] = ends(strong(mint, title), dim("PgUp / PgDn   ·   More folders  "), w)
+		pages := fmt.Sprintf("Page %d", r.browser.pageNumber())
+		if pos.query.After != "" {
+			pages += "   PgUp Prev"
+		}
+		if p.Next != "" {
+			pages += "   PgDn Next"
+		}
+		body[3] = ends(strong(mint, title), dim(pages+"  "), w)
+	}
+	if r.notice == "" {
+		body[n-2] = dim("  r Refresh")
 	}
 	switch {
 	case p.Path == "" && len(p.Entries) == 0:

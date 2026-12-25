@@ -124,28 +124,19 @@ func (m *model) sendPeerSettings(q dm.SettingsRequest) tea.Cmd {
 	}
 }
 
-func (m *model) handlePeerSettings(msg peerSettingsResult) {
+func (m *model) handlePeerSettings(msg peerSettingsResult) tea.Cmd {
 	r := &m.remote
 	if m.page != pagePeerSettings || r.seq != msg.seq || msg.peer != r.peer.ID || !r.loading {
-		return
+		return nil
 	}
-	applying := r.applying
+	applying, b, edit := r.applying, r.browser, r.draft
 	oldRev := r.settings.Revision
-	if b := r.browser; b != nil && !applying && msg.err == nil {
+	if b != nil && !applying && msg.err == nil {
 		p := msg.settings
 		if p.YOLO && p.Receiver == r.peer.ID && p.Revision == oldRev && p.Folder != nil && p.Folder.Path == b.active().query.Path {
 			r.loading = false
 			b.page = p.Folder
-			count := len(b.page.Entries)
-			if r.useFolderRow() {
-				count++
-			}
-			b.active().row = min(b.active().row, max(0, count-1))
-			if b.reviewChild {
-				b.reviewChild = false
-				r.reviewFolder()
-			}
-			return
+			return m.showPeerFolder()
 		}
 		msg.err = errors.New("Folder changed · refresh the receiver.")
 	}
@@ -153,15 +144,26 @@ func (m *model) handlePeerSettings(msg peerSettingsResult) {
 	switch {
 	case msg.err != nil:
 		r.problem = msg.err.Error()
+		if b != nil && b.created != "" {
+			r.problem = "Inbox created. Folder refresh failed. " + r.problem
+		}
 	case msg.settings.Receiver != r.peer.ID || msg.settings.Revision == "" || applying && oldRev == msg.settings.Revision:
 		r.problem = "Result unknown · refresh and verify the receiver."
 	default:
 		r.settings = msg.settings
 		r.row = min(r.row, len(r.fields())-1)
+		if applying && b != nil && edit != nil && edit.Kind == "mkdir" {
+			if !r.settings.YOLO || r.settings.InboxPath != edit.Value {
+				r.problem = "Result unknown · refresh and verify the receiver."
+				return nil
+			}
+			return m.refreshAfterCreate(b)
+		}
 		if applying {
 			r.notice = "Applied on " + r.peer.Name
 		}
 	}
+	return nil
 }
 
 var receivingModes = []string{"automatic", "manual", "off"}

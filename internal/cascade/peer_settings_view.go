@@ -17,6 +17,9 @@ func (m model) peerSettingsView(body []string) string {
 		body[5] = dim("  Reading allowed settings from the receiver…")
 		if r.browser != nil {
 			body[5] = dim("  Opening folders on the receiver…")
+			if r.browser.created != "" {
+				body[5] = dim("  Inbox created. Refreshing the parent folder…")
+			}
 		}
 		if r.applying {
 			body[5] = hot("  Applying on the receiver…")
