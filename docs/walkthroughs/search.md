@@ -27,6 +27,7 @@ Select a title to jump to the steps. Each still opens its own animation.
 - [Retry when metadata becomes available](#b21)
 - [Cancel the file picker without sharing](#b22)
 - [Turn SFW only on or off](#b23)
+- [Review an unexpected ZIP from search](#b24)
 
 <a id="b01"></a>
 
@@ -488,3 +489,24 @@ A local test feed returns three fictional titles. One carries an NSFW label.
 8. **Enter** · Save and see the full list again.
 
 The terminal and shell both used the saved choice. No files were downloaded.
+
+<a id="b24"></a>
+
+## Review an unexpected ZIP from search
+
+[Play 19 s GIF](../media/walkthroughs/b24.gif) · [Full-size still](../media/walkthroughs/b24.png)
+
+This example uses a private catalog and a generated ZIP. The title shown by the catalog can differ from the file in a torrent.
+
+[![Review an unexpected ZIP from search](../media/walkthroughs/b24.png)](../media/walkthroughs/b24.gif)
+
+1. **Paste** · Search for a title in the test catalog.
+2. **Enter** · Check the title of the selected result.
+3. **d** · Start the metadata lookup.
+4. **3** · Check the paused transfer and the actual filename.
+5. **p** · Review the ZIP before allowing any file data.
+6. **Esc** · Keep the download paused if you did not expect this file.
+7. **c** · Cancel the unexpected download.
+8. **y** · Confirm cancellation.
+
+The test source sent no file data and Studio received no job. If you intentionally requested the archive and trust its source, **y** on the ZIP review screen approves only that job.

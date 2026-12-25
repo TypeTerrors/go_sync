@@ -50,6 +50,8 @@ To change settings on a different machine, open **Ctrl+P**, highlight the receiv
 
 The seven built-in search sources start enabled. [Change sources](#search-sources) with **s**. Pasting a recognized direct input bypasses search. Only use files you have permission to download and share.
 
+If a search title did not end in `.zip` and the torrent resolves to a single ZIP file, GoSync [pauses for review](walkthroughs/search.md#b24) before downloading file data or sharing the job. Press **3**, then **p** to see the filename. For an unexpected archive, press **Esc**, then **c** and **y** to cancel. Confirm on the review screen only if you expected the archive and trust its source. In the CLI, `gosync downloads resume ID --confirm` approves just that job. This check compares filenames. It cannot verify the safety of the contents.
+
 For an unfinished download, [pasting its magnet or hash again](walkthroughs/startup.md#a35) selects the existing transfer. A paused download stays paused until you press **p**. Press **r** to retry a failed download. A different destination requires an explicit change on the original transfer.
 
 ## Connect your computers

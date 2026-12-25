@@ -27,6 +27,8 @@ import (
 // Only Header and Signature cross the network. The original URL, validators,
 // device-local paths and signing key stay in the private state directory.
 type record struct {
+	CheckZIP                  bool                 `json:",omitempty"`
+	ReviewZIP                 bool                 `json:",omitempty"`
 	Shared                    bool                 `json:",omitempty"`
 	PublishedID               diskID               `json:",omitzero"`
 	CatchUp                   map[string]string    `json:",omitempty"`
@@ -220,6 +222,7 @@ func (j *job) view(detail bool) dm.Job {
 	r, h := j.rec, j.rec.Header
 	s := dm.Job{History: j.history, ID: j.id, Name: h.Name, Origin: h.Origin, Kind: h.Kind, Total: h.Total, State: r.State, Error: r.Error, Created: r.Created,
 		SwarmPeers: j.swarmPeers, Digest: hex.EncodeToString(h.Digest)}
+	s.ReviewZIP = r.ReviewZIP
 	s.Delivery = j.deliveryLocked(time.Now())
 	s.CanResend = j.canResendLocked()
 	s.Folder = r.destination().Folder
@@ -294,7 +297,10 @@ func (j *job) start() {
 		j.swarmPeers = 0
 		if err != nil && ctx.Err() == nil && j.rec.State != dm.Complete {
 			j.rec.State = dm.Failed
-			if errors.Is(err, errReservation) {
+			if errors.Is(err, errUnexpectedZIP) {
+				j.rec.State = dm.Paused
+				j.rec.ReviewZIP = true
+			} else if errors.Is(err, errReservation) {
 				j.rec.State = dm.NeedsDestination
 			} else if storageError(err) {
 				j.rec.State = dm.NeedsFolder
@@ -378,6 +384,18 @@ func (j *job) action(req dm.Request) error {
 		j.rec.Unresolved = false
 		j.rec.OwnerChoice = true
 		j.rec.Move = nil
+	}
+	if j.rec.ReviewZIP {
+		switch next {
+		case dm.Queued:
+			if !req.Confirm {
+				return errors.New("unexpected ZIP from search, review it before resuming or use resume ID --confirm")
+			}
+			j.rec.CheckZIP = false
+		case dm.Paused:
+			return nil
+		}
+		j.rec.ReviewZIP = false
 	}
 	j.rec.State = next
 	j.rec.Error = ""
@@ -515,6 +533,8 @@ func (j *job) run(ctx context.Context) error {
 	return j.finish(ctx)
 }
 
+var errUnexpectedZIP = errors.New("Unexpected ZIP from search")
+
 // Set up a new stage before advertising a description. On upstream change
 // restart with a higher generation, so old verified ranges cannot leak in.
 func (j *job) prepare(h manifest, signature []byte, validator string) error {
@@ -523,6 +543,12 @@ func (j *job) prepare(h manifest, signature []byte, validator string) error {
 	data, err := h.encode()
 	if err != nil {
 		return err
+	}
+	// A catalog title and magnet display name are unverified. Check the
+	// resolved name before signing, advertising or opening payload storage.
+	if j.rec.CheckZIP && len(j.rec.Signature) == 0 && len(h.Files) == 0 && strings.EqualFold(filepath.Ext(h.Name), ".zip") {
+		j.rec.Header = h
+		return errUnexpectedZIP
 	}
 	if err = j.pinLocked(max(0, h.Total-j.local.Bytes)); err != nil {
 		return err

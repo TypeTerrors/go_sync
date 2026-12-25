@@ -8,6 +8,7 @@ import subprocess
 import sys
 from contextlib import contextmanager
 from pathlib import Path
+from urllib.parse import quote
 
 from peer_automatic import connected
 from peer_lab import MIB, Lab, named_terminal, until
@@ -15,9 +16,9 @@ from peer_roles import confirmed, quit_terminal, status, stopped
 
 
 @contextmanager
-def seeder():
+def seeder(*args):
     seed = os.environ["GOSYNC_DEMO_SEED"]
-    with subprocess.Popen([seed], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+    with subprocess.Popen([seed, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
         try:
             data = json.loads(proc.stdout.readline())
 
@@ -110,6 +111,49 @@ def file_or_catalog(binary, catalog):
             assert original.is_file() and Path(lab.job(MAC, jid)["path"]) != original
     print("PASS ·", "catalog result and one GET" if catalog else "missing path rejected and local file picker",
           "· service proof and clean exit")
+
+
+def search_zip(binary):
+    """Two search titles point to one synthetic ZIP. Each needs separate approval."""
+    with seeder("--test-zip") as (data, command), pair(binary) as (lab, ui, receiver):
+        lab.feed.catalog = ["Orbit Studio", "Lighthouse Works", "Samples.zip"]
+        lab.feed.url = lambda name: "magnet:?xt=urn:btih:" + data["hash"] + "&dn=" + quote(name)
+        seen = set()
+        for name in lab.feed.catalog:
+            before = command("sent")
+            if seen:
+                ui.send("/\x15", .1)
+            ui.send(name.split()[0] + "\r")
+            ui.wait(name)
+            ui.send("d", .1)
+            jid = until("new selection", lambda: next((j["id"] for j in
+                        lab.downloads(MAC, "list")["jobs"] if j["id"] not in seen), None))
+            if not seen:
+                ui.wait("Finding metadata")
+                command("serve")
+            seen.add(jid)
+            if name != "Samples.zip":
+                row = until("ZIP review", lambda: lab.job(MAC, jid, "paused"), 45)
+                assert row["review_zip"] and row["name"] == "Samples.zip"
+                ui.send("3")
+                ui.wait("Unexpected ZIP from search")
+                ui.send("p")
+                ui.wait("Download this unexpected ZIP?")
+                ui.send("\x1b")
+                ui.wait("Review ZIP")
+                assert not lab.job(NAS, jid) and command("sent") == before
+                retry = lab.run(MAC, "downloads", "retry", jid, check=False)
+                assert retry.returncode and "unexpected ZIP" in retry.stderr
+                assert lab.job(MAC, jid, "paused")
+                ui.send("r")
+                ui.wait("Download this unexpected ZIP?")
+                ui.send("y")
+            for host in (MAC, NAS):
+                copy = until("verified ZIP", lambda: lab.job(host, jid, "complete"), 50)
+                assert Path(copy["path"]).read_bytes() == Path(data["path"]).read_bytes()
+            assert command("sent") > before
+            confirmed(lab, MAC, jid, receiver)
+    print("PASS · independent ZIP reviews before payload or delivery, explicit ZIP allowed")
 
 
 def swarm(binary, magnet):
@@ -346,6 +390,7 @@ if __name__ == "__main__":
         sys.exit(0)
     for use_search in (True, False):
         file_or_catalog(binary, use_search)
+    search_zip(binary)
     for use_magnet in (True, False):
         swarm(binary, use_magnet)
     interrupted_solo(binary)

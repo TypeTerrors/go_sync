@@ -408,6 +408,7 @@ func (m *Manager) replan(j *job, req dm.Request) (string, error) {
 		return "", errors.New("only an unadvertised submission can be corrected")
 	}
 	req.Source, req.Folder = j.rec.Source, j.rec.Folder
+	req.CheckZIP = j.rec.CheckZIP
 	j.mu.Unlock()
 	j.halt()
 	return m.add(req, j)
@@ -521,6 +522,7 @@ func (m *Manager) add(req dm.Request, replacing *job) (string, error) {
 		return "", err
 	}
 	rec := record{Shared: m.intendsToShare(h, routes), CatchUp: m.catchUpSet(h), Routes: routes, Assigned: assignment, Header: h, Key: key, Source: input, Folder: folder, State: dm.Queued, Created: time.Now(), Private: m.cfg.Private}
+	rec.CheckZIP = kind == "Magnet" && req.CheckZIP
 	j := m.newJob(rec)
 	m.mu.Lock()
 	defer m.mu.Unlock()

@@ -3586,6 +3586,59 @@
     "still": "b23.png",
     "title": "Turn SFW only on or off"
   },
+  "b24": {
+    "build": "GoSync dev-cc0908 (commit cc0908eedc2ede2d5b8cf207edf1ac2b2e6f8fa5)",
+    "bytes": 152108,
+    "duration_ms": 19100,
+    "frames": 8,
+    "gif": "b24.gif",
+    "id": "B24",
+    "pixels": [
+      904,
+      664
+    ],
+    "platform": "shared",
+    "poster_sha256": "6f565b0d47aa3e8b8801739dc2b04bc68757a414517c7f5f6b917329f095ce8e",
+    "prerequisite": "This example uses a private catalog and a generated ZIP. The title shown by the catalog can differ from the file in a torrent.",
+    "result": "The test source sent no file data and Studio received no job. If you intentionally requested the archive and trust its source, **y** on the ZIP review screen approves only that job.",
+    "sha256": "e9ff579052d42afbaa5a30c4f0621657b8692d07ea79582d9e602bcae71159ec",
+    "steps": [
+      {
+        "key": "Paste",
+        "text": "Search for a title in the test catalog."
+      },
+      {
+        "key": "Enter",
+        "text": "Check the title of the selected result."
+      },
+      {
+        "key": "d",
+        "text": "Start the metadata lookup."
+      },
+      {
+        "key": "3",
+        "text": "Check the paused transfer and the actual filename."
+      },
+      {
+        "key": "p",
+        "text": "Review the ZIP before allowing any file data."
+      },
+      {
+        "key": "Esc",
+        "text": "Keep the download paused if you did not expect this file."
+      },
+      {
+        "key": "c",
+        "text": "Cancel the unexpected download."
+      },
+      {
+        "key": "y",
+        "text": "Confirm cancellation."
+      }
+    ],
+    "still": "b24.png",
+    "title": "Review an unexpected ZIP from search"
+  },
   "c01": {
     "build": "GoSync dev-c19a5b (commit c19a5b3de8b011617434322a18d0c60b9b58624c)",
     "bytes": 98412,

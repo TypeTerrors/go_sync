@@ -11,6 +11,13 @@ func terminal(j dm.Job) bool {
 	return j.State == dm.Complete || j.State == dm.Canceled || j.State == dm.Removed || j.State == dm.Unavailable
 }
 
+func resumeLabel(j dm.Job) string {
+	if j.ReviewZIP {
+		return "Review ZIP"
+	}
+	return "Resume"
+}
+
 func (m *model) jobAction(k string, j dm.Job) tea.Cmd {
 	if j.ID == "" {
 		return nil
@@ -38,7 +45,8 @@ func (m *model) jobAction(k string, j dm.Job) tea.Cmd {
 	default:
 		return nil
 	}
-	if r.Action == "cancel" || r.Action == "forget" {
+	r.Confirm = r.Action == "resume" && j.ReviewZIP
+	if r.Confirm || r.Action == "cancel" || r.Action == "forget" {
 		m.confirm = &r
 		return nil
 	}

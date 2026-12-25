@@ -63,7 +63,7 @@ Check for two different receiver folders, independent signed confirmations, inte
 
 ## Capture the terminal
 
-Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The seven torrent examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
+Start from a clean committed build. The commands below replace recordings with the specified topic IDs. Use a fresh working copy. The test peers use disposable homes, an isolated Linux network and a local catalog. The eight torrent examples use a private bootstrap and local seeder inside the namespace. No public swarm is needed.
 
 ```sh
 go build -tags=gosynclab -ldflags "-X github.com/TypeTerrors/go_sync/internal/version.Commit=$(git rev-parse HEAD)" \
@@ -79,17 +79,17 @@ docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A08 A09 A
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/stock" A44 A46 A47
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" A45 D52 D53
 docs/demo/isolated.sh python3 docs/demo/walkthroughs.py "$work/gosync" D43 D44 D45 D46 D47 D48 D49 D50 D51
-docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" A32 A33 A35 B15 B16 B21 C07
+docs/demo/swarm.sh python3 docs/demo/walkthroughs.py "$work/gosync" A32 A33 A35 B15 B16 B21 B24 C07
 ```
 
 The setup clips use temporary homes. A22 and A36 review Open LAN and cancel without applying. A40 uses a masked shared password. A41 and A42 start on Solo and verify discovery of Studio on a private Named LAN. A43 opens a second Solo profile once. A08–A10 exercise the separate, optional invitation workflow with generated identities. D43 and D44 verify the files and two independent receipts before publishing the clips. D45–D51 exercise receiver grants and verify effects on the receiver, including recovery from a concurrent local edit. The CLI examples use full synthetic IDs.
 
 A44 creates a YOLO service and A45 joins one through the hidden password prompt. A46 starts a send-only laptop and A47 checks a confirmed switch from a running service. The fixtures check the terminal output for the generated password before publishing. D52 selects a parent with a populated child, cancels a review and verifies the previous file after applying. D53 verifies a new inbox using the terminal command issued by Activity. Check the native double-click separately on each platform.
 
-To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The seven seeder topics always use `swarm.sh`.
+To refresh all other terminal workflows, replace the IDs on the `isolated.sh` line with the output from the following command. The eight seeder topics always use `swarm.sh`.
 
 ```sh
-awk -F, '$3=="shared" && $1!~/^(A32|A33|A35|B15|B16|B21|C07)$/ {print $1}' docs/demo/topics.csv
+awk -F, '$3=="shared" && $1!~/^(A32|A33|A35|B15|B16|B21|B24|C07)$/ {print $1}' docs/demo/topics.csv
 ```
 
 The harness waits for each expected screen and checks the host, files or setting. Most screens use 96 × 28 cells on a 904 × 664 canvas. The two resize examples keep the same cell size at 80 × 24 and 68 × 18. The smaller one demonstrates the abbreviated exit warning below the 72 × 20 minimum. The title and keys stay outside the grid. Reading time is independent of network speed. Give selections about two seconds and results at least three. Split recordings longer than 25 seconds. Keep each GIF below 1 MiB.
